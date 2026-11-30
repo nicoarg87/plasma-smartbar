@@ -93,7 +93,7 @@ La idea evolucionó por correcciones sucesivas: primero el desplazamiento del bo
 
 La organización por islas distingue **componentes funcionales y superficies visuales separadas**. No obliga a mostrar una franja de fondo conectándolas. La geometría superior permanece alineada y de altura constante.
 
-- **Isla 1 (extremo derecho):** botón de identidad del sistema **SO**, con **logo configurable** (por ejemplo, la distribución que usa el usuario), y control horizontal de **bandeja expandible**. SO continúa mostrando exclusivamente las aplicaciones/ventanas **abiertas**. Si una ventana está maximizada, los botones `− □ ×` aparecen en **un grupo separado, fijo al extremo derecho** del borde de la ventana, y **no se desplazan junto a SO**. La isla 1 ocupa el espacio inmediatamente a su izquierda por defecto.
+- **Isla 1 (extremo derecho):** botón de identidad del sistema **SO**, con **logo configurable** (por ejemplo, la distribución que usa el usuario), y control horizontal de **bandeja expandible**. El Cajón de aplicaciones muestra exclusivamente las aplicaciones/ventanas **abiertas**; el botón SO ofrece además el acceso independiente al launcher. Si una ventana está maximizada, los botones `− □ ×` aparecen en **un grupo separado, fijo al extremo derecho** del borde de la ventana, y **no se desplazan junto a SO**. La isla 1 ocupa el espacio inmediatamente a su izquierda por defecto.
 - **Isla 2 (Malvina, extremo izquierdo):** búsqueda Web/IA con apariencia personalizable y campo expandible, habilitada y autooculta por defecto. El launcher de aplicaciones instaladas pertenece al acceso de SO.
 - **Isla 3 (junto a la isla 2):** campo o acceso visual persistente a **«Buscar aplicaciones…»**, **opcional, oculto/no añadido por defecto**. El usuario puede habilitarlo desde la configuración. No sustituye la función de búsqueda de la isla 2.
 - **Fondo entre islas:** **transparente o ausente por defecto**. Es configurable una alternativa visual en la que el fondo parezca **continuo o entrelazado**, sin unir obligatoriamente las áreas funcionales ni alterar la altura.
@@ -118,7 +118,7 @@ Al maximizar, **la isla 1 se desplaza automáticamente hacia la izquierda lo nec
 
 **Posición inequívoca:** el agarre está **inmediatamente a la derecha del botón SO**, no a su izquierda ni en el extremo de la bandeja. En el estado compacto se representa funcionalmente así: `[ ◀ ] [ SO ] [ ⠿ ]` (el pictograma `⠿` es solo marcador de agarre punteado). Con una ventana maximizada, los controles de esa ventana aparecen **anclados a un grupo fijo en el extremo derecho, independiente del agarre**. En posición de reposo se perciben contiguos: `[ ◀ ] [ SO ] [ ⠿ ]   [ − ][ □ ][ × ]`; si el usuario arrastra isla 1 hacia el centro, el grupo `[ − ][ □ ][ × ]` **NO se mueve**. Inicialmente se consideró un signo de tres o cuatro puntos; la **decisión vigente posterior es exactamente seis puntos, dispuestos en dos columnas de tres filas (2 × 3)**, discretos y claramente arrastrables. El diseño no debe convertirse en un botón grande, pero necesita un área accesible para agarrarlo.
 
-**Estabilidad al desplegar:** abrir/cerrar la **bandeja del sistema** o expandir/contraer **SO** revela contenidos **hacia la izquierda**, sin que el botón SO ni el agarre **salten de posición, cambien de lado, se oculten o se vuelvan difíciles de localizar**. Este agarre queda como referencia fija en el grupo derecho mientras el usuario no lo arrastra y no cambia el estado general de la ventana. No es un elemento del contenido expandible. Su posición relativa al botón SO no cambia.
+**Estabilidad al desplegar:** abrir/cerrar la **bandeja del sistema** o expandir/contraer **SO** revela contenidos horizontalmente según el modo aprobado (SO hacia izquierda en modo derecho, hacia derecha en modo centrado), sin que el botón SO ni el agarre **salten de posición, cambien de lado, se oculten o se vuelvan difíciles de localizar**. Este agarre queda como referencia fija en el grupo derecho mientras el usuario no lo arrastra y no cambia el estado general de la ventana. No es un elemento del contenido expandible. Su posición relativa al botón SO no cambia.
 
 **Movimiento deliberado:** arrastrar el punteado reubica la isla 1 horizontalmente a voluntad del usuario. Esto es diferente del **reposicionamiento automático de la isla al maximizar/restaurar**, requerido para dejar sitio a controles de ventana. Debe conservar acceso a los controles de ventana, flecha de bandeja y botón SO, sin salir de la pantalla ni modificar áreas de trabajo del navegador. La política exacta de límites, persistencia de posición y coordinación entre desplazamiento manual y maximización **queda PENDIENTE DE DISEÑO TÉCNICO Y PRUEBAS EN KWin/Wayland**.
 
@@ -135,7 +135,7 @@ Al maximizar, **la isla 1 se desplaza automáticamente hacia la izquierda lo nec
 
 ### Orden de prioridad al dibujar
 
-1. Sin fullscreen: lanzador izquierdo y controles permanentes superiores están disponibles por encima de la interfaz de la ventana maximizada.
+1. Sin fullscreen: controles de Soledad y Malvina cuando aparece están disponibles por encima de ventanas normales y maximizadas, sin imponer visibilidad permanente de Malvina.
 2. SO y bandeja pueden cubrir temporalmente las pestañas del navegador durante su expansión.
 3. Fullscreen real: el video/juego deja oculta la barra.
 
@@ -157,9 +157,9 @@ Extremo derecho en **modo compacto inicial**: `[ ◀ ] [ SO ]`
 Extremo derecho: `[ ◀ ] [ SO ] [ − ] [ □ ] [ × ]`
 
 - Aparecen los controles de ventana a la derecha.
-- SO y bandeja se desplazan horizontalmente a la izquierda; **en la primera versión esto será inmediato, sin animación**.
+- Soledad se posiciona según perfil general o específico y prioridad visual de la maximizada superior, preservando los controles fijos. El núcleo funciona sin depender de animaciones.
 - Se mantiene la altura fija; no se baja ni reestructura la fila superior de un navegador.
-- Al restaurar vuelve a A, sin efectos obligatorios.
+- Al restaurar, si queda otra ventana maximizada, aplicar el perfil de la maximizada visualmente superior; pasar al estado A únicamente si no queda ninguna, según preferencia de retorno.
 
 ### C. SO expandido: selector de aplicaciones abiertas
 
@@ -241,9 +241,9 @@ La barra no debe obligar al usuario a abrir SO de nuevo cada vez que cambia de a
 - Iconos reemplazables: logo SO, lupa/lanzador, flechas y símbolo del centro secundario. El control predeterminado de herramientas es `↓`/`↑`; se puede reemplazar por cuatro cuadros u otro ícono.
 - Altura de barra configurable como **preferencia global del usuario**, con equivalentes de píxeles lógicos y escala de pantalla, de modo similar a Plasma. **Una vez elegida, es fija en todos los estados**.
 
-### Primera versión SIN efectos
+### Núcleo funcional independiente de los efectos
 
-La primera entrega debe funcionar con movimientos **inmediatos**, sin blur, estelas ni desplazamientos animados. Eso facilita detectar fallas reales de tamaños, foco y ventanas. La automatización de visibilidad de SO puede añadirse detrás de una opción, sin cambiar la regla de altura constante.
+El núcleo debe funcionar correctamente con efectos desactivados y movimientos inmediatos. Esto facilita detectar fallas de tamaños, foco y ventanas. No eliminar los efectos, GIF y temas aprobados ni alterar sus preferencias; nunca deben condicionar el funcionamiento ni la altura constante.
 
 ### Después
 
@@ -298,7 +298,7 @@ No es una nueva barra horizontal. Es una **ventanita temporal que aparece debajo
 - clic en `↓`: aparece cuadro de herramientas con calendario, notas y clima;
 - clic en calendario: se muestra una cuadrícula mensual utilizable;
 - clic en carátula multimedia futura: aparece información y controles de la reproducción;
-- clic en lanzador: búsqueda y catálogo de aplicaciones instaladas.
+- gesto de launcher asignado en SO: búsqueda y catálogo de aplicaciones instaladas; la lupa Malvina abre Web/IA.
 
 Todos comparten lenguaje de diseño y proporciones coherentes, pero pueden tener distinta anchura/altura según contenido. No se impone que todo sea cuadrado exacto.
 
@@ -347,8 +347,8 @@ La lógica exacta de foco y cierre se verificará con mouse, touchpad, teclado y
 
 1. Panel arriba con altura configurada y constante, con controles SO y bandeja.
 2. Malvina habilitada y autooculta por defecto, capaz de aparecer sobre ventanas normales y maximizadas; visibilidad permanente opcional y fullscreen real oculto. Verificar por separado el launcher de aplicaciones instaladas de SO.
-3. Al maximizar: aparecer `− □ ×` a la derecha sin cambiar geometría de la barra; al restaurar, desaparecer de panel y permanecer los controles propios de la ventana normal.
-4. SO abre **solo** programas/ventanas activos y minimizados en una fila horizontal hacia la izquierda, con icono y nombre; **una ficha por aplicación por defecto**, agrupando ventanas de esa aplicación. No aparece lista fija al estar contraído.
+3. Con alguna maximizada: controles `− □ ×` fijos a derecha sin cambiar grosor. Al restaurar la maximizada superior, conservarlos y aplicar el perfil de la siguiente si existe; retirarlos cuando no quede ninguna maximizada. No dar por resuelta la compatibilidad con controles originales.
+4. El Cajón de aplicaciones abre **solo** programas/ventanas activos y minimizados en una fila horizontal, hacia izquierda en modo derecho o hacia derecha en modo centrado, con icono y nombre; **una ficha por aplicación por defecto**, agrupando ventanas. No aparece lista fija al estar contraído. El launcher es independiente.
 5. Si una app tiene varias ventanas (p. ej., tres Dolphin), pulsar su ficha agrupada permite **elegir la ventana concreta y activarla**; el modo desagrupado debe poder habilitarse y mostrar una ficha por ventana.
 6. Selector SO y bandeja con alturas idénticas a barra; sin desplazar pestañas de navegador, aunque las cubran temporalmente.
 7. Bandeja cerrada muestra `◀` (abre); bandeja expandida muestra `▶` (cierra). Verificar visualización y no confundir indicadores pasivos con acciones reales.
