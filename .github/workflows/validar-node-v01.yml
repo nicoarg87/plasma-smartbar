@@ -1,0 +1,27 @@
+name: Validar pruebas Node v0.1
+
+on:
+  push:
+    branches:
+      - prototype/v0.1-islas-so
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests-node:
+    name: Suite completa Node aislada
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Obtener repositorio
+        uses: actions/checkout@v4
+      - name: Configurar Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Inventario de tests
+        run: node prototype/v0.1/tests/ejecutar_todos.cjs --list
+      - name: Ejecutar todos los tests Node
+        run: node prototype/v0.1/tests/ejecutar_todos.cjs
