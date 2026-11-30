@@ -46,6 +46,39 @@ function items(raw) {
     if (found.length !== expected) return null;
     return ids.normalizeRegisteredIds(found);
 }
+
+// Huella estructural sin datos de usuario: solo tipos y tamaños acotados.
+// Ninguna etiqueta, nombre de aplicación, identificador o valor se imprime.
+function kind(value) {
+    if (value === null) return "null";
+    if (Array.isArray(value)) return "array";
+    if (typeof value === "object") return "object";
+    return typeof value;
+}
+function structureFingerprint(parsed) {
+    if (!parsed || !Array.isArray(parsed.data) || parsed.data.length !== 2)
+        return "sin estructura reconocible";
+    const root = parsed.data[1];
+    if (!Array.isArray(root))
+        return "raíz=" + kind(root);
+    const props = root[1], children = root[2];
+    const first = Array.isArray(children) && children.length ? children[0] : null;
+    const node = first && typeof first === "object" &&
+        !Array.isArray(first) && Object.hasOwn(first, "data") ? first.data : first;
+    const nodeProps = Array.isArray(node) ? node[1] : null;
+    const firstProp = Array.isArray(nodeProps) ? nodeProps[0] :
+        nodeProps && typeof nodeProps === "object" ? Object.values(nodeProps)[0] : null;
+    const propVariant = Array.isArray(firstProp) ? firstProp[1] : firstProp;
+    return ["raíz=" + root.length,
+            "props=" + kind(props),
+            "hijos=" + kind(children),
+            "primerHijo=" + kind(first),
+            "nodo=" + kind(node),
+            "propsNodo=" + kind(nodeProps),
+            "primeraProp=" + kind(firstProp),
+            "valorProp=" + kind(propVariant)].join(" ");
+}
+
 let registered = null;
 let watcherName = "";
 for (const watcher of watcherNames) {
