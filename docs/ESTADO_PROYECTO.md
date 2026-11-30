@@ -3769,3 +3769,12 @@ No relanzar ensayos de clic tras el crash. Si hay resultado de `GetLayout`, inve
 **TESTS ACTUALIZADOS:** `test_sni_dbusmenu_aislado_mock.cjs` incluye submenú simulado válido, submenú que falla, respuesta con ID de raíz incorrecto y verificación de ausencia de etiquetas privadas en consola. Comprobaciones efectuadas en evaluador JS: **sintaxis correcta en los tres scripts** y JSON sintético de los siete casos válido. **No se ejecutó la prueba Node nativa del nuevo corte ni se consultaron submenús reales en CachyOS todavía.**
 
 **INVARIANTES:** ninguna modificación en Soledad/Malvina, QtDBus, SNI activo, panel KDE, preferencias o logs. Evitar reintroducir el parser `QDBusArgument` que motivó el SIGABRT. Seguimiento [issue #24](https://github.com/nicoarg87/plasma-smartbar/issues/24).
+
+
+## 29/11/2026 — Resultado nativo de inspector con submenús
+
+**PROBADO EN CACHYOS POR EL MANTENEDOR (rama hasta `092e318`):** después de `git pull --ff-only`, `test_sni_dbusmenu_layout.cjs` informó **15 PASS**, `test_sni_dbusmenu_aislado_mock.cjs` informó **OK**, y el inspector real informó **2 indicadores**, **2 menús GetLayout compatibles**, **5 y 16 elementos interpretados**, **2 menús interpretados**, **0 estructuras rechazadas**. Submenús anunciados/consultados/interpretados/rechazados: **0/0/0/0**. No hay un fallo de submenú: **ninguna de las entradas de primer nivel indicó `children-display=submenu`** en esta ejecución. La prueba real NO valida todavía un submenú activo; sí valida que el inspector se mantuvo seguro cuando ninguno fue anunciado.
+
+**ESTADO:** lectura de primer nivel **probada**; decodificación de submenús **implementada y probada solo con datos simulados**; interacción de clic SNI y ejecución de opciones **pendientes y desactivadas** tras SIGABRT anterior. No volver a pedir esta misma prueba sin cambio relevante. No se modificaron Soledad/Malvina ni panel KDE.
+
+**SIGUIENTE ANÁLISIS TÉCNICO:** determinar si hay indicadores que publiquen submenús dinámicos o estructuras alternativas sin suponer que el cero indica ausencia universal. Para interacción real será necesario un protocolo seguro de eventos, revisión de IDs/versiones de layout, activación Wayland y una interfaz desacoplada del proceso QML; ninguna de estas rutas está aprobada por prueba real.
