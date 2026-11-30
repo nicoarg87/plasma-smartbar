@@ -1,6 +1,13 @@
 # Manual maestro de diseño y funcionamiento
 ## Proyecto: Plasma SmartBar Islands
 
+> **Corrección rectora del 29/11/2026:** el estado «especificación conceptual; todavía no existe un prototipo funcional» que figura en la ficha histórica de 16/11 **ya no describe el estado actual**. Existe prototipo experimental en `prototype/v0.1-islas-so` con ensayos funcionales en CachyOS. **No** existe versión distribuible/instalable validada para uso diario. Consultar [ESTADO_PROYECTO](ESTADO_PROYECTO.md) para evidencia y riesgos actuales.
+>
+> **Licencia ratificada por el mantenedor: MIT** para código/documentación/metadatos propios; recursos gráficos originales autorizados bajo CC0 1.0 Universal en la medida de sus derechos. No aplicar GPL-3.0 al repositorio oficial. **Terminal interactiva del mantenedor: Fish** sobre CachyOS; los ejemplos para copiar/pegar deben ser comandos Fish (usar `and`, no `&&`); un script con cabecera Bash puede ejecutarse desde Fish mediante `bash ruta/script.sh`. Esta regla es operativa, no cambia el diseño.
+>
+> **Prevalencia:** el historial anterior se conserva por trazabilidad, pero las decisiones posteriores confirmadas y el estado vigente tienen prioridad; un test unitario no sustituye pruebas QML/KWin/Wayland ni convierte prototipos en software listo para instalar.
+
+
 **Versión:** 0.41 — Contorno SO configurable con y sin ventanas  
 **Fecha de actualización:** 16 de noviembre de 2026  
 **Plataforma de referencia:** Linux con KDE Plasma 6, KWin y Wayland; CachyOS es la plataforma inicial de desarrollo y pruebas  
