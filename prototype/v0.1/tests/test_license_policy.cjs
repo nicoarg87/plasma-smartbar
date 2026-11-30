@@ -63,7 +63,7 @@ assert.match(template, /Fish/,
     "Las instrucciones de ChatGPT deben declarar Fish");
 assert.match(continuity, /Fish/,
     "La continuidad debe registrar Fish");
-assert.match(template, /\\`and\\`/,
+assert.match(template, /`and`/,
     "La plantilla debe mostrar el encadenamiento Fish con and");
 
 console.log("OK: LICENSE y KPlugin MIT, wallpapers Día/Atardecer/Noche CC0 1.0 y terceros, imágenes y Fish documentados.");
