@@ -42,4 +42,16 @@ check("rechazar raíz desconocida", () =>
     assert.throws(() => decodeLayout(JSON.stringify({
         type:"u(ia{sv}av)", data:[1,{unexpected:"shape"}]
     }))));
+check("leer submenú por ID de raíz explícito", () => {
+    const data = JSON.stringify({type:"u(ia{sv}av)",data:[2,[11,{},[child(12)]]]});
+    const parsed = decodeLayout(data, {rootId:11});
+    assert.equal(parsed.rootId, 11);
+    assert.equal(parsed.entries[0].id, 12);
+});
+check("rechazar submenú con raíz inesperada", () => {
+    const data = JSON.stringify({type:"u(ia{sv}av)",data:[2,[11,{},[child(12)]]]});
+    assert.throws(() => decodeLayout(data, {rootId:10}));
+});
+check("rechazar ID de raíz malformado", () =>
+    assert.throws(() => decodeLayout(reply(), {rootId:-1})));
 console.log("DBusMenu lector aislado: " + count + " pruebas PASS");
