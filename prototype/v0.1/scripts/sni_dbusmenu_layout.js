@@ -31,6 +31,9 @@ function properties(raw) {
     return safe;
 }
 function decodeLayout(raw, options = {}) {
+    const expectedRootId = options && Object.hasOwn(options, "rootId") ? options.rootId : 0;
+    if (!Number.isSafeInteger(expectedRootId) || expectedRootId < 0 ||
+        expectedRootId > 2147483647) throw new Error("reply: invalid expected root");
     if (typeof raw !== "string" || Buffer.byteLength(raw, "utf8") > MAX_BYTES)
         throw new Error("reply: size/type limit");
     const reply = JSON.parse(raw);
@@ -40,7 +43,7 @@ function decodeLayout(raw, options = {}) {
     const [revision, root] = reply.data;
     if (!Number.isSafeInteger(revision) || revision < 0 || revision > 0xffffffff)
         throw new Error("reply: invalid revision");
-    if (!Array.isArray(root) || root.length !== 3 || root[0] !== 0 ||
+    if (!Array.isArray(root) || root.length !== 3 || root[0] !== expectedRootId ||
         !Array.isArray(root[2])) throw new Error("reply: unknown layout encoding");
     const rootProps = properties(root[1]);
     const children = root[2];
@@ -63,7 +66,7 @@ function decodeLayout(raw, options = {}) {
         });
     });
     return Object.freeze({
-        revision, root: Object.freeze(rootProps),
+        revision, rootId: expectedRootId, root: Object.freeze(rootProps),
         entries: Object.freeze(entries)
     });
 }
