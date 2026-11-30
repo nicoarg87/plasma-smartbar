@@ -1347,7 +1347,7 @@ Window {
     readonly property bool outlineCanMove: outlineIsOrbit || effectStyle === "breathe"
 
     property bool autoCollapseSO: false
-    property bool soLeftClickOpensLauncher: false
+    property bool soLeftClickOpensLauncher: true
     property int launcherCategoryLayout: 0
     property string launcherSwitchShape: "capsule"
     property bool launcherSwitchColorOverride: false
