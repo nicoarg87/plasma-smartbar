@@ -14,10 +14,26 @@
 **Versión:** 0.41 — Contorno SO configurable con y sin ventanas  
 **Fecha de actualización:** 16 de noviembre de 2026  
 **Plataforma de referencia:** Linux con KDE Plasma 6, KWin y Wayland; CachyOS es la plataforma inicial de desarrollo y pruebas  
-**Estado:** Especificación conceptual; todavía no existe un prototipo funcional. Repositorio oficial público: https://github.com/nicoarg87/plasma-smartbar (rama main, licencia MIT para código/documentación propios; gráficos por separado).  
+**Estado:** especificación funcional de un proyecto con prototipo experimental en `prototype/v0.1-islas-so`, parcialmente validado en CachyOS; no hay versión estable instalable. Repositorio oficial: https://github.com/nicoarg87/plasma-smartbar. Consultar Estado para evidencia actual.  
 **Propósito adicional:** Este documento debe poder entregarse a otra conversación o a un desarrollador para continuar sin empezar de cero.
 
 > **Para otro chat o desarrollador:** Este manual es la referencia de verdad. Respetar las decisiones CONFIRMADAS y separar los detalles POR DEFINIR, los complementos FUTUROS y las SUGERENCIAS TÉCNICAS. No inventar diseños ni crear renders sin que el autor lo pida. La última infografía sobrecargada y las láminas contradictorias se descartaron. El objetivo inicial no incluye reproductor multimedia ni efectos sofisticados. La meta de distribución es **Linux con KDE Plasma**, independiente de la distribución; GNOME, Cinnamon, Windows y macOS quedan fuera de alcance.
+
+---
+
+## Reglas operativas consolidadas — 29/11/2026
+
+Este apartado reúne decisiones posteriores del mantenedor y prevalece sobre los ejemplos y estados históricos de las secciones numeradas. Las secciones 17 y siguientes conservan la evolución por fecha; no son instrucciones para repetir pruebas. La [Constitución](CONSTITUCION_TECNICA.md) y las decisiones expresas posteriores rigen el diseño; el [Estado](https://github.com/nicoarg87/plasma-smartbar/blob/prototype/v0.1-islas-so/docs/ESTADO_PROYECTO.md) y la [Continuidad](https://github.com/nicoarg87/plasma-smartbar/blob/prototype/v0.1-islas-so/docs/CONTINUIDAD_CHATGPT.md) documentan evidencia y pendientes en la rama experimental.
+
+- **Soledad:** isla principal, con botón de inicio SO, Cajón de aplicaciones (ventanas abiertas) y Cajón de sistema (bandeja). El Launcher de aplicaciones instaladas es un panel flotante separado, con acceso a aplicaciones/archivos según las funciones implementadas. La apertura no contrae SO ni bandeja; seleccionar una aplicación del launcher lo cierra sin confundirlo con el cajón de ventanas. No presentar la búsqueda global de archivos como validada.
+- **Gestos de SO:** en el ensayo conjunto, decisión ratificada el 23/11 y reiterada el 25/11: izquierdo breve abre el launcher, derecho el cajón de ventanas. La preferencia reversible `soLeftClickOpensLauncher` se conserva; el gesto sostenido es acceso alternativo al launcher. El orden inverso de 14/11 y 18/11 es un antecedente, no la instrucción para el ensayo conjunto actual. La revisión del código del 29/11 detectó valores iniciales distintos entre el componente compartido (true) y KConfig/visor (false); la coherencia de predeterminados es una cuestión de implementación abierta, no una autorización para modificar preferencias guardadas.
+- **Agarre:** izquierdo arrastra, derecho abre opciones; la configuración se abre desde los seis puntos. La habilitación de Malvina se administra en Configuración, sin duplicar su acción en el menú del agarre (ratificación 23/11). No abrir ajustes mediante clic derecho en SO.
+- **Malvina:** isla secundaria izquierda de búsqueda Web/IA, habilitada y autooculta por defecto; siempre visible es opción voluntaria, deshabilitación es independiente. Puede aparecer por encima de ventanas normales y maximizadas; fullscreen real la oculta. Estado de ventana desconocido exige protección de seguridad. No prometer compatibilidad integral de entrada/pestañas.
+- **Geometría:** modo derecho predeterminado, SO expande hacia izquierda; modo centrado alternativo aprobado (issue #9), SO expande hacia derecha, sin mover controles fijos ni cambiar grosor. Coexistencia SO/bandeja cuando caben; si falta ancho prevalece la última expansión solicitada. No modificar ventanas ni pestañas.
+- **Posición:** perfil general fijable y excepciones explícitas por aplicación; prevalece la ventana maximizada visualmente superior, no simplemente el foco. Al salir de una maximizada, usar la siguiente maximizada superior si existe; solo sin ninguna maximizada aplicar retorno general según preferencia. No guardar por arrastre sin orden explícita. Si el orden de apilamiento no es fiable, mantener la última posición segura.
+- **Autocontracción:** SO al elegir ventana, activada por defecto; bandeja tras usar icono, desactivada por defecto. Sin temporizador ni cierre por pérdida de foco del cajón aprobados; el cierre exterior del launcher es independiente.
+- **Configuración y efectos:** centro unificado, pie Cancelar/Aplicar sin botón Cerrar; X equivale a Cancelar. Preservar los temas, packs y preferencias confirmados; los efectos visuales aprobados no deben condicionar funcionamiento ni geometría del núcleo. MPRIS y audio real por aplicación no son requisitos del núcleo v0.1.
+- **Evidencia:** prototipo experimental existente, no versión estable instalable; no repetir pruebas aprobadas sin modificación pertinente o regresión. No sustituir panel KDE, no añadir funciones ni rediseñar por inferencia.
 
 ---
 
@@ -37,7 +53,7 @@ La idea evolucionó por correcciones sucesivas: primero el desplazamiento del bo
 
 - **Barra principal:** sistema lógico de **islas visualmente independientes** y **grosor constante**, instalado **arriba (predeterminado) o abajo (configurable)**. La distribución tradicional superior sigue siendo la primera a desarrollar. Entre islas no hay fondo continuo obligatorio; su altura en cualquiera de los dos modos horizontales se puede configurar globalmente, pero **no cambia automáticamente mientras el sistema opera**.
 - **SO:** botón del extremo derecho que despliega **solo aplicaciones y ventanas abiertas**, incluidas las minimizadas. **Por defecto presenta una ficha por aplicación, agrupando sus ventanas**; puede configurarse para mostrar una ficha por ventana. No abre el catálogo de programas instalados. Su visibilidad puede configurarse: contraído, expandido o adaptativo, con contracción automática al abrir aplicaciones con pestañas cuando la opción esté activada.
-- **Lanzador izquierdo:** acceso siempre visible por defecto a **programas instalados**, mediante búsqueda y catálogo por categorías. Puede ocultarse o cambiar de icono mediante clic derecho.
+- **Malvina:** isla izquierda de búsqueda Web/IA, habilitada y autooculta por defecto; siempre visible y deshabilitación son opciones independientes. El launcher de aplicaciones instaladas se distingue del cajón de ventanas de SO.
 - **Bandeja del sistema:** grupo horizontal normalmente contraído que contiene sonido, red, Bluetooth, notificaciones y controles accesorios. Si se habilita multimedia en una versión futura, pertenece aquí.
 - **Flecha horizontal:** `◀` para **abrir la bandeja a la izquierda**, `▶` para **contraerla a la derecha**.
 - **Flecha vertical:** en **modo superior**, `↓` abre herramientas secundarias bajo la barra y `↑` las cierra. En **modo inferior**, esos paneles deben abrir **hacia arriba**, con iconografía adaptada (a validar en usabilidad). El símbolo es personalizable y sigue dentro de la bandeja.
@@ -68,25 +84,25 @@ La idea evolucionó por correcciones sucesivas: primero el desplazamiento del bo
 
 ## 4. Componentes estables y distribución
 
-### Lanzador de aplicaciones instaladas — extremo izquierdo
+### Malvina — isla secundaria izquierda
 
-- **Visible por defecto**, situado arriba a la izquierda y siempre por encima de pestañas de una ventana maximizada.
-- Ocultable desde clic derecho/configuración; el autor prefiere conservarlo por comodidad de acceso.
+- **Habilitada y autooculta por defecto**, arriba a la izquierda; puede aparecer por encima de ventanas normales y maximizadas, salvo fullscreen real.
+- Habilitación y autoocultamiento se gestionan separadamente en Configuración; siempre visible es una opción.
 - Icono inicial posible: KDE o una **lupa**. Icono, tamaño dentro de la altura del panel y apariencia personalizables.
-- Al pulsarlo, apertura de búsqueda rápida; posibilidad de desplegar un catálogo compacto de todas las aplicaciones instaladas y categorías (Sistema, Internet, Oficina, Multimedia, Juegos, Accesorios, etc.).
-- Su menú de búsqueda/catálogo **puede aparecer debajo de la barra** porque no es una expansión horizontal de fichas SO. No obliga a redimensionar el navegador.
-- Clic derecho sobre el lanzador, SO o flecha de bandeja puede mostrar opciones comunes: editar ícono, visibilidad, color/tema, efectos, orden, configuración general. Debe respetar la función propia de cada control.
+- La lupa abre búsqueda Web/IA de Malvina; el catálogo por categorías de aplicaciones instaladas corresponde al launcher de Soledad. Distinguir ambas funciones.
+- Los paneles de búsqueda y launcher flotan hacia el interior de la pantalla y no son la expansión horizontal del cajón SO. No redimensionan el navegador.
+- El acceso de configuración de Soledad se realiza desde el menú del agarre de seis puntos; los gestos de SO se destinan al launcher y al cajón según la preferencia reversible, no a abrir un menú de ajustes.
 
 ### Islas visuales superiores — CONFIRMADO (14/11/2026)
 
 La organización por islas distingue **componentes funcionales y superficies visuales separadas**. No obliga a mostrar una franja de fondo conectándolas. La geometría superior permanece alineada y de altura constante.
 
 - **Isla 1 (extremo derecho):** botón de identidad del sistema **SO**, con **logo configurable** (por ejemplo, la distribución que usa el usuario), y control horizontal de **bandeja expandible**. SO continúa mostrando exclusivamente las aplicaciones/ventanas **abiertas**. Si una ventana está maximizada, los botones `− □ ×` aparecen en **un grupo separado, fijo al extremo derecho** del borde de la ventana, y **no se desplazan junto a SO**. La isla 1 ocupa el espacio inmediatamente a su izquierda por defecto.
-- **Isla 2 (extremo izquierdo):** **lanzador de aplicaciones instaladas**, mediante logo o icono personalizable. La búsqueda sigue disponible al activar este lanzador, sin necesitar un campo visible permanentemente.
+- **Isla 2 (Malvina, extremo izquierdo):** búsqueda Web/IA con apariencia personalizable y campo expandible, habilitada y autooculta por defecto. El launcher de aplicaciones instaladas pertenece al acceso de SO.
 - **Isla 3 (junto a la isla 2):** campo o acceso visual persistente a **«Buscar aplicaciones…»**, **opcional, oculto/no añadido por defecto**. El usuario puede habilitarlo desde la configuración. No sustituye la función de búsqueda de la isla 2.
 - **Fondo entre islas:** **transparente o ausente por defecto**. Es configurable una alternativa visual en la que el fondo parezca **continuo o entrelazado**, sin unir obligatoriamente las áreas funcionales ni alterar la altura.
 - **Al maximizar:** las islas ocupan la misma franja superior que la interfaz maximizada y conservan prioridad de capa. Las pestañas del navegador **no deben desplazarse ni redimensionarse**; la convivencia de superposición y sus áreas clicables sigue **PENDIENTE DE VALIDACIÓN** en KWin/Wayland.
-- **Al expandir SO o bandeja:** las fichas siguen expandiéndose solo **horizontalmente hacia la izquierda en una fila**, sin crear una fila nueva ni cambiar el grosor; ambas expansiones pueden coexistir si caben (sección 34).
+- **Al expandir SO o bandeja:** una sola fila horizontal y grosor constante; modo derecho predeterminado hacia izquierda y modo centrado alternativo con SO hacia derecha (issue #9). Ambas expansiones pueden coexistir si caben (sección 34).
 
 Los ejemplos gráficos sirven para comunicar la distribución, pero **no certifican el comportamiento en KWin** ni autorizan introducir controles que no hayan sido aprobados.
 
@@ -153,7 +169,7 @@ Extremo derecho: `[ ◀ ] [ SO ] [ − ] [ □ ] [ × ]`
 
 Ejemplo **del modo predeterminado agrupado**: `[ ◀ ] [ Dolphin (3) ] [ Konsole ] [ Brave ] [ SO ] [ − ] [ □ ] [ × ]`
 
-- Se abre horizontalmente hacia la **izquierda**, dentro del **mismo grosor** de la barra, mediante fichas compactas con icono y nombre.
+- Se abre horizontalmente en una fila, hacia la **izquierda en modo derecho** y hacia la derecha en el modo centrado alternativo, dentro del **mismo grosor**, mediante fichas compactas.
 - Solo programas/ventanas abiertos, incluyendo los minimizados, no el catálogo de apps instaladas.
 - **CONFIRMADO: agrupación por aplicación activada por defecto.** Si existen tres ventanas de Dolphin, SO muestra **una única ficha Dolphin**, no tres fichas consecutivas. El indicador `(3)` es ilustrativo; la forma gráfica exacta de señalar la cantidad puede personalizarse.
 - **Al pulsar una ficha agrupada con varias ventanas**, se presenta un selector de esas ventanas para elegir cuál activar. Este selector secundario debe identificar cada ventana mediante nombre y, cuando esté disponible, miniatura. Su ubicación y forma exactas todavía deben diseñarse; no confundirlo con convertir el selector SO principal en menú vertical de cascada.
@@ -164,12 +180,12 @@ Ejemplo **del modo predeterminado agrupado**: `[ ◀ ] [ Dolphin (3) ] [ Konsole
 - Las fichas pueden mostrar una **miniatura real de la ventana al pasar el puntero**: ejemplo, Dolphin mostrando sus archivos. En modo agrupado, la vista previa puede indicar que existen varias ventanas y facilitar su distinción; **el clic** sobre una ficha agrupada con varias ventanas abre el selector entre ellas. Reutilizar las previsualizaciones de KDE/KWin si las APIs lo permiten.
 - **Muchas ventanas:** desplazar horizontalmente con rueda de mouse, gesto equivalente de touchpad y/o flechas pequeñas de navegación. Una sola fila; sin agrandar la barra.
 - Si el usuario selecciona una ficha, la ventana correspondiente debe activarse. **CONFIRMADO:** por defecto, al seleccionar una aplicación o una ventana concreta, SO se contrae automáticamente después de activarla. **OPCIONAL:** el usuario puede desactivar el cierre automático y mantener SO abierto para alternar entre aplicaciones con menos clics.
-- Cierre manual volviendo a pulsar SO; autocierre por salida de puntero, por ejemplo tras cinco segundos, **opcional** y configurable.
+- Cierre manual con el gesto asignado al cajón SO; no implementar autocierre por temporizador o salida del puntero sin nueva aprobación. El cierre tras seleccionar es configurable.
 - **Escritorios virtuales:** el autor propone una integración opcional del selector de escritorios **al extremo izquierdo del desplegable SO**. Cada escritorio podría mostrar ícono y, al posar el puntero, una miniatura del escritorio. Clic para cambiar de escritorio. También puede ofrecerse como widget discreto independiente según configuración.
 
 ### C.1. Visibilidad adaptativa del selector SO — CONFIRMADO COMO OPCIÓN
 
-La barra no debe obligar al usuario a abrir SO de nuevo cada vez que cambia de aplicación. Se incorporarán **tres modos de presentación** como opción en el centro general de configuración y en el menú contextual de SO:
+La barra no debe obligar al usuario a abrir SO de nuevo cada vez que cambia de aplicación. Se incorporarán **tres modos de presentación** como opción en el centro general de configuración (propuesta de presentación a coordinar con las reglas confirmadas):
 
 - **Contraído:** SO inicia/permanece cerrado salvo que el usuario lo pulse. Es el esquema minimalista original.
 - **Expandido:** SO puede permanecer desplegado para alternar repetidamente entre programas, conservando las fichas horizontales en una sola fila de altura invariable.
@@ -177,7 +193,7 @@ La barra no debe obligar al usuario a abrir SO de nuevo cada vez que cambia de a
 
 **Selección de aplicaciones:** al elegir una ficha individual o una ventana concreta dentro de una ficha agrupada, la ventana se activa y **SO se contrae por defecto**. El usuario puede cambiar a **«mantener abierto después de seleccionar»**. La contracción automática y el modo permanentemente expandido deben coordinarse con esta preferencia para evitar estados contradictorios; se definirán reglas explícitas de precedencia en el prototipo.
 
-**Acceso a configuración:** menú contextual mediante clic derecho sobre SO y acceso al mismo centro general desde la flecha de bandeja o el lanzador. No sobrecargar la barra con controles de ajustes permanentes.
+**Acceso a configuración:** clic derecho sobre los seis puntos y entrada de configuración de Soledad. Los gestos de SO son para el launcher y el cajón; no añadir controles de ajustes permanentes.
 
 **Invariantes:** si SO queda expandido mientras una ventana con pestañas se activa, sus fichas pueden tapar pestañas, pero **no** desplazar ni reducir la ventana. Video/juego en fullscreen real siempre oculta la barra.
 
@@ -212,7 +228,7 @@ La barra no debe obligar al usuario a abrir SO de nuevo cada vez que cambia de a
 
 **Comportamiento pedido:** el navegador permanece tal como estaba. No se mueven las pestañas ni su tamaño, y las expansiones superiores **se dibujan por encima** cuando se necesite espacio. Al cerrarse el menú, se vuelven a ver las pestañas originales en su sitio.
 
-**Controles siempre visibles:** cuando NO hay fullscreen, el lanzador en la esquina superior izquierda y los controles esenciales a la derecha deben permanecer visibles **por encima de las pestañas**, incluso con SO/bandeja contraídos. El usuario puede ocultar voluntariamente el lanzador desde clic derecho; nunca debería desaparecer solo porque un navegador exhiba pestañas.
+**Prioridad de capa, no visibilidad forzada:** fuera de fullscreen, los controles esenciales de Soledad y Malvina cuando aparece deben poder superponerse a ventanas normales y maximizadas. Malvina está habilitada y autooculta por defecto; la maximización no bloquea su aparición. El usuario puede elegir visibilidad permanente o deshabilitarla en Configuración.
 
 **Matiz técnico honesto:** superponer un botón significa también que la pestaña situada *exactamente debajo de ese botón* no se puede clicar mientras esté tapada. El usuario acepta expresamente ese comportamiento temporal con menús expandidos; lo que hay que probar es la convivencia en estado contraído, donde una interfaz adaptada podría reservar solo las áreas de botones. La integración con Brave, Firefox y otras apps de decoración propia depende de sus diseños y de capacidades de Plasma/KWin.
 
@@ -224,7 +240,7 @@ La barra no debe obligar al usuario a abrir SO de nuevo cada vez que cambia de a
 
 ### Clic derecho, tema y búsqueda
 
-- Lanzador, SO, flecha y herramientas deberán permitir menú contextual con opciones pertinentes, incluida entrada común a «Configurar esta barra».
+- Las opciones de configuración de Soledad se abren desde el agarre de seis puntos. No asignar menús de ajustes al botón SO ni añadir accesos redundantes sin aprobación.
 - Apariencia por separado: panel principal, expansión SO, bandeja, fichas y subpaneles. Colores sólidos o transparentes, opacidad, blur, separaciones y bordes, sin modificar geometría vertical.
 - Iconos reemplazables: logo SO, lupa/lanzador, flechas y símbolo del centro secundario. El control predeterminado de herramientas es `↓`/`↑`; se puede reemplazar por cuatro cuadros u otro ícono.
 - Altura de barra configurable como **preferencia global del usuario**, con equivalentes de píxeles lógicos y escala de pantalla, de modo similar a Plasma. **Una vez elegida, es fija en todos los estados**.
@@ -334,12 +350,12 @@ La lógica exacta de foco y cierre se verificará con mouse, touchpad, teclado y
 ### Imprescindibles para MVP funcional (sin efectos)
 
 1. Panel arriba con altura configurada y constante, con controles SO y bandeja.
-2. Lanzador izquierdo visible por defecto y superpuesto al contenido de ventana maximizada; buscar/abrir aplicaciones instaladas.
+2. Malvina habilitada y autooculta por defecto, capaz de aparecer sobre ventanas normales y maximizadas; visibilidad permanente opcional y fullscreen real oculto. Verificar por separado el launcher de aplicaciones instaladas de SO.
 3. Al maximizar: aparecer `− □ ×` a la derecha sin cambiar geometría de la barra; al restaurar, desaparecer de panel y permanecer los controles propios de la ventana normal.
 4. SO abre **solo** programas/ventanas activos y minimizados en una fila horizontal hacia la izquierda, con icono y nombre; **una ficha por aplicación por defecto**, agrupando ventanas de esa aplicación. No aparece lista fija al estar contraído.
 5. Si una app tiene varias ventanas (p. ej., tres Dolphin), pulsar su ficha agrupada permite **elegir la ventana concreta y activarla**; el modo desagrupado debe poder habilitarse y mostrar una ficha por ventana.
 6. Selector SO y bandeja con alturas idénticas a barra; sin desplazar pestañas de navegador, aunque las cubran temporalmente.
-7. Bandeja `◀` al cerrar y `▶` al abrir, mostrando y ocultando componentes básicos de sistema.
+7. Bandeja cerrada muestra `◀` (abre); bandeja expandida muestra `▶` (cierra). Verificar visualización y no confundir indicadores pasivos con acciones reales.
 8. Verificar que SO y bandeja coexistan en una sola fila cuando caben; si falta espacio al abrir una expansión, reducir el ancho o mover Soledad, se contrae la anterior y permanece la última solicitada.
 9. Fullscreen real (video y juego) oculta barra y popup correspondiente; maximizada mantiene controles.
 10. Comportamiento correcto sin una sola animación; clics y estados estables.
@@ -363,9 +379,9 @@ La lógica exacta de foco y cierre se verificará con mouse, touchpad, teclado y
 - Plataforma de partida: CachyOS + KDE Plasma, preferentemente **Qt 6 + QML** para integrar el proyecto; **no Electron**.
 - Barra arriba; **grosor fijo en todos los estados** (configurable globalmente por usuario, sin autoajuste durante interacción).
 - Sin ventana maximizada: `[ ◀ ] [ SO ]`; con ventana maximizada: `[ ◀ ] [ SO ] [ − ] [ □ ] [ × ]`.
-- Menú SO **horizontal hacia la izquierda**, una sola fila. **Agrupación por aplicación como predeterminada**, una ficha por app, con clic para elegir entre sus múltiples ventanas. **Vista desagrupada configurable**, una ficha por ventana. Nunca cascada vertical del menú principal ni lista permanente.
+- Menú SO **horizontal en una sola fila**, hacia izquierda en modo derecho y hacia derecha en el modo centrado alternativo. **Agrupación por aplicación como predeterminada**, una ficha por app, con clic para elegir entre sus múltiples ventanas. **Vista desagrupada configurable**, una ficha por ventana. Nunca cascada vertical del menú principal ni lista permanente.
 - Sobreposición de controles permanentes y desplegables encima de pestañas de un navegador maximizado; **no mover ni redimensionar** las pestañas ni el navegador.
-- Lanzador de aplicaciones instaladas **a la izquierda y visible por defecto**, por encima de pestañas. Puede ocultarse y cambiarse por icono de lupa u otro.
+- Malvina a la izquierda, habilitada y autooculta por defecto, con opción de siempre visible; el launcher de aplicaciones instaladas se abre desde SO. La maximización no bloquea Malvina y el fullscreen real sí.
 - SO y bandeja pueden mostrarse **simultáneamente si físicamente caben**; si no, prevalece la última expansión solicitada.
 - Flecha bandeja `◀` cerrado / `▶` abierto.
 - Flecha secundaria `↓` abrir popup bajo barra / `↑` cerrar, con icono personalizable.
@@ -375,7 +391,7 @@ La lógica exacta de foco y cierre se verificará con mouse, touchpad, teclado y
 - Escritorios virtuales con acceso **configurable**, preferiblemente explorando integración dentro de SO o icono independiente; miniaturas bajo hover como comportamiento deseado.
 - Monitores físicos se configuran por separado de escritorios virtuales.
 - Fullscreen real (video/juego) tiene prioridad y oculta la barra; maximizada no.
-- **Primera versión sin efectos animados**; personalización y efectos son posteriores.
+- El núcleo debe funcionar sin depender de efectos animados; conservar los efectos y temas ya aprobados, sin convertirlos en requisitos bloqueantes.
 - Reutilizar widgets, modelos, vistas previas, controles y servicios de Plasma/KWin siempre que sea viable.
 - No usar las láminas rechazadas como fuente de verdad.
 
@@ -401,7 +417,7 @@ La lógica exacta de foco y cierre se verificará con mouse, touchpad, teclado y
 2. **Diseño exacto del selector secundario de ventanas agrupadas:** la **agrupación por defecto y el modo desagrupado configurable ya están CONFIRMADOS**. Falta decidir solo la presentación visual y ubicación del selector que aparece al tocar una ficha con varias ventanas, y su comportamiento detallado con mouse/teclado. Las miniaturas al hover siguen siendo objetivo.
 3. **Escritorios virtuales:** decidir opción predeterminada entre ficha/indicador dentro de SO (extremo izquierdo) o pequeño ícono independiente visible. Ambas alternativas deben ser configurables si resulta viable.
 4. **Monitores físicos:** cómo aparece el panel en dos o más pantallas y qué lista SO de cada una. No confundir con escritorios virtuales.
-5. **Foco y cierre fino de popups:** cerrar SO al elegir ficha **ya está confirmado por defecto y es configurable**; falta ajustar prioridades entre opciones automáticas, temporizador por salida del puntero, y recorridos con teclado y accesibilidad.
+5. **Foco y cierre fino de popups:** cerrar SO al elegir ficha **ya está confirmado por defecto y es configurable**; falta validar prioridades de opciones autorizadas y recorridos con teclado/accesibilidad; temporizadores de cierre del cajón no están aprobados.
 6. **Diseño final:** tamaños en píxeles lógicos, separación de fichas, opacidad, iconos y accesibilidad con escalado HiDPI. El usuario pide adoptar criterios habituales de Plasma y ofrecer configuración manual.
 7. **Compatibilidad y seguridad de efectos personalizados:** se investigará después de que el núcleo esté estable; no exige una solución definida hoy.
 8. **Algunas interacciones de herramientas secundarias:** calendario, notas y reproductor podrán cerrarse al cerrar bandeja, seleccionar app, abrir otro subpanel o entrar en fullscreen; detalles finos a validar con prototipo.
@@ -425,7 +441,7 @@ No repetir preguntas ya contestadas: coexistencia de SO/bandeja condicionada al 
 
 **Registro del origen:** las decisiones de diseño y el manual se documentan con versiones y cambios. Las aportaciones posteriores son contribuciones de sus autores conforme a sus licencias; el rol de director funcional no supone poseer automáticamente los derechos de autor de todo código futuro.
 
-## 15. Hoja de ruta recomendada (todavía no ejecutada)
+## 15. Hoja de ruta histórica inicial (no usar como estado actual; consultar ROADMAP)
 
 ### Fase 1 — MVP núcleo estable, sin animaciones ni multimedia
 
@@ -443,7 +459,7 @@ No repetir preguntas ya contestadas: coexistencia de SO/bandeja condicionada al 
 2. Escritorios virtuales: integración opcional dentro SO y/o icono discreto, con miniaturas.
 3. Configuración general básica, clic derecho y variación global de altura de barra sin autoajustes.
 4. Control de **arrastre horizontal compacto, de seis puntos (2 × 3)**, a la derecha de SO, con posición estable durante expansión de bandeja y SO; límites y coordinación con ventanas maximizadas por validar.
-4. Centro secundario bajo barra, con calendario/notas básicos, si el núcleo ya es estable.
+5. Centro secundario bajo barra, con calendario/notas básicos, si el núcleo ya es estable.
 
 ### Fase 3 — Complementos y personalización
 
@@ -458,23 +474,15 @@ Permitir paquetes de animaciones temáticas o humorísticas, con límites de ren
 
 **Orden obligatorio:** primero funcionamiento fiable; luego navegación; después complementos y apariencia.
 
-## 16. Texto de traspaso — pegar al iniciar otro chat
+## 16. Continuidad entre conversaciones — instrucción vigente
 
-Estoy diseñando una interfaz superior inteligente para **CachyOS con KDE Plasma/KWin (Wayland)**; aún no estamos programando. Quiero **Qt 6 + QML/Qt Quick**, aprovechando lo existente en KDE; **no** una aplicación Electron ni reescribir todo el entorno. La primera versión debe ser **funcional y SIN animaciones ni MPRIS**: abrir/activar/minimizar/maximizar/restaurar/cerrar ventanas, selector horizontal SO, bandeja, prioridad de capas, comportamiento fullscreen.
-
-Hay una **barra superior de altura fija** (el usuario podrá configurar una altura preferida al estilo KDE, pero las interacciones nunca la cambian). SO también tendrá **modo de visibilidad contraído, siempre expandido o adaptativo** (contracción opcional al abrir/activar apps con pestañas). **Por defecto, seleccionar una ventana contrae SO; esto podrá desactivarse.** En la esquina izquierda hay **lanzador de programas instalados** con lupa/búsqueda y catálogo; es **visible por defecto** y puede ocultarse/cambiar icono con clic derecho. En el extremo derecho están **flecha de bandeja** y **SO** (este último lista solo **aplicaciones y ventanas que ya están abiertas**). Si una ventana está maximizada, aparecen a la derecha `− □ ×`; SO y flecha se corren lateralmente sin variar alto. Sin max no aparecen esos tres controles globales.
-
-Al tocar SO se expande una **única fila horizontal de fichas hacia la izquierda**, mostrando icono/nombre de aplicaciones abiertas; **POR DEFECTO una ficha por aplicación (ventanas agrupadas)**, y al tocar una ficha que tiene varias ventanas (p. ej., tres Dolphin) se abre un selector para elegir una. Debe existir la opción **DESAGRUPAR**, donde cada ventana aparece en ficha independiente. El selector visual secundario aún no tiene forma definitiva. NO menú SO principal vertical, NO fichas permanentemente visibles. Las fichas pueden **superponerse por encima de las pestañas de Brave/Firefox** sin desplazar, achicar ni bajar esas pestañas ni la ventana. **Lanzador izquierdo, SO, flecha y controles globales permanentes deben permanecer por encima de las pestañas** incluso en estado contraído. Al pasar el puntero por una ficha se desea mostrar **miniatura real de esa ventana**, reutilizando vistas previas de KDE. Si hay muchas fichas, desplazamiento con **rueda de mouse, gesto de touchpad y/o flechas de navegación**, siempre sin doble fila ni aumento de altura.
-
-Flecha bandeja `◀` = abrir horizontalmente a la izquierda; `▶` = cerrar. **SO y bandeja pueden coexistir cuando hay espacio horizontal suficiente**; si falta, prevalece la última expansión solicitada, incluso al reducir ancho o mover Soledad. Dentro de bandeja expandida la flecha secundaria `↓` abre un **subpanel flotante ABAJO** de la barra (calendario, notas, adhesivas, etc.) y `↑` lo cierra; iconos configurables. Un reproductor MPRIS podrá incorporarse **después**, dentro de bandeja, ocultándose con ella y abriendo subpanel armonizado al tocar la carátula. El **fullscreen real** (juego/video fullscreen) oculta completamente los controles superiores; maximizada no.
-
-Se quieren **escritorios virtuales** de forma discreta y configurable: opción de indicadores al extremo izquierdo del selector SO, con miniatura al hover y clic para cambiar, o ícono independiente pequeño en la barra. **Todavía no está decidido cuál es la presentación por defecto.** Los **monitores físicos múltiples** son un tema distinto, también configurable. Personalización, transparencias, temas y efectos vendrán **después de estabilizar el núcleo**; el ejemplo Nyan Cat es solo una demostración de lo que podría admitir un sistema de efectos modular.
-
-El proyecto tiene repositorio oficial público **https://github.com/nicoarg87/plasma-smartbar**, bajo **MIT**, para **Linux con KDE Plasma**. No se busca compatibilidad con otros escritorios ni Windows/macOS. No usar las imágenes conceptuales recargadas y descartadas como referencia. Esta especificación escrita prevalece. Preguntar solo ante verdaderas contradicciones o decisiones técnicas abiertas; evitar repetir preguntas ya contestadas.
+No copiar el texto conceptual de la primera etapa. Usar la [plantilla de instrucciones rectoras](PLANTILLA_INSTRUCCIONES_CHATGPT.md), las reglas operativas consolidadas de este manual, [Constitución](CONSTITUCION_TECNICA.md), [Estado del Proyecto](https://github.com/nicoarg87/plasma-smartbar/blob/prototype/v0.1-islas-so/docs/ESTADO_PROYECTO.md), [Continuidad](https://github.com/nicoarg87/plasma-smartbar/blob/prototype/v0.1-islas-so/docs/CONTINUIDAD_CHATGPT.md) y [Roadmap](../ROADMAP.md). El prototipo existe y está parcialmente validado. El texto anterior queda en el historial Git; no era una instrucción operativa vigente.
 
 ---
 
 ## 17. Cambios de la versión 0.5 respecto a 0.4
+
+> **Registro fechado de la evolución:** sus instrucciones, estados y ejemplos corresponden al corte indicado. Para uso actual aplicar las reglas operativas consolidadas; los requisitos no sustituidos se conservan.
 
 - **Arquitectura sugerida:** Qt 6 + QML/Qt Quick + integración Plasma/KWin; GTK no prioritario; Electron descartado para la barra.
 - **MVP sin efectos ni MPRIS:** multimedia y personalización visual avanzada pasan a fases posteriores.
@@ -491,6 +499,8 @@ El proyecto tiene repositorio oficial público **https://github.com/nicoarg87/pl
 
 ## 18. Cambios de la versión 0.6 respecto a 0.5
 
+> **Registro fechado de la evolución:** sus instrucciones, estados y ejemplos corresponden al corte indicado. Para uso actual aplicar las reglas operativas consolidadas; los requisitos no sustituidos se conservan.
+
 - **CONFIRMADO:** en SO la vista predeterminada **agrupa ventanas por aplicación**. Tres ventanas de Dolphin se representan en **una ficha Dolphin**.
 - **CONFIRMADO:** hacer clic sobre una ficha agrupada con varias ventanas permite verlas individualmente y seleccionar la deseada.
 - **CONFIRMADO:** el usuario puede activar **modo desagrupado** desde configuración; entonces cada ventana ocupa una ficha independiente.
@@ -502,6 +512,8 @@ El proyecto tiene repositorio oficial público **https://github.com/nicoarg87/pl
 
 ## 19. Cambios de la versión 0.7 respecto a 0.6
 
+> **Registro fechado de la evolución:** sus instrucciones, estados y ejemplos corresponden al corte indicado. Para uso actual aplicar las reglas operativas consolidadas; los requisitos no sustituidos se conservan.
+
 - **Alcance Linux/Plasma:** desarrollo distribuible entre distros compatibles con **KDE Plasma 6**, sin planes de portación a GNOME, Cinnamon, Windows o macOS.
 - **SO adaptable:** puede permanecer expandido, permanecer contraído o cerrarse automáticamente ante activación de aplicaciones con pestañas; configurable y sujeto a pruebas en diferentes navegadores.
 - **SO tras selección:** confirmado el cierre/contracción **por defecto** luego de activar ventana; opción de **mantener abierto** para cambios frecuentes.
@@ -509,9 +521,9 @@ El proyecto tiene repositorio oficial público **https://github.com/nicoarg87/pl
 - **Licencias:** **MIT** es la licencia vigente del software/documentación propios; CC0 1.0 cubre los recursos originales autorizados por el mantenedor. La ausencia de licencia para material ajeno no concede permiso general de reutilización. Este apartado corrige una comparación histórica obsoleta de la v0.7.
 - **Registro histórico v0.7 (exclusividad sustituida en v0.22):** altura constante, ventanas y pestañas no desplazadas, SO agrupado por aplicación por defecto, fullscreen oculta todo, multimedia y animaciones quedan para fases posteriores. La antigua exclusividad de SO/bandeja **ya no rige**: véase sección 34.
 
-### Apéndice breve para el próximo chat
+### Apéndice histórico de continuidad
 
-A lo definido en el traspaso del apartado 16 se agrega: el usuario quiere **código abierto en GitHub para Linux con Plasma** (CachyOS primero, luego otras distros), sin objetivos GNOME/Windows/macOS; **SO tiene modos de visibilidad contraído, expandido y automático**. Configurable, puede retraerse al abrir o activar navegadores con pestañas. **Al elegir una app/ventana, por defecto SO se contrae**, aunque el usuario puede configurarlo para permanecer expandido. El primer lanzamiento debe priorizar estabilidad sin MPRIS ni efectos; buscar compatibilidad real en KWin/Wayland. **La licencia vigente ratificada del software propio es MIT**, y el repositorio oficial ya existe en https://github.com/nicoarg87/plasma-smartbar.
+Sustituido por la sección 16 y las reglas operativas consolidadas. No copiar resúmenes de etapas anteriores como instrucciones nuevas.
 
 ## 20. Constitución técnica y jerarquía de decisiones — NUEVO EN v0.8
 
@@ -530,6 +542,8 @@ La especificación funcional vigente es la de este Manual Maestro, bajo la direc
 
 ## 21. Historial de decisiones — 14 de noviembre de 2026 (v0.9)
 
+> **Registro fechado de la evolución:** sus instrucciones, estados y ejemplos corresponden al corte indicado. Para uso actual aplicar las reglas operativas consolidadas; los requisitos no sustituidos se conservan.
+
 **CONFIRMADO:** la interfaz predeterminada se representa mediante **dos islas visibles**: isla 2 (lanzador izquierdo) e isla 1 (SO + bandeja, a la derecha). La **isla 3 (buscador visible)** es opcional y está oculta por defecto. El fondo que conecta las islas es transparente o inexistente por defecto, pero puede configurarse como **fondo continuo/entrelazado**. El logo de SO es configurable para identificar visualmente el sistema/distribución. Se mantienen todas las reglas de grosor constante, expansión a izquierda y fullscreen real.
 
 **CONFIRMADO COMO FUNCIÓN FUTURA:** animación de minimización tipo «gaveta de SO», inspirada en KWin Magic Lamp, con una ficha temporal que muestra el nombre/icono del programa y se repliega automáticamente; aproximadamente medio segundo es solo referencia de diseño. Debe poder desactivarse sin perder ninguna funcionalidad.
@@ -541,10 +555,14 @@ La especificación funcional vigente es la de este Manual Maestro, bajo la direc
 
 ## 22. Decisión confirmada — control de arrastre de la isla 1 (v0.10)
 
+> **Registro fechado de la evolución:** sus instrucciones, estados y ejemplos corresponden al corte indicado. Para uso actual aplicar las reglas operativas consolidadas; los requisitos no sustituidos se conservan.
+
 **Aprobación funcional expresa (14/11/2026):** el control para reubicar horizontalmente la barra en su sector derecho pasa de **propuesta** a **requisito aprobado**. Se instala **justo a la derecha de SO** y tiene apariencia mínima **punteada (seis puntos, dos columnas de tres; decisión posterior confirmada)**. No se coloca a la izquierda de SO ni se desplaza con la bandeja. Las expansiones se producen hacia la izquierda manteniendo SO y agarre anclados. Al maximizar, la isla puede correrse automáticamente para permitir los controles de la ventana y el agarre queda entre SO y esos controles. El usuario podrá desplazar horizontalmente esa isla mediante el agarre, con límites y reglas de persistencia pendientes de validar en KWin/Wayland. **No hay código ni pruebas todavía.**
 
 
 ## 23. Orientación horizontal superior e inferior — DECISIÓN CONFIRMADA (v0.11, 14/11/2026)
+
+> **Registro fechado de la evolución:** sus instrucciones, estados y ejemplos corresponden al corte indicado. Para uso actual aplicar las reglas operativas consolidadas; los requisitos no sustituidos se conservan.
 
 ### 23.1. Modos oficiales
 
@@ -568,6 +586,8 @@ El **Manual Maestro anterior (secciones sobre «barra superior»)** describe el 
 
 ## 24. Retorno automático del agarre al desmaximizar — DECISIÓN CONFIRMADA (v0.12, 14/11/2026)
 
+> **Registro fechado de la evolución:** sus instrucciones, estados y ejemplos corresponden al corte indicado. Para uso actual aplicar las reglas operativas consolidadas; los requisitos no sustituidos se conservan.
+
 **Requisito confirmado por el director funcional:** el agarre discreto de seis puntos (2 × 3) **a la derecha de SO** no es solamente una marca decorativa; debe permitir **arrastrar horizontalmente la isla 1**, especialmente cuando una ventana está maximizada y sus controles interfieren con la aplicación. El botón SO y el agarre permanecen juntos y **no saltan de lugar** al expandir o contraer SO/bandeja. La altura sigue invariable.
 
 **Comportamiento predeterminado:** cuando la ventana deja de estar maximizada, la isla 1 **regresa automáticamente a la posición original del extremo derecho**. Esto evita que quede desplazada sin necesidad. En la configuración de SmartBar habrá una preferencia **«Volver automáticamente a la derecha al desmaximizar»**, **activada por defecto** y **guardada** como opción del usuario. Si se desactiva, el desplazamiento elegido puede mantenerse al cambiar el estado de maximización.
@@ -579,10 +599,14 @@ El **Manual Maestro anterior (secciones sobre «barra superior»)** describe el 
 
 ## 25. Confirmación visual del agarre — v0.13 (14/11/2026)
 
+> **Registro fechado de la evolución:** sus instrucciones, estados y ejemplos corresponden al corte indicado. Para uso actual aplicar las reglas operativas consolidadas; los requisitos no sustituidos se conservan.
+
 **DECISIÓN CONFIRMADA:** el botón de arrastre de la isla 1 representa **seis puntos pequeños y visibles, dispuestos en dos columnas de tres**. Sustituye las alternativas anteriores de tres o cuatro puntos. Su posición no cambia: **inmediatamente a la derecha de SO**; al maximizar, antes de los controles de ventana. Su funcionalidad tampoco cambia: arrastre horizontal, SO y agarre estables al desplegar bandeja, regreso automático a la derecha al desmaximizar como preferencia activada por defecto y configurable. El punteado gráfico se dibuja con **seis círculos** en el QML experimental, no con un carácter de fuente. **Código disponible únicamente en el PR #3, no probado ejecutándose en CachyOS ni conectado a KWin real.**
 
 
 ## 26. Corrección tras prueba en CachyOS — controles de ventana fijos (v0.14, 14/11/2026)
+
+> **Registro fechado de la evolución:** sus instrucciones, estados y ejemplos corresponden al corte indicado. Para uso actual aplicar las reglas operativas consolidadas; los requisitos no sustituidos se conservan.
 
 **CONFIRMADO POR EL MANTENEDOR:** los botones `−` (minimizar), `□` (restaurar/maximizar) y `×` (cerrar) **no deben moverse cuando se arrastra isla 1**. Permanecen **anclados en el extremo derecho de la ventana/franja horizontal**. El usuario observó el error en una captura de la maqueta v0.1: al arrastrar la isla del SO hacia el centro, el código desplazaba también los tres controles de simulación. Esta conducta queda **rechazada**.
 
@@ -597,6 +621,8 @@ El **Manual Maestro anterior (secciones sobre «barra superior»)** describe el 
 
 ## 27. Memoria de ubicación de isla 1 por aplicación — decisión confirmada (v0.15, 14/11/2026)
 
+> **Registro fechado de la evolución:** sus instrucciones, estados y ejemplos corresponden al corte indicado. Para uso actual aplicar las reglas operativas consolidadas; los requisitos no sustituidos se conservan.
+
 **Autoridad de diseño:** el mantenedor confirma que **isla 1 es la principal** (SO, bandeja y agarre de seis puntos). Isla 2, lanzador izquierdo, es secundaria: puede ocultarse por preferencia sin suprimir isla 1. La visibilidad predeterminada de isla 2 se mantiene **activada**, sin introducir cambios nuevos de apariencia.
 
 ### 27.1. Secuencia que debe experimentar el usuario
@@ -607,11 +633,11 @@ El **Manual Maestro anterior (secciones sobre «barra superior»)** describe el 
 4. Al volver a activar una **ventana maximizada** de Steam, isla 1 adopta **automáticamente su posición recordada**; al activar Dolphin, Brave u otro programa maximizado, utiliza la posición específica de ese programa si existe, o el valor general por defecto si no se configuró nada.
 5. El usuario puede **volver a guardar**, **eliminar** la posición de esa aplicación y **restaurar valores predeterminados** sin modificar archivos manualmente.
 
-**Regla de contexto:** no mover isla 1 únicamente porque Steam esté **abierto en segundo plano**. Cuando varias ventanas están abiertas, el perfil corresponde a la **aplicación de la ventana activa y maximizada**; esto evita conflictos entre Steam y Dolphin. La posición no se guarda sin la orden explícita del usuario.
+**Regla de contexto vigente (23/11):** no mover isla 1 únicamente porque Steam esté abierto en segundo plano. Prevalece la ventana maximizada visualmente superior, no necesariamente la que tiene el foco. La posición no se guarda sin orden explícita.
 
 ### 27.2. Convivencia con reglas existentes
 
-- La posición por aplicación **tiene prioridad mientras esa aplicación esté activa/maximizada**. Al desmaximizar, sigue la preferencia global ya aprobada **«Volver automáticamente a la derecha»**, activada por defecto. Si se desactiva, puede conservarse el último desplazamiento manual; detalles de restauración de sesión y varios monitores quedan para el desarrollo.
+- La posición por aplicación prevalece para la maximizada visualmente superior. Al desmaximizarla, aplicar el perfil de la siguiente maximizada superior si existe; solo sin ninguna maximizada aplicar retorno general según preferencia. Conservar la última posición segura si los datos de apilamiento son inciertos.
 - El movimiento es **horizontal**, en los modos superior/inferior, sin cambiar el alto común de las dos islas ni el tamaño de las ventanas y pestañas. Las fichas de SO y bandeja siguen expandiéndose a la izquierda, sin alterar el lugar de SO ni del agarre mientras permanecen abiertas.
 - Los botones propios `− □ ×` de SmartBar **permanecen fijos en el extremo derecho**; una posición guardada **no mueve esos botones ni los controles originales** de Steam/otras aplicaciones. Su posible superposición continúa siendo una limitación técnica a probar.
 - **El grosor global permanece fijo y configurable.** La idea separada de detectar el alto de la barra de Steam para ajustar automáticamente las islas **NO está aprobada**, pues cambiar de alto al alternar apps contradiría las invariantes vigentes. Puede investigarse alineación visual sin redimensionar ventanas.
@@ -622,6 +648,8 @@ El **Manual Maestro anterior (secciones sobre «barra superior»)** describe el 
 
 
 ## 28. Casilla de alineación derecha e interacción sin pasos previos — DECISIÓN CONFIRMADA (v0.16, 14/11/2026)
+
+> **Registro fechado de la evolución:** sus instrucciones, estados y ejemplos corresponden al corte indicado. Para uso actual aplicar las reglas operativas consolidadas; los requisitos no sustituidos se conservan.
 
 **Solicitud expresa del mantenedor:** si isla 1 está normalmente al lado izquierdo de los controles fijos `− □ ×` y el usuario la arrastra hacia el centro con los **seis puntos**, **«Alinear isla 1 a la derecha» debe destildarse sola**. La isla queda en el nuevo lugar sin necesidad de abrir antes el menú ni desmarcar la opción. Cuando el usuario **tilda «Alinear isla 1 a la derecha»**, isla 1 vuelve de inmediato junto a los controles fijos o, sin ventana maximizada, al borde derecho. Destildar la opción manualmente no fuerza un movimiento.
 
@@ -634,6 +662,8 @@ Esta casilla es un **indicador/control de alineación actual**, distinto de la p
 
 ## 29. Sin desplazamiento involuntario al desmaximizar — observación en CachyOS (v0.17, 14/11/2026)
 
+> **Registro fechado de la evolución:** sus instrucciones, estados y ejemplos corresponden al corte indicado. Para uso actual aplicar las reglas operativas consolidadas; los requisitos no sustituidos se conservan.
+
 **Probado y confirmado por el mantenedor:** el arrastre de isla 1 destilda la casilla de alineación derecha, y los botones ficticios `− □ ×` permanecen separados y fijos al extremo derecho del visor. La captura muestra la maximización simulada activada, la alineación destildada y la opción de retorno al desmaximizar disponible.
 
 **Fallo observado:** con el retorno automático **desactivado**, desmarcar «Simular ventana maximizada» quitaba los controles ficticios y la isla 1 se desplazaba ligeramente hacia la derecha sin que el usuario la arrastrara. El motivo es geométrico: la maqueta posicionaba isla 1 respecto a un margen formado por el desplazamiento manual **más** la reserva de ancho para controles, y al desaparecer estos últimos eliminaba esa reserva sin compensarla.
@@ -645,6 +675,8 @@ Esta casilla es un **indicador/control de alineación actual**, distinto de la p
 
 ## 30. Ancho adaptable y anclajes al redimensionar — criterio confirmado (v0.18, 14/11/2026)
 
+> **Registro fechado de la evolución:** sus instrucciones, estados y ejemplos corresponden al corte indicado. Para uso actual aplicar las reglas operativas consolidadas; los requisitos no sustituidos se conservan.
+
 **Observación del mantenedor en CachyOS:** al usar `plasmoidviewer`, la representación de SmartBar no parecía llegar al extremo derecho de su ventana; después de agrandar o maximizar el visor, la barra seguía con un ancho aparentemente fijo. Aunque `plasmoidviewer` es un ambiente de ensayo con márgenes y controles propios, el **comportamiento final no puede depender de medidas fijas del visor**.
 
 **Regla funcional:** las **posiciones** de las islas se calculan sobre **todo el ancho útil actual del contenedor**. Isla 2 se ancla a la izquierda; isla 1 y, cuando corresponda, el bloque independiente `− □ ×` se anclan a la derecha, teniendo en cuenta el movimiento deliberado de isla 1 y las posiciones guardadas por aplicación cuando esa función exista. Al crecer o reducirse el ancho, las referencias se reajustan sin reiniciar el plasmoide. **No significa dibujar un fondo o una barra continua entre islas:** por defecto su apariencia sigue siendo separada, sin franja conectiva. El **grosor se mantiene constante** y SO/bandeja expanden solamente en una fila hacia la izquierda.
@@ -654,6 +686,8 @@ Esta casilla es un **indicador/control de alineación actual**, distinto de la p
 
 ## 31. Conservar posición manual al maximizar — corrección de la transición inversa (v0.19, 14/11/2026)
 
+> **Registro fechado de la evolución:** sus instrucciones, estados y ejemplos corresponden al corte indicado. Para uso actual aplicar las reglas operativas consolidadas; los requisitos no sustituidos se conservan.
+
 **Fallo real descrito por el mantenedor en CachyOS:** estando la isla 1 desplazada manualmente, las opciones de alineación derecha y retorno al desmaximizar desmarcadas, activar «Simular ventana maximizada» hacía que la isla 1 se moviera hacia la izquierda sin una nueva orden. El código sumaba automáticamente la reserva de espacio para el grupo fijo `− □ ×` al margen de la isla. Es el error inverso del desplazamiento al desmaximizar previamente registrado.
 
 **Regla ya implícita en el diseño y ahora aclarada:** con la alineación contextual desmarcada, **mantener la misma posición visual de isla 1 al maximizar y al desmaximizar**, compensando el ancho de los controles fijos que aparecen o desaparecen. Al maximizar, **solo si la posición guardada invadiera los botones** es correcto mover la isla mínimamente hacia la izquierda para que estos permanezcan utilizables. Con «Alinear isla 1 a la derecha» marcada, la isla se ubica junto al bloque fijo en la posición normal. La preferencia independiente «Volver a la derecha al desmaximizar» sigue aplicándose al salir de maximizada si el usuario la mantiene activa.
@@ -661,6 +695,8 @@ Esta casilla es un **indicador/control de alineación actual**, distinto de la p
 **Implementado solamente en la maqueta QML del PR #3:** se modificó `SmartBarContent.qml` para guardar el margen visual anterior y compensar la reserva de controles en las dos direcciones. **Revisión estática solamente, no validado aún en el CachyOS del usuario después del parche**. El grupo de controles sigue fijo al extremo derecho; no interactúa con ventanas reales. Ver [issue #1](https://github.com/nicoarg87/plasma-smartbar/issues/1).
 
 ## 32. SO con dos gestos y ocultación voluntaria de isla 2 — DECISIÓN CONFIRMADA (v0.20, 14/11/2026)
+
+> **Registro fechado de la evolución:** sus instrucciones, estados y ejemplos corresponden al corte indicado. Para uso actual aplicar las reglas operativas consolidadas; los requisitos no sustituidos se conservan.
 
 **Función aprobada:** el botón **SO** de isla 1 mantiene su función de acceso a las **aplicaciones/ventanas abiertas** con un clic normal, y suma una **pulsación sostenida inferior a 0,5 segundos** (referencia inicial para ensayo: **400 ms**) para abrir un **lanzador de aplicaciones instaladas**. Después de un gesto largo, soltar el botón no debe provocar también el clic normal. El lanzador secundario será flotante hacia el interior del escritorio, sin ampliar el grosor constante de la barra, sin añadir filas y sin sustituir la lista de ventanas de SO.
 
@@ -674,6 +710,8 @@ Esta casilla es un **indicador/control de alineación actual**, distinto de la p
 
 ## 33. Lanzador SO flotante bajo la isla 1, no en la posición original (v0.21, 14/11/2026)
 
+> **Registro fechado de la evolución:** sus instrucciones, estados y ejemplos corresponden al corte indicado. Para uso actual aplicar las reglas operativas consolidadas; los requisitos no sustituidos se conservan.
+
 **Fallo detectado en CachyOS con captura del mantenedor:** después de desplazar **isla 1 al centro** con los seis puntos y mantener SO unos 400 ms, el lanzador flotante de aplicaciones simuladas aparecía **en el extremo derecho de la pantalla**, separado de la isla. Se trataba de un error de anclaje, no de una decisión de colocar el lanzador allí.
 
 **Regla funcional confirmada:** el lanzador de la pulsación sostenida de **SO sigue a isla 1**. En el modo superior se abre **debajo de la ubicación actual de isla 1**, centrado horizontalmente respecto de la isla cuando hay espacio y con ajuste a los límites útiles si está cerca de un extremo. No vuelve a la posición por defecto mientras isla 1 permanezca desplazada. Si la isla cambia de posición o se redimensiona el contenedor, las coordenadas del menú deben mantenerse ligadas a ella, sin desplazar los controles fijos `− □ ×`. En modo inferior futuro el flotante abrirá hacia arriba, conservando la misma relación horizontal.
@@ -683,6 +721,8 @@ Esta casilla es un **indicador/control de alineación actual**, distinto de la p
 **Invariantes:** mantener clic corto SO para ventanas, pulsación larga SO para lanzador, altura inalterada, seis puntos junto a SO, isla 2 ocultable/visible por defecto, bandeja coexistente según espacio y controles de ventana independientes. La lista sigue siendo **simulada**: no contiene aún el catálogo de programas instalados ni ejecuta apps. Registro de la prueba en [issue #1](https://github.com/nicoarg87/plasma-smartbar/issues/1); PR #3 permanece borrador.
 
 ## 34. Soledad, Malvina y convivencia condicional de SO y bandeja (v0.22, 14/11/2026)
+
+> **Registro fechado de la evolución:** sus instrucciones, estados y ejemplos corresponden al corte indicado. Para uso actual aplicar las reglas operativas consolidadas; los requisitos no sustituidos se conservan.
 
 **CAMBIO CONFIRMADO por el mantenedor, con prioridad sobre las formulaciones antiguas de exclusividad:** las expansiones horizontales de SO y la bandeja de sistema **pueden quedar visibles a la vez**, siempre que quepan en el espacio real desde el borde izquierdo útil de **Soledad** hasta el límite de **Malvina** si está visible, preservando además el margen de los controles `− □ ×` cuando hay maximización. Abrir una expansión ya no contrae preventivamente la otra.
 
@@ -696,6 +736,8 @@ Esta casilla es un **indicador/control de alineación actual**, distinto de la p
 
 ## 35. Autocontracción independiente de SO y bandeja — DECISIÓN CONFIRMADA (v0.23, 14/11/2026)
 
+> **Registro fechado de la evolución:** sus instrucciones, estados y ejemplos corresponden al corte indicado. Para uso actual aplicar las reglas operativas consolidadas; los requisitos no sustituidos se conservan.
+
 **Nueva decisión funcional del mantenedor:** «siempre sea posible activar la autocontracción de cada uno», SO y bandeja **por separado**, desde una opción de configuración de acceso sencillo. Esto se suma, sin reemplazar, a la **coexistencia horizontal cuando hay espacio** y a la prioridad de la expansión recién abierta si falta ancho útil (sección 34).
 
 **Comportamiento de SO:** mantener **activada por defecto** la autocontracción **al seleccionar una ventana desde SO**, comportamiento previamente confirmado. Una preferencia independiente permite desactivarla: elegir una ficha ya no contrae SO. El usuario conserva la posibilidad de contraer SO tocando el botón otra vez.
@@ -707,6 +749,8 @@ Esta casilla es un **indicador/control de alineación actual**, distinto de la p
 **Estado de validación:** el código se publicó exclusivamente en [PR #3](https://github.com/nicoarg87/plasma-smartbar/pull/3), con fichas de SO y bandeja **simuladas**, y **todavía no fue ejecutado en CachyOS tras este cambio**. No se afirma que ya reconozca ventanas, bandeja ni catálogo de apps reales. La prueba completa y la recuperación de Malvina se documentan en [issue #1](https://github.com/nicoarg87/plasma-smartbar/issues/1).
 
 ## 36. Separador visual y lanzador de Malvina bajo su propio botón — DECISIÓN CONFIRMADA (v0.24, 14/11/2026)
+
+> **Registro fechado de la evolución:** sus instrucciones, estados y ejemplos corresponden al corte indicado. Para uso actual aplicar las reglas operativas consolidadas; los requisitos no sustituidos se conservan.
 
 **PRUEBA POSITIVA comunicada por el mantenedor en CachyOS:** al abrir SO y después la bandeja, confirmó que **«está funcionando como se esperaba»** la convivencia de ambas expansiones. Esto valida ese escenario en la **vista Qt independiente**, no constituye integración de ventanas o bandeja reales.
 
@@ -720,6 +764,8 @@ Esta casilla es un **indicador/control de alineación actual**, distinto de la p
 
 ## 37. Malvina: alternancia de clic para abrir/cerrar su lanzador (v0.25, 14/11/2026)
 
+> **Registro fechado de la evolución:** sus instrucciones, estados y ejemplos corresponden al corte indicado. Para uso actual aplicar las reglas operativas consolidadas; los requisitos no sustituidos se conservan.
+
 **ERROR DETECTADO EN CACHYOS:** el mantenedor comprobó que un clic en **Malvina (isla 2)** abría el lanzador de muestra bajo su isla, pero **el siguiente clic en ese mismo botón no lo cerraba**. Eso contradice la expectativa natural de un botón conmutador.
 
 **Comportamiento confirmado en esta corrección:** 1er clic en Malvina abre el lanzador flotante bajo Malvina; 2º clic en Malvina **lo cierra**; 3er clic vuelve a abrir. Pulsar **Esc** y hacer clic fuera de la barra siguen cerrándolo. Si el lanzador está abierto desde SO, pulsar Malvina lo traslada debajo de Malvina en lugar de cerrarlo por primera vez. Soledad mantiene su pulsación sostenida de ~400 ms para lanzar el menú debajo de su posición.
@@ -729,6 +775,8 @@ Esta casilla es un **indicador/control de alineación actual**, distinto de la p
 Véanse [issue #1](https://github.com/nicoarg87/plasma-smartbar/issues/1), [PR #3](https://github.com/nicoarg87/plasma-smartbar/pull/3) y la guía de prueba en `prototype/v0.1/README.md` de la rama experimental.
 
 ## 38. Soledad: pulsación sostenida abre lanzador sin contraer las expansiones (v0.26, 14/11/2026)
+
+> **Registro fechado de la evolución:** sus instrucciones, estados y ejemplos corresponden al corte indicado. Para uso actual aplicar las reglas operativas consolidadas; los requisitos no sustituidos se conservan.
 
 **BUG OBSERVADO EN CACHYOS, NUEVA DECISIÓN CONFIRMADA:** el mantenedor abre el selector horizontal SO y la bandeja al mismo tiempo y, al **mantener presionado SO ~400 ms** para abrir el lanzador flotante de aplicaciones, la maqueta cerraba automáticamente ambos conjuntos. **Eso no debe suceder**: el lanzador es flotante e independiente, y ni SO ni bandeja deben contraerse simplemente por abrirlo.
 
@@ -740,6 +788,8 @@ Véanse [issue #1](https://github.com/nicoarg87/plasma-smartbar/issues/1), [PR #
 
 ## 39. Clic breve en SO con lanzador abierto: cerrar solo el flotante (v0.27, 14/11/2026)
 
+> **Registro fechado de la evolución:** sus instrucciones, estados y ejemplos corresponden al corte indicado. Para uso actual aplicar las reglas operativas consolidadas; los requisitos no sustituidos se conservan.
+
 **PRUEBA ANTERIOR VALIDADA POR EL MANTENEDOR EN CACHYOS:** tras el parche que evitó que la pulsación sostenida de SO cerrara las fichas horizontales y la bandeja, confirmó «Ahora sí, quedó genial». El caso de **apertura de lanzador sin contraer las expansiones** pasó a PROBADO en la ventana Qt independiente.
 
 **NUEVO BUG DETECTADO:** con el lanzador flotante de aplicaciones visible y las fichas de ventanas abiertas todavía expandidas, hacer **clic breve sobre SO** cerraba el lanzador, pero además **contraía las fichas SO**. El mantenedor desea que las fichas de las aplicaciones en funcionamiento **sigan desplegadas** después de cerrar el menú flotante.
@@ -750,6 +800,8 @@ Véanse [issue #1](https://github.com/nicoarg87/plasma-smartbar/issues/1), [PR #
 
 ## 40. Acceso visible para recuperar Malvina desde el agarre de Soledad (v0.28, 14/11/2026)
 
+> **Registro fechado de la evolución:** sus instrucciones, estados y ejemplos corresponden al corte indicado. Para uso actual aplicar las reglas operativas consolidadas; los requisitos no sustituidos se conservan.
+
 **Error de descubribilidad reportado por el mantenedor en CachyOS:** después de ocultar **Malvina (isla 2)**, no encontró ninguna opción visible en Soledad que le permitiera volver a mostrarla. Aunque la maqueta incluía una acción de clic derecho en SO y una opción dentro del lanzador flotante de SO sostenido, esos accesos **no resultaron evidentes**.
 
 **DECISIÓN HISTÓRICA, CON GESTO SUSTITUIDO EN v0.29 (SECCIÓN 41):** el agarre de seis puntos sigue ofreciendo el menú de opciones de Soledad, pero se abre mediante **clic derecho** o menú de teclado, **NO con clic breve izquierdo**. La **primera acción visible y seleccionable** de ese menú es **«Mostrar Malvina (isla 2)»** si la isla izquierda está oculta, o **«Ocultar Malvina (isla 2)»** si está visible. Un clic ejecuta la acción y conserva la visibilidad elegida hasta una nueva orden del usuario. El valor predeterminado de Malvina sigue siendo **visible**.
@@ -759,6 +811,8 @@ Véanse [issue #1](https://github.com/nicoarg87/plasma-smartbar/issues/1), [PR #
 **Implementación:** `SmartBarContent.qml` en la rama experimental del [PR #3](https://github.com/nicoarg87/plasma-smartbar/pull/3) incorporó un `MenuItem` de visibilidad de Malvina al principio de `gripMenu`, accionando el mismo evento `requestLauncherIslandVisibilityChange()` ya vinculado a KConfig `showLauncherIsland`. **Pendiente de test en CachyOS**, y persistencia en plasmoide real no comprobada. En `probar_ancho.sh` la elección dura solo durante esa ventana Qt. [Issue #1](https://github.com/nicoarg87/plasma-smartbar/issues/1).
 
 ## 41. Seis puntos: arrastrar con izquierdo y abrir/cerrar opciones con derecho (v0.29, 14/11/2026)
+
+> **Registro fechado de la evolución:** sus instrucciones, estados y ejemplos corresponden al corte indicado. Para uso actual aplicar las reglas operativas consolidadas; los requisitos no sustituidos se conservan.
 
 **BUG CONFIRMADO POR EL MANTENEDOR EN CACHYOS:** al tocar el agarre de seis puntos para desplazar Soledad, se abre de forma molesta el menú «Opciones de Soledad». Al volver a pulsar sobre el mismo botón, el menú puede cerrarse y reabrirse inmediatamente. El mantenedor expresó preferencia por **clic derecho para abrir las opciones**, con doble clic izquierdo como otra posibilidad.
 
@@ -772,6 +826,8 @@ Véanse [issue #1](https://github.com/nicoarg87/plasma-smartbar/issues/1), [PR #
 
 ## 42. Cerrar opciones del agarre también con clic izquierdo breve (v0.30, 14/11/2026)
 
+> **Registro fechado de la evolución:** sus instrucciones, estados y ejemplos corresponden al corte indicado. Para uso actual aplicar las reglas operativas consolidadas; los requisitos no sustituidos se conservan.
+
 **PRUEBA POSITIVA EN CACHYOS:** el mantenedor confirmó «Excelente, ahí pude con un clic derecho abrir y ver las opciones» tras separar el gesto de configuración y el arrastre. Detectó un detalle adicional: para cerrar las opciones debía volver a usar el botón derecho. Pidió **poder cerrarlas también con un clic izquierdo breve**.
 
 **REGLA CONFIRMADA:** clic derecho en los seis puntos de Soledad **abre y cierra** el menú. Si está abierto, **clic izquierdo breve también lo cierra**. Si está cerrado, el clic izquierdo breve **NO lo abre**. Al **arrastrar con el izquierdo** se mueve Soledad sin tratar ese arrastre como un clic de cierre del menú; no se añaden nuevas formas de apertura, ni se cambia grosor, controles, separación entre islas o el estado de SO/bandeja.
@@ -781,6 +837,8 @@ Véanse [issue #1](https://github.com/nicoarg87/plasma-smartbar/issues/1), [PR #
 **Código de prueba, pendiente de validar en CachyOS:** `moveGrip` tiene un `onClicked` que únicamente hace `gripMenu.close()` si el menú está visible y **no hubo arrastre**. El inicio de la pulsación limpia el marcador `draggedDuringPress`; al activarse `gripDrag` se marca el gesto como arrastre para evitar cerrar. El `MouseArea` del derecho y el menú existente no cambian. Registro en [issue #1](https://github.com/nicoarg87/plasma-smartbar/issues/1) y [PR #3](https://github.com/nicoarg87/plasma-smartbar/pull/3), sin instalar barra definitiva.
 
 ## 43. Personalización del botón SO y de las islas (v0.32, 14/11/2026)
+
+> **Registro fechado de la evolución:** sus instrucciones, estados y ejemplos corresponden al corte indicado. Para uso actual aplicar las reglas operativas consolidadas; los requisitos no sustituidos se conservan.
 
 **CONFIRMADO POR EL MANTENEDOR:** el logo del botón SO se dibuja **dentro de Soledad**, con la huella azul-violeta aportada como imagen predeterminada de prueba. Admite archivos propios de imagen fija (PNG/JPG/WebP/SVG) o **GIF animado**. La distribución puede empaquetar un logo predeterminado propio; la detección automática de la distro aún no se implementó. También debe poderse recuperar el texto «SO» si se desea o hay fallo de lectura.
 
@@ -797,6 +855,8 @@ Véanse [issue #1](https://github.com/nicoarg87/plasma-smartbar/issues/1), [PR #
 **IMPLEMENTADO SOLO EN RAMA EXPERIMENTAL:** menú de seis puntos (clic derecho) con «Personalizar logo de SO», «Colores y transparencia de islas y fondo» y «Contorno de actividad de SO». Archivos `LogoArtwork.qml`, `LogoEditor.qml`, `SoActivityOutline.qml`, `SoActivityEditor.qml`, `AppearanceEditor.qml`, `IslandButton.qml` y el botón de `SmartBarContent.qml`; KConfig y vista Qt están conectados, pero **no ejecutados ni validados después del cambio en CachyOS**, ni probados en plasmoide instalado. En la maqueta se puede alternar **3 ventanas de muestra o cero** desde el menú de opciones para verificar la desaparición total del borde. Documentación y seguimiento en [issue #5](https://github.com/nicoarg87/plasma-smartbar/issues/5) y [PR #3](https://github.com/nicoarg87/plasma-smartbar/pull/3) (borrador). El panel KDE del mantenedor permanece intacto.
 
 ## 44. Correcciones de menú y representación del botón SO (v0.33, 14/11/2026)
+
+> **Registro fechado de la evolución:** sus instrucciones, estados y ejemplos corresponden al corte indicado. Para uso actual aplicar las reglas operativas consolidadas; los requisitos no sustituidos se conservan.
 
 **Decisión funcional posterior, aprobada por el mantenedor a partir de la ventana v0.1 de CachyOS y una captura.** Las indicaciones históricas de las secciones 32/34/40 que decían «clic derecho SO → menú contextual para mostrar Malvina» quedan **sustituidas** por esta sección. La funcionalidad de lanzar aplicaciones instaladas continúa siendo un objetivo futuro: en la maqueta solo hay nombres de prueba.
 
@@ -827,6 +887,8 @@ Se debe verificar en **CachyOS, sin sustituir el panel habitual**, apertura bajo
 
 ## 45. Una sola ventana de configuración de Soledad, con pestañas y Apply independiente (v0.34, 14/11/2026)
 
+> **Registro fechado de la evolución:** sus instrucciones, estados y ejemplos corresponden al corte indicado. Para uso actual aplicar las reglas operativas consolidadas; los requisitos no sustituidos se conservan.
+
 **PROBLEMAS OBSERVADOS POR EL MANTENEDOR:** las tres ventanas experimentales para logo, colores y contorno exigían agrandarse manualmente para alcanzar opciones; «Aplicar» cerraba la ventana e interrumpía la configuración. Se pidió sintetizar estas funciones sin modificar el diseño ni la altura de la isla.
 
 **COMPORTAMIENTO FUNCIONAL CONFIRMADO:**
@@ -848,6 +910,8 @@ Se debe verificar en **CachyOS, sin sustituir el panel habitual**, apertura bajo
 **VALIDACIÓN PENDIENTE:** probar en CachyOS/KWin/Wayland, siguiendo la guía de prototype/v0.1/README.md. La ventana Qt de prueba no modifica el panel KDE del usuario ni acredita persistencia KConfig real. [Issue #1](https://github.com/nicoarg87/plasma-smartbar/issues/1), [issue #5](https://github.com/nicoarg87/plasma-smartbar/issues/5), [PR #3](https://github.com/nicoarg87/plasma-smartbar/pull/3) (borrador).
 
 ## 46. Geometría de islas, formatos horizontales y ampliación de configuración (v0.35, 15/11/2026)
+
+> **Registro fechado de la evolución:** sus instrucciones, estados y ejemplos corresponden al corte indicado. Para uso actual aplicar las reglas operativas consolidadas; los requisitos no sustituidos se conservan.
 
 **PEDIDOS CONFIRMADOS DEL MANTENEDOR:** la altura predeterminada 48 px del prototipo no es un límite inamovible; el usuario debe poder elegir **altura general y geometría de cada isla** sin que las expansiones modifiquen ese alto durante el uso. Soledad y Malvina disponen de alto, ancho y radio de esquinas configurables; Soledad conserva el ancho adaptable a las ventanas activas y puede configurar su ancho mínimo. La bandeja, las fichas y SO permanecen en **una sola fila**, expandiéndose horizontalmente hacia la izquierda, y los controles de ventana conservan anclaje independiente.
 
@@ -873,6 +937,8 @@ Cada pestaña editable tiene un **Restablecer** propio: lleva sus ajustes a los 
 
 ## 47. Opciones de terminación visual y orden de Acerca de (v0.38, 15/11/2026)
 
+> **Registro fechado de la evolución:** sus instrucciones, estados y ejemplos corresponden al corte indicado. Para uso actual aplicar las reglas operativas consolidadas; los requisitos no sustituidos se conservan.
+
 **CAMBIOS APROBADOS POR EL MANTENEDOR TRAS PROBAR EL MENÚ:**
 
 **Acerca de:** la información debe aparecer en orden previsible: (1) nombre del proyecto y autor **nicoarg87**; (2) correo de contacto **nicoarg87@gmail.com** y botón para preparar consulta por email; (3) URL del **repositorio oficial GitHub** y botón para abrirlo; (4) explicación de la licencia **MIT**; (5) aviso destacado **SIN NINGUNA GARANTÍA**, incluyendo ausencia de garantía de comerciabilidad y de adecuación para propósito particular, en la medida legal aplicable, y acceso a [LICENSE](../LICENSE). Sin PayPal, Cafecito ni mensajes de donación.
@@ -889,6 +955,8 @@ Cada pestaña editable tiene un **Restablecer** propio: lleva sus ajustes a los 
 
 ## 48. Licencias por separado, logo tropical y ajuste del botón SO (v0.39, 16/11/2026)
 
+> **Registro fechado de la evolución:** sus instrucciones, estados y ejemplos corresponden al corte indicado. Para uso actual aplicar las reglas operativas consolidadas; los requisitos no sustituidos se conservan.
+
 **CONFIRMADO POR EL MANTENEDOR:** ratificar el software y la documentación propios bajo **MIT**, sustituyendo la política anterior, sin imponer esa licencia a las imágenes. Imagen tropical con palmera, barra rústica y atardecer producida en ChatGPT autorizada bajo **CC0 1.0** para permitir su uso comercial, reproducción e impresión en productos por terceros, conforme a los derechos disponibles. El archivo original exacto se recibió después y se entrega solo en un **ZIP de prueba local; aún no está incorporado a GitHub**. Ver [Licencias de recursos gráficos](LICENCIAS_RECURSOS_GRAFICOS.md).
 
 **Golden Dog:** suspender la huella/logo como recurso predeterminado o alternativa empaquetada hasta acreditar su origen, licencia y permiso de redistribución. No asumir que el hecho de estar en otra distribución permite copiarla. Durante la espera, el prototipo usa el texto **SO** como opción segura sin reemplazar el archivo tropical ausente por otra ilustración.
@@ -899,17 +967,23 @@ Cada pestaña editable tiene un **Restablecer** propio: lleva sus ajustes a los 
 
 ## 49. Autoocultamiento de Malvina (16/11/2026)
 
+> **Registro fechado de la evolución:** sus instrucciones, estados y ejemplos corresponden al corte indicado. Para uso actual aplicar las reglas operativas consolidadas; los requisitos no sustituidos se conservan.
+
 **REQUISITO VIGENTE, posterior a decisiones sobre visibilidad inicial:** Malvina permanece **habilitada pero oculta visualmente** por defecto. Reaparece al mantener el puntero durante **600 milisegundos** en su lugar, y vuelve a ocultarse al salir (temporizador de tolerancia de **250 ms**). La apertura del lanzador desde Malvina la mantiene visible mientras se usa. El usuario puede desactivar el autoocultamiento en «Configuración de Soledad» → «Islas y posición»; entonces Malvina queda visible normalmente. El control independiente «Mostrar Malvina» deshabilita/habilita la isla, no el comportamiento al pasar el puntero.
 
 **IMPLEMENTADO COMO PRUEBA QML:** `HoverHandler` pasivo + temporizadores y preferencia persistible KConfig `autoHideMalvina=true` en la rama experimental. No agregar capturadores de clic en un espacio invisible, no desplazar pestañas ni redimensionar ventanas o grosor por el efecto. **PENDIENTE DE VALIDACIÓN:** eventos de ratón y regiones de entrada de Plasma/KWin/Wayland cuando las pestañas de un navegador estén bajo la posición de Malvina; el visor aislado no acredita ese caso real.
 
 ## 50. Contorno de actividad SO ajustable (16/11/2026)
 
+> **Registro fechado de la evolución:** sus instrucciones, estados y ejemplos corresponden al corte indicado. Para uso actual aplicar las reglas operativas consolidadas; los requisitos no sustituidos se conservan.
+
 **CONFIRMADO POR EL MANTENEDOR:** cuando se elige «Luz que recorre el contorno» en «Configuración de Soledad» → «Contorno», ofrecer tres nuevos parámetros: **velocidad numérica en vueltas/s**, **longitud porcentual de la estela** y **trazo continuo/punteado/guiones**. Velocidad inicial 1,0 vuelta/s (de 0,1 a 3,0, incrementos 0,1, aceptando coma o punto); estela inicial 22 % del perímetro (de 5 a 85 %); estilo inicial continuo. Deben verse en la vista previa, restaurarse con «Restablecer contorno» y guardarse al pulsar «Aplicar», sin cerrar. El borde apagado/fijo, el color y el grosor previos permanecen intactos.
 
 **PRUEBA V0.1:** Canvas con un segmento luminoso que recorre el perímetro de la forma seleccionada y patrones alternados con `Context2D.setLineDash`. Solo se ejecuta el reloj de repintado si la condición con/sin ventanas está habilitada y está activado el efecto de movimiento. Valores conectados al visor independiente y a las claves KConfig `soActivityOrbitSpeed`, `soActivityTrailPercent`, `soActivityTrailStyle`. El tiempo por vuelta y longitud pueden verse aproximados en máscaras geométricas complejas. **No se ha ejecutado Qt en la sesión de esta implementación; probar en CachyOS** y mantener el panel cotidiano intacto.
 
 ## 51. Contorno de SO cuando NO hay ventanas (16/11/2026)
+
+> **Registro fechado de la evolución:** sus instrucciones, estados y ejemplos corresponden al corte indicado. Para uso actual aplicar las reglas operativas consolidadas; los requisitos no sustituidos se conservan.
 
 **CAMBIO APROBADO Y PRIORITARIO SOBRE EL DISEÑO PREVIO:** cuando **no hay ventanas abiertas**, mostrar **por defecto la luz girando alrededor de SO** para señalar el acceso al buscador de aplicaciones. Al abrir una o más ventanas, la luz **deja de mostrarse por defecto**. Se permiten dos casillas independientes en «Contorno»: «Mostrar contorno cuando NO hay ventanas» (sí, predeterminado) y «Mostrar contorno cuando HAY ventanas» (no, predeterminado). Esto permite invertir la condición, activar ambos estados o ninguno; el efecto «Desactivado» apaga todo. Los modos de borde fijo y luz en movimiento, color, grosor, velocidad numérica, largo de estela y tipo de trazo siguen disponibles.
 
@@ -920,16 +994,20 @@ Cada pestaña editable tiene un **Restablecer** propio: lleva sus ajustes a los 
 
 ## 52. Predeterminados visuales y protección de autoaparición (16/11/2026)
 
+> **Registro fechado de la evolución:** sus instrucciones, estados y ejemplos corresponden al corte indicado. Para uso actual aplicar las reglas operativas consolidadas; los requisitos no sustituidos se conservan.
+
 **SO inicial:** logo tropical suministrado por el mantenedor, formato **cápsula horizontal**, ancho inicial propuesto **96 px**, modo **Estirar** predeterminado; máscara y otros modos siguen editables. La imagen exacta no se vuelve a generar ni alterar y todavía requiere extraer el PNG original del ZIP de la conversación a `assets/so-tropical.png` para usarla en el checkout GitHub. Cualquier versión nueva debe conservar este default salvo cambio autorizado.
 
 **Contorno provisional solicitado para prueba (falta OK final):** orbit, velocidad **1,5 vueltas/s**, grosor **0,75 px**, cola **75 %** del perímetro, patrón **guiones**, sin ventanas prendido y con ventanas apagado. El valor puede ajustarse manualmente y «Restablecer contorno» devuelve los valores de prueba. No confundir prueba solicitada con validación artística final.
 
 **Apariencia inicial:** Soledad oscura, alfa **50 %**. El dictado de color contenía siete cifras hexadecimales; se emplea `#010111` (seis cifras) **provisionalmente**, pendiente de confirmación exacta. Tanto el botón para abrir la bandeja como los iconos de bandeja y el agarre de seis puntos **heredan color y opacidad de Soledad**; cada categoría ofrece un interruptor para usar un color y opacidad personalizados, configurables mediante el selector del sistema. Restablecer vuelve a heredar. No mezclar con los colores independientes de Malvina ni habilitar el fondo continuo sin autorización.
 
-**Protección requerida para Malvina e islas futuras con autoaparición:** no revelar por hover ni abrir lanzador sobre **ventanas maximizadas o fullscreen**, como juegos y videos. La aparición debe cancelarse ante cualquiera de esas condiciones y restaurarse solo cuando el entorno lo permita. **Visor QML:** bloqueo ensayable mediante simulaciones de ventana maximizada/pantalla completa. **Plasmoide real:** mientras falta una fuente KWin/Wayland confiable, política de seguridad «estado desconocido → no autoaparición». No afirmar que se resuelve el apilamiento o la transferencia de clics en otras aplicaciones; probar específicamente en CachyOS con juegos/videos, múltiples monitores y estados de fullscreen, sin instalar sobre el panel en uso.
+**Protección histórica sustituida el 23/11:** inicialmente se bloqueaba también ante maximización; la regla vigente permite Malvina sobre ventanas normales y maximizadas, y la oculta ante fullscreen real. **Visor QML:** bloqueo ensayable mediante simulaciones de ventana maximizada/pantalla completa. **Plasmoide real:** mientras falta una fuente KWin/Wayland confiable, política de seguridad «estado desconocido → no autoaparición». No afirmar que se resuelve el apilamiento o la transferencia de clics en otras aplicaciones; probar específicamente en CachyOS con juegos/videos, múltiples monitores y estados de fullscreen, sin instalar sobre el panel en uso.
 
 
 ## 53. GIF definitivo en el botón SO (16/11/2026)
+
+> **Registro fechado de la evolución:** sus instrucciones, estados y ejemplos corresponden al corte indicado. Para uso actual aplicar las reglas operativas consolidadas; los requisitos no sustituidos se conservan.
 
 **CONFIRMADO:** el recurso animado generado por ChatGPT que aportó el mantenedor (`playa definitiva.gif`) **sustituye al PNG anterior como imagen predeterminada de SO**. Mantenerlo intacto y reproducirlo en bucle dentro del **botón de cápsula horizontal, 96 px de ancho inicial, modo Estirar**. Los gestos y controles del SO ya aprobados no se modifican. Permitir pausa de GIF desde «Logo SO» con el checkbox existente y respetar máscaras, zoom y recorte sin modificar el archivo.
 
@@ -942,6 +1020,8 @@ Cada pestaña editable tiene un **Restablecer** propio: lleva sus ajustes a los 
 
 ## 54. Hora y fecha dentro de SO por hover del agarre (16/11/2026)
 
+> **Registro fechado de la evolución:** sus instrucciones, estados y ejemplos corresponden al corte indicado. Para uso actual aplicar las reglas operativas consolidadas; los requisitos no sustituidos se conservan.
+
 **DISEÑO FUNCIONAL:** hover de 180 milisegundos sobre el **agarre de seis puntos**, sin clic, muestra **hora local de 24 horas y fecha** durante tres segundos dentro del botón SO. El GIF animado se sustituye solo mientras aparece el texto y se restaura después. No se modifica la cápsula, grosor, ancho, posición de Soledad ni funciones de clic/arrastre del agarre. La acción se cancela al presionar/arrastrar/abrir el menú.
 
 **EDITOR EN «Logo SO»:** selección de familia tipográfica mediante FontDialog, tamaño de fuente 9–28 px (16 inicial), color mediante ColorDialog (#ffffff inicial) y restablecer tipografía/color. `Aplicar` no cierra y actualiza vista Qt o KConfig según el envoltorio. Implementación en `IslandButton.qml`, `SmartBarContent.qml`, `SoledadSettings.qml`, `main.qml`, `preview_redimensionable.qml` y `main.xml`. Todavía no hay prueba gráfica de esta función en CachyOS.
@@ -949,6 +1029,8 @@ Cada pestaña editable tiene un **Restablecer** propio: lleva sus ajustes a los 
 **DIAGNÓSTICO MALVINA (VISOR):** maximizar la ventana que contiene la maqueta no es una aplicación externa maximizada, de modo que el hover de Malvina debe poder funcionar ahí. Solo los estados «Simular ventana maximizada» y «Simular pantalla completa», o el fullscreen propio del visor, bloquean el auto-hover experimental. El visor muestra la causa cuando está bloqueada. La futura conexión real KWin debe distinguir la ventana del plasmoide de las otras aplicaciones; hasta entonces el applet real bloquea autoaparición por falta de datos fiables.
 
 ## 55. Reloj compacto por encima de la fotografía animada (17/11/2026)
+
+> **Registro fechado de la evolución:** sus instrucciones, estados y ejemplos corresponden al corte indicado. Para uso actual aplicar las reglas operativas consolidadas; los requisitos no sustituidos se conservan.
 
 **CORRECCIÓN VIGENTE DEL MANTENEDOR, SUSTITUYE LA PARTE «GIF se sustituye» DE LA SECCIÓN 54:** tras el hover de 180 ms en los seis puntos, durante tres segundos la **hora y fecha deben dibujarse ENCIMA del GIF de SO**, nunca reemplazándolo. El GIF permanece visible y reproduciéndose, sin pausas, borrado, recreación o reinicio de su animación. Al terminar, desaparecen las letras y queda exactamente el mismo GIF en ejecución. No alterar ancho, alto, forma cápsula, estiramiento ni uso del agarre.
 
