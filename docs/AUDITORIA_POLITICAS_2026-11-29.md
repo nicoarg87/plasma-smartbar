@@ -39,3 +39,12 @@
 - **Instrucciones activas del Proyecto en la interfaz de ChatGPT:** la plantilla del repositorio ya se corrigió. La configuración real del Proyecto de ChatGPT es independiente y no cambia automáticamente al modificar GitHub; el mantenedor debe actualizar ese campo para eliminar cualquier instrucción contradictoria aún presente.
 
 **No declarar cerrada la auditoría técnica integral ni un software listo para uso diario mientras persistan los puntos anteriores.** Esta auditoría de políticas puede considerarse registrada y las contradicciones normativas principales fueron corregidas en las ramas indicadas.
+
+
+## 29/11/2026 — Segunda auditoría: primera corrección de código SNI
+
+**DEFECTO REPRODUCIDO ANTES DEL CAMBIO:** `sni_dbusmenu_action_policy.js` rechazaba opciones DBusMenu de `type="standard"`; el protocolo usa `"standard"` como tipo normal por defecto, a menudo omitido del diccionario de propiedades. La política anterior solo autorizaba `type=""`. **CORREGIDO EN RAMA EXPERIMENTAL**: se acepta únicamente `""` o `"standard"` para entradas habilitadas, visibles y sin hijos/submenú. `"separator"`, tipos personalizados, identidades/revisiones cambiadas siguen denegados. **No se enviaron eventos D-Bus ni se alteró QML o el panel KDE.**
+
+**PRUEBAS NUEVAS:** `test_sni_dbusmenu_action_policy.cjs` pasa de 13 a **16 casos**, cubre tipo estándar explícito, tipo de proveedor desconocido y submenú declarado estándar; la suite de revalidación mantiene **12 casos**. **Evaluación JavaScript aislada con fuentes recién obtenidas de GitHub: 16/16 + 12/12 PASS.** Falta ejecución con Node nativo en CachyOS de estos dos archivos modificados/relacionados; no repetir el inspector D-Bus de 21 entradas ni pruebas visuales previas.
+
+**PENDIENTE POR SEPARADO:** rechazo de nombres D-Bus conocidos (no únicos) por `validService`; todavía sin corregir. La configuración activa de instrucciones del Proyecto en ChatGPT es independiente de GitHub y requiere la edición directa del usuario (MIT salvo imágenes, terceros, Fish y convivencia condicional SO/bandeja).
