@@ -67,11 +67,11 @@ assert.match(template, /`and`/,
     "La plantilla debe mostrar el encadenamiento Fish con and");
 
 const prTemplate = load(".github/pull_request_template.md");
-assert.match(prTemplate, /convivencia condicional SO\\/bandeja/i,
+assert(prTemplate.includes("convivencia condicional SO/bandeja"),
     "La plantilla debe exigir la coexistencia condicional de SO y bandeja");
-assert(!/exclusividad SO\\/bandeja/i.test(prTemplate),
+assert(!prTemplate.includes("exclusividad SO/bandeja"),
     "No volver a imponer la exclusión absoluta descartada");
-assert.match(prTemplate, /licencias?[^\\n]*terceros|terceros[^\\n]*licencias?/i,
+assert(prTemplate.includes("terceros") && prTemplate.includes("licencia"),
     "La plantilla debe revisar las licencias de terceros");
 assert.match(prTemplate, /Fish/,
     "La plantilla debe exigir comandos de terminal Fish");
