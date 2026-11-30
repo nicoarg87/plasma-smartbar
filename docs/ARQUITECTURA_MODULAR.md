@@ -1,5 +1,13 @@
 # Arquitectura modular y seguridad de Plasma SmartBar
 
+## Política de ejecución y trazabilidad (ratificada 29/11/2026)
+
+- **Licencia MIT del código/documentación/metadatos propios**, verificando por separado licencias de dependencias y recursos gráficos (CC0 autorizados); no utilizar GPL-3.0 como política vigente del repositorio oficial.
+- **Shell interactiva del mantenedor: Fish** en CachyOS. Ejemplos listos para pegar deben emplear sintaxis Fish, y `and` para encadenar comandos; scripts internos Bash se invocan mediante `bash ruta/script.sh` desde Fish. No introducir suposiciones sobre Bash en las instrucciones de ensayo.
+- **Evidencia:** pruebas JS puras y tests con mocks no demuestran carga QML, foco/entrada en Wayland, persistencia KConfig, integración KWin o ausencia de regresiones globales. Informar siempre qué capa se verificó y dónde. No volver a probar funciones aprobadas sin cambio directo ni fallo observable.
+- **Seguridad:** el panel KDE del mantenedor no se reemplaza. La integración SNI permanece de solo lectura mientras sus acciones reales carezcan de validación segura; no reintroducir `QDBusArgument` en el proceso Qt de las islas tras el SIGABRT previo.
+
+
 **Aprobado por el mantenedor:** 17/11/2026. **Alcance:** arquitectura interna de Linux/KDE Plasma 6; no cambia comportamiento, diseño ni requisitos funcionales. **Estado:** norma arquitectonica confirmada; aplicacion progresiva en rama experimental v0.1.
 
 ## Principios obligatorios
