@@ -50,6 +50,8 @@ function eligible(state, request, current) {
         state.entries.find(entry => entry.id === request.id) : null;
     return !!match && match.enabled === true && match.visible === true &&
         match.submenu === false && match.type !== "separator" &&
-        match.type === "";
+        // DBusMenu: "standard" es el valor por defecto y puede omitirse.
+        // Los tipos personalizados siguen denegados hasta validarse expresamente.
+        (match.type === "" || match.type === "standard");
 }
 module.exports = Object.freeze({snapshot, eligible});
