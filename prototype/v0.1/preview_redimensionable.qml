@@ -632,7 +632,7 @@ Window {
     property bool demoLauncherIslandVisible: true
     property bool demoAutoHideMalvina: true
     property bool demoAutoCollapseSO: false
-    property bool demoSoLeftClickOpensLauncher: false
+    property bool demoSoLeftClickOpensLauncher: true
     property int demoLauncherCategoryLayout: 0
     property string demoLauncherSwitchShape: "capsule"
     property bool demoLauncherSwitchColorOverride: false
