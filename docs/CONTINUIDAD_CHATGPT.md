@@ -1248,3 +1248,14 @@ and node prototype/v0.1/scripts/inspeccionar_menu_sni_aislado.cjs
 No relanzar ensayos de clic tras el crash. Si hay resultado de `GetLayout`, investigar un importador DBusMenu probado y compatible con la licencia vigente antes de conectar acciones al proceso principal. Fuentes técnicas: [manual `busctl`](https://www.freedesktop.org/software/systemd/man/255/busctl.html), [firma `GetLayout` de DBusMenu](https://sources.debian.org/src/libdbusmenu-qt/0.9.3%2B16.04.20160218-2/src/com.canonical.dbusmenu.xml) y [implementación de Plasma](https://github.com/KDE/plasma-workspace/blob/master/applets/systemtray/statusnotifieritemsource.cpp). Seguimiento [#24](https://github.com/nicoarg87/plasma-smartbar/issues/24).
 
 **AMPLIACIÓN DE SEGURIDAD:** prueba de rechazo de ruta `Menu` malformada incorporada en [162ceb9](https://github.com/nicoarg87/plasma-smartbar/commit/162ceb91dd848a238588cdbbd26c1489c132e5a6). Los **seis escenarios del inspector** se volvieron a ejecutar en el evaluador V8 aislado con `busctl` simulado: resultados coherentes, sin llamadas `Event`, `Activate` ni `ContextMenu`. **No constituye prueba nativa del archivo de test Node ni una consulta real de KMix.**
+
+
+## Corte seguro DBusMenu — 29/11/2026
+
+**PRUEBA REAL APROBADA EN CACHYOS:** luego de `git pull --ff-only` hasta `89c7985`, el mantenedor ejecutó `node prototype/v0.1/scripts/inspeccionar_menu_sni_aislado.cjs`. Resultado: 2 indicadores SNI, 2 menús anunciados, **2 respuestas con firma `u(ia{sv}av)` válidas**, ninguna respuesta fallida. Solo lectura: no se probaron clics, menús interactivos ni acciones.
+
+**IMPLEMENTADO SIN CONECTAR A LAS ISLAS:** nuevo `prototype/v0.1/scripts/sni_dbusmenu_layout.js`, decodificador puro y estricto de una forma de respuesta JSON; valida firma, revisión, estructura, propiedades tipadas, IDs únicos, límites de 60 elementos, 131072 bytes y ausencia de anidamientos inesperados. Nuevo `prototype/v0.1/tests/test_sni_dbusmenu_layout.cjs` con 12 comprobaciones de escenarios normales y adversos.
+
+**VERIFICACIÓN EFECTUADA:** cinco casos de aceptación/rechazo en evaluador JavaScript aislado fueron satisfactorios. **NO SE HA EJECUTADO LA SUITE NODE NATIVA NI SE HA PROBADO QUE EL ESQUEMA INTERNO DE `busctl --json=short` COINCIDA CON EL DECODIFICADOR**; ante esquema desconocido debe rechazar sin interpretar. No se modificaron `SystemTrayRealView.qml`, QtDBus, el panel KDE, preferencias ni el estado de los iconos pasivos. El SIGABRT anterior continúa como incidente abierto; no pedir al mantenedor que reproduzca los clics.
+
+**PRÓXIMO PASO:** validar la representación de nodos de un menú real en lector aislado sin mostrar datos privados y sin ejecutar acciones; ajustar el decodificador y ejecutar las pruebas nativas antes de plantear integración en Soledad. [Issue #24](https://github.com/nicoarg87/plasma-smartbar/issues/24).
