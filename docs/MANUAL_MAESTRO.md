@@ -31,7 +31,7 @@ Este apartado reúne decisiones posteriores del mantenedor y prevalece sobre los
 - **Malvina:** isla secundaria izquierda de búsqueda Web/IA, habilitada y autooculta por defecto; siempre visible es opción voluntaria, deshabilitación es independiente. Puede aparecer por encima de ventanas normales y maximizadas; fullscreen real la oculta. Estado de ventana desconocido exige protección de seguridad. No prometer compatibilidad integral de entrada/pestañas.
 - **Geometría:** modo derecho predeterminado, SO expande hacia izquierda; modo centrado alternativo aprobado (issue #9), SO expande hacia derecha, sin mover controles fijos ni cambiar grosor. Coexistencia SO/bandeja cuando caben; si falta ancho prevalece la última expansión solicitada. No modificar ventanas ni pestañas.
 - **Posición:** perfil general fijable y excepciones explícitas por aplicación; prevalece la ventana maximizada visualmente superior, no simplemente el foco. Al salir de una maximizada, usar la siguiente maximizada superior si existe; solo sin ninguna maximizada aplicar retorno general según preferencia. No guardar por arrastre sin orden explícita. Si el orden de apilamiento no es fiable, mantener la última posición segura.
-- **Autocontracción:** SO al elegir ventana, activada por defecto; bandeja tras usar icono, desactivada por defecto. Sin temporizador ni cierre por pérdida de foco del cajón aprobados; el cierre exterior del launcher es independiente.
+- **Autocontracción (ratificación específica del 25/11, issue #23):** SO al elegir ventana, desactivada por defecto; bandeja tras usar icono, desactivada por defecto. El launcher de aplicaciones instaladas se cierra al elegir programa, sin casilla de autocontracción. Conservar preferencias explícitas. Sin temporizador ni cierre por pérdida de foco del cajón aprobados; el cierre exterior del launcher es independiente.
 - **Configuración y efectos:** centro unificado, pie Cancelar/Aplicar sin botón Cerrar; X equivale a Cancelar. Preservar los temas, packs y preferencias confirmados; los efectos visuales aprobados no deben condicionar funcionamiento ni geometría del núcleo. MPRIS y audio real por aplicación no son requisitos del núcleo v0.1.
 - **Evidencia:** prototipo experimental existente, no versión estable instalable; no repetir pruebas aprobadas sin modificación pertinente o regresión. No sustituir panel KDE, no añadir funciones ni rediseñar por inferencia.
 
@@ -179,7 +179,7 @@ Ejemplo **del modo predeterminado agrupado**: `[ ◀ ] [ Dolphin (3) ] [ Konsole
 - La expansión puede **tapar** pestañas del navegador; no desplazar, achicar ni reordenar ese navegador.
 - Las fichas pueden mostrar una **miniatura real de la ventana al pasar el puntero**: ejemplo, Dolphin mostrando sus archivos. En modo agrupado, la vista previa puede indicar que existen varias ventanas y facilitar su distinción; **el clic** sobre una ficha agrupada con varias ventanas abre el selector entre ellas. Reutilizar las previsualizaciones de KDE/KWin si las APIs lo permiten.
 - **Muchas ventanas:** desplazar horizontalmente con rueda de mouse, gesto equivalente de touchpad y/o flechas pequeñas de navegación. Una sola fila; sin agrandar la barra.
-- Si el usuario selecciona una ficha, la ventana correspondiente debe activarse. **CONFIRMADO:** por defecto, al seleccionar una aplicación o una ventana concreta, SO se contrae automáticamente después de activarla. **OPCIONAL:** el usuario puede desactivar el cierre automático y mantener SO abierto para alternar entre aplicaciones con menos clics.
+- Si el usuario selecciona una ficha, la ventana correspondiente debe activarse. **CONFIRMADO el 25/11:** el cajón SO permanece abierto por defecto; la autocontracción tras seleccionar se habilita únicamente por preferencia explícita.
 - Cierre manual con el gesto asignado al cajón SO; no implementar autocierre por temporizador o salida del puntero sin nueva aprobación. El cierre tras seleccionar es configurable.
 - **Escritorios virtuales:** el autor propone una integración opcional del selector de escritorios **al extremo izquierdo del desplegable SO**. Cada escritorio podría mostrar ícono y, al posar el puntero, una miniatura del escritorio. Clic para cambiar de escritorio. También puede ofrecerse como widget discreto independiente según configuración.
 
@@ -191,7 +191,7 @@ La barra no debe obligar al usuario a abrir SO de nuevo cada vez que cambia de a
 - **Expandido:** SO puede permanecer desplegado para alternar repetidamente entre programas, conservando las fichas horizontales en una sola fila de altura invariable.
 - **Automático/adaptativo:** SO puede mostrarse desplegado mientras convenga y **contraerse automáticamente al abrir o activar una aplicación con interfaz superior ocupada**, como Brave, Chrome o Firefox con pestañas, cuando el usuario habilite dicha regla. Los disparadores exactos (por nombre de app, por tipo de ventana o detección de pestañas) deben investigarse; no asegurar detección universal de pestañas.
 
-**Selección de aplicaciones:** al elegir una ficha individual o una ventana concreta dentro de una ficha agrupada, la ventana se activa y **SO se contrae por defecto**. El usuario puede cambiar a **«mantener abierto después de seleccionar»**. La contracción automática y el modo permanentemente expandido deben coordinarse con esta preferencia para evitar estados contradictorios; se definirán reglas explícitas de precedencia en el prototipo.
+**Selección de aplicaciones:** al elegir una ficha individual o una ventana concreta dentro de una ficha agrupada, la ventana se activa y **SO permanece abierto por defecto**. El usuario puede activar «Autocontraer cajón SO al elegir ventana». La contracción automática y el modo permanentemente expandido deben coordinarse con esta preferencia para evitar estados contradictorios; se definirán reglas explícitas de precedencia en el prototipo.
 
 **Acceso a configuración:** clic derecho sobre los seis puntos y entrada de configuración de Soledad. Los gestos de SO son para el launcher y el cajón; no añadir controles de ajustes permanentes.
 
@@ -308,13 +308,13 @@ Todos comparten lenguaje de diseño y proporciones coherentes, pero pueden tener
 
 ### Cuando se cambia de estado — PROPUESTA A PROBAR
 
-- Elegir una ficha **individual** activa su ventana y **contrae SO por defecto**. Si la ficha está **agrupada y contiene varias ventanas**, primero se abre el selector de ventanas; elegir una de ellas la activa y también **contrae SO por defecto**. En ambos casos existe la opción de **mantener SO abierto tras seleccionar**, para personas que alternan repetidamente entre programas.
+- Elegir una ficha **individual** activa su ventana y mantiene SO abierto por defecto. En una ficha **agrupada**, elegir una ventana concreta del selector también mantiene SO abierto por defecto. En ambos casos, el cierre del cajón requiere que la preferencia independiente de autocontracción esté activada.
 - Si se cierra bandeja se cierra el subpanel dependiente.
 - Abrir SO mientras hay un subpanel de bandeja lo cierra.
 - Entrar en fullscreen oculta los subpaneles y controles de escritorio en el monitor correspondiente.
 - Un autocierre opcional no se dispara mientras el puntero siga dentro del botón, selector o popup relevante.
 
-La lógica exacta de foco y cierre se verificará con mouse, touchpad, teclado y herramientas de accesibilidad. **La regla por defecto de contraer SO tras seleccionar una ventana ya está confirmada.**
+La lógica exacta de foco y cierre se verificará con mouse, touchpad, teclado y herramientas de accesibilidad. **La regla ratificada el 25/11 es mantener SO abierto por defecto tras seleccionar una ventana, con autocontracción configurable.**
 
 ## 10. Recomendación de tecnologías — ACTUALIZADO Y VERIFICABLE
 
@@ -417,7 +417,7 @@ La lógica exacta de foco y cierre se verificará con mouse, touchpad, teclado y
 2. **Diseño exacto del selector secundario de ventanas agrupadas:** la **agrupación por defecto y el modo desagrupado configurable ya están CONFIRMADOS**. Falta decidir solo la presentación visual y ubicación del selector que aparece al tocar una ficha con varias ventanas, y su comportamiento detallado con mouse/teclado. Las miniaturas al hover siguen siendo objetivo.
 3. **Escritorios virtuales:** decidir opción predeterminada entre ficha/indicador dentro de SO (extremo izquierdo) o pequeño ícono independiente visible. Ambas alternativas deben ser configurables si resulta viable.
 4. **Monitores físicos:** cómo aparece el panel en dos o más pantallas y qué lista SO de cada una. No confundir con escritorios virtuales.
-5. **Foco y cierre fino de popups:** cerrar SO al elegir ficha **ya está confirmado por defecto y es configurable**; falta validar prioridades de opciones autorizadas y recorridos con teclado/accesibilidad; temporizadores de cierre del cajón no están aprobados.
+5. **Foco y cierre fino de popups:** mantener SO abierto al elegir ficha es el predeterminado confirmado el 25/11; el cierre es configurable; falta validar prioridades de opciones autorizadas y recorridos con teclado/accesibilidad; temporizadores de cierre del cajón no están aprobados.
 6. **Diseño final:** tamaños en píxeles lógicos, separación de fichas, opacidad, iconos y accesibilidad con escalado HiDPI. El usuario pide adoptar criterios habituales de Plasma y ofrecer configuración manual.
 7. **Compatibilidad y seguridad de efectos personalizados:** se investigará después de que el núcleo esté estable; no exige una solución definida hoy.
 8. **Algunas interacciones de herramientas secundarias:** calendario, notas y reproductor podrán cerrarse al cerrar bandeja, seleccionar app, abrir otro subpanel o entrar en fullscreen; detalles finos a validar con prototipo.
@@ -448,7 +448,7 @@ No repetir preguntas ya contestadas: coexistencia de SO/bandeja condicionada al 
 1. Panel superior de altura configurable y estable; lanzador a la izquierda; SO y flecha a la derecha.
 2. Detectar maximizada/restaurada; mostrar y manejar `− □ ×` de manera coherente.
 3. Selector SO horizontal hacia la izquierda para listar aplicaciones **agrupadas por defecto**, activar ventanas desde fichas individuales o desde el selector del grupo, y permitir **modo desagrupado** mediante configuración; probar también minimizadas.
-4. Bandeja horizontal que abre/cierra mediante `◀` y `▶`; coexistencia con SO si cabe, con prioridad al último abierto si falta espacio. SO se contrae por defecto al activar una ventana, con preferencia de mantener abierto; preparar opciones de visibilidad adaptativa para probar en una etapa posterior sin comprometer el núcleo.
+4. Bandeja horizontal que abre/cierra mediante `◀` y `▶`; coexistencia con SO si cabe, con prioridad al último abierto si falta espacio. SO permanece abierto por defecto al activar una ventana, con autocontracción configurable; preparar opciones de visibilidad adaptativa para probar en una etapa posterior sin comprometer el núcleo.
 5. Garantizar capas sobre navegadores maximizados y ocultación total en fullscreen real.
 6. Verificar estabilidad con Dolphin, Konsole, Brave y Firefox.
 7. Fichas con scroll horizontal/gestos de touchpad y controles discretos de navegación en caso de desbordamiento.
@@ -516,7 +516,7 @@ No copiar el texto conceptual de la primera etapa. Usar la [plantilla de instruc
 
 - **Alcance Linux/Plasma:** desarrollo distribuible entre distros compatibles con **KDE Plasma 6**, sin planes de portación a GNOME, Cinnamon, Windows o macOS.
 - **SO adaptable:** puede permanecer expandido, permanecer contraído o cerrarse automáticamente ante activación de aplicaciones con pestañas; configurable y sujeto a pruebas en diferentes navegadores.
-- **SO tras selección:** confirmado el cierre/contracción **por defecto** luego de activar ventana; opción de **mantener abierto** para cambios frecuentes.
+- **SO tras selección:** antecedente de la regla inicial; sustituido el 25/11 por permanencia abierta predeterminada y cierre configurable (issue #23).
 - **GitHub:** objetivo explícito de repositorio público abierto, con documentación previa al código y fork/redistribución permitidos; ya publicado como repositorio inicial.
 - **Licencias:** **MIT** es la licencia vigente del software/documentación propios; CC0 1.0 cubre los recursos originales autorizados por el mantenedor. La ausencia de licencia para material ajeno no concede permiso general de reutilización. Este apartado corrige una comparación histórica obsoleta de la v0.7.
 - **Registro histórico v0.7 (exclusividad sustituida en v0.22):** altura constante, ventanas y pestañas no desplazadas, SO agrupado por aplicación por defecto, fullscreen oculta todo, multimedia y animaciones quedan para fases posteriores. La antigua exclusividad de SO/bandeja **ya no rige**: véase sección 34.
@@ -740,11 +740,11 @@ Esta casilla es un **indicador/control de alineación actual**, distinto de la p
 
 **Nueva decisión funcional del mantenedor:** «siempre sea posible activar la autocontracción de cada uno», SO y bandeja **por separado**, desde una opción de configuración de acceso sencillo. Esto se suma, sin reemplazar, a la **coexistencia horizontal cuando hay espacio** y a la prioridad de la expansión recién abierta si falta ancho útil (sección 34).
 
-**Comportamiento de SO:** mantener **activada por defecto** la autocontracción **al seleccionar una ventana desde SO**, comportamiento previamente confirmado. Una preferencia independiente permite desactivarla: elegir una ficha ya no contrae SO. El usuario conserva la posibilidad de contraer SO tocando el botón otra vez.
+**Comportamiento de SO (actualización del 25/11):** mantener **desactivada por defecto** la autocontracción al seleccionar una ventana. La casilla independiente permite activarla; se respetan los valores guardados. El usuario puede cerrar el cajón con su gesto asignado.
 
 **Comportamiento de bandeja:** permitir una preferencia separada, **desactivada por defecto**, para contraerla después de usar un icono. La maqueta simula un clic sobre Wi-Fi/Audio/Bluetooth y actúa sobre la bandeja sin modificar ningún servicio real. En una integración futura hay que distinguir iconos que realizan acciones de los que abren menús o subpaneles para **no cerrar la bandeja antes de terminar la acción**. No se aprobó un temporizador de inactividad ni contraer por pérdida de foco.
 
-**Interfaz de prueba:** clic en los **seis puntos → «Configuración de autocontracción»** permite tildar/destildar individualmente «SO: contraer tras elegir ventana» y «Bandeja: contraer tras usar icono». La configuración del plasmoide declara KConfig `autoCollapseSO=true` y `autoCollapseTray=false` (pendiente de probar persistencia real); la ventana Qt independiente conserva los estados solo durante esa sesión.
+**Interfaz de prueba:** clic en los **seis puntos → «Configuración de autocontracción»** permite tildar/destildar individualmente «SO: contraer tras elegir ventana» y «Bandeja: contraer tras usar icono». La declaración histórica de KConfig `autoCollapseSO=true` quedó sustituida por `false` para ambos cajones. Persistencia del cajón SO desactivado validada por el mantenedor el 25/11 en el ensayo conjunto (issue #23); la nueva alineación de KConfig se verifica por separado.
 
 **Estado de validación:** el código se publicó exclusivamente en [PR #3](https://github.com/nicoarg87/plasma-smartbar/pull/3), con fichas de SO y bandeja **simuladas**, y **todavía no fue ejecutado en CachyOS tras este cambio**. No se afirma que ya reconozca ventanas, bandeja ni catálogo de apps reales. La prueba completa y la recuperación de Malvina se documentan en [issue #1](https://github.com/nicoarg87/plasma-smartbar/issues/1).
 
@@ -898,7 +898,7 @@ Se debe verificar en **CachyOS, sin sustituir el panel habitual**, apertura bajo
   1. **Logo SO:** fuente predeterminada o elegida, imagen/GIF, forma cuadrada/circular/rombo/corazón/estrella, encajar/rellenar, zoom y desplazamientos con vista previa, restablecimiento sin editar archivos originales.
   2. **Apariencia:** Soledad/Malvina/fondo, con colores, tonalidades, transparencia y capa de fondo opcional inicialmente apagada.
   3. **Contorno:** desactivado, brillo fijo o luminosidad móvil, color, grosor, permiso de movimiento y vista previa de estado con/sin ventanas.
-  4. **Autocontracción:** controles independientes de SO (al elegir ventana, predeterminado activado) y bandeja (tras usar icono, predeterminado desactivado). La apertura del lanzador no es un disparador; no se añade temporizador.
+  4. **Autocontracción:** controles independientes de SO (al elegir ventana, predeterminado desactivado desde 25/11) y bandeja (tras usar icono, predeterminado desactivado). La apertura del lanzador no es un disparador; no se añade temporizador.
   5. **Islas y posición:** mostrar/ocultar Malvina, alinear isla 1 a la derecha, volver a la derecha al desmaximizar (preferencia distinta), y **«Mover isla 1 a la derecha AHORA»** como acción inmediata. Las alternativas rápidas que ya existían en el menú de seis puntos se mantienen donde corresponda; la primera opción de ese menú sigue siendo Mostrar/Ocultar Malvina.
 - Tamaño inicial suficiente para el contenido más amplio (editor de logo), limitado por el área disponible en pantalla. Cuando una pestaña necesita más espacio, ofrece **desplazamiento interno**, evitando tener que ampliar la ventana para ver opciones. Los botones «Aplicar» y «Cerrar» permanecen visibles **fuera del área desplazable**, al pie.
 - **Aplicar** procesa los cambios de las pestañas y deja la ventana abierta, con posibilidad de seguir configurando. **Cerrar** sale del diálogo. Las modificaciones no aplicadas se descartan al abrir otra vez la ventana. La acción «Mover… AHORA» se ejecuta en el acto y no espera Aplicar.
@@ -927,7 +927,7 @@ Se debe verificar en **CachyOS, sin sustituir el panel habitual**, apertura bajo
 5. Autocontracción (SO y bandeja independientes).
 6. Acerca de (licencia, nombre, autor y enlaces confirmados).
 
-Cada pestaña editable tiene un **Restablecer** propio: lleva sus ajustes a los valores iniciales (Logo: logo original, forma cuadrada, rotación 0°; Contorno: borde fijo opcional, color y grosor iniciales; Apariencia: colores/opacidad iniciales; Islas y posición: alturas 48/44/44, radios 22/22, anchos automático/52 y posicionamiento inicial; Autocontracción: SO sí y bandeja no). El botón principal **Aplicar** mantiene la ventana abierta y guarda; **Cerrar** cierra. «Mover isla 1 a la derecha AHORA» sigue actuando sin esperar Aplicar. «Acerca de» no tiene Restablecer porque no edita preferencias.
+Cada pestaña editable tiene un **Restablecer** propio: lleva sus ajustes a los valores iniciales (Logo: logo original, forma cuadrada, rotación 0°; Contorno: borde fijo opcional, color y grosor iniciales; Apariencia: colores/opacidad iniciales; Islas y posición: alturas 48/44/44, radios 22/22, anchos automático/52 y posicionamiento inicial; Autocontracción: SO no y bandeja no (ratificación 25/11)). El botón principal **Aplicar** mantiene la ventana abierta y guarda; **Cerrar** cierra. «Mover isla 1 a la derecha AHORA» sigue actuando sin esperar Aplicar. «Acerca de» no tiene Restablecer porque no edita preferencias.
 
 **Acerca de:** presentar **Plasma SmartBar**, autor público **nicoarg87**, correo para consultas **nicoarg87@gmail.com** (confirmado explícitamente por el mantenedor), licencia **MIT** y repositorio oficial `nicoarg87/plasma-smartbar`. Un botón «Enviar una consulta por correo» abre el cliente de correo mediante `mailto:`. Mostrar un aviso visible: **«SIN NINGUNA GARANTÍA»**, aclarando que no se ofrece garantía de comerciabilidad ni de aptitud para un propósito determinado, en la medida permitida por la ley, y vincular el archivo oficial [LICENSE](../LICENSE) con el texto completo de la licencia MIT. **No mostrar referencias ni botones PayPal/Cafecito por ahora**, a solicitud expresa del mantenedor. No exponer más información personal.
 
