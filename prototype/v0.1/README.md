@@ -51,7 +51,7 @@ La variante con `SMARTBAR_ENABLE_REAL_TRAY=1` se reserva para diagnósticos espe
 
 ## Criterios funcionales vigentes
 
-- SO: en el ensayo conjunto, clic izquierdo breve abre el launcher de aplicaciones instaladas y clic derecho abre el cajón de ventanas, según las ratificaciones del 23 y 25/11. Respetar la preferencia reversible y las elecciones guardadas. El predeterminado se alineó en QML, KConfig, visor y editor (issue #32); los valores guardados conservan prioridad. Regresión JavaScript aislada positiva; validación nativa pendiente. El agarre de seis puntos se arrastra con izquierdo y abre opciones con derecho.
+- SO: en el ensayo conjunto, clic izquierdo breve abre el launcher de aplicaciones instaladas y clic derecho abre el cajón de ventanas, según las ratificaciones del 23 y 25/11. Respetar la preferencia reversible y las elecciones guardadas. El predeterminado se alineó en QML, KConfig, visor y editor (issue #32); los valores guardados conservan prioridad. Regresión aislada y tres pruebas Node aprobadas en CachyOS (`900719b`); no se realizó nueva validación visual Qt/KWin. El agarre de seis puntos se arrastra con izquierdo y abre opciones con derecho.
 - SO y bandeja coexisten si caben en una sola fila; si falta espacio al abrir, arrastrar o reducir ancho, prevalece la última expansión solicitada. Abrir el launcher no contrae ninguna de las dos.
 - Autocontracción independiente: SO activada por defecto; bandeja desactivada por defecto. No modificar preferencias guardadas.
 - Grosor constante durante expansiones; paneles flotantes independientes; controles de ventana fijos al extremo derecho. No mover pestañas ni redimensionar ventanas por las expansiones.
