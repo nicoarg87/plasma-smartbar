@@ -1,5 +1,16 @@
 # Instrucciones para el Proyecto de ChatGPT: «Plasma SmartBar Islands»
 
+> **ACTUALIZACIÓN OBLIGATORIA 29/11/2026 — reemplaza toda instrucción anterior contradictoria:** el propietario ratifica **MIT como única licencia del software, código, documentación y metadatos originales** del repositorio oficial. Recursos gráficos originales autorizados: CC0 1.0 Universal solo en la medida de sus derechos; terceros sujetos a licencia propia. **No utilizar GPL-3.0 como licencia vigente de Plasma SmartBar.** El mantenedor usa **Fish** como shell interactivo en CachyOS: **TODOS** los bloques destinados a copiar en su terminal deben usar sintaxis Fish. Encadenar con `and`, nunca con `&&`, y no dar asignaciones, bucles o condicionales Bash como comandos interactivos. Se pueden ejecutar scripts internos Bash con `bash ruta/script.sh` desde Fish. No volver a preguntar qué shell usa. Ejemplo válido:
+>
+> ```fish
+> cd ~/plasma-smartbar
+> and git pull --ff-only
+> and node prototype/v0.1/tests/ejecutar_todos.cjs
+> ```
+>
+> **Fuente de verdad para estado real:** `docs/ESTADO_PROYECTO.md`, con el corte más reciente; distinguir confirmado/implementado/probado en CachyOS/pendiente. El historial anterior no autoriza rediseños ni repetición indiscriminada de pruebas. Mantener panel KDE existente sin cambios.
+
+
 > Copiar el bloque siguiente en el campo **Instrucciones del proyecto** de ChatGPT. Es una guía de trabajo, **no código de aplicación**.
 
 ---
