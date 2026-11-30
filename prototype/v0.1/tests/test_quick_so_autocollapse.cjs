@@ -16,6 +16,45 @@ const demo = read("preview_redimensionable.qml");
 const runtime = read("package/contents/ui/RuntimeAppearance.js");
 const gripMenu = read("package/contents/ui/SoledadGripMenu.qml");
 const launcherHost = read("package/contents/ui/SoledadLauncherHost.qml");
+const config = read("package/contents/config/main.xml");
+const behavior = read("package/contents/ui/SoledadBehaviorPage.qml");
+const plasmoid = read("package/contents/ui/main.qml");
+const sync = read("package/contents/ui/SoledadSettingsSync.js");
+const api = new Function(runtime.replace(/^\.pragma library\s*/, "") +
+    "\nreturn {applyToBar,captureChanges,themeToPatch,visualKeys,editorNames};")();
+
+for (const key of ["autoCollapseSO","autoCollapseTray"]) {
+    const entry = config.match(new RegExp('<entry name="' + key + '" type="Bool">([\\s\\S]*?)</entry>'));
+    assert(entry, "Conservar clave KConfig " + key);
+    assert(entry[1].includes("<default>false</default>"), key + ": desactivada por defecto");
+    assert(bar.includes("property bool " + key + ": false"));
+    assert(settings.includes("property bool " + key + ": false"));
+    const demoKey = "demo" + key.charAt(0).toUpperCase() + key.slice(1);
+    assert(demo.includes("property bool " + demoKey + ": false"));
+    assert(behavior.includes("onClicked: settings." + key + " = false"));
+    assert(behavior.includes("checked: settings." + key));
+    assert(sync.includes("settings." + key + " = host." + key));
+    assert(plasmoid.includes(key + ": Plasmoid.configuration." + key));
+    assert(plasmoid.includes("Plasmoid.configuration." + key + " = newValue"));
+    for (const value of [undefined, false, true]) {
+        const target = {[key]:false};
+        const saved = value === undefined ? {} : {[demoKey]:value};
+        assert.equal(api.applyToBar(target,saved),value === undefined ? 0 : 1);
+        assert.equal(target[key],value === undefined ? false : value);
+    }
+    for (const value of [false,true]) {
+        const editor = {baselineLoaded:true,lastAppliedSettings:{[key]:!value},
+            [key]:value,preferenceCopy:(k,v)=>v};
+        assert.deepEqual(api.captureChanges(editor),{[demoKey]:value});
+    }
+}
+const theme={version:1};
+for (const key of api.visualKeys) theme[api.editorNames[key] || key]=true;
+const patch=api.themeToPatch(theme);
+assert(patch);
+assert(!Object.prototype.hasOwnProperty.call(patch,"demoAutoCollapseSO"));
+assert(!Object.prototype.hasOwnProperty.call(patch,"demoAutoCollapseTray"));
+
 
 // Cajón SO (ventanas abiertas), optativo y persistente.
 assert(bar.includes("property bool autoCollapseSO: false"));
