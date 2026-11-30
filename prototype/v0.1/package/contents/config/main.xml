@@ -48,8 +48,8 @@
     <entry name="malvinaOptionsOpacityOverride" type="Bool"><default>false</default></entry>
     <entry name="malvinaOptionsOpacity" type="Double"><default>0.9</default></entry>
     <entry name="soLeftClickOpensLauncher" type="Bool">
-      <label>Clic izquierdo SO abre cajon de aplicaciones; derecho abre launcher</label>
-      <default>false</default>
+      <label>Clic izquierdo SO abre launcher; derecho abre cajón de aplicaciones</label>
+      <default>true</default>
     </entry>
     <entry name="autoCollapseSO" type="Bool">
       <label>Contraer SO después de seleccionar una ventana</label>
