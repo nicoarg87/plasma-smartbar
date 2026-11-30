@@ -1259,3 +1259,12 @@ No relanzar ensayos de clic tras el crash. Si hay resultado de `GetLayout`, inve
 **VERIFICACIÓN EFECTUADA:** cinco casos de aceptación/rechazo en evaluador JavaScript aislado fueron satisfactorios. **NO SE HA EJECUTADO LA SUITE NODE NATIVA NI SE HA PROBADO QUE EL ESQUEMA INTERNO DE `busctl --json=short` COINCIDA CON EL DECODIFICADOR**; ante esquema desconocido debe rechazar sin interpretar. No se modificaron `SystemTrayRealView.qml`, QtDBus, el panel KDE, preferencias ni el estado de los iconos pasivos. El SIGABRT anterior continúa como incidente abierto; no pedir al mantenedor que reproduzca los clics.
 
 **PRÓXIMO PASO:** validar la representación de nodos de un menú real en lector aislado sin mostrar datos privados y sin ejecutar acciones; ajustar el decodificador y ejecutar las pruebas nativas antes de plantear integración en Soledad. [Issue #24](https://github.com/nicoarg87/plasma-smartbar/issues/24).
+
+
+## 29/11/2026 — Huella estructural segura de DBusMenu
+
+**IMPLEMENTADO:** inspector independiente `prototype/v0.1/scripts/inspeccionar_menu_sni_aislado.cjs` ahora imprime para cada `GetLayout` válido una **huella de estructura sin valores**: tipos de raíz, hijos y propiedades. No imprime etiquetas, identificadores, servicios, rutas ni datos de usuario. No hace llamadas adicionales ni ejecuta `Event/Activate/ContextMenu`; sigue usando `busctl` como proceso hijo, aislado de Qt/QML. Se agregó aserción de huella al test con bus simulado `test_sni_dbusmenu_aislado_mock.cjs`.
+
+**PROBADO EN EVALUADOR JS AISLADO:** se ejecutaron las 12 comprobaciones del `test_sni_dbusmenu_layout.cjs` contra la fuente vigente del decodificador, con sustitutos mínimos de los módulos Node: **12/12 PASS**. **NO es ejecución nativa de Node** y tampoco prueba formato real de propiedades de `busctl`; un esquema de diccionario diferente puede ser rechazado correctamente por el parser. La validación de 2/2 firmas de menú del 29/11 permanece aprobada y no debe repetirse por sí sola.
+
+**PENDIENTE:** capturar solo la huella (sin nombres ni datos del menú) en CachyOS para adaptar el decodificador a la forma efectiva, luego realizar prueba Node nativa completa y solo más adelante evaluar integración Qt/KDE. No reactivar clics SNI prematuramente. Issue [#24](https://github.com/nicoarg87/plasma-smartbar/issues/24).
