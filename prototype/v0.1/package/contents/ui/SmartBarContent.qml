@@ -775,8 +775,9 @@ Item {
         launcherRequestedOpen = false
         installedAppsPopup.close()
     }
-    // Corrección del mantenedor 18/11: izquierdo = cajón (ventanas abiertas),
-    // derecho = launcher de aplicaciones. Es reversible en Configuración.
+    // Ratificación del mantenedor 23/11: izquierdo = launcher de aplicaciones,
+    // derecho = cajón de ventanas. El anfitrión conserva la preferencia guardada.
+    // Mantener este predeterminado alineado con KConfig, visor y editor (#32).
     property bool soLeftClickOpensLauncher: true
     property bool soTooltipSuppressed: false
     // Estética del launcher heredada de Soledad; solo el interruptor
