@@ -963,3 +963,14 @@ No relanzar ensayos de clic tras el crash. Si hay resultado de `GetLayout`, inve
 **PROBADO EN EVALUADOR JS AISLADO:** se ejecutaron las 12 comprobaciones del `test_sni_dbusmenu_layout.cjs` contra la fuente vigente del decodificador, con sustitutos mínimos de los módulos Node: **12/12 PASS**. **NO es ejecución nativa de Node** y tampoco prueba formato real de propiedades de `busctl`; un esquema de diccionario diferente puede ser rechazado correctamente por el parser. La validación de 2/2 firmas de menú del 29/11 permanece aprobada y no debe repetirse por sí sola.
 
 **PENDIENTE:** capturar solo la huella (sin nombres ni datos del menú) en CachyOS para adaptar el decodificador a la forma efectiva, luego realizar prueba Node nativa completa y solo más adelante evaluar integración Qt/KDE. No reactivar clics SNI prematuramente. Issue [#24](https://github.com/nicoarg87/plasma-smartbar/issues/24).
+
+
+## 29/11/2026 — Lectura acotada de submenús SNI (solo inspector)
+
+**BASE PROBADA EN CACHYOS:** el mantenedor ejecutó el inspector anterior, obteniendo 2/2 menús DBusMenu interpretados, con 5 y 16 elementos de primer nivel y 0 rechazos. La prueba `GetLayout` y su decodificador de primer nivel se consideran validados para estos dos indicadores; no corresponde repetirla aisladamente.
+
+**IMPLEMENTADO EN LA RAMA, AÚN NO PROBADO CON NODE/CACHYOS:** `prototype/v0.1/scripts/inspeccionar_menu_sni_aislado.cjs` consulta ahora, después de decodificar cada menú de primer nivel, únicamente los hijos que declaran `children-display=submenu` y están visibles. Usa `GetLayout(id, depth=1, propiedades autorizadas)` por el mismo servicio y ruta ya validados; máximo **4 submenús en total por ejecución**, sin recorrido recursivo ni llamadas de acción. Cada respuesta se valida mediante `decodeLayout(reply,{rootId:id})` y se informa exclusivamente el conteo de submenús anunciados, consultados, interpretados y rechazados/fallidos; no se muestran etiquetas ni IDs. Respuestas incompatibles se contabilizan y no se procesan.
+
+**TESTS ACTUALIZADOS:** `test_sni_dbusmenu_aislado_mock.cjs` incluye submenú simulado válido, submenú que falla, respuesta con ID de raíz incorrecto y verificación de ausencia de etiquetas privadas en consola. Comprobaciones efectuadas en evaluador JS: **sintaxis correcta en los tres scripts** y JSON sintético de los siete casos válido. **No se ejecutó la prueba Node nativa del nuevo corte ni se consultaron submenús reales en CachyOS todavía.**
+
+**INVARIANTES:** ninguna modificación en Soledad/Malvina, QtDBus, SNI activo, panel KDE, preferencias o logs. Evitar reintroducir el parser `QDBusArgument` que motivó el SIGABRT. Seguimiento [issue #24](https://github.com/nicoarg87/plasma-smartbar/issues/24).
