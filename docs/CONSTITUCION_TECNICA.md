@@ -1,4 +1,13 @@
 # Constitución técnica de Plasma SmartBar Islands
+
+## Ratificación de autoridad operativa — 29/11/2026 (vigente)
+
+**Licencia oficial ratificada por el mantenedor: MIT** para código, documentación y metadatos originales del proyecto. `LICENSE` y `KPlugin.License` deben seguir indicando MIT. Los recursos gráficos autorizados conservan la política separada CC0 1.0 Universal, limitada a los derechos correspondientes; no se incluyen materiales de terceros sin autorización. Una plantilla o resumen que indique GPL-3.0 para este repositorio está **desactualizado y debe corregirse**, no modificar la licencia del software. Las ediciones históricas que registran otra licencia deben entenderse como antecedentes, no como norma vigente.
+
+**Entorno operativo obligatorio para instrucciones al mantenedor:** CachyOS, KDE Plasma 6, KWin/Wayland y **Fish como shell interactiva**. Todo bloque listo para copiar en su terminal debe usar sintaxis Fish (`and` o líneas separadas, no encadenar con `&&` ni usar sintaxis exclusiva de Bash). Los scripts internos que tengan cabecera Bash pueden ejecutarse como `bash ruta/script.sh` **desde Fish**; no hay orden de migrarlos de intérprete. No volver a pedirle al mantenedor qué shell utiliza. Ver [Continuidad](CONTINUIDAD_CHATGPT.md) y [plantilla de instrucciones](PLANTILLA_INSTRUCCIONES_CHATGPT.md).
+
+**Regla de evidencia:** separar requisitos confirmados, código implementado, tests unitarios/mock, pruebas nativas de integración y pendientes. No repetir pruebas que el mantenedor ya aprobó si no cambió el código relevante ni hay una regresión observada. El texto más nuevo y explícitamente ratificado prevalece sobre ejemplos/etapas históricos; no reescribir requisitos funcionales sin autorización.
+
 **Estado:** documento rector del proyecto oficial. **Versión:** 1.32 (activación del contorno SO según presencia de ventanas; 16/11/2026).
 **Dirección funcional y de diseño:** mantenedor del repositorio oficial [nicoarg87](https://github.com/nicoarg87).
 **Manual de especificación:** [Manual Maestro](MANUAL_MAESTRO.md).
