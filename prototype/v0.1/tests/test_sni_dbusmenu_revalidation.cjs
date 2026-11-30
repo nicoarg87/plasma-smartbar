@@ -1,0 +1,24 @@
+#!/usr/bin/env node
+"use strict";
+const assert = require("node:assert/strict");
+const {snapshot} = require("../scripts/sni_dbusmenu_action_policy.js");
+const {revalidate} = require("../scripts/sni_dbusmenu_revalidation.js");
+const identity={service:":1.54",itemPath:"/StatusNotifierItem",menuPath:"/MenuBar"};
+const entry=(overrides={})=>({id:7,enabled:true,visible:true,submenu:false,type:"",...overrides});
+const layout=(items=[entry()],revision=3)=>({revision,entries:items});
+const original=snapshot(layout(),identity);
+const request={id:7,revision:3};
+const testCase=(label,f)=>{f();console.log("PASS "+label)};
+testCase("aceptar sin cambio de identidad, revisión ni entrada",()=>assert.equal(revalidate(original,request,layout(),identity),true));
+testCase("rechazar revisión incrementada",()=>assert.equal(revalidate(original,request,layout([entry()],4),identity),false));
+testCase("rechazar menú reemplazado",()=>assert.equal(revalidate(original,request,layout(),{...identity,menuPath:"/NuevoMenu"}),false));
+testCase("rechazar servicio reemplazado",()=>assert.equal(revalidate(original,request,layout(),{...identity,service:":1.57"}),false));
+testCase("rechazar opción deshabilitada sin cambio de revisión",()=>assert.equal(revalidate(original,request,layout([entry({enabled:false})]),identity),false));
+testCase("rechazar opción oculta sin cambio de revisión",()=>assert.equal(revalidate(original,request,layout([entry({visible:false})]),identity),false));
+testCase("rechazar opción eliminada sin cambio de revisión",()=>assert.equal(revalidate(original,request,layout([]),identity),false));
+testCase("rechazar conversión a submenú sin cambio de revisión",()=>assert.equal(revalidate(original,request,layout([entry({submenu:true})]),identity),false));
+testCase("rechazar conversión a separador",()=>assert.equal(revalidate(original,request,layout([entry({type:"separator"})]),identity),false));
+testCase("rechazar lectura fresca inválida",()=>assert.equal(revalidate(original,request,{revision:3,entries:[entry(),entry()]},identity),false));
+testCase("rechazar ausencia de lectura fresca",()=>assert.equal(revalidate(original,request,null,identity),false));
+testCase("rechazar cambio de revisión del pedido",()=>assert.equal(revalidate(original,{id:7,revision:2},layout(),identity),false));
+console.log("Revalidación SNI aislada: 12 pruebas PASS");
