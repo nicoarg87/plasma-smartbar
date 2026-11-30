@@ -1,5 +1,7 @@
 # Plasma SmartBar Islands
 
+> **Síntesis vigente al 29/11/2026:** en la rama experimental `prototype/v0.1-islas-so` se desarrolló y probó parcialmente un prototipo con ventanas/tareas KDE reales y con bandeja SNI visual. **Los clics SNI siguen inactivos** tras una falla de QtDBus; el inspector separado leyó dos menús reales con 21 entradas y se probaron módulos de política/revalidación con Node en CachyOS. Sigue sin existir una versión estable lista para instalar en el panel. El modo inferior y la convivencia integral con pestañas/decoraciones/fullscreen KWin/Wayland **no están certificados**. Regla ratificada: **MIT para todo lo original excepto imágenes**, que conservan su licencia propia; **materiales de terceros mantienen sus licencias y avisos**. La terminal interactiva del mantenedor es **Fish**: ejemplos de terminal compatibles con Fish, usando `and`, no `&&`.
+
 **Barra inteligente, minimalista y modular para Linux con KDE Plasma 6: arriba por defecto, abajo como modo configurable previsto.**
 
 > **Estado del proyecto:** documentación en main y prototipo visual v0.1 en rama experimental, con ensayos parciales ya realizados en CachyOS. **Todavía no hay versión instalable validada ni control real de ventanas.** El modo inferior sigue pendiente de implementación y pruebas.
@@ -21,7 +23,7 @@ Plasma SmartBar Islands busca concentrar la gestión de ventanas en **islas de u
 
 ## Documentación rectora
 - [Constitución técnica](docs/CONSTITUCION_TECNICA.md) — reglas innegociables y autoridad del diseño.
-- [Manual Maestro v0.11](docs/MANUAL_MAESTRO.md) — especificación detallada, historia de decisiones, opciones y requisitos.
+- [Manual Maestro](docs/MANUAL_MAESTRO.md) — especificación detallada, historia de decisiones, opciones y requisitos.
 - [Gobernanza](GOVERNANCE.md) — quién dirige y cómo se aprueban los cambios.
 - [Contribuir](CONTRIBUTING.md) — reportar bugs, discutir mejoras y enviar pull requests.
 - [Hoja de ruta](ROADMAP.md) — desarrollo por etapas.
