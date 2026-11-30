@@ -66,4 +66,13 @@ assert.match(continuity, /Fish/,
 assert.match(template, /`and`/,
     "La plantilla debe mostrar el encadenamiento Fish con and");
 
-console.log("OK: LICENSE y KPlugin MIT, wallpapers Día/Atardecer/Noche CC0 1.0 y terceros, imágenes y Fish documentados.");
+const prTemplate = load(".github/pull_request_template.md");
+assert.match(prTemplate, /convivencia condicional SO\\/bandeja/i,
+    "La plantilla debe exigir la coexistencia condicional de SO y bandeja");
+assert(!/exclusividad SO\\/bandeja/i.test(prTemplate),
+    "No volver a imponer la exclusión absoluta descartada");
+assert.match(prTemplate, /licencias?[^\\n]*terceros|terceros[^\\n]*licencias?/i,
+    "La plantilla debe revisar las licencias de terceros");
+assert.match(prTemplate, /Fish/,
+    "La plantilla debe exigir comandos de terminal Fish");
+console.log("OK: MIT salvo imágenes, terceros, Fish y convivencia SO/bandeja documentados.");
