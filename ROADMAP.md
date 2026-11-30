@@ -1,6 +1,8 @@
 # Hoja de ruta de Plasma SmartBar Islands
 
-> **Estado real (17/11/2026):** prototipo visual QML en rama experimental y diagnóstico independiente de **ventanas reales KDE probado en CachyOS**, con actualización dinámica de la lista. **SO todavía usa fichas simuladas; no hay versión instalable validada para uso diario.**
+> **Resumen vigente al 29/11/2026 (prevalece sobre descripciones históricas posteriores):** prototipo QML/Qt experimental probado parcialmente en CachyOS con datos de tareas reales, agrupación y gestos de Soledad/Malvina; bandeja SNI real **visible en modo pasivo**, sin clics por seguridad tras un SIGABRT anterior. Lector aislado: **2 menús reales y 21 entradas de primer nivel**, política de elegibilidad **13/13** y revalidación **12/12** probadas con Node real; sin integración de acciones todavía. **No hay versión estable instalable**, ni se ha validado integralmente KWin/Wayland frente a pestañas y controles originales. Las casillas y notas antiguas de este archivo describen el estado de su fecha, no anulan las pruebas posteriores. Ver [Estado vigente](docs/ESTADO_PROYECTO.md).
+>
+> **Autoridad, licencias y terminal:** el mantenedor ratificó **MIT para todo contenido original no imagen** (scripts, fuentes, config, manuales, tests y metadatos); **imágenes** por licencia específica (CC0 cuando esté autorizada), **terceros conservan íntegramente sus licencias y avisos**. Los comandos para su terminal deben ser **Fish**, usando `and` o líneas independientes; los scripts Bash internos se invocan desde Fish mediante `bash ruta/script.sh`.
 > Las etapas se subordinan a la [Constitución técnica](docs/CONSTITUCION_TECNICA.md).
 
 ## Fase 0 — Fundamentos y organización
