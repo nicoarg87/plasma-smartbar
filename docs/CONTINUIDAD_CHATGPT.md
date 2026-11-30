@@ -1268,3 +1268,12 @@ No relanzar ensayos de clic tras el crash. Si hay resultado de `GetLayout`, inve
 **PROBADO EN EVALUADOR JS AISLADO:** se ejecutaron las 12 comprobaciones del `test_sni_dbusmenu_layout.cjs` contra la fuente vigente del decodificador, con sustitutos mínimos de los módulos Node: **12/12 PASS**. **NO es ejecución nativa de Node** y tampoco prueba formato real de propiedades de `busctl`; un esquema de diccionario diferente puede ser rechazado correctamente por el parser. La validación de 2/2 firmas de menú del 29/11 permanece aprobada y no debe repetirse por sí sola.
 
 **PENDIENTE:** capturar solo la huella (sin nombres ni datos del menú) en CachyOS para adaptar el decodificador a la forma efectiva, luego realizar prueba Node nativa completa y solo más adelante evaluar integración Qt/KDE. No reactivar clics SNI prematuramente. Issue [#24](https://github.com/nicoarg87/plasma-smartbar/issues/24).
+
+
+## 29/11/2026 — Decodificación solo lectura conectada al inspector aislado
+
+**PROBADO por el mantenedor en Node/CachyOS (corte previo `a66025c`):** `test_sni_dbusmenu_layout.cjs` **12 PASS**; `test_sni_dbusmenu_aislado_mock.cjs` **6 escenarios OK**; `GetLayout` real: **2/2 respuestas compatibles**, con ambas huellas `raíz=3 props=object hijos=array primerHijo=object nodo=array propsNodo=object primeraProp=object valorProp=object`. No se había interpretado aún el interior de los nodos.
+
+**IMPLEMENTADO AHORA, PENDIENTE DE PRUEBA NATIVA DEL NUEVO CORTE:** `inspeccionar_menu_sni_aislado.cjs` usa `decodeLayout(reply)` únicamente dentro de la consulta de lectura `GetLayout`, capturando errores sin propagar excepciones al proceso principal. Emite solo **número de elementos interpretados**, **menús interpretados** y **estructuras rechazadas**, nunca etiquetas ni nombres privados. `test_sni_dbusmenu_aislado_mock.cjs` agrega respuestas con un elemento tipado y una forma rechazada; verifica que la etiqueta privada no aparezca en la salida. Inspección estática: sintaxis JS válida y las cuatro muestras JSON del mock válidas, no se ejecutó Node nativo del corte nuevo.
+
+**SIN CAMBIOS FUNCIONALES:** no hay Event, Activate, ContextMenu, menú Qt, host SNI nuevo, ni modificación de Soledad, Malvina, KDE, preferencias o logs. **PRÓXIMO:** ejecutar test mock y el inspector para comprobar si los menús reales se interpretan (sin solicitar clics ni repetir pruebas visuales). Se mantiene pendiente la compatibilidad completa, incluso submenús y menús dinámicos. [Issue #24](https://github.com/nicoarg87/plasma-smartbar/issues/24).
