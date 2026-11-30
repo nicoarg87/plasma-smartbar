@@ -3821,3 +3821,12 @@ No relanzar ensayos de clic tras el crash. Si hay resultado de `GetLayout`, inve
 **TEST REFORZADO EN RAMA EXPERIMENTAL:** `prototype/v0.1/tests/test_license_policy.cjs` verifica MIT, exception de imágenes, terceros, Fish y regla SO/bandeja. **Aprobado en evaluador JavaScript aislado con fuentes vigentes de GitHub**, aún sin nueva prueba Node nativa en CachyOS. Los documentos auditados están en `docs/AUDITORIA_POLITICAS_2026-11-29.md`.
 
 **NO CONCLUIDO POR ESTAS CORRECCIONES:** inventario legal de todas las dependencias efectivamente redistribuidas, auditoría exhaustiva del código Qt/QML/C++ y pruebas gráficas de integración/seguridad KWin/Wayland. La bandeja SNI sigue con clics desactivados; no cambiarla hasta validar la ruta segura. **La configuración activa del Proyecto dentro de ChatGPT no se actualiza automáticamente desde GitHub**: reemplazar en ella la instrucción previa de licencia y agregar Fish utilizando la plantilla corregida.
+
+
+## 29/11/2026 — Segunda auditoría: primera corrección de código SNI
+
+**DEFECTO REPRODUCIDO ANTES DEL CAMBIO:** `sni_dbusmenu_action_policy.js` rechazaba opciones DBusMenu de `type="standard"`; el protocolo usa `"standard"` como tipo normal por defecto, a menudo omitido del diccionario de propiedades. La política anterior solo autorizaba `type=""`. **CORREGIDO EN RAMA EXPERIMENTAL**: se acepta únicamente `""` o `"standard"` para entradas habilitadas, visibles y sin hijos/submenú. `"separator"`, tipos personalizados, identidades/revisiones cambiadas siguen denegados. **No se enviaron eventos D-Bus ni se alteró QML o el panel KDE.**
+
+**PRUEBAS NUEVAS:** `test_sni_dbusmenu_action_policy.cjs` pasa de 13 a **16 casos**, cubre tipo estándar explícito, tipo de proveedor desconocido y submenú declarado estándar; la suite de revalidación mantiene **12 casos**. **Evaluación JavaScript aislada con fuentes recién obtenidas de GitHub: 16/16 + 12/12 PASS.** Falta ejecución con Node nativo en CachyOS de estos dos archivos modificados/relacionados; no repetir el inspector D-Bus de 21 entradas ni pruebas visuales previas.
+
+**PENDIENTE POR SEPARADO:** rechazo de nombres D-Bus conocidos (no únicos) por `validService`; todavía sin corregir. La configuración activa de instrucciones del Proyecto en ChatGPT es independiente de GitHub y requiere la edición directa del usuario (MIT salvo imágenes, terceros, Fish y convivencia condicional SO/bandeja).
