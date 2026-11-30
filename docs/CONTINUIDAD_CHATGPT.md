@@ -10,6 +10,8 @@
 **Repositorio oficial:** https://github.com/nicoarg87/plasma-smartbar  
 **Propósito:** impedir pérdida de contexto, cambios de criterio no aprobados y afirmaciones incorrectas sobre el estado del software.
 
+> **Prevalencia funcional consolidada — 29/11/2026:** consultar [Reglas operativas consolidadas del Manual Maestro](MANUAL_MAESTRO.md#reglas-operativas-consolidadas--29112026) para decisiones posteriores confirmadas: Malvina habilitada y autooculta por defecto, aparición permitida sobre maximizadas y normales, ocultación en fullscreen; launcher y cajón SO independientes; gestos ratificados para ensayo conjunto (izquierdo launcher, derecho cajón, reversible); ajustes desde seis puntos y habilitación Malvina en Configuración; posición general y perfil de la maximizada visualmente superior, no solo foco; modo centrado alternativo de issue #9 sin desplazar controles; Cancelar/Aplicar; sin temporizador de cierre del cajón. Las formulaciones antiguas incompatibles son registros históricos sustituidos, no requisitos vigentes. No inferir una unificación de predeterminados QML/KConfig que aún no se ha verificado. Esta ratificación documental no autoriza cambiar preferencias ni funcionalidades.
+
 ## 1. Fuente de verdad y jerarquía
 
 Para retomar el desarrollo, consultar **la versión actual en GitHub**, no basarse exclusivamente en recuerdos o conversaciones anteriores.
@@ -40,7 +42,7 @@ Ante «retomemos Plasma SmartBar», el asistente debe:
 - No cambiar licencia, visión principal, requisitos confirmados o reglas de gobernanza sin aprobación explícita del director.
 - Rama principal: **main**. La regla activa de GitHub **«Proteccion de main»** se creó para bloquear borrado y force pushes; no equivale a revisión obligatoria de PR.
 
-## 4. Resumen de diseño irrenunciable
+## 4. Resumen histórico de diseño inicial (prevalece la síntesis operativa anterior)
 
 - Complemento para **Linux + KDE Plasma 6**, primero probado en **CachyOS / Wayland**; GNOME, Cinnamon, Windows y macOS no son objetivos.
 - Barra de **grosor invariable** con dos ubicaciones horizontales aprobadas: **superior (predeterminada)** e **inferior (configurable, no implementada)**. **No ajustar automáticamente la altura de SmartBar según la ventana activa**; medición de barra de título externa en investigación y no aprobada. Al expandirse, ninguna lista crea una segunda fila, mueve pestañas ni redimensiona la aplicación.
@@ -80,7 +82,7 @@ Ante «retomemos Plasma SmartBar», el asistente debe:
 
 ## 4.1. Decisión posterior sobre SO y errores visuales (14/11/2026)
 
-**PRIORIDAD VIGENTE POR ENCIMA DE LAS REFERENCIAS HISTÓRICAS DE ESTE ARCHIVO:** el mantenedor corrigió la maqueta y aprobó **clic derecho en SO → abrir DIRECTAMENTE el lanzador de aplicaciones**, sin menú contextual intermedio; **clic izquierdo breve SO → ventanas abiertas**; **izquierdo sostenido ~400 ms → mismo lanzador**. «Mostrar/Ocultar Malvina» debe ser la **primera acción de Opciones de Soledad, accesibles por clic derecho en los seis puntos**, y deja de ofrecerse al hacer derecho en SO. Otras rutas específicas de Malvina (menú propio y botón de recuperación del lanzador) se conservan.
+**REGISTRO HISTÓRICO DEL 14/11: GESTOS Y ACCESO MALVINA SUSTITUIDOS EL 23/11:** el mantenedor corrigió la maqueta y aprobó **clic derecho en SO → abrir DIRECTAMENTE el lanzador de aplicaciones**, sin menú contextual intermedio; **clic izquierdo breve SO → ventanas abiertas**; **izquierdo sostenido ~400 ms → mismo lanzador**. «Mostrar/Ocultar Malvina» debe ser la **primera acción de Opciones de Soledad, accesibles por clic derecho en los seis puntos**, y deja de ofrecerse al hacer derecho en SO. Otras rutas específicas de Malvina (menú propio y botón de recuperación del lanzador) se conservan.
 
 El menú de los **seis puntos** debe abrir **debajo de la posición horizontal actual de Soledad**, sin taparla; botón izquierdo breve lo cierra si está abierto y el arrastre izquierdo mueve la isla como antes. En modo inferior futuro el menú abre hacia arriba. El logo SO debe presentar **una sola forma elegida** (cuadrado/círculo/rombo/corazón/estrella): no combinar fondo redondo de botón con borde luminoso de figura diferente. El contorno de actividad, si se activa, sigue la misma forma; con cero ventanas no aparece.
 
@@ -88,7 +90,7 @@ El menú de los **seis puntos** debe abrir **debajo de la posición horizontal a
 
 ## 4.2. Centro de Configuración de Soledad (14/11/2026)
 
-**DECISIÓN CONFIRMADA MÁS RECIENTE:** el usuario pidió reemplazar las tres ventanas de personalización separadas (logo/GIF, colores/transparencia, contorno de actividad) por **una sola ventana «Configuración de Soledad»**, con acceso desde clic derecho en los seis puntos. Debe contener cinco pestañas: **Logo SO, Apariencia, Contorno, Autocontracción, Islas y posición**. Añade en estas últimas las preferencias de SO/bandeja, Malvina visible/oculta, alineación, retorno a la derecha al desmaximizar y comando inmediato para mover la isla a la derecha. El acceso rápido «Mostrar/Ocultar Malvina» sigue siendo primera entrada del menú de los seis puntos; el clic derecho sobre SO abre directamente el lanzador de aplicaciones como ya estaba aprobado.
+**DECISIÓN HISTÓRICA DEL 14/11 (configuración unificada; pestañas y pie sustituidos posteriormente):** el usuario pidió reemplazar las tres ventanas de personalización separadas (logo/GIF, colores/transparencia, contorno de actividad) por **una sola ventana «Configuración de Soledad»**, con acceso desde clic derecho en los seis puntos. Debe contener cinco pestañas: **Logo SO, Apariencia, Contorno, Autocontracción, Islas y posición**. Añade en estas últimas las preferencias de SO/bandeja, Malvina visible/oculta, alineación, retorno a la derecha al desmaximizar y comando inmediato para mover la isla a la derecha. El acceso rápido «Mostrar/Ocultar Malvina» sigue siendo primera entrada del menú de los seis puntos; el clic derecho sobre SO abre directamente el lanzador de aplicaciones como ya estaba aprobado.
 
 **Reglas de uso:** una ventana dimensionada para el contenido de mayor tamaño, con desplazamiento por pestaña en pantallas más bajas; botones **Aplicar** (aplica y NO cierra) y **Cerrar** (cierra) siempre visibles. Al cerrar sin aplicar, el próximo ingreso debe leer los últimos valores aplicados. No forzar alineación al aplicar otros ajustes si el usuario movió Soledad y no cambió esa casilla. **La posibilidad futura «Añadir isla extra» se difiere explícitamente**, sin programarla ni modificar la isla 3 buscadora.
 
