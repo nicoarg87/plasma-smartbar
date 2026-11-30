@@ -1,5 +1,12 @@
 # Protocolo de continuidad entre conversaciones de ChatGPT
 
+> **Reglas operativas vigentes — ratificadas 29/11/2026:** la licencia oficial del código, documentación y metadatos propios es **MIT**; recursos gráficos originales aprobados bajo CC0 1.0 Universal según derechos y manifiesto. **GPL-3.0 no corresponde al repositorio oficial actual.** El shell interactivo del mantenedor en CachyOS es **Fish**. Todos los comandos que ChatGPT le entregue para copiar en su terminal deben funcionar en Fish (usar `and`, no `&&` ni construcciones Bash interactivas). Los scripts `.sh` con intérprete Bash se ejecutan como `bash ruta/script.sh` desde Fish. Esta instrucción no es opcional y no debe pedírsele al usuario que la repita.
+>
+> **Estado al 29/11/2026:** existen prototipo QML/KDE experimental, pruebas reales de ventanas y componentes SNI pasivos; el lector aislado interpretó **dos menús reales y 21 entradas**, con tests nativos del decodificador **15/15**, política de elegibilidad **13/13** y revalidación **12/12** aprobados por el mantenedor. **Clics SNI de Soledad inactivos**, sin versión estable instalable ni viabilidad integral de pestañas/controles de KWin/Wayland demostrada. Solo reabrir estas pruebas ante modificación relevante o regresión. Ver [Estado actual](ESTADO_PROYECTO.md), [issue #24](https://github.com/nicoarg87/plasma-smartbar/issues/24) y [#26](https://github.com/nicoarg87/plasma-smartbar/issues/26).
+>
+> **Jerarquía:** reglas y decisiones ratificadas posteriores prevalecen sobre entradas históricas. No alterar documentos rectores o código funcional sin autorización; no confundir pruebas unitarias con integración visual. El usuario mantiene la dirección funcional.
+
+
 **Proyecto:** Plasma SmartBar Islands  
 **Repositorio oficial:** https://github.com/nicoarg87/plasma-smartbar  
 **Propósito:** impedir pérdida de contexto, cambios de criterio no aprobados y afirmaciones incorrectas sobre el estado del software.
