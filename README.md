@@ -24,6 +24,7 @@ Plasma SmartBar Islands busca concentrar la gestión de ventanas en **islas de u
 ## Documentación rectora
 - [Constitución técnica](docs/CONSTITUCION_TECNICA.md) — reglas innegociables y autoridad del diseño.
 - [Manual Maestro](docs/MANUAL_MAESTRO.md) — especificación detallada, historia de decisiones, opciones y requisitos.
+- [Arquitectura modular](docs/ARQUITECTURA_MODULAR.md) — responsabilidades, validación por capas y seguridad.
 - [Gobernanza](GOVERNANCE.md) — quién dirige y cómo se aprueban los cambios.
 - [Contribuir](CONTRIBUTING.md) — reportar bugs, discutir mejoras y enviar pull requests.
 - [Hoja de ruta](ROADMAP.md) — desarrollo por etapas.
