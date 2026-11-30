@@ -45,6 +45,7 @@ try {
     assert.equal(ok.status, 0, ok.stderr);
     assert.match(ok.stdout, /Menús anunciados: 1/);
     assert.match(ok.stdout, /Respuestas compatibles: 1/);
+    assert.match(ok.stdout, /estructura: raíz=3 props=object hijos=array/);
     assert.match(ok.stdout, /Respuestas no compatibles o fallidas: 0/);
 
     const bad = run({SMARTBAR_MOCK_BAD:"1"});
