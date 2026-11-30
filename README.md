@@ -15,7 +15,7 @@ Plasma SmartBar Islands busca concentrar la gestión de ventanas en **islas de u
 - Los botones de minimizar, restaurar y cerrar se integran arriba al maximizar una ventana.
 - SO y bandeja pueden **cubrir temporalmente las pestañas del navegador**, pero jamás bajarlas, agrandar la barra o redimensionar la ventana.
 - Video y juegos en **pantalla completa real** ocultan los controles superiores.
-- Seleccionar una ventana **contrae SO por defecto**; opciones de configuración permitirán mantenerlo expandido o utilizar visibilidad adaptativa.
+- Seleccionar una ventana **mantiene SO abierto por defecto** (issue #23, ratificación del 25/11); la autocontracción es configurable. El launcher siempre se cierra al elegir un programa.
 
 **Regla de diseño central:** la altura configurada de la barra es **invariable durante todos los estados**, tanto **arriba** como **abajo**. Los paneles secundarios flotan **hacia el interior de la pantalla**, sin modificarla. Al maximizar, los controles de SmartBar están en el borde elegido: **superior o inferior**. Mover los controles **originales** de todas las aplicaciones no está garantizado y requiere pruebas con KWin/Wayland.
 
