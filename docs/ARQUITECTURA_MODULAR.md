@@ -2,6 +2,9 @@
 
 ## Política de ejecución y trazabilidad (ratificada 29/11/2026)
 
+**Política MIT universal del proyecto — ratificada expresamente el 29/11/2026:** **todos los archivos y materiales originales de Plasma SmartBar que no sean imágenes** se distribuyen bajo **MIT**, incluyendo QML/Qt/C++, scripts Fish/Bash/Node, pruebas, configuración, manifiestos, metadatos, textos, manuales, documentación, herramientas, prototipos y recursos no gráficos propios. **Única excepción por tipo: imágenes** (PNG, SVG de imagen, GIF, wallpapers, logos y demás arte visual), que conservan sus licencias específicas documentadas; las imágenes originales autorizadas por el mantenedor se dedican a **CC0 1.0 Universal** en la medida de sus derechos. El proyecto no puede relicenciar componentes externos ni atribuirse derechos sobre materiales ajenos. La licencia MIT actual del repositorio permanece en `LICENSE` y `KPlugin.License`. Cualquier mención de GPL-3.0 como política actual es un error histórico que no rige. Ninguna modificación de las reglas de licencia queda delegada a colaboradores o IA.
+
+
 - **Licencia MIT del código/documentación/metadatos propios**, verificando por separado licencias de dependencias y recursos gráficos (CC0 autorizados); no utilizar GPL-3.0 como política vigente del repositorio oficial.
 - **Shell interactiva del mantenedor: Fish** en CachyOS. Ejemplos listos para pegar deben emplear sintaxis Fish, y `and` para encadenar comandos; scripts internos Bash se invocan mediante `bash ruta/script.sh` desde Fish. No introducir suposiciones sobre Bash en las instrucciones de ensayo.
 - **Evidencia:** pruebas JS puras y tests con mocks no demuestran carga QML, foco/entrada en Wayland, persistencia KConfig, integración KWin o ausencia de regresiones globales. Informar siempre qué capa se verificó y dónde. No volver a probar funciones aprobadas sin cambio directo ni fallo observable.
