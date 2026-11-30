@@ -42,4 +42,28 @@ for (const file of [
     assert(!/\bGPL(?:-[0-9.]+)?\b/i.test(text),
         "Referencia obsoleta de licencia en documentación operativa: "+file);
 }
-console.log("OK: LICENSE y KPlugin MIT, wallpapers Día/Atardecer/Noche CC0 1.0 y documentación coherente.");
+
+const constitution = load("docs/CONSTITUCION_TECNICA.md");
+const template = load("docs/PLANTILLA_INSTRUCCIONES_CHATGPT.md");
+const continuity = load("docs/CONTINUIDAD_CHATGPT.md");
+for (const [name, text] of [
+    ["Constitución", constitution], ["Plantilla", template],
+    ["Continuidad", continuity], ["Licencias", policy]
+]) {
+    assert.match(text, /MIT/,
+        "La licencia MIT debe estar explícita en " + name);
+    assert.match(text, /terceros/i,
+        "Los derechos de terceros deben preservarse en " + name);
+}
+assert.match(constitution, /no sean imágenes/i,
+    "La Constitución debe exceptuar explícitamente las imágenes originales");
+assert.match(constitution, /Fish/,
+    "La Constitución debe exigir comandos interactivos Fish");
+assert.match(template, /Fish/,
+    "Las instrucciones de ChatGPT deben declarar Fish");
+assert.match(continuity, /Fish/,
+    "La continuidad debe registrar Fish");
+assert.match(template, /\\`and\\`/,
+    "La plantilla debe mostrar el encadenamiento Fish con and");
+
+console.log("OK: LICENSE y KPlugin MIT, wallpapers Día/Atardecer/Noche CC0 1.0 y terceros, imágenes y Fish documentados.");
