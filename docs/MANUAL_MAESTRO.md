@@ -86,7 +86,7 @@ La organización por islas distingue **componentes funcionales y superficies vis
 - **Isla 3 (junto a la isla 2):** campo o acceso visual persistente a **«Buscar aplicaciones…»**, **opcional, oculto/no añadido por defecto**. El usuario puede habilitarlo desde la configuración. No sustituye la función de búsqueda de la isla 2.
 - **Fondo entre islas:** **transparente o ausente por defecto**. Es configurable una alternativa visual en la que el fondo parezca **continuo o entrelazado**, sin unir obligatoriamente las áreas funcionales ni alterar la altura.
 - **Al maximizar:** las islas ocupan la misma franja superior que la interfaz maximizada y conservan prioridad de capa. Las pestañas del navegador **no deben desplazarse ni redimensionarse**; la convivencia de superposición y sus áreas clicables sigue **PENDIENTE DE VALIDACIÓN** en KWin/Wayland.
-- **Al expandir SO o bandeja:** las fichas siguen expandiéndose solo **horizontalmente hacia la izquierda en una fila**, sin crear una fila nueva, cambiar el grosor ni abrir ambas a la vez.
+- **Al expandir SO o bandeja:** las fichas siguen expandiéndose solo **horizontalmente hacia la izquierda en una fila**, sin crear una fila nueva ni cambiar el grosor; ambas expansiones pueden coexistir si caben (sección 34).
 
 Los ejemplos gráficos sirven para comunicar la distribución, pero **no certifican el comportamiento en KWin** ni autorizan introducir controles que no hayan sido aprobados.
 
@@ -186,7 +186,7 @@ La barra no debe obligar al usuario a abrir SO de nuevo cada vez que cambia de a
 - `◀` abre a la izquierda y se convierte en `▶` para cerrarla.
 - Aparecen controles habituales de sistema, sin modificar altura de franja.
 - El botón de herramientas secundarias `↓` solo aparece **dentro de esta bandeja expandida**; `↑` cuando su panel inferior esté abierto.
-- Si SO estaba abierto, primero se contrae SO.
+- Si SO estaba abierto, permanece abierto cuando ambas expansiones caben; si falta ancho útil, se contrae SO y prevalece la bandeja recién abierta.
 - Contraer bandeja oculta sus iconos, subpaneles dependientes y cualquier futuro reproductor compacto.
 
 ### E. Centro secundario y herramientas bajo la barra — ampliación posterior al núcleo
@@ -340,7 +340,7 @@ La lógica exacta de foco y cierre se verificará con mouse, touchpad, teclado y
 5. Si una app tiene varias ventanas (p. ej., tres Dolphin), pulsar su ficha agrupada permite **elegir la ventana concreta y activarla**; el modo desagrupado debe poder habilitarse y mostrar una ficha por ventana.
 6. Selector SO y bandeja con alturas idénticas a barra; sin desplazar pestañas de navegador, aunque las cubran temporalmente.
 7. Bandeja `◀` al cerrar y `▶` al abrir, mostrando y ocultando componentes básicos de sistema.
-8. SO y bandeja se contraen recíprocamente al activar el otro.
+8. Verificar que SO y bandeja coexistan en una sola fila cuando caben; si falta espacio al abrir una expansión, reducir el ancho o mover Soledad, se contrae la anterior y permanece la última solicitada.
 9. Fullscreen real (video y juego) oculta barra y popup correspondiente; maximizada mantiene controles.
 10. Comportamiento correcto sin una sola animación; clics y estados estables.
 11. Fichas extra no engrosan el panel: navegación horizontal con rueda/touchpad y/o flechas.
@@ -466,7 +466,7 @@ Hay una **barra superior de altura fija** (el usuario podrá configurar una altu
 
 Al tocar SO se expande una **única fila horizontal de fichas hacia la izquierda**, mostrando icono/nombre de aplicaciones abiertas; **POR DEFECTO una ficha por aplicación (ventanas agrupadas)**, y al tocar una ficha que tiene varias ventanas (p. ej., tres Dolphin) se abre un selector para elegir una. Debe existir la opción **DESAGRUPAR**, donde cada ventana aparece en ficha independiente. El selector visual secundario aún no tiene forma definitiva. NO menú SO principal vertical, NO fichas permanentemente visibles. Las fichas pueden **superponerse por encima de las pestañas de Brave/Firefox** sin desplazar, achicar ni bajar esas pestañas ni la ventana. **Lanzador izquierdo, SO, flecha y controles globales permanentes deben permanecer por encima de las pestañas** incluso en estado contraído. Al pasar el puntero por una ficha se desea mostrar **miniatura real de esa ventana**, reutilizando vistas previas de KDE. Si hay muchas fichas, desplazamiento con **rueda de mouse, gesto de touchpad y/o flechas de navegación**, siempre sin doble fila ni aumento de altura.
 
-Flecha bandeja `◀` = abrir horizontalmente a la izquierda; `▶` = cerrar. **SO y bandeja son excluyentes**: abrir uno contrae el otro. Dentro de bandeja expandida la flecha secundaria `↓` abre un **subpanel flotante ABAJO** de la barra (calendario, notas, adhesivas, etc.) y `↑` lo cierra; iconos configurables. Un reproductor MPRIS podrá incorporarse **después**, dentro de bandeja, ocultándose con ella y abriendo subpanel armonizado al tocar la carátula. El **fullscreen real** (juego/video fullscreen) oculta completamente los controles superiores; maximizada no.
+Flecha bandeja `◀` = abrir horizontalmente a la izquierda; `▶` = cerrar. **SO y bandeja pueden coexistir cuando hay espacio horizontal suficiente**; si falta, prevalece la última expansión solicitada, incluso al reducir ancho o mover Soledad. Dentro de bandeja expandida la flecha secundaria `↓` abre un **subpanel flotante ABAJO** de la barra (calendario, notas, adhesivas, etc.) y `↑` lo cierra; iconos configurables. Un reproductor MPRIS podrá incorporarse **después**, dentro de bandeja, ocultándose con ella y abriendo subpanel armonizado al tocar la carátula. El **fullscreen real** (juego/video fullscreen) oculta completamente los controles superiores; maximizada no.
 
 Se quieren **escritorios virtuales** de forma discreta y configurable: opción de indicadores al extremo izquierdo del selector SO, con miniatura al hover y clic para cambiar, o ícono independiente pequeño en la barra. **Todavía no está decidido cuál es la presentación por defecto.** Los **monitores físicos múltiples** son un tema distinto, también configurable. Personalización, transparencias, temas y efectos vendrán **después de estabilizar el núcleo**; el ejemplo Nyan Cat es solo una demostración de lo que podría admitir un sistema de efectos modular.
 
