@@ -7,7 +7,7 @@
 - Dos **islas visualmente separadas**. Izquierda: lanzador de muestra. Derecha: botón SO y bandeja.
 - Pulsar **SO**: aparecen fichas ficticias de Dolphin, Konsole y Brave **hacia la izquierda**, todas en una sola fila.
 - Pulsar una ficha: SO se contrae automáticamente (solo cambia el estado de la demo, **no activa ventanas reales**).
-- Pulsar **◀**: se expande una bandeja de **muestra** con Wi-Fi, Audio y Bluetooth; abrir bandeja cierra SO, y viceversa.
+- Pulsar **◀**: se expande una bandeja de **muestra** con Wi-Fi, Audio y Bluetooth; ambas expansiones pueden coexistir si caben en una sola fila; si falta ancho, prevalece la última solicitada.
 - El botón **SO** y el agarre de **seis puntos (2 × 3)** conservan su posición horizontal mientras crecen las fichas hacia la izquierda.
 - El **agarre de seis puntos funciona en la demostración**: se puede arrastrar la isla 1 horizontalmente, con límites de desplazamiento. Está inmediatamente a la derecha de SO y no se mueve por desplegar bandeja/SO.
 - **Clic en el agarre de seis puntos** abre el menú de prueba. Activá «Simular ventana maximizada» para mostrar botones ficticios `− □ ×` en **un grupo separado, anclado al extremo derecho**. **Esos botones NO se mueven cuando arrastrás isla 1**. Siguen deshabilitados y no controlan ventanas reales.
@@ -94,8 +94,8 @@ Si esta ventana responde al ancho pero `plasmoidviewer` no, sabremos que **la in
 | Ventana inicial | Isla 2 izquierda, isla 1 derecha; isla 3 ausente |
 | Pulsar SO | Aparecen tres fichas a la izquierda, SO permanece a la derecha |
 | Pulsar Dolphin | Se ocultan las fichas; Dolphin real permanece igual |
-| Pulsar flecha ◀ | Se muestra la bandeja simulada y se oculta SO expandido |
-| Abrir SO con bandeja expandida | Se contrae automáticamente la bandeja |
+| Pulsar flecha ◀ | Se muestra la bandeja simulada; SO permanece expandido si cabe, o se contrae si falta ancho |
+| Abrir SO con bandeja expandida | Ambas permanecen abiertas si caben; si falta ancho, se contrae la bandeja. Al estrechar el contenedor o mover Soledad se conserva la última expansión solicitada |
 | Repetir muchas veces | No aparece segunda fila ni cambia el grosor |
 | Mover isla 1 con la maximización simulada activada | **Los botones `− □ ×` permanecen fijos en el extremo derecho**, mientras SO y agarre se mueven horizontalmente; no cambia el grosor |
 | Arrastrar `⋮` horizontalmente | La isla 1 se mueve a izquierda/derecha dentro de límites seguros; SO y agarre permanecen juntos |
@@ -224,7 +224,7 @@ bash prototype/v0.1/probar_ventanas.sh
 - **Clic derecho sobre isla 2 (diamante a la izquierda):** menú «Ocultar isla 2». No hay autocierre ni autohide temporal.
 - **Con isla 2 oculta, clic derecho en SO:** «Mostrar isla 2» para recuperarla. Ese mismo menú incluye «Abrir lanzador de aplicaciones (muestra)» como alternativa al gesto sostenido. La tecla Menú contextual enfocando SO debe ofrecer acceso alternativo.
 - **Persistencia:** `showLauncherIsland=true` en KConfig para el plasmoide; **sin comprobar aún** si el visor conserva la elección entre sesiones. En `probar_ancho.sh` la preferencia es **solo de la sesión**, no se guarda en disco.
-- **Exclusividad:** abrir el lanzador cierra SO y bandeja; grosor y anclajes siguen fijos. La isla 2 oculta no reserva espacio para los límites de desplazamiento del agarre.
+- **Regla vigente (corrección posterior del 14/11/2026):** abrir el lanzador conserva el estado de SO y bandeja; grosor y anclajes siguen fijos. La isla 2 oculta no reserva espacio para los límites de desplazamiento del agarre.
 
 **Prueba sin instalar paneles:**
 
@@ -238,7 +238,7 @@ bash prototype/v0.1/probar_ancho.sh
 2. Mantener SO unos 0,4 s → debe aparecer el menú **«Aplicaciones (simulación)»** debajo de la barra. Soltar → no deben abrirse las fichas de ventanas.
 3. Clic derecho sobre isla 2 → «Ocultar isla 2». Debe desaparecer solo esa isla; SO y agarre no se mueven.
 4. Clic derecho en SO → «Abrir lanzador de aplicaciones (muestra)» y «Mostrar isla 2». Seleccionar «Mostrar isla 2» debe restaurar el botón izquierdo.
-5. Verificar que el menú flotante no aumente la altura de las islas y que bandeja/SO sigan excluyéndose. Si aparece un error de QML, conservar el texto de Konsole.
+5. Verificar que el menú flotante no aumente la altura de las islas y que abrir el lanzador conserve SO y bandeja y que ambas expansiones coexistan si caben; solo por falta de ancho se contrae la anterior. Si aparece un error de QML, conservar el texto de Konsole.
 
 **Pendiente:** sustituir las apps de ejemplo por la lista real de aplicaciones **instaladas** e implementar el lanzamiento efectivo (en una etapa posterior, con pruebas seguras). La prueba de ventanas **reales** en `probar_ventanas.sh` sigue disponible, separada de esta demostración.
 
