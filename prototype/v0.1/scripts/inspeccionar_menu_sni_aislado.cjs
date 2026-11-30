@@ -95,6 +95,10 @@ console.log("Diagnóstico DBusMenu aislado · " + watcherName);
 console.log("Indicadores registrados: " + registered.length);
 let candidateCount = 0, validReplies = 0, failedReplies = 0;
 let decodedMenus = 0, rejectedLayouts = 0;
+// La exploración solo alcanza hijos anunciados en el nivel raíz; sin recursión.
+const MAX_SUBMENUS_TOTAL = 4;
+let submenusAnnounced = 0, submenusAttempted = 0;
+let submenusDecoded = 0, submenusRejected = 0;
 for (const item of registered.slice(0, 16)) {
     let menuPath = null;
     for (const iface of itemInterfaces) {
@@ -131,6 +135,29 @@ for (const item of registered.slice(0, 16)) {
                 const parsed = decodeLayout(reply);
                 decodedMenus++;
                 console.log("Menú " + candidateCount + ": elementos interpretados: " + parsed.entries.length);
+                const advertised = parsed.entries.filter(entry => entry.submenu && entry.visible);
+                submenusAnnounced += advertised.length;
+                for (const entry of advertised) {
+                    if (submenusAttempted >= MAX_SUBMENUS_TOTAL) break;
+                    submenusAttempted++;
+                    // Solo GetLayout, profundidad 1: consulta un ID previamente anunciado.
+                    // No se consultan submenús de submenús, ni se imprimen IDs o etiquetas.
+                    const childReply = busctl(["--json=short", "--timeout=2s", "call",
+                        item.service, menuPath, "com.canonical.dbusmenu",
+                        "GetLayout", "iias", String(entry.id), "1", "5",
+                        "label", "enabled", "visible", "type",
+                        "children-display"], 131072);
+                    if (!childReply) {
+                        submenusRejected++;
+                        continue;
+                    }
+                    try {
+                        decodeLayout(childReply, {rootId: entry.id});
+                        submenusDecoded++;
+                    } catch (_) {
+                        submenusRejected++;
+                    }
+                }
             } catch (_) {
                 rejectedLayouts++;
                 console.log("Menú " + candidateCount + ": estructura interna no compatible; lectura rechazada sin ejecutar acciones.");
@@ -151,4 +178,8 @@ console.log("Respuestas compatibles: " + validReplies);
 console.log("Respuestas no compatibles o fallidas: " + failedReplies);
 console.log("Menús interpretados en aislamiento: " + decodedMenus);
 console.log("Estructuras internas rechazadas: " + rejectedLayouts);
+console.log("Submenús anunciados: " + submenusAnnounced);
+console.log("Submenús consultados: " + submenusAttempted);
+console.log("Submenús interpretados: " + submenusDecoded);
+console.log("Submenús rechazados o fallidos: " + submenusRejected);
 console.log("Solo lectura. Ningún menú fue ejecutado; Soledad y Malvina no se iniciaron.");
