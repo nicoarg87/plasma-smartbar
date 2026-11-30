@@ -43,8 +43,8 @@ QQC2.ScrollView {
                     QQC2.ComboBox {
                         Layout.fillWidth: true
                         model: [
-                            "Izquierdo: Launcher de aplicaciones · Derecho: Cajón de aplicaciones",
-                            "Izquierdo: Cajón de aplicaciones · Derecho: Launcher de aplicaciones (inicial)"
+                            "Izquierdo: Launcher de aplicaciones · Derecho: Cajón de aplicaciones (predeterminado)",
+                            "Izquierdo: Cajón de aplicaciones · Derecho: Launcher de aplicaciones"
                         ]
                         currentIndex: settings.soLeftClickOpensLauncher ? 0 : 1
                         onActivated: function(i) { settings.soLeftClickOpensLauncher = i === 0 }
