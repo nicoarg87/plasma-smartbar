@@ -27,8 +27,12 @@ try {
         "  [[ -n \"$SMARTBAR_MOCK_FAILED\" ]] && exit 1",
         "  if [[ -n \"$SMARTBAR_MOCK_BAD\" ]]; then",
         "    printf '%s\\n' '{\"type\":\"u(ia{sv}av)\",\"data\":[]}'",
+        "  elif [[ -n \"$SMARTBAR_MOCK_BAD_LAYOUT\" ]]; then",
+        "    printf '%s\\n' '{\\"type\\":\\"u(ia{sv}av)\\",\\"data\\":[1,[0,{},[[1,{},[]]]]]}'",
+        "  elif [[ -n \"$SMARTBAR_MOCK_ONE_ITEM\" ]]; then",
+        "    printf '%s\\n' '{\\"type\\":\\"u(ia{sv}av)\\",\\"data\\":[1,[0,{},[{\\"type\\":\\"(ia{sv}av)\\",\\"data\\":[7,{\\"label\\":{\\"type\\":\\"s\\",\\"data\\":\\"Oculto\\"}},[]]}]]]]}'",
         "  else",
-        "    printf '%s\\n' '{\"type\":\"u(ia{sv}av)\",\"data\":[1,[0,{},[]]]}'",
+        "    printf '%s\\n' '{\\"type\\":\\"u(ia{sv}av)\\",\\"data\\":[1,[0,{},[]]]}'",
         "  fi",
         "else",
         "  exit 9",
@@ -47,6 +51,18 @@ try {
     assert.match(ok.stdout, /Respuestas compatibles: 1/);
     assert.match(ok.stdout, /estructura: raíz=3 props=object hijos=array/);
     assert.match(ok.stdout, /Respuestas no compatibles o fallidas: 0/);
+    assert.match(ok.stdout, /Menús interpretados en aislamiento: 1/);
+    assert.match(ok.stdout, /Estructuras internas rechazadas: 0/);
+
+    const one = run({SMARTBAR_MOCK_ONE_ITEM:"1"});
+    assert.equal(one.status, 0, one.stderr);
+    assert.match(one.stdout, /elementos interpretados: 1/);
+    assert.doesNotMatch(one.stdout, /Oculto/);
+
+    const badLayout = run({SMARTBAR_MOCK_BAD_LAYOUT:"1"});
+    assert.equal(badLayout.status, 0, badLayout.stderr);
+    assert.match(badLayout.stdout, /Estructuras internas rechazadas: 1/);
+    assert.match(badLayout.stdout, /Respuestas compatibles: 1/);
 
     const bad = run({SMARTBAR_MOCK_BAD:"1"});
     assert.equal(bad.status, 0, bad.stderr);
