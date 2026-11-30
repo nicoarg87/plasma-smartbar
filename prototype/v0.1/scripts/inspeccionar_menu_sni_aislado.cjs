@@ -124,6 +124,7 @@ for (const item of registered.slice(0, 16)) {
             validReplies++;
             console.log("Menú " + candidateCount +
                         ": respuesta recibida; firma u(ia{sv}av) válida.");
+            console.log("Menú " + candidateCount + " estructura: " + structureFingerprint(value));
         } else {
             failedReplies++;
             console.log("Menú " + candidateCount +
