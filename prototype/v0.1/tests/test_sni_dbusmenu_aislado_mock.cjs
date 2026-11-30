@@ -29,11 +29,16 @@ try {
         "    printf '%s\\n' '{\"type\":\"u(ia{sv}av)\",\"data\":[]}'",
         "  elif [[ -n \"$SMARTBAR_MOCK_BAD_LAYOUT\" ]]; then",
         "    printf '%s\\n' '{\"type\":\"u(ia{sv}av)\",\"data\":[1,[0,{},[[1,{},[]]]]]}'",
+        "  elif [[ -n \"$SMARTBAR_MOCK_SUBMENU\" ]]; then",
+        "    printf '%s\\n' '{\"type\":\"u(ia{sv}av)\",\"data\":[1,[0,{},[{\"type\":\"(ia{sv}av)\",\"data\":[7,{\"children-display\":{\"type\":\"s\",\"data\":\"submenu\"},\"label\":{\"type\":\"s\",\"data\":\"Privado\"}},[]]}]]]}'",
         "  elif [[ -n \"$SMARTBAR_MOCK_ONE_ITEM\" ]]; then",
         "    printf '%s\\n' '{\"type\":\"u(ia{sv}av)\",\"data\":[1,[0,{},[{\"type\":\"(ia{sv}av)\",\"data\":[7,{\"label\":{\"type\":\"s\",\"data\":\"Oculto\"}},[]]}]]]}'",
         "  else",
         "    printf '%s\\n' '{\"type\":\"u(ia{sv}av)\",\"data\":[1,[0,{},[]]]}'",
         "  fi",
+        "elif [[ \"$*\" == *'call :1.54 /MenuBar com.canonical.dbusmenu GetLayout iias 7 1 5 label enabled visible type children-display'* ]]; then",
+        "  [[ -n \"$SMARTBAR_MOCK_SUBMENU_FAILED\" ]] && exit 1",
+        "  printf '%s\\n' '{\"type\":\"u(ia{sv}av)\",\"data\":[2,[7,{},[]]]}'",
         "else",
         "  exit 9",
         "fi"
@@ -58,6 +63,19 @@ try {
     assert.equal(one.status, 0, one.stderr);
     assert.match(one.stdout, /elementos interpretados: 1/);
     assert.doesNotMatch(one.stdout, /Oculto/);
+
+
+    const sub = run({SMARTBAR_MOCK_SUBMENU:"1"});
+    assert.equal(sub.status, 0, sub.stderr);
+    assert.match(sub.stdout, /Submenús anunciados: 1/);
+    assert.match(sub.stdout, /Submenús consultados: 1/);
+    assert.match(sub.stdout, /Submenús interpretados: 1/);
+    assert.match(sub.stdout, /Submenús rechazados o fallidos: 0/);
+    assert.doesNotMatch(sub.stdout, /Privado/);
+
+    const subFail = run({SMARTBAR_MOCK_SUBMENU:"1", SMARTBAR_MOCK_SUBMENU_FAILED:"1"});
+    assert.equal(subFail.status, 0, subFail.stderr);
+    assert.match(subFail.stdout, /Submenús rechazados o fallidos: 1/);
 
     const badLayout = run({SMARTBAR_MOCK_BAD_LAYOUT:"1"});
     assert.equal(badLayout.status, 0, badLayout.stderr);
@@ -92,8 +110,8 @@ try {
     assert.ok(recorded.every(line =>
         !/\b(?:Event|Activate|ContextMenu|set-property|RegisterStatusNotifier)\b/.test(line)));
     assert.ok(recorded.filter(line => line.includes(" call ")).every(line =>
-        line.includes("GetLayout iias 0 1 5 label enabled visible type children-display")));
-    console.log("OK: 6 escenarios DBusMenu aislado, únicamente lectura, sin acciones KDE.");
+        /GetLayout iias (?:0|7) 1 5 label enabled visible type children-display/.test(line)));
+    console.log("OK: inspector DBusMenu aislado, lectura y submenús sin acciones KDE.");
 } finally {
     fs.rmSync(tmp, {recursive:true,force:true});
 }
