@@ -67,7 +67,7 @@ Si GitHub no está disponible, utilizar los archivos del Proyecto aclarando sus 
 - Si falta espacio, prevalece la última expansión solicitada.
 - Abrir el launcher no debe contraer automáticamente SO ni la bandeja.
 - Las preferencias de autocontracción son independientes.
-- Autocontracción de SO activada por defecto.
+- Autocontracción de SO desactivada por defecto (ratificación expresa del 25/11, issue #23); conservar preferencias guardadas. El launcher de aplicaciones instaladas siempre se cierra al elegir un programa.
 - Autocontracción de bandeja desactivada por defecto.
 - Los paneles flotantes no deben modificar el grosor de las islas.
 - No desplazar pestañas de navegadores ni redimensionar ventanas como consecuencia de las expansiones.
