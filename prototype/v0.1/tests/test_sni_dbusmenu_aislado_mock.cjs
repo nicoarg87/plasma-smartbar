@@ -38,6 +38,10 @@ try {
         "  fi",
         "elif [[ \"$*\" == *'call :1.54 /MenuBar com.canonical.dbusmenu GetLayout iias 7 1 5 label enabled visible type children-display'* ]]; then",
         "  [[ -n \"$SMARTBAR_MOCK_SUBMENU_FAILED\" ]] && exit 1",
+        "  if [[ -n \"$SMARTBAR_MOCK_SUBMENU_WRONG_ROOT\" ]]; then",
+        "    printf '%s\\n' '{\"type\":\"u(ia{sv}av)\",\"data\":[2,[8,{},[]]]}'",
+        "    exit 0",
+        "  fi",
         "  printf '%s\\n' '{\"type\":\"u(ia{sv}av)\",\"data\":[2,[7,{},[]]]}'",
         "else",
         "  exit 9",
@@ -76,6 +80,11 @@ try {
     const subFail = run({SMARTBAR_MOCK_SUBMENU:"1", SMARTBAR_MOCK_SUBMENU_FAILED:"1"});
     assert.equal(subFail.status, 0, subFail.stderr);
     assert.match(subFail.stdout, /Submenús rechazados o fallidos: 1/);
+
+    const wrongRoot = run({SMARTBAR_MOCK_SUBMENU:"1", SMARTBAR_MOCK_SUBMENU_WRONG_ROOT:"1"});
+    assert.equal(wrongRoot.status, 0, wrongRoot.stderr);
+    assert.match(wrongRoot.stdout, /Submenús interpretados: 0/);
+    assert.match(wrongRoot.stdout, /Submenús rechazados o fallidos: 1/);
 
     const badLayout = run({SMARTBAR_MOCK_BAD_LAYOUT:"1"});
     assert.equal(badLayout.status, 0, badLayout.stderr);
