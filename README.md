@@ -2,7 +2,9 @@
 
 **Barra inteligente, minimalista y modular para Linux con KDE Plasma 6: arriba por defecto, abajo como modo configurable previsto.**
 
-> **Estado del proyecto:** documentación en main y prototipo visual v0.1 en rama experimental, con ensayos parciales ya realizados en CachyOS. **Todavía no hay versión instalable validada ni control real de ventanas.** El modo inferior sigue pendiente de implementación y pruebas.
+> **Estado vigente al 29/11/2026:** el repositorio mantiene su rama principal `main` y la rama experimental `prototype/v0.1-islas-so`. El prototipo se ejecutó en CachyOS/KDE Plasma 6 y ya cuenta con ensayos funcionales de tareas/ventanas reales, agrupación, vistas previas y comportamientos de las islas. La bandeja KDE real muestra indicadores SNI, pero sus clics siguen deshabilitados por seguridad; un lector aislado interpretó dos menús reales con 21 entradas. **No existe una versión instalable validada para uso diario**, ni se considera demostrada la compatibilidad integral de controles/pestañas/fullscreen bajo KWin/Wayland. Modo inferior pendiente.
+>
+> **Política vigente:** todo material **original no gráfico** del proyecto (código, scripts, configuraciones, pruebas, documentación, metadatos y recursos propios que no sean imágenes) se publica bajo **MIT**; **las imágenes** siguen sus licencias específicas (originales autorizadas: CC0 1.0 Universal, hasta donde existan derechos). **No se relicencian dependencias ni materiales de terceros**. En ensayos, la terminal interactiva del mantenedor es **Fish**; los comandos para copiar y pegar deben emplear sintaxis Fish.
 
 ## Idea principal
 Plasma SmartBar Islands busca concentrar la gestión de ventanas en **islas de una barra horizontal de grosor constante**, sin llenar el escritorio de tareas visibles de forma permanente. **Se desarrolla primero arriba y se admite como modo oficial configurable abajo:**
@@ -21,7 +23,7 @@ Plasma SmartBar Islands busca concentrar la gestión de ventanas en **islas de u
 
 ## Documentación rectora
 - [Constitución técnica](docs/CONSTITUCION_TECNICA.md) — reglas innegociables y autoridad del diseño.
-- [Manual Maestro v0.11](docs/MANUAL_MAESTRO.md) — especificación detallada, historia de decisiones, opciones y requisitos.
+- [Manual Maestro](docs/MANUAL_MAESTRO.md) — especificación detallada, historia de decisiones, opciones y requisitos.
 - [Gobernanza](GOVERNANCE.md) — quién dirige y cómo se aprueban los cambios.
 - [Contribuir](CONTRIBUTING.md) — reportar bugs, discutir mejoras y enviar pull requests.
 - [Hoja de ruta](ROADMAP.md) — desarrollo por etapas.
