@@ -14,41 +14,43 @@ const host = read("preview_soledad_input_mask.qml");
 const settings = read("package/contents/ui/SoledadSettings.qml");
 const demo = read("preview_redimensionable.qml");
 const runtime = read("package/contents/ui/RuntimeAppearance.js");
+const gripMenu = read("package/contents/ui/SoledadGripMenu.qml");
+const launcherHost = read("package/contents/ui/SoledadLauncherHost.qml");
 
 // Cajón SO (ventanas abiertas), optativo y persistente.
 assert(bar.includes("property bool autoCollapseSO: false"));
 assert(settings.includes("property bool autoCollapseSO: false"));
 assert(demo.includes("property bool demoAutoCollapseSO: false"));
-assert(bar.includes('text: "Autocontraer cajón SO al elegir ventana"'));
-assert(bar.includes("checked: root.autoCollapseSO"));
-assert(bar.includes("onTriggered: root.requestAutoCollapseSOChange("));
+assert(gripMenu.includes('text: "Autocontraer cajón SO al elegir ventana"'));
+assert(gripMenu.includes("checked: host.autoCollapseSO"));
+assert(/onTriggered:\s*\{[\s\S]*?host\.requestAutoCollapseSOChange\(!host\.autoCollapseSO\)/.test(gripMenu));
 assert(host.includes("onRequestAutoCollapseSOChange: function(newValue)"));
 assert(host.includes("JSON.stringify({demoAutoCollapseSO: newValue})"));
 assert(runtime.includes('"autoCollapseSO"'));
 assert(bar.includes("if (realTaskActivationDispatched && autoCollapseSO)"));
-assert(host.includes("if (bar.autoCollapseSO) bar.soExpanded = false"));
+assert.equal((host.match(/if \(bar\.autoCollapseSO\) \{\s*console\.log\("SmartBar SO cierre: selección miniatura (?:individual|grupo)"\)\s*bar\.soExpanded = false\s*\}/g)||[]).length,2);
 
 // Launcher de instaladas: cerrar siempre sin depender de preferencias viejas.
 assert(!bar.includes("autoCollapseLauncher"));
 assert(!runtime.includes('"autoCollapseLauncher"'));
 assert(!host.includes("onRequestAutoCollapseLauncherChange"));
 assert(!bar.includes('text: "Autocontraer launcher al elegir aplicación"'));
-assert(bar.includes("autoCollapseOnSelection: true"));
+assert(launcherHost.includes("autoCollapseOnSelection: true"));
 assert(popup.includes("property bool autoCollapseOnSelection: true"));
 assert(popup.includes("function selectApplication(entry)"));
 assert(popup.includes('launchDesktopEntry(String(entry.desktopId))'));
 assert.equal((popup.match(/if \(autoCollapseOnSelection\) close\(\)/g)||[]).length,2);
-assert(bar.includes("onLaunchDesktopEntry: function(desktopId)"));
-assert(bar.includes("onAppSelected: function(name, realCatalog)"));
-assert(bar.includes("root.closeInstalledLauncher()"));
-assert(bar.includes('console.log("SmartBar launcher: aplicación elegida; caja cerrada")'));
+assert(launcherHost.includes("onLaunchDesktopEntry: function(desktopId)"));
+assert(launcherHost.includes("onAppSelected: function(name, realCatalog)"));
+assert(launcherHost.includes("host.closeInstalledLauncher()"));
+assert(launcherHost.includes('console.log("SmartBar launcher: aplicación elegida; caja cerrada")'));
 assert(bar.includes("function closeInstalledLauncher()"));
 assert(bar.includes("launcherRequestedOpen = false"));
 assert(bar.includes("installedAppsPopup.close()"));
 assert(bar.includes("launcherRequestedOpen = true"));
 assert(bar.includes("? launcherRequestedOpen : installedAppsPopup.visible"));
 assert(shell.includes("ownerBar.installedLauncherPopupVisible"));
-assert(bar.includes("onRequestDismiss: root.closeInstalledLauncher()"));
+assert(launcherHost.includes("onRequestDismiss: host.closeInstalledLauncher()"));
 
 // Archivos: navegar/abrir carpeta no equivale a elegir una aplicación.
 assert(popup.includes("if (fileIsDir) {"));
@@ -75,7 +77,7 @@ assert(bar.includes('console.log("SmartBar SO cierre: modelo estable sin ventana
 // Registro útil para discernir preferencia guardada de cierre externo.
 assert(bar.includes('onSoExpandedChanged: console.log("SmartBar SO cambio cajón:"'));
 assert(bar.includes('console.log("SmartBar SO selección ficha:", appName,'));
-assert(bar.includes('console.log("SmartBar SO casilla cajón: solicitar",'));
+assert(gripMenu.includes('console.log("SmartBar SO casilla cajón: solicitar",'));
 assert(host.includes('"coincide =", bar.autoCollapseSO === newValue'));
 assert(host.includes('SmartBar SO cierre: selección miniatura individual'));
 assert(host.includes('SmartBar SO cierre: selección miniatura grupo'));
