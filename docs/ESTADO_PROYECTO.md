@@ -1,5 +1,20 @@
 # Estado actual de Plasma SmartBar Islands
 
+## Síntesis vigente — 29/11/2026
+
+- **Licencia ratificada:** **MIT para todo material original de Plasma SmartBar excepto las imágenes**, incluidos código Qt/QML/C++, scripts, pruebas, configuración, documentación, manifiestos y metadatos propios. Las imágenes originales autorizadas conservan la política gráfica separada CC0 1.0 Universal en la medida de los derechos del mantenedor; otros recursos visuales tienen su licencia correspondiente. **Las dependencias y materiales de terceros mantienen sus licencias y avisos, sin atribuirles MIT/CC0 por pertenecer al repositorio.** Archivo `LICENSE` y `KPlugin.License`: MIT. No cambiar esta norma sin decisión expresa del mantenedor.
+- **Entorno de pruebas confirmado:** CachyOS + KDE Plasma 6/KWin/Wayland; shell interactiva **Fish**. Todo comando dirigido al mantenedor debe estar listo para Fish (`and` o líneas separadas). Los scripts `.sh` con intérprete Bash se pueden ejecutar desde Fish usando `bash ruta/script.sh`. Las líneas `&&` que figuren en registros antiguos **son históricas y no son instrucciones vigentes**.
+- **Prototipo experimental:** existe código funcional ensayado en CachyOS, con tareas/ventanas reales, agrupación, vistas previas, launcher, personalización y módulos extraídos gradualmente. Algunas combinaciones QML/KWin/Wayland continúan sin validación integral. No es una barra distribuible/instalable probada para uso diario; el PR #3 permanece como trabajo experimental.
+- **Bandeja KDE/SNI:** dos indicadores reales visibles; clics desactivados tras SIGABRT en `QDBusArgument`. El inspector de solo lectura interpretó dos menús reales (5 y 16 entradas, 21 total), sin rechazo; pruebas del lector `15/15`, política de elegibilidad `13/13` y revalidación `12/12` **aprobadas con Node en CachyOS**. Submenús reales anunciados en el ensayo: cero; solo se probaron con mocks. **Pendiente** integrar relectura fresca/acciones sin poner en riesgo Qt, la bandeja ni el panel Plasma.
+- **Invariantes intactas:** SO abre hacia la izquierda en una fila, altura fija durante uso, SO/bandeja coexisten si caben, controles SmartBar fijos fuera del arrastre de Soledad, fullscreen real sin superposición; compatibilidad exacta con pestañas/controles originales pendiente de verificación.
+- **Estado de evidencia:** un test puro Node PASS no significa Qt/KWin PASS. No repetir funciones manuales previamente aprobadas sin cambio pertinente o fallo observable; no borrar registros persistentes. Issues [#1](https://github.com/nicoarg87/plasma-smartbar/issues/1), [#24](https://github.com/nicoarg87/plasma-smartbar/issues/24), [#25](https://github.com/nicoarg87/plasma-smartbar/issues/25), [#26](https://github.com/nicoarg87/plasma-smartbar/issues/26).
+- **Gobernanza:** decisiones funcionales siempre del mantenedor. Trabajar en `prototype/v0.1-islas-so`, sin reemplazar panel KDE, sin modificar el repositorio ajeno «proyecto-editor» ni promover el prototipo a `main` sin validación y autorización.
+
+> **Nota sobre el resto de este archivo:** a continuación se conserva el registro **histórico acumulativo** desde el corte del 17/11. Sus declaraciones «pendiente/no implementado» y sus antiguos bloques de terminal deben leerse según su fecha. Cuando un apunte contradiga esta síntesis y una decisión posterior ratificada, **prevalecen las decisiones vigentes y pruebas posteriores**. No se eliminan registros porque sirven para rastrear causas y regresiones.
+
+---
+
+
 **Fecha de corte:** 17 de noviembre de 2026  
 **Estado general:** prototipo visual v0.1 de Plasma SmartBar Islands **ejecutado en CachyOS con interacciones básicas comprobadas** (SO/bandeja, arrastre de isla 1, menú del agarre). **El diagnóstico independiente ya lee ventanas reales de KDE y se actualiza al abrirlas/cerrarlas (prueba positiva del 17/11/2026); SO de la barra todavía utiliza fichas simuladas.** Sigue en rama experimental y PR #3 en borrador, sin fusión a main; la anomalía de recarga del visor continúa sin diagnosticar. **No existe todavía una barra instalable y validada para uso diario.**
 
