@@ -7,6 +7,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const {execFileSync} = require("node:child_process");
+const {decodeLayout} = require("./sni_dbusmenu_layout.js");
 
 if (process.argv.length !== 2) {
     console.error("Uso: node prototype/v0.1/scripts/inspeccionar_menu_sni_aislado.cjs");
@@ -93,6 +94,7 @@ if (registered === null) {
 console.log("Diagnóstico DBusMenu aislado · " + watcherName);
 console.log("Indicadores registrados: " + registered.length);
 let candidateCount = 0, validReplies = 0, failedReplies = 0;
+let decodedMenus = 0, rejectedLayouts = 0;
 for (const item of registered.slice(0, 16)) {
     let menuPath = null;
     for (const iface of itemInterfaces) {
@@ -125,6 +127,14 @@ for (const item of registered.slice(0, 16)) {
             console.log("Menú " + candidateCount +
                         ": respuesta recibida; firma u(ia{sv}av) válida.");
             console.log("Menú " + candidateCount + " estructura: " + structureFingerprint(value));
+            try {
+                const parsed = decodeLayout(reply);
+                decodedMenus++;
+                console.log("Menú " + candidateCount + ": elementos interpretados: " + parsed.entries.length);
+            } catch (_) {
+                rejectedLayouts++;
+                console.log("Menú " + candidateCount + ": estructura interna no compatible; lectura rechazada sin ejecutar acciones.");
+            }
         } else {
             failedReplies++;
             console.log("Menú " + candidateCount +
@@ -139,4 +149,6 @@ for (const item of registered.slice(0, 16)) {
 console.log("Menús anunciados: " + candidateCount);
 console.log("Respuestas compatibles: " + validReplies);
 console.log("Respuestas no compatibles o fallidas: " + failedReplies);
+console.log("Menús interpretados en aislamiento: " + decodedMenus);
+console.log("Estructuras internas rechazadas: " + rejectedLayouts);
 console.log("Solo lectura. Ningún menú fue ejecutado; Soledad y Malvina no se iniciaron.");
