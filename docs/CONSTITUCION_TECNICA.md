@@ -1,5 +1,13 @@
 # Constitución técnica de Plasma SmartBar Islands
 
+## Protocolo obligatorio de resolución y continuidad — ratificado 01/12/2026
+
+- Consultar [PLAN_SANEAMIENTO.md](PLAN_SANEAMIENTO.md) después de las fuentes rectoras. Resolver una sola tarea a la vez; no avanzar sin cierre verificado de la anterior. Los impedimentos son subtareas de la tarea activa; registrar nuevos hallazgos. Solo el mantenedor puede autorizar expresamente una excepción, con alcance registrado; nunca declarar resuelto un pendiente.
+- Leer y contrastar las instrucciones activas del Proyecto, Constitución, Manual y decisiones ratificadas antes y después de cada cambio relevante. Actualizar la plantilla y los documentos cuando corresponda, conservando las reglas confirmadas y sus antecedentes. No debilitar ni eliminar requisitos sin autorización.
+- Antes del traspaso anunciado a otro chat, revisar las instrucciones, preparar su texto actualizado si hay cambios, registrar tarea activa, pruebas, commits, impedimentos y próximo paso. Al iniciar otro chat, consultar las fuentes vigentes y continuar la tarea activa. No depender de memoria conversacional.
+- El campo de instrucciones de ChatGPT requiere edición del mantenedor; no afirmar que se modificó automáticamente ni que se detecta el cierre de un chat. Si hay discrepancias, registrar el impedimento y resolverlo antes de avanzar, salvo excepción expresa.
+
+
 > **Revisión documental:** 01/12/2026. Esta fecha identifica la revisión de encabezados y trazabilidad, no una nueva versión del software ni una nueva validación funcional. Las fechas de decisiones y pruebas se conservan; consultar [evidencia vigente](ESTADO_PROYECTO.md#evidencia-vigente--01122026).
 
 > **Política de licencia vigente (ratificación del propietario, 29/11/2026):** TODO el material **original del proyecto que no sea una imagen** se distribuye bajo **MIT**: código fuente, QML/Qt/C++, scripts, pruebas, herramientas, configuración, manifiestos, metadatos, recursos no gráficos, documentación y textos. **Excepción: imágenes** (PNG, GIF, SVG de imagen, logos, iconografía gráfica y wallpapers), con su licencia específica; los originales autorizados por el mantenedor se dedican a **CC0 1.0 Universal** solamente en la medida de sus derechos. **Los materiales, bibliotecas y dependencias de terceros conservan sus licencias, titulares y avisos; nunca se relicencian automáticamente bajo MIT o CC0.** La licencia del código original permanece MIT en `LICENSE` y los metadatos KDE. **No se considera vigente ninguna licencia alternativa a MIT para el material original no gráfico.**
