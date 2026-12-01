@@ -1,5 +1,13 @@
 # Protocolo de continuidad entre conversaciones de ChatGPT
 
+## Protocolo obligatorio de resolución y continuidad — ratificado 01/12/2026
+
+- Consultar [PLAN_SANEAMIENTO.md](PLAN_SANEAMIENTO.md) después de las fuentes rectoras. Resolver una sola tarea a la vez; no avanzar sin cierre verificado de la anterior. Los impedimentos son subtareas de la tarea activa; registrar nuevos hallazgos. Solo el mantenedor puede autorizar expresamente una excepción, con alcance registrado; nunca declarar resuelto un pendiente.
+- Leer y contrastar las instrucciones activas del Proyecto, Constitución, Manual y decisiones ratificadas antes y después de cada cambio relevante. Actualizar la plantilla y los documentos cuando corresponda, conservando las reglas confirmadas y sus antecedentes. No debilitar ni eliminar requisitos sin autorización.
+- Antes del traspaso anunciado a otro chat, revisar las instrucciones, preparar su texto actualizado si hay cambios, registrar tarea activa, pruebas, commits, impedimentos y próximo paso. Al iniciar otro chat, consultar las fuentes vigentes y continuar la tarea activa. No depender de memoria conversacional.
+- El campo de instrucciones de ChatGPT requiere edición del mantenedor; no afirmar que se modificó automáticamente ni que se detecta el cierre de un chat. Si hay discrepancias, registrar el impedimento y resolverlo antes de avanzar, salvo excepción expresa.
+
+
 > **Revisión documental:** 01/12/2026. Esta fecha identifica la revisión de encabezados y trazabilidad, no una nueva versión del software ni una nueva validación funcional. Las fechas de decisiones y pruebas se conservan; consultar [evidencia vigente](ESTADO_PROYECTO.md#evidencia-vigente--01122026).
 
 **Política MIT universal del proyecto — ratificada expresamente el 29/11/2026:** **todos los archivos y materiales originales de Plasma SmartBar que no sean imágenes** se distribuyen bajo **MIT**, incluyendo QML/Qt/C++, scripts Fish/Bash/Node, pruebas, configuración, manifiestos, metadatos, textos, manuales, documentación, herramientas, prototipos y recursos no gráficos propios. **Única excepción por tipo: imágenes** (PNG, SVG de imagen, GIF, wallpapers, logos y demás arte visual), que conservan sus licencias específicas documentadas; las imágenes originales autorizadas por el mantenedor se dedican a **CC0 1.0 Universal** en la medida de sus derechos. El proyecto no puede relicenciar componentes externos ni atribuirse derechos sobre materiales ajenos. La licencia MIT actual del repositorio permanece en `LICENSE` y `KPlugin.License`. Cualquier mención de GPL-3.0 como política actual es un error histórico que no rige. Ninguna modificación de las reglas de licencia queda delegada a colaboradores o IA.
