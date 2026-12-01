@@ -1,6 +1,8 @@
 # Plantilla vigente de instrucciones del Proyecto ChatGPT — Plasma SmartBar
 
-Corte: 29/11/2026. Copiar únicamente el bloque de instrucciones rectoras que sigue. Es la configuración ratificada por el mantenedor en el cierre del problema documental n.º 2. Las versiones extensas anteriores quedan en el historial Git, no son instrucciones operativas. Para decisiones funcionales detalladas consultar las [reglas operativas consolidadas del Manual Maestro](MANUAL_MAESTRO.md#reglas-operativas-consolidadas--29112026).
+> **Revisión documental:** 01/12/2026. Esta fecha identifica la revisión de encabezados y trazabilidad, no una nueva versión del software ni una nueva validación funcional. Las fechas de decisiones y pruebas se conservan; consultar [evidencia vigente](ESTADO_PROYECTO.md#evidencia-vigente--01122026).
+
+Corte de ratificación de la plantilla: 29/11/2026. Copiar únicamente el bloque de instrucciones rectoras que sigue. Es la configuración ratificada por el mantenedor en el cierre del problema documental n.º 2. Las versiones extensas anteriores quedan en el historial Git, no son instrucciones operativas. Para decisiones funcionales detalladas consultar las [reglas operativas consolidadas del Manual Maestro](MANUAL_MAESTRO.md#reglas-operativas-consolidadas--29112026).
 
 ---
 
