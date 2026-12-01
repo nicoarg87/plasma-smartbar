@@ -2,6 +2,20 @@
 
 > **Síntesis vigente al 29/11/2026:** en la rama experimental `prototype/v0.1-islas-so` se desarrolló y probó parcialmente un prototipo con ventanas/tareas KDE reales y con bandeja SNI visual. **Los clics SNI siguen inactivos** tras una falla de QtDBus; el inspector separado leyó dos menús reales con 21 entradas y se probaron módulos de política/revalidación con Node en CachyOS. Sigue sin existir una versión estable lista para instalar en el panel. El modo inferior y la convivencia integral con pestañas/decoraciones/fullscreen KWin/Wayland **no están certificados**. Regla ratificada: **MIT para todo lo original excepto imágenes**, que conservan su licencia propia; **materiales de terceros mantienen sus licencias y avisos**. La terminal interactiva del mantenedor es **Fish**: ejemplos de terminal compatibles con Fish, usando `and`, no `&&`.
 
+## Evidencia vigente — 01/12/2026
+
+| Componente | Evidencia disponible | Límites pendientes |
+| --- | --- | --- |
+| SO: tareas y agrupación | Pruebas manuales del mantenedor del 23/11 con Brave, Dolphin y Discover: apertura, cierre y conteo de ventanas | Compatibilidad integral entre aplicaciones y KWin/Wayland |
+| Posición general y por aplicación | Ensayos reales narrados por el mantenedor; retorno general y adaptación al cambiar de ventana maximizada comprobados el 22/11 | No extrapolar a todas las decoraciones, escalados o monitores |
+| Launcher y cajón SO | Tres scripts Node aprobados hasta `900719b` (#32); `test_quick_so_autocollapse.cjs` aprobado en CachyOS al actualizar hasta `f69be75` (#36) el 01/12 | No equivale a suite completa ni a nueva integración Qt; no repetir estos tests sin cambio relevante |
+| SNI | Visualización real y lectura aislada de dos menús, 21 entradas; clics desactivados | Acciones, submenús reales y estabilidad de integración |
+| Distribución | Prototipo experimental, PR #3 en borrador | Paquete estable, inventario de terceros y validación integral |
+
+**Lectura del historial:** los encabezados antiguos «Realmente completado» y «Lo que NO se ha hecho» pertenecen al corte del 17/11, no son listas vigentes. No reabrir pruebas aprobadas por una anotación histórica.
+
+**Issue #36:** validación Node nativa del cambio de KConfig aprobada; queda exclusivamente pendiente la reconciliación de la línea de autocontracción en las instrucciones activas del Proyecto ChatGPT, que siguen indicando true. No se presume que el mantenedor haya cambiado ese campo. Se avanza con la revisión documental por su orden expresa de continuar, sin cerrar dicho pendiente externo ni modificar defaults.
+
 **Nota: a partir de esta línea comienza el historial anterior; la síntesis del 29/11 que figura arriba es la vigente.**
 
 **Fecha de corte:** 17 de noviembre de 2026  
