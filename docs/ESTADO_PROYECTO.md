@@ -10,6 +10,20 @@
 - **Estado de evidencia:** un test puro Node PASS no significa Qt/KWin PASS. No repetir funciones manuales previamente aprobadas sin cambio pertinente o fallo observable; no borrar registros persistentes. Issues [#1](https://github.com/nicoarg87/plasma-smartbar/issues/1), [#24](https://github.com/nicoarg87/plasma-smartbar/issues/24), [#25](https://github.com/nicoarg87/plasma-smartbar/issues/25), [#26](https://github.com/nicoarg87/plasma-smartbar/issues/26).
 - **Gobernanza:** decisiones funcionales siempre del mantenedor. Trabajar en `prototype/v0.1-islas-so`, sin reemplazar panel KDE, sin modificar el repositorio ajeno «proyecto-editor» ni promover el prototipo a `main` sin validación y autorización.
 
+## Evidencia vigente — 01/12/2026
+
+| Componente | Evidencia disponible | Límites pendientes |
+| --- | --- | --- |
+| SO: tareas y agrupación | Pruebas manuales del mantenedor del 23/11 con Brave, Dolphin y Discover: apertura, cierre y conteo de ventanas | Compatibilidad integral entre aplicaciones y KWin/Wayland |
+| Posición general y por aplicación | Ensayos reales narrados por el mantenedor; retorno general y adaptación al cambiar de ventana maximizada comprobados el 22/11 | No extrapolar a todas las decoraciones, escalados o monitores |
+| Launcher y cajón SO | Tres scripts Node aprobados hasta `900719b` (#32); `test_quick_so_autocollapse.cjs` aprobado en CachyOS al actualizar hasta `f69be75` (#36) el 01/12 | No equivale a suite completa ni a nueva integración Qt; no repetir estos tests sin cambio relevante |
+| SNI | Visualización real y lectura aislada de dos menús, 21 entradas; clics desactivados | Acciones, submenús reales y estabilidad de integración |
+| Distribución | Prototipo experimental, PR #3 en borrador | Paquete estable, inventario de terceros y validación integral |
+
+**Lectura del historial:** los encabezados antiguos «Realmente completado» y «Lo que NO se ha hecho» pertenecen al corte del 17/11, no son listas vigentes. No reabrir pruebas aprobadas por una anotación histórica.
+
+**Issue #36:** validación Node nativa del cambio de KConfig aprobada; queda exclusivamente pendiente la reconciliación de la línea de autocontracción en las instrucciones activas del Proyecto ChatGPT, que siguen indicando true. No se presume que el mantenedor haya cambiado ese campo. Se avanza con la revisión documental por su orden expresa de continuar, sin cerrar dicho pendiente externo ni modificar defaults.
+
 > **Nota sobre el resto de este archivo:** a continuación se conserva el registro **histórico acumulativo** desde el corte del 17/11. Sus declaraciones «pendiente/no implementado» y sus antiguos bloques de terminal deben leerse según su fecha. Cuando un apunte contradiga esta síntesis y una decisión posterior ratificada, **prevalecen las decisiones vigentes y pruebas posteriores**. No se eliminan registros porque sirven para rastrear causas y regresiones.
 
 ---
