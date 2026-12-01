@@ -27,7 +27,7 @@
 
 **Lectura del historial:** los encabezados antiguos «Realmente completado» y «Lo que NO se ha hecho» pertenecen al corte del 17/11, no son listas vigentes. No reabrir pruebas aprobadas por una anotación histórica.
 
-**Issue #36:** validación Node nativa del cambio de KConfig aprobada; queda exclusivamente pendiente la reconciliación de la línea de autocontracción en las instrucciones activas del Proyecto ChatGPT, que siguen indicando true. No se presume que el mantenedor haya cambiado ese campo. Se avanza con la revisión documental por su orden expresa de continuar, sin cerrar dicho pendiente externo ni modificar defaults.
+**Issue #36 — cerrado 01/12/2026:** validación Node nativa del cambio de KConfig aprobada hasta `f69be75`; instrucciones activas actualizadas según confirmación expresa del mantenedor. No se modifican defaults ni se afirma validación integral Qt/KWin/Wayland. Ver cierre T01 y PR #42.
 
 **Nota: a partir de esta línea comienza el historial anterior; la síntesis del 29/11 que figura arriba es la vigente.**
 
