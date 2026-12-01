@@ -1,8 +1,11 @@
 # Estado actual de Plasma SmartBar Islands
 
+**Consulta obligatoria por turno (ratificación 01/12/2026):** antes de toda respuesta sustantiva o acción del proyecto, leer íntegramente la [plantilla rectora vigente de main](https://github.com/nicoarg87/plasma-smartbar/blob/main/docs/PLANTILLA_INSTRUCCIONES_CHATGPT.md). Aplicar sus reglas, registrar revisión consultada en actuaciones técnicas y releer tras cambios normativos. GitHub main prevalece sobre copias antiguas y resúmenes, sin desplazar decisiones posteriores expresas del mantenedor. El [bloque de arranque](INSTRUCCIONES_ARRANQUE_CHATGPT.md) debe instalarse en el campo activo; la plantilla completa no se recorta. No afirmar instalación ni cumplimiento automático sin evidencia.
+
+
 > **Revisión documental:** 01/12/2026. Esta fecha identifica la revisión de encabezados y trazabilidad, no una nueva versión del software ni una nueva validación funcional. Las fechas de decisiones y pruebas se conservan; consultar [evidencia vigente](ESTADO_PROYECTO.md#evidencia-vigente--01122026).
 
-> **Saneamiento obligatorio:** [PLAN_SANEAMIENTO.md](PLAN_SANEAMIENTO.md). T01 activa, bloqueada por edición externa; 0/50 cerradas. No avanzar sin resolver la sincronización de instrucciones activas, incluida la discrepancia #36.
+> **Saneamiento obligatorio:** [PLAN_SANEAMIENTO.md](PLAN_SANEAMIENTO.md). T01 activa, bloqueada por instalación del bloque de arranque en las instrucciones activas; 0/50 cerradas. No avanzar sin resolver la sincronización de instrucciones activas, incluida la discrepancia #36.
 
 
 **Autonomía operativa ratificada el 01/12/2026:** ejecutar automáticamente las acciones autorizadas de diagnóstico, corrección, pruebas, verificación, documentación y cierre, sin pedir confirmaciones redundantes. Resolver impedimentos con herramientas disponibles antes de requerir intervención. No sustituir decisiones funcionales del mantenedor, no inventar permisos ni evidencias y no avanzar con tareas pendientes sin excepción expresa. Si una operación exige acceso no disponible, registrar el impedimento concreto y limitar la intervención del mantenedor a lo indispensable. Esta autorización general no equivale a una excepción al cierre secuencial.
