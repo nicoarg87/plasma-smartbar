@@ -1,0 +1,68 @@
+# Plan obligatorio de saneamiento — 01/12/2026
+
+Ratificado por el mantenedor: resolver una tarea por vez, sin excepciones salvo autorización expresa suya. Fuente: [auditoría técnica](AUDITORIA_TECNICA_2026-12-01.md). Las tareas iniciales no limitan futuros hallazgos. No repetir pruebas ya aprobadas sin motivo técnico.
+
+## Reglas de transición
+
+Una sola tarea activa. Estados: pendiente/bloqueada, en ejecución, verificación, resuelta. Un impedimento se registra como subtarea de la activa y se resuelve antes de avanzar. Hallazgos nuevos se incorporan con identificadores permanentes y criterios de aceptación; no se descartan ni se renumeran. Si una tarea no puede verificarse, permanece bloqueada; solo el mantenedor puede autorizar una excepción explícita, registrada con alcance y razón, sin etiquetar falsamente el problema como resuelto. Cierre exige diagnóstico, implementación o justificación comprobada de inexistencia del defecto, pruebas pertinentes, revisión de regresiones, evidencias y commits/issues, actualización documental y revisión de instrucciones. No modificar requisitos confirmados. No promover prototipo a main ni tocar panel KDE.
+
+## Cola vigente
+
+Activa: T01. Las demás permanecen bloqueadas hasta cierre de la anterior. 0/50 cerradas.
+
+| ID | Tarea | Criterio mínimo de cierre | Estado |
+| --- | --- | --- | --- |
+| T01 | Reglas rectoras y sincronización de instrucciones | Reglas y cola publicadas en ambas ramas; plantilla activa reconciliada, incluido #36; comprobación de lectura de instrucciones. | En ejecución |
+| T02 | Contradicciones documentales residuales | Contrastar documentos e issues y corregir estados vigentes, incluido A10. | Bloqueada |
+| T03 | Inventario completo de problemas y dependencias | Inventario reproducible de fuentes, dependencias, hallazgos y límites; ampliar cola con hallazgos nuevos. | Bloqueada |
+| T04 | Suite Node y CI existente | Ejecución completa con resultado real registrado. | Bloqueada |
+| T05 | Límites de ejecución por prueba | Timeout individual y prueba de proceso bloqueado (A08). | Bloqueada |
+| T06 | qmllint | Análisis reproducible con imports Qt/KDE correctos y errores resueltos. | Bloqueada |
+| T07 | Compilación C++/Qt automatizada | Build reproducible y evidencia de CI. | Bloqueada |
+| T08 | Clang-Tidy | Análisis y resolución de hallazgos aplicables. | Bloqueada |
+| T09 | ASan/UBSan | Pruebas nativas instrumentadas sin defectos pendientes. | Bloqueada |
+| T10 | Qt Quick Test | Pruebas de comportamiento de componentes, no solo texto. | Bloqueada |
+| T11 | Cobertura y fragilidad de tests | Inventario de cobertura y casos críticos; consolidar redundancias (A07). | Bloqueada |
+| T12 | ShellCheck | Scripts Bash analizados y hallazgos resueltos; Fish sigue como shell interactiva. | Bloqueada |
+| T13 | Claves y defaults | Inventario y contraste de todas las representaciones. | Bloqueada |
+| T14 | Esquema central tipado | Fuente de verdad verificable; adaptadores compatibles (A06). | Bloqueada |
+| T15 | saveAppearancePatch | Rechazar claves, tipos y rangos inválidos; conservar atomicidad (A01). | Bloqueada |
+| T16 | Separar apariencia, comportamiento y permisos | Categorías explícitas; temas no cambian comportamiento ni permisos. | Bloqueada |
+| T17 | Sincronización redundante | Eliminar duplicaciones justificadas sin alterar persistencia. | Bloqueada |
+| T18 | Compatibilidad de preferencias | Preservar claves y valores explícitos; pruebas de compatibilidad. | Bloqueada |
+| T19 | Recuperación de perfiles dañados | Pruebas de fallo seguro sin sobrescribir datos. | Bloqueada |
+| T20 | Seguridad de ejecución, URLs y datos | Revisar fronteras de confianza y exposición de datos; corregir hallazgos. | Bloqueada |
+| T21 | Contratos SNI | Revisar identidad, formatos, límites y dependencias de puente. | Bloqueada |
+| T22 | D-Bus asíncrono | Proveedor lento simulado no bloquea UI (A02). | Bloqueada |
+| T23 | Actualización individual SNI | No recargar iconos no modificados (A03). | Bloqueada |
+| T24 | Suscripciones y desconexiones | Comprobar resultados y recuperación ante cambios de propietarios. | Bloqueada |
+| T25 | Identidad, revalidación y DBusMenu | Validar nombres únicos/conocidos según protocolo y prevenir acciones obsoletas; no reactivar sin evidencia. | Bloqueada |
+| T26 | Proveedores defectuosos | Mocks de retrasos, caídas y datos malformados; sin abortos. | Bloqueada |
+| T27 | Interacción real bandeja | Prueba nativa dirigida de acciones SNI seguras; sin afectar panel. | Bloqueada |
+| T28 | Inventario de módulos | Grafo de dependencias, entradas dinámicas y referencias; no borrar por heurística. | Bloqueada |
+| T29 | SmartBarContent.qml | Separar responsabilidades demostrablemente (A04). | Bloqueada |
+| T30 | SoledadSettings.qml | Reducir responsabilidades con contratos explícitos. | Bloqueada |
+| T31 | Anfitriones y preview_redimensionable.qml | Adaptadores mínimos sin pérdida de funciones. | Bloqueada |
+| T32 | Acoplamiento de páginas y sincronizadores | Reducir accesos a objetos completos (A05). | Bloqueada |
+| T33 | Logo y apariencia | Revisar SoledadLogoPage y SoledadAppearancePage; preservar controles. | Bloqueada |
+| T34 | Malvina y launcher | Revisar MalvinaSearch y SoLauncherPopup; preservar interacción. | Bloqueada |
+| T35 | Scripts de temas y recuperación | Consolidar operaciones comunes sin perder respaldos. | Bloqueada |
+| T36 | Código obsoleto | Demostrar falta de uso antes de retirar o archivar (A09). | Bloqueada |
+| T37 | Sobreingeniería y dependencias | Eliminar complejidad injustificada con evidencia. | Bloqueada |
+| T38 | Regresiones de arquitectura | Pruebas dirigidas de contratos modificados y suite. | Bloqueada |
+| T39 | Métricas de rendimiento | Baseline reproducible con entorno y escenarios definidos. | Bloqueada |
+| T40 | CPU, RAM, GPU y animaciones | Medir, optimizar cuellos comprobados y comparar baseline. | Bloqueada |
+| T41 | Accesibilidad | Pruebas de teclado, foco, contraste y tecnologías asistivas. | Bloqueada |
+| T42 | Escalado y multimonitor | Pruebas de resolución, escala y desconexión. | Bloqueada |
+| T43 | Geometría y KWin/Wayland | Evidencia de decoraciones, pestañas, fullscreen y controles sin desplazamientos indebidos. | Bloqueada |
+| T44 | Temas de fábrica y Playa 24hs | Verificar presets efectivos, recursos autorizados, restauración y horarios (A12). | Bloqueada |
+| T45 | Estabilidad y recuperación | Fallos externos y recuperación reproducible; sin pérdida de datos. | Bloqueada |
+| T46 | Licencias y terceros | Inventario SPDX/REUSE, versiones, atribuciones y modalidad de distribución (A11). | Bloqueada |
+| T47 | Compatibilidad Qt/Plasma | Matriz soportada con pruebas y limitaciones explícitas. | Bloqueada |
+| T48 | Empaquetado reproducible | Build y paquete verificables, sin promover prototipo sin autorización. | Bloqueada |
+| T49 | Instalación y desinstalación | Validar en entorno aislado, proteger panel y preferencias. | Bloqueada |
+| T50 | Auditoría integral final | Resolver todo hallazgo nuevo; verificar evidencias y ausencia de pendientes no autorizados. | Bloqueada |
+
+## Continuidad
+
+Consultar este plan después de las fuentes rectoras obligatorias, antes de editar. Registrar resultados por ID con evidencia verificable. Revisar las instrucciones activas antes y después de cambios relevantes y al preparar un nuevo chat; comparar plantilla, Constitución y decisiones ratificadas. Actualizar documentación y proponer cambios exactos al campo del Proyecto si corresponde. El asistente no puede editar ese campo ni detectar automáticamente el cierre de un chat: preparar traspaso cuando el mantenedor lo solicite o anuncie cambio de conversación, y verificar al comenzar la siguiente. No depender de memoria conversacional.
