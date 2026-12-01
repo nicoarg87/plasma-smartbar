@@ -2,7 +2,10 @@
 
 > **Revisión documental:** 01/12/2026. Esta fecha identifica la revisión de encabezados y trazabilidad, no una nueva versión del software ni una nueva validación funcional. Las fechas de decisiones y pruebas se conservan; consultar [evidencia vigente](ESTADO_PROYECTO.md#evidencia-vigente--01122026).
 
-> **Saneamiento obligatorio:** [PLAN_SANEAMIENTO.md](PLAN_SANEAMIENTO.md). T01 activa; 0/50 cerradas. No avanzar sin resolver la sincronización de instrucciones activas, incluida la discrepancia #36.
+> **Saneamiento obligatorio:** [PLAN_SANEAMIENTO.md](PLAN_SANEAMIENTO.md). T01 activa, bloqueada por edición externa; 0/50 cerradas. No avanzar sin resolver la sincronización de instrucciones activas, incluida la discrepancia #36.
+
+
+**Autonomía operativa ratificada el 01/12/2026:** ejecutar automáticamente las acciones autorizadas de diagnóstico, corrección, pruebas, verificación, documentación y cierre, sin pedir confirmaciones redundantes. Resolver impedimentos con herramientas disponibles antes de requerir intervención. No sustituir decisiones funcionales del mantenedor, no inventar permisos ni evidencias y no avanzar con tareas pendientes sin excepción expresa. Si una operación exige acceso no disponible, registrar el impedimento concreto y limitar la intervención del mantenedor a lo indispensable. Esta autorización general no equivale a una excepción al cierre secuencial.
 
 ## Síntesis vigente — 29/11/2026
 
