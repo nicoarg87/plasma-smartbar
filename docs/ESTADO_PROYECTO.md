@@ -2,6 +2,8 @@
 
 > **Revisión documental:** 01/12/2026. Esta fecha identifica la revisión de encabezados y trazabilidad, no una nueva versión del software ni una nueva validación funcional. Las fechas de decisiones y pruebas se conservan; consultar [evidencia vigente](ESTADO_PROYECTO.md#evidencia-vigente--01122026).
 
+> **Saneamiento obligatorio:** [PLAN_SANEAMIENTO.md](PLAN_SANEAMIENTO.md). T01 activa; 0/50 cerradas. No avanzar sin resolver la sincronización de instrucciones activas, incluida la discrepancia #36.
+
 ## Síntesis vigente — 29/11/2026
 
 - **Licencia ratificada:** **MIT para todo material original de Plasma SmartBar excepto las imágenes**, incluidos código Qt/QML/C++, scripts, pruebas, configuración, documentación, manifiestos y metadatos propios. Las imágenes originales autorizadas conservan la política gráfica separada CC0 1.0 Universal en la medida de los derechos del mantenedor; otros recursos visuales tienen su licencia correspondiente. **Las dependencias y materiales de terceros mantienen sus licencias y avisos, sin atribuirles MIT/CC0 por pertenecer al repositorio.** Archivo `LICENSE` y `KPlugin.License`: MIT. No cambiar esta norma sin decisión expresa del mantenedor.
