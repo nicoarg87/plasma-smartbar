@@ -1,11 +1,13 @@
 # Constitución técnica de Plasma SmartBar Islands
 
+> **Revisión documental:** 01/12/2026. Esta fecha identifica la revisión de encabezados y trazabilidad, no una nueva versión del software ni una nueva validación funcional. Las fechas de decisiones y pruebas se conservan; consultar [evidencia vigente](ESTADO_PROYECTO.md#evidencia-vigente--01122026).
+
 > **Política de licencia vigente (ratificación del propietario, 29/11/2026):** TODO el material **original del proyecto que no sea una imagen** se distribuye bajo **MIT**: código fuente, QML/Qt/C++, scripts, pruebas, herramientas, configuración, manifiestos, metadatos, recursos no gráficos, documentación y textos. **Excepción: imágenes** (PNG, GIF, SVG de imagen, logos, iconografía gráfica y wallpapers), con su licencia específica; los originales autorizados por el mantenedor se dedican a **CC0 1.0 Universal** solamente en la medida de sus derechos. **Los materiales, bibliotecas y dependencias de terceros conservan sus licencias, titulares y avisos; nunca se relicencian automáticamente bajo MIT o CC0.** La licencia del código original permanece MIT en `LICENSE` y los metadatos KDE. **No se considera vigente ninguna licencia alternativa a MIT para el material original no gráfico.**
 >
 > **Regla obligatoria de entorno:** el mantenedor usa **Fish** como shell interactiva en CachyOS (KDE Plasma 6/KWin/Wayland). Los comandos para copiar en su terminal deben ser válidos en Fish: usar líneas sucesivas y `and` para encadenarlas; no utilizar `&&` ni construcciones exclusivas de Bash como comandos interactivos. Los scripts internos `.sh` con cabecera Bash se invocan desde Fish con `bash ruta/script.sh`. No pedir nuevamente qué shell utiliza.
 >
 > **Prevalencia y pruebas:** las decisiones posteriores ratificadas prevalecen sobre ejemplos históricos. Separar **confirmado, implementado, probado con Node, probado en QML/KWin/Wayland y pendiente**; no presentar resultados de simulación como integración real. Preservar el panel KDE y los logs. No repetir pruebas aprobadas si no hubo cambios relevantes o regresiones.
-**Estado:** documento rector del proyecto oficial. **Versión:** 1.32 (activación del contorno SO según presencia de ventanas; 16/11/2026).
+**Estado:** documento rector del proyecto oficial. **Versión histórica de referencia:** 1.32 (activación del contorno SO según presencia de ventanas; 16/11/2026). Las ratificaciones posteriores se identifican por fecha.
 **Dirección funcional y de diseño:** mantenedor del repositorio oficial [nicoarg87](https://github.com/nicoarg87).
 **Manual de especificación:** [Manual Maestro](MANUAL_MAESTRO.md).
 
