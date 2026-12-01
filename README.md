@@ -1,5 +1,7 @@
 # Plasma SmartBar Islands
 
+> **Revisión documental:** 01/12/2026. Esta fecha identifica la revisión de encabezados y trazabilidad, no una nueva versión del software ni una nueva validación funcional. Las fechas de decisiones y pruebas se conservan; consultar [evidencia vigente](docs/ESTADO_PROYECTO.md#evidencia-vigente--01122026).
+
 **Barra inteligente, minimalista y modular para Linux con KDE Plasma 6: arriba por defecto, abajo como modo configurable previsto.**
 
 > **Estado vigente al 29/11/2026:** el repositorio mantiene su rama principal `main` y la rama experimental `prototype/v0.1-islas-so`. El prototipo se ejecutó en CachyOS/KDE Plasma 6 y ya cuenta con ensayos funcionales de tareas/ventanas reales, agrupación, vistas previas y comportamientos de las islas. La bandeja KDE real muestra indicadores SNI, pero sus clics siguen deshabilitados por seguridad; un lector aislado interpretó dos menús reales con 21 entradas. **No existe una versión instalable validada para uso diario**, ni se considera demostrada la compatibilidad integral de controles/pestañas/fullscreen bajo KWin/Wayland. Modo inferior pendiente.
