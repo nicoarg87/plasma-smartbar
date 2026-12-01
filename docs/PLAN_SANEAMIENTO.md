@@ -14,12 +14,15 @@ Una sola tarea activa. Estados: pendiente/bloqueada, en ejecución, verificació
 
 ## Cola vigente
 
-Activa: T01. Las demás permanecen bloqueadas hasta cierre de la anterior. 0/50 cerradas.
+Activa: T02. T01 resuelta; T03–T50 bloqueadas. 1/50 cerradas.
+
+**Cierre T01 — 01/12/2026:** el mantenedor confirma que actualizó el campo activo de instrucciones y ordena continuar. Lectura íntegra de main realizada en este turno, blob `f8f4f6d1f8f4302be7765296ede945b9cf022a07`; plantilla y arranque sincronizados por PR #41 (`cef17c2`). La confirmación humana acredita la instalación, no una inspección directa del campo ni una garantía técnica de cumplimiento futuro. Se conserva la obligación de consulta por turno. Issue #36: Node aprobado hasta `f69be75`, autocontracción SO false ratificada; discrepancia externa resuelta por confirmación del mantenedor. No se repiten pruebas funcionales. T02 pasa a activa tras verificar el cierre.
+
 
 | ID | Tarea | Criterio mínimo de cierre | Estado |
 | --- | --- | --- | --- |
-| T01 | Reglas rectoras y sincronización de instrucciones | Reglas y cola publicadas en ambas ramas; bloque de arranque activo reconciliado, incluido #36; comprobación de lectura íntegra por turno de la plantilla extensa de main. | Bloqueada: sincronización externa sin acceso de edición |
-| T02 | Contradicciones documentales residuales | Contrastar documentos e issues y corregir estados vigentes, incluido A10. | Bloqueada |
+| T01 | Reglas rectoras y sincronización de instrucciones | Reglas y cola publicadas en ambas ramas; bloque de arranque activo reconciliado, incluido #36; comprobación de lectura íntegra por turno de la plantilla extensa de main. | Resuelta |
+| T02 | Contradicciones documentales residuales | Contrastar documentos e issues y corregir estados vigentes, incluido A10. | En ejecución |
 | T03 | Inventario completo de problemas y dependencias | Inventario reproducible de fuentes, dependencias, hallazgos y límites; ampliar cola con hallazgos nuevos. | Bloqueada |
 | T04 | Suite Node y CI existente | Ejecución completa con resultado real registrado. | Bloqueada |
 | T05 | Límites de ejecución por prueba | Timeout individual y prueba de proceso bloqueado (A08). | Bloqueada |
