@@ -1,5 +1,7 @@
 # Estado actual de Plasma SmartBar Islands
 
+> **Revisión documental:** 01/12/2026. Esta fecha identifica la revisión de encabezados y trazabilidad, no una nueva versión del software ni una nueva validación funcional. Las fechas de decisiones y pruebas se conservan; consultar [evidencia vigente](ESTADO_PROYECTO.md#evidencia-vigente--01122026).
+
 > **Síntesis vigente al 29/11/2026:** en la rama experimental `prototype/v0.1-islas-so` se desarrolló y probó parcialmente un prototipo con ventanas/tareas KDE reales y con bandeja SNI visual. **Los clics SNI siguen inactivos** tras una falla de QtDBus; el inspector separado leyó dos menús reales con 21 entradas y se probaron módulos de política/revalidación con Node en CachyOS. Sigue sin existir una versión estable lista para instalar en el panel. El modo inferior y la convivencia integral con pestañas/decoraciones/fullscreen KWin/Wayland **no están certificados**. Regla ratificada: **MIT para todo lo original excepto imágenes**, que conservan su licencia propia; **materiales de terceros mantienen sus licencias y avisos**. La terminal interactiva del mantenedor es **Fish**: ejemplos de terminal compatibles con Fish, usando `and`, no `&&`.
 
 ## Evidencia vigente — 01/12/2026
@@ -18,7 +20,7 @@
 
 **Nota: a partir de esta línea comienza el historial anterior; la síntesis del 29/11 que figura arriba es la vigente.**
 
-**Fecha de corte:** 17 de noviembre de 2026  
+**Fecha de corte histórico:** 17 de noviembre de 2026  
 **Estado general:** prototipo visual v0.1 de Plasma SmartBar Islands **ejecutado en CachyOS con interacciones básicas comprobadas** (SO/bandeja, arrastre de isla 1, menú del agarre). **El diagnóstico independiente ya lee ventanas reales de KDE y se actualiza al abrirlas/cerrarlas (prueba positiva del 17/11/2026); SO de la barra todavía utiliza fichas simuladas.** Sigue en rama experimental y PR #3 en borrador, sin fusión a main; la anomalía de recarga del visor continúa sin diagnosticar. **No existe todavía una barra instalable y validada para uso diario.**
 
 ## Realmente completado
