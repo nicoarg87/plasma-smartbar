@@ -1,5 +1,8 @@
 # Plan obligatorio de saneamiento — 01/12/2026
 
+**Consulta obligatoria por turno (ratificación 01/12/2026):** antes de toda respuesta sustantiva o acción del proyecto, leer íntegramente la [plantilla rectora vigente de main](https://github.com/nicoarg87/plasma-smartbar/blob/main/docs/PLANTILLA_INSTRUCCIONES_CHATGPT.md). Aplicar sus reglas, registrar revisión consultada en actuaciones técnicas y releer tras cambios normativos. GitHub main prevalece sobre copias antiguas y resúmenes, sin desplazar decisiones posteriores expresas del mantenedor. El [bloque de arranque](INSTRUCCIONES_ARRANQUE_CHATGPT.md) debe instalarse en el campo activo; la plantilla completa no se recorta. No afirmar instalación ni cumplimiento automático sin evidencia.
+
+
 Ratificado por el mantenedor: resolver una tarea por vez, sin excepciones salvo autorización expresa suya. Fuente: [auditoría técnica](AUDITORIA_TECNICA_2026-12-01.md). Las tareas iniciales no limitan futuros hallazgos. No repetir pruebas ya aprobadas sin motivo técnico.
 
 ## Reglas de transición
@@ -15,7 +18,7 @@ Activa: T01. Las demás permanecen bloqueadas hasta cierre de la anterior. 0/50 
 
 | ID | Tarea | Criterio mínimo de cierre | Estado |
 | --- | --- | --- | --- |
-| T01 | Reglas rectoras y sincronización de instrucciones | Reglas y cola publicadas en ambas ramas; plantilla activa reconciliada, incluido #36; comprobación de lectura de instrucciones. | Bloqueada: sincronización externa sin acceso de edición |
+| T01 | Reglas rectoras y sincronización de instrucciones | Reglas y cola publicadas en ambas ramas; bloque de arranque activo reconciliado, incluido #36; comprobación de lectura íntegra por turno de la plantilla extensa de main. | Bloqueada: sincronización externa sin acceso de edición |
 | T02 | Contradicciones documentales residuales | Contrastar documentos e issues y corregir estados vigentes, incluido A10. | Bloqueada |
 | T03 | Inventario completo de problemas y dependencias | Inventario reproducible de fuentes, dependencias, hallazgos y límites; ampliar cola con hallazgos nuevos. | Bloqueada |
 | T04 | Suite Node y CI existente | Ejecución completa con resultado real registrado. | Bloqueada |
