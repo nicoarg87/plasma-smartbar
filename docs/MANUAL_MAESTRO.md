@@ -1,4 +1,6 @@
 # Manual maestro de diseño y funcionamiento
+
+> **Revisión documental:** 01/12/2026. Esta fecha identifica la revisión de encabezados y trazabilidad, no una nueva versión del software ni una nueva validación funcional. Las fechas de decisiones y pruebas se conservan; consultar [evidencia vigente](ESTADO_PROYECTO.md#evidencia-vigente--01122026).
 ## Proyecto: Plasma SmartBar Islands
 
 **Política MIT universal del proyecto — ratificada expresamente el 29/11/2026:** **todos los archivos y materiales originales de Plasma SmartBar que no sean imágenes** se distribuyen bajo **MIT**, incluyendo QML/Qt/C++, scripts Fish/Bash/Node, pruebas, configuración, manifiestos, metadatos, textos, manuales, documentación, herramientas, prototipos y recursos no gráficos propios. **Única excepción por tipo: imágenes** (PNG, SVG de imagen, GIF, wallpapers, logos y demás arte visual), que conservan sus licencias específicas documentadas; las imágenes originales autorizadas por el mantenedor se dedican a **CC0 1.0 Universal** en la medida de sus derechos. El proyecto no puede relicenciar componentes externos ni atribuirse derechos sobre materiales ajenos. La licencia MIT actual del repositorio permanece en `LICENSE` y `KPlugin.License`. Cualquier mención de una licencia distinta como política actual es un error histórico que no rige. Ninguna modificación de las reglas de licencia queda delegada a colaboradores o IA.
@@ -11,8 +13,8 @@
 > **Prevalencia:** el historial anterior se conserva por trazabilidad, pero las decisiones posteriores confirmadas y el estado vigente tienen prioridad; un test unitario no sustituye pruebas QML/KWin/Wayland ni convierte prototipos en software listo para instalar.
 
 
-**Versión:** 0.41 — Contorno SO configurable con y sin ventanas  
-**Fecha de actualización:** 16 de noviembre de 2026  
+**Versión histórica de referencia:** 0.41 — Contorno SO configurable con y sin ventanas  
+**Fecha de esa versión de referencia:** 16 de noviembre de 2026  
 **Plataforma de referencia:** Linux con KDE Plasma 6, KWin y Wayland; CachyOS es la plataforma inicial de desarrollo y pruebas  
 **Estado:** especificación funcional de un proyecto con prototipo experimental en `prototype/v0.1-islas-so`, parcialmente validado en CachyOS; no hay versión estable instalable. Repositorio oficial: https://github.com/nicoarg87/plasma-smartbar. Consultar Estado para evidencia actual.  
 **Propósito adicional:** Este documento debe poder entregarse a otra conversación o a un desarrollador para continuar sin empezar de cero.
