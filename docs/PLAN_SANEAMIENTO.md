@@ -6,13 +6,16 @@ Ratificado por el mantenedor: resolver una tarea por vez, sin excepciones salvo 
 
 Una sola tarea activa. Estados: pendiente/bloqueada, en ejecución, verificación, resuelta. Un impedimento se registra como subtarea de la activa y se resuelve antes de avanzar. Hallazgos nuevos se incorporan con identificadores permanentes y criterios de aceptación; no se descartan ni se renumeran. Si una tarea no puede verificarse, permanece bloqueada; solo el mantenedor puede autorizar una excepción explícita, registrada con alcance y razón, sin etiquetar falsamente el problema como resuelto. Cierre exige diagnóstico, implementación o justificación comprobada de inexistencia del defecto, pruebas pertinentes, revisión de regresiones, evidencias y commits/issues, actualización documental y revisión de instrucciones. No modificar requisitos confirmados. No promover prototipo a main ni tocar panel KDE.
 
+
+**Autonomía operativa ratificada el 01/12/2026:** ejecutar automáticamente las acciones autorizadas de diagnóstico, corrección, pruebas, verificación, documentación y cierre, sin pedir confirmaciones redundantes. Resolver impedimentos con herramientas disponibles antes de requerir intervención. No sustituir decisiones funcionales del mantenedor, no inventar permisos ni evidencias y no avanzar con tareas pendientes sin excepción expresa. Si una operación exige acceso no disponible, registrar el impedimento concreto y limitar la intervención del mantenedor a lo indispensable. Esta autorización general no equivale a una excepción al cierre secuencial.
+
 ## Cola vigente
 
 Activa: T01. Las demás permanecen bloqueadas hasta cierre de la anterior. 0/50 cerradas.
 
 | ID | Tarea | Criterio mínimo de cierre | Estado |
 | --- | --- | --- | --- |
-| T01 | Reglas rectoras y sincronización de instrucciones | Reglas y cola publicadas en ambas ramas; plantilla activa reconciliada, incluido #36; comprobación de lectura de instrucciones. | En ejecución |
+| T01 | Reglas rectoras y sincronización de instrucciones | Reglas y cola publicadas en ambas ramas; plantilla activa reconciliada, incluido #36; comprobación de lectura de instrucciones. | Bloqueada: sincronización externa sin acceso de edición |
 | T02 | Contradicciones documentales residuales | Contrastar documentos e issues y corregir estados vigentes, incluido A10. | Bloqueada |
 | T03 | Inventario completo de problemas y dependencias | Inventario reproducible de fuentes, dependencias, hallazgos y límites; ampliar cola con hallazgos nuevos. | Bloqueada |
 | T04 | Suite Node y CI existente | Ejecución completa con resultado real registrado. | Bloqueada |
