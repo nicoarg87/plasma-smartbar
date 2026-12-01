@@ -1,5 +1,7 @@
 # Constitución técnica de Plasma SmartBar Islands
 
+> **Revisión documental:** 01/12/2026. Esta fecha identifica la revisión de encabezados y trazabilidad, no una nueva versión del software ni una nueva validación funcional. Las fechas de decisiones y pruebas se conservan; consultar [evidencia vigente](ESTADO_PROYECTO.md#evidencia-vigente--01122026).
+
 ## Ratificación de autoridad operativa — 29/11/2026 (vigente)
 
 **Política MIT universal del proyecto — ratificada expresamente el 29/11/2026:** **todos los archivos y materiales originales de Plasma SmartBar que no sean imágenes** se distribuyen bajo **MIT**, incluyendo QML/Qt/C++, scripts Fish/Bash/Node, pruebas, configuración, manifiestos, metadatos, textos, manuales, documentación, herramientas, prototipos y recursos no gráficos propios. **Única excepción por tipo: imágenes** (PNG, SVG de imagen, GIF, wallpapers, logos y demás arte visual), que conservan sus licencias específicas documentadas; las imágenes originales autorizadas por el mantenedor se dedican a **CC0 1.0 Universal** en la medida de sus derechos. El proyecto no puede relicenciar componentes externos ni atribuirse derechos sobre materiales ajenos. La licencia MIT actual del repositorio permanece en `LICENSE` y `KPlugin.License`. Cualquier mención de una licencia distinta como política actual es un error histórico que no rige. Ninguna modificación de las reglas de licencia queda delegada a colaboradores o IA.
@@ -11,7 +13,7 @@
 
 **Regla de evidencia:** separar requisitos confirmados, código implementado, tests unitarios/mock, pruebas nativas de integración y pendientes. No repetir pruebas que el mantenedor ya aprobó si no cambió el código relevante ni hay una regresión observada. El texto más nuevo y explícitamente ratificado prevalece sobre ejemplos/etapas históricos; no reescribir requisitos funcionales sin autorización.
 
-**Estado:** documento rector del proyecto oficial. **Versión:** 1.32 (activación del contorno SO según presencia de ventanas; 16/11/2026).
+**Estado:** documento rector del proyecto oficial. **Versión histórica de referencia:** 1.32 (activación del contorno SO según presencia de ventanas; 16/11/2026). Las ratificaciones posteriores se identifican por fecha.
 **Dirección funcional y de diseño:** mantenedor del repositorio oficial [nicoarg87](https://github.com/nicoarg87).
 **Manual de especificación:** [Manual Maestro](MANUAL_MAESTRO.md).
 
