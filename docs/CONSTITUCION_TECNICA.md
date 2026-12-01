@@ -1,5 +1,13 @@
 # Constitución técnica de Plasma SmartBar Islands
 
+## Protocolo obligatorio de resolución y continuidad — ratificado 01/12/2026
+
+- Consultar [PLAN_SANEAMIENTO.md](PLAN_SANEAMIENTO.md) después de las fuentes rectoras. Resolver una sola tarea a la vez; no avanzar sin cierre verificado de la anterior. Los impedimentos son subtareas de la tarea activa; registrar nuevos hallazgos. Solo el mantenedor puede autorizar expresamente una excepción, con alcance registrado; nunca declarar resuelto un pendiente.
+- Leer y contrastar las instrucciones activas del Proyecto, Constitución, Manual y decisiones ratificadas antes y después de cada cambio relevante. Actualizar la plantilla y los documentos cuando corresponda, conservando las reglas confirmadas y sus antecedentes. No debilitar ni eliminar requisitos sin autorización.
+- Antes del traspaso anunciado a otro chat, revisar las instrucciones, preparar su texto actualizado si hay cambios, registrar tarea activa, pruebas, commits, impedimentos y próximo paso. Al iniciar otro chat, consultar las fuentes vigentes y continuar la tarea activa. No depender de memoria conversacional.
+- El campo de instrucciones de ChatGPT requiere edición del mantenedor; no afirmar que se modificó automáticamente ni que se detecta el cierre de un chat. Si hay discrepancias, registrar el impedimento y resolverlo antes de avanzar, salvo excepción expresa.
+
+
 > **Revisión documental:** 01/12/2026. Esta fecha identifica la revisión de encabezados y trazabilidad, no una nueva versión del software ni una nueva validación funcional. Las fechas de decisiones y pruebas se conservan; consultar [evidencia vigente](ESTADO_PROYECTO.md#evidencia-vigente--01122026).
 
 ## Ratificación de autoridad operativa — 29/11/2026 (vigente)
