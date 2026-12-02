@@ -18,7 +18,9 @@ find_package(Qt6 6.2 QUIET COMPONENTS DBus)
 # cuando la instalación Qt6 provee ese módulo. Sin D-Bus sigue la demo.
 target_sources(smartbar_input_mask_probe PRIVATE
     status_notifier_bridge.cpp
-    status_notifier_bridge.h)
+    status_notifier_bridge.h
+    sni_menu_reader.cpp
+    sni_menu_reader.h)
 if(TARGET Qt6::DBus)
     target_compile_definitions(smartbar_input_mask_probe PRIVATE SMARTBAR_HAS_DBUS=1)
     target_link_libraries(smartbar_input_mask_probe PRIVATE Qt6::DBus)
