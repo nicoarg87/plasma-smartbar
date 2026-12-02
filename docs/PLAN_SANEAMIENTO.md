@@ -25,7 +25,9 @@ Una sola tarea activa. Estados: pendiente/bloqueada, en ejecución, verificació
 
 **Cierre T03 — 02/12/2026:** [inventario reproducible](INVENTARIO_T03.md), commits `2c3431c` y `5577908`, publicados y releídos; corte experimental `e50f87f111064dbec1a330e7cb4e351339437d9b`, ocho fuentes declarativas inspeccionadas, 12 hallazgos previos y 22 issues asignados. Nuevo A13 incorporado como T51. El árbol se reproduce por commit; no se ejecutó localmente el listado completo ni se certifican dependencias transitivas. T28 y T46 conservan sus alcances de grafo y terceros. Plantilla `0454745ebc45349b18f9485cdbea5acbf5f07455`. Sin cambios funcionales ni pruebas nativas nuevas.
 
-Activa: T04. T01–T03 resueltas; T05–T51 bloqueadas. 3/51 cerradas.
+**División T04 ratificada por el mantenedor — 02/12/2026:** T04-A activa: sanear las pruebas existentes, corregir comprobaciones obsoletas sin reducir cobertura, ejecutar la suite completa y clasificar individualmente cada fallo residual. Solo se difieren defectos funcionales demostrados, vinculados a tareas posteriores con evidencia y criterio de aceptación; los fallos no clasificados bloquean T04-A. T04-B diferida expresamente hasta T50: ejecutar y verificar toda la suite corregida tras las demás tareas, sin fallos pendientes. T05 puede activarse únicamente al cierre verificado de T04-A; T04 sigue abierta hasta T04-B. Se conserva el total de 51 tareas. Baseline CI `ca40574` 58/100; tras `f22ed5d` y `864003e`, [CI 46921291188](https://github.com/nicoarg87/plasma-smartbar/actions/runs/46921291188) confirma `test_system_tray_modules.cjs` aprobado y 59/100, 41 fallos pendientes de clasificación/corrección. Plantilla consultada `d742d61f430feee3ac29789d3198cffc323e1861`. Sin cambios funcionales.
+
+Activa: T04-A. T04-B diferida hasta T50; T01–T03 resueltas; T05–T51 bloqueadas hasta cerrar T04-A. 3/51 cerradas.
 
 **Cierre T01 — 01/12/2026:** el mantenedor confirma que actualizó el campo activo de instrucciones y ordena continuar. Lectura íntegra de main realizada en este turno, blob `f8f4f6d1f8f4302be7765296ede945b9cf022a07`; plantilla y arranque sincronizados por PR #41 (`cef17c2`). La confirmación humana acredita la instalación, no una inspección directa del campo ni una garantía técnica de cumplimiento futuro. Se conserva la obligación de consulta por turno. Issue #36: Node aprobado hasta `f69be75`, autocontracción SO false ratificada; discrepancia externa resuelta por confirmación del mantenedor. No se repiten pruebas funcionales. T02 pasa a activa tras verificar el cierre.
 
@@ -35,7 +37,7 @@ Activa: T04. T01–T03 resueltas; T05–T51 bloqueadas. 3/51 cerradas.
 | T01 | Reglas rectoras y sincronización de instrucciones | Reglas y cola publicadas en ambas ramas; bloque de arranque activo reconciliado, incluido #36; comprobación de lectura íntegra por turno de la plantilla extensa de main. | Resuelta |
 | T02 | Contradicciones documentales residuales | Contrastar documentos e issues y corregir estados vigentes, incluido A10. | Resuelta |
 | T03 | Inventario completo de problemas y dependencias | Inventario reproducible de fuentes, dependencias, hallazgos y límites; ampliar cola con hallazgos nuevos. | Resuelta |
-| T04 | Suite Node y CI existente | Ejecución completa con resultado real registrado. | En ejecución |
+| T04 | Suite Node y CI existente (A/B) | T04-A: pruebas saneadas y fallos clasificados con evidencia; T04-B: suite final íntegra aprobada en T50. | A en ejecución; B diferida |
 | T05 | Límites de ejecución por prueba | Timeout individual y prueba de proceso bloqueado (A08). | Bloqueada |
 | T06 | qmllint | Análisis reproducible con imports Qt/KDE correctos y errores resueltos. | Bloqueada |
 | T07 | Compilación C++/Qt automatizada | Build reproducible y evidencia de CI. | Bloqueada |
@@ -81,7 +83,7 @@ Activa: T04. T01–T03 resueltas; T05–T51 bloqueadas. 3/51 cerradas.
 | T47 | Compatibilidad Qt/Plasma | Matriz soportada con pruebas y limitaciones explícitas. | Bloqueada |
 | T48 | Empaquetado reproducible | Build y paquete verificables, sin promover prototipo sin autorización. | Bloqueada |
 | T49 | Instalación y desinstalación | Validar en entorno aislado, proteger panel y preferencias. | Bloqueada |
-| T50 | Auditoría integral final | Resolver todo hallazgo nuevo; verificar evidencias y ausencia de pendientes no autorizados. | Bloqueada |
+| T50 | Auditoría integral final | Resolver todo hallazgo nuevo; verificar evidencias y ausencia de pendientes no autorizados; ejecutar y cerrar T04-B. | Bloqueada |
 
 | T51 | Mensaje de inicio desactualizado (A13) | Corregir mensaje de probar_islas_juntas.sh para distinguir miniaturas y wallpaper parcialmente validados de pendientes reales; comprobar sin modificar ejecución. | Bloqueada |
 
