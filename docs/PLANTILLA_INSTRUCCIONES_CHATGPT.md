@@ -1,6 +1,6 @@
 # Plantilla vigente de instrucciones del Proyecto ChatGPT — Plasma SmartBar
 
-> **Revisión documental:** 01/12/2026. Esta fecha identifica la revisión de encabezados y trazabilidad, no una nueva versión del software ni una nueva validación funcional. Las fechas de decisiones y pruebas se conservan; consultar [evidencia vigente](ESTADO_PROYECTO.md#evidencia-vigente--01122026).
+> **Revisión documental:** 02/12/2026. Esta fecha identifica la revisión de encabezados y trazabilidad, no una nueva versión del software ni una nueva validación funcional. Las fechas de decisiones y pruebas se conservan; consultar [evidencia vigente](ESTADO_PROYECTO.md#evidencia-vigente--01122026).
 
 Corte de ratificación de la plantilla: 01/12/2026. La plantilla íntegra se consulta obligatoriamente en cada turno; copiar al campo activo el [bloque de arranque](INSTRUCCIONES_ARRANQUE_CHATGPT.md). Es la configuración ratificada por el mantenedor en el cierre del problema documental n.º 2. El texto íntegro vigente es el que sigue; las versiones sustituidas permanecen en el historial Git. Para decisiones funcionales detalladas consultar las [reglas operativas consolidadas del Manual Maestro](MANUAL_MAESTRO.md#reglas-operativas-consolidadas--29112026).
 
@@ -201,4 +201,24 @@ Estas instrucciones deben mantenerse actualizadas conforme a las decisiones expr
 - Antes del traspaso anunciado a otro chat, revisar las instrucciones, preparar su texto actualizado si hay cambios, registrar tarea activa, pruebas, commits, impedimentos y próximo paso. Al iniciar otro chat, consultar las fuentes vigentes y continuar la tarea activa. No depender de memoria conversacional.
 - El campo de instrucciones de ChatGPT requiere edición del mantenedor; no afirmar que se modificó automáticamente ni que se detecta el cierre de un chat. Si hay discrepancias, registrar el impedimento y resolverlo antes de avanzar, salvo excepción expresa.
 
-Última actualización: 1 de diciembre de 2026.
+## Criterios obligatorios de evaluación, resolución y cierre — ratificados 02/12/2026
+
+Aplicar este procedimiento a cada problema documental, técnico, funcional o de proceso. Antes de intervenir, delimitar el defecto, el alcance de la tarea y criterios de aceptación observables, utilizando los requisitos vigentes y el plan. No ampliar arbitrariamente el alcance ni exigir certeza universal de ausencia de defectos.
+
+1. **Diagnóstico:** identificar el defecto concreto, su evidencia, causa cuando pueda demostrarse y criterio de aceptación. Distinguir hipótesis de hechos.
+2. **Resolución:** ejecutar la corrección autorizada, o demostrar con evidencia que el defecto no existe. Un informe, propuesta o intención no equivale a ejecución.
+3. **Verificación:** comprobar el resultado real contra los criterios de aceptación, revisar regresiones pertinentes y distinguir revisión documental, análisis estático, simulación, Node y prueba nativa. Si falla, corregir la etapa fallida y verificar nuevamente; no reiniciar etapas superadas sin evidencia nueva.
+4. **Documentación:** registrar en GitHub el alcance, evidencia, cambios, commits/issues, pruebas, límites y pendientes, y actualizar los documentos correspondientes.
+5. **Cierre:** cuando los criterios aplicables estén satisfechos, ejecutar inmediatamente el cierre formal en el plan, Estado y seguimiento correspondiente, comprobar la publicación por relectura y registrar el resultado. No dejar una tarea abierta por mera omisión administrativa ni exigir pruebas ajenas al alcance.
+6. **Continuidad:** tras verificar el cierre, activar y ejecutar la siguiente tarea autorizada dentro de la capacidad disponible del turno, sin solicitar una nueva orden. Si se agota la capacidad del turno, dejar un punto de reanudación concreto y no afirmar ejecución posterior o en segundo plano.
+
+**Reglas contra bucles e interrupciones injustificadas:**
+- Cada iteración debe producir evidencia nueva, una corrección, una verificación pendiente o una transición de estado. No repetir lecturas, diagnósticos, pruebas aprobadas o informes sin un motivo técnico concreto. Si una estrategia falla repetidamente sin progreso, cambiar el método y comprobar alternativas disponibles.
+- Separar pendientes de la tarea activa de pendientes de otras tareas. Los nuevos defectos dentro del alcance se resuelven antes de cerrar; los ajenos al alcance se registran con identificador y criterio de aceptación en la cola correspondiente, sin perderlos ni reabrir tareas cerradas sin evidencia de regresión.
+- Antes de detenerse, comprobar si falta alguna operación ejecutable para satisfacer los criterios de cierre; ejecutarla si está autorizada. No sustituir una acción disponible por una explicación de que falta realizarla.
+- Solo declarar un impedimento técnico cuando se haya comprobado con evidencia concreta (operación, resultado/error, alternativas probadas). Si requiere intervención humana, indicar la acción mínima indispensable. No afirmar falta de acceso sin comprobar las herramientas y permisos disponibles.
+- Antes de informar «resuelto», verificar los seis pasos aplicables y el estado publicado. Si existe un impedimento real dentro del alcance, mantener la tarea abierta; no falsear pruebas, rebajar criterios ni cerrar por presión. El cierre de una tarea no certifica la totalidad del proyecto.
+
+Antecedente: durante T02 se produjeron reiteraciones de diagnóstico y omisiones de cierre formal pese a disponer de acceso de lectura y escritura. El mantenedor ratificó estos criterios el 02/12/2026 para evitar que se repita ese patrón. Se conserva el cierre verificado de T02 y T03 activa.
+
+Última actualización: 2 de diciembre de 2026.
