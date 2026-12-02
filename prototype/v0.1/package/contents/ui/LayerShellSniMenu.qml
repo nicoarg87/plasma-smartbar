@@ -52,6 +52,7 @@ Window {
         }
         waiting = false
         if (!reader.readMenu(requestedId)) closeMenu()
+        else console.log("SmartBar SNI: consulta de menú de solo lectura iniciada")
     }
 
     function openFor(id, title, x) {
@@ -82,6 +83,7 @@ Window {
             if (data.entries[i].visible === true) visibleRows.push(data.entries[i])
         rows = visibleRows
         loading = false
+        console.log("SmartBar SNI: menú leído; opciones visibles=" + visibleRows.length)
     }
 
     onRuntimeActiveChanged: if (!runtimeActive) closeMenu()
