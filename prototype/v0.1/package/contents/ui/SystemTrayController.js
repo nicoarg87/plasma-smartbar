@@ -13,5 +13,5 @@ function toggle(currentExpanded, currentLastExpandedMode) {
 
 // Autocontracción independiente del selector SO. Nunca temporizada.
 function afterIconSelection(currentExpanded, autoCollapse) {
-    return Boolean(currentExpanded) && !Boolean(autoCollapse)
+    return Boolean(currentExpanded) && autoCollapse !== true
 }
