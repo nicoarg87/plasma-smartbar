@@ -23,6 +23,8 @@
 
 ---
 
+**Evaluación y resolución de problemas (ratificación 02/12/2026):** el [protocolo de seis pasos y las reglas contra bucles](https://github.com/nicoarg87/plasma-smartbar/blob/main/docs/PLANTILLA_INSTRUCCIONES_CHATGPT.md#criterios-obligatorios-de-evaluación-resolución-y-cierre--ratificados-02122026) rigen los trabajos documentales y de ingeniería, sin modificar el diseño funcional. Evaluar contra el alcance y criterios de aceptación, ejecutar y verificar la corrección, registrar evidencia, cerrar formalmente y continuar sin confirmaciones redundantes.
+
 ## Reglas operativas consolidadas — 29/11/2026
 
 Este apartado reúne decisiones posteriores del mantenedor y prevalece sobre los ejemplos y estados históricos de las secciones numeradas. Las secciones 17 y siguientes conservan la evolución por fecha; no son instrucciones para repetir pruebas. La [Constitución](CONSTITUCION_TECNICA.md) y las decisiones expresas posteriores rigen el diseño; el [Estado](https://github.com/nicoarg87/plasma-smartbar/blob/prototype/v0.1-islas-so/docs/ESTADO_PROYECTO.md) y la [Continuidad](https://github.com/nicoarg87/plasma-smartbar/blob/prototype/v0.1-islas-so/docs/CONTINUIDAD_CHATGPT.md) documentan evidencia y pendientes en la rama experimental.
