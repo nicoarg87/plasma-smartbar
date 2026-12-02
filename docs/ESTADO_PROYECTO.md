@@ -1,5 +1,8 @@
 # Estado actual de Plasma SmartBar Islands
 
+**T02 — avance verificado:** el issue #1 se actualizó y releyó íntegramente: Node `test_quick_so_autocollapse.cjs` aprobado hasta `f69be75`, #36 cerrado, pendientes SNI/Wayland conservados. PR #43 corrigió Estado, Roadmap y Continuidad en ambas ramas. La revisión rectora consultada es `6a652983f8c434664fd0ccfc6ef415ca59060308`. No se ejecutaron nuevas pruebas funcionales ni se modificó código. T02 continúa activa para completar el contraste documental e issues restantes.
+
+
 **Cierre T01 — 01/12/2026:** el mantenedor confirma que actualizó el campo activo de instrucciones y ordena continuar. Lectura íntegra de main realizada en este turno, blob `f8f4f6d1f8f4302be7765296ede945b9cf022a07`; plantilla y arranque sincronizados por PR #41 (`cef17c2`). La confirmación humana acredita la instalación, no una inspección directa del campo ni una garantía técnica de cumplimiento futuro. Se conserva la obligación de consulta por turno. Issue #36: Node aprobado hasta `f69be75`, autocontracción SO false ratificada; discrepancia externa resuelta por confirmación del mantenedor. No se repiten pruebas funcionales. T02 pasa a activa tras verificar el cierre.
 
 
