@@ -83,6 +83,42 @@ QQC2.ScrollView {
                         QQC2.ToolTip.text: "Copia una vez los tonos del fondo. No enlaza las islas " +
                                           "ni copia el contorno o la respiración. Pulsá Aplicar para guardar."
                     }
+                    QQC2.Label {
+                        visible: appearanceTarget.currentIndex === 3
+                        text: "Menús contextuales de bandeja"
+                        font.bold: true
+                        color: "white"
+                    }
+                    QQC2.CheckBox {
+                        visible: appearanceTarget.currentIndex === 3
+                        text: "Usar fondo sólido propio en los menús"
+                        checked: settings.trayMenuColorOverride
+                        onToggled: settings.trayMenuColorOverride = checked
+                    }
+                    RowLayout {
+                        visible: appearanceTarget.currentIndex === 3 && settings.trayMenuColorOverride
+                        Layout.fillWidth: true
+                        Rectangle {
+                            width: 54; height: 42; radius: 8
+                            color: settings.trayMenuColor
+                            border.color: "#abc4d1"
+                        }
+                        QQC2.Button {
+                            text: "Elegir color del menú…"
+                            onClicked: {
+                                baseColorDialog.editingTarget = 5
+                                baseColorDialog.selectedColor = settings.trayMenuColor
+                                baseColorDialog.open()
+                            }
+                        }
+                    }
+                    QQC2.Label {
+                        visible: appearanceTarget.currentIndex === 3 && !settings.trayMenuColorOverride
+                        Layout.fillWidth: true
+                        wrapMode: Text.WordWrap
+                        color: "#ddd6e8"
+                        text: "Los menús heredan los colores, degradado, respiración y opacidad de Soledad."
+                    }
                     // Color, degradado y respiración comparten una misma
                     // página para evitar navegar entre submenús redundantes.
                     // Las dos islas ofrecen su panel flotante en el MISMO
