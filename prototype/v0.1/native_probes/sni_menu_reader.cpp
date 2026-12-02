@@ -115,12 +115,13 @@ void SniMenuReader::finish(bool success) {
         ? parseReply(m_output, requested) : QVariantMap{};
     m_requested.clear();
     m_output.clear();
-    m_busy = false;
-    // Publicar el resultado antes de permitir otra solicitud en busyChanged.
+    // Mantener busy durante la entrega: impedir una solicitud reentrante
+    // desde menuReady/menuFailed antes de terminar este ciclo.
     if (!discarded) {
         if (menu.isEmpty()) emit menuFailed(requested);
         else emit menuReady(requested, menu);
     }
+    m_busy = false;
     emit busyChanged();
 }
 QVariantMap SniMenuReader::parseReply(const QByteArray &payload, const QString &registeredId) {
