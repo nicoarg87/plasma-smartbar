@@ -22,13 +22,13 @@
 ## Fase 1 — MVP funcional y estable (sin animaciones)
 - [ ] **Modo superior predeterminado**, con islas separadas, cuyo grosor configurado permanece **constante** durante cada interacción. Diseñar la base de estados y vistas para permitir cambiar de orientación más adelante sin reescribir la gestión de ventanas.
 - [ ] Detectar max/restauración y mostrar/ocultar controles de ventana según corresponda; **anclarlos al extremo derecho de manera independiente de isla 1**, sin seguir el arrastre de SO.
-- [ ] Lanzador izquierdo para apps instaladas, distinguible del selector SO.
-- [ ] **SO doble gesto:** clic breve ventanas abiertas; pulsación sostenida de ~400 ms abre lanzador flotante de **apps instaladas**, sin clic corto al soltar. La v0.1 solo simula este menú. Pendiente de prueba en CachyOS y de usar catálogo real de apps.
+- [ ] Malvina (isla izquierda) para búsqueda Web/IA; launcher de aplicaciones instaladas de Soledad independiente del cajón SO. Funciones experimentales disponibles; conservar límites de validación del Estado.
+- [ ] **Gestos SO vigentes:** izquierdo breve abre launcher de aplicaciones instaladas y derecho abre cajón de ventanas, con preferencia reversible; pulsación sostenida como acceso alternativo al launcher. Catálogo real disponible en ensayo experimental; predeterminados verificados con Node en CachyOS (#32). Validación integral Qt/Wayland pendiente.
 - [ ] **Nombres de islas confirmados:** Soledad = isla 1 principal, Malvina = isla 2; evaluar con autorización explícita antes de renombrar el proyecto entero o repositorio. El botón SO mantiene su etiqueta actual.
-- [ ] **Isla 2 opcional:** permanece visible por defecto; clic derecho para ocultar y menú contextual de SO para mostrar de nuevo, con preferencia KConfig `showLauncherIsland=true`. Código de maqueta publicado, pendientes persistencia y prueba.
-- [ ] **Ocultación automática de isla 2 — PROPUESTA:** definir disparador, forma de recuperación y accesibilidad antes de aprobar/implementar. No activada por defecto.
+- [ ] **Malvina opcional:** habilitada y autooculta por defecto; opción siempre visible voluntaria, deshabilitación independiente. Recuperación y configuración desde opciones aprobadas de Soledad. Validación integral de persistencia e interacción pendiente.
+- [ ] **Autoocultamiento de Malvina — CONFIRMADO:** activado por defecto; aparición permitida sobre ventanas normales y maximizadas, ocultación ante fullscreen real. Implementación experimental; validar integración completa de foco, entrada y accesibilidad.
 - [ ] Selector SO de una sola fila, expansión a izquierda, agrupación por aplicación y activación de ventanas.
-- [ ] Contracción automática de SO después de seleccionar por defecto y preferencia de permanecer abierto.
+- [x] SO permanece abierto por defecto al elegir ventana; autocontracción opcional, persistencia aprobada (#23), KConfig alineado y regresión Node aprobada (#36). No confundir con cierre obligatorio del launcher.
 - [ ] **Separador visual entre bandeja y SO:** línea vertical fina solo cuando ambas expansiones estén abiertas; sumarla a la medición horizontal y ocultarla al contraer un grupo. Implementada en maqueta QML, **pendiente de prueba**.
 - [ ] **Clic breve SO cierra solo el popup flotante si está abierto:** preservar fichas SO y bandeja desplegadas; sin popup visible, SO conserva el cierre/apertura normal de ventanas. Arreglo en PR #3, **pendiente de retest en CachyOS**.
 - [ ] **Lanzador SO flotante sin cerrar expansiones:** con SO y bandeja visibles, mantener SO ~400 ms abre menú bajo Soledad **sin contraer ninguna expansión**. El mismo principio rige al abrir desde Malvina. Código corregido en PR #3, **pendiente de prueba en CachyOS**; mantener reglas separadas de capacidad y autocontracción por selección.
@@ -67,10 +67,10 @@
 - [ ] Mejoras de accesibilidad y multi-monitor.
 - [ ] Multimedia mediante MPRIS **solo cuando el núcleo esté estable**.
 
-## Perfiles por aplicación — requisito funcional confirmado (no implementado)
-- [ ] Detectar aplicación de la ventana **activa y maximizada** con identificador estable en Plasma/KWin.
+## Perfiles por aplicación — implementados experimentalmente y probados parcialmente
+- [ ] Detectar aplicación de la ventana maximizada visualmente superior, no solo la activa; identificación implementada experimentalmente, pendiente de validar exhaustivamente en Plasma/KWin.
 - [ ] **Clic derecho sobre isla 1 → «Recordar esta posición para [aplicación]»**: guardar y recuperar el desplazamiento horizontal al activar/maximizar ese programa. Mostrar opciones de modificar/eliminar perfil.
-- [ ] Perfiles por app prevalecen al estar la ventana activa/maximizada; al desmaximizar rige retorno automático global a la derecha, activado por defecto. Sin perfil usar posición predeterminada.
+- [ ] El perfil de la maximizada visualmente superior prevalece; si se minimiza o cierra, reevaluar la maximizada restante. Usar posición general sin perfil y retorno configurable cuando no queda otra maximizada. Comportamiento ensayado parcialmente el 22/11; validar escenarios restantes.
 - [ ] Validar Steam, Dolphin, Brave, persistencia, múltiples ventanas/monitores, límites de pantalla, sin mover controles fijos ni alterar grosor. [Issue #4](https://github.com/nicoarg87/plasma-smartbar/issues/4).
 - [ ] Investigar **solo** alineación visual respecto a barras de título de apps. No adaptar altura automáticamente según aplicación sin nueva aprobación; grosor común configurable permanece constante.
 
