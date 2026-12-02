@@ -20,6 +20,7 @@ var visualKeys = [
     "outlineConfig","taskDisplayMode","taskFrameShape","taskFrameColor",
     "taskFrameOpacity","taskFrameWidth","taskActiveGlowEnabled",
     "taskActiveDoubleBorderEnabled",
+    "trayMenuColorOverride","trayMenuColor",
     "trayButtonColorOverride","trayButtonColor","trayButtonOpacity",
     "gripButtonColorOverride","gripButtonColor","gripButtonOpacity",
     "launcherCategoryLayout","launcherSwitchShape",
@@ -90,7 +91,10 @@ function applyToBar(bar,values) {
         // crear campos dinámicos ni modificar la altura fija de LayerShell.
         if (bar[name] === undefined) continue
         try {
-            bar[name] = values[key]
+            // No convertir cadenas heredadas como "false" en true por coerción QML.
+            if (name === "autoCollapseTray") {
+                bar[name] = values[key] === true
+            } else bar[name] = values[key]
             changed++
         } catch (e) {
             console.warn("SmartBar apariencia: propiedad no aplicada", name,
