@@ -19,7 +19,9 @@ Una sola tarea activa. Estados: pendiente/bloqueada, en ejecución, verificació
 
 **T02 — consolidación 02/12/2026:** correcciones verificadas de fichas SO (#10/#21), miniaturas (#16), tooltips (#22), efectos (#7), temas (#13/#17), Malvina (#6/#11/#12), paleta (#8) y SNI (#24). Constitución y Manual sincronizados: `f4b20d3`, `e92e416`, `0902573`, `cf8bc79`; separador y Roadmap: `73356ae`, `3ceac20`, `b2575b6`, `aeef30e`. Estado consolidado en ambas ramas; pendientes funcionales no se declaran resueltos. Plantilla `6a652983`. Acceso GitHub de lectura comprobado; no consta rechazo de conexión en las interrupciones anteriores. T02 continúa activa hasta verificar el contraste residual completo.
 
-Activa: T02. T01 resuelta; T03–T50 bloqueadas. 1/50 cerradas.
+**Cierre T02 — 02/12/2026:** reconciliación de contradicciones identificadas en Constitución, Manual, Estado, Continuidad, Roadmap, Arquitectura y seguimiento de issues abiertos (22 en el corte). A10 corregido por PR #43 y #36 cerrado; correcciones adicionales consolidadas en `c0ea222`; arquitectura de Malvina reconciliada en `612836f` y `00e7726`; #5 y #15 actualizados y releídos. Los requisitos históricos quedan subordinados a decisiones posteriores ratificadas; los pendientes funcionales, de licencias, empaquetado, pruebas y compatibilidad se conservan en las tareas correspondientes. Verificación documental por relectura de cambios publicados, sin nuevas pruebas funcionales ni cambios de código. Plantilla main `6a652983f8c434664fd0ccfc6ef415ca59060308`. Se cierra el alcance de contradicciones documentales identificadas, no se certifica ausencia universal de defectos; nuevos hallazgos se incorporarán en T03 y siguientes según el protocolo.
+
+Activa: T03. T01 y T02 resueltas; T04–T50 bloqueadas. 2/50 cerradas.
 
 **Cierre T01 — 01/12/2026:** el mantenedor confirma que actualizó el campo activo de instrucciones y ordena continuar. Lectura íntegra de main realizada en este turno, blob `f8f4f6d1f8f4302be7765296ede945b9cf022a07`; plantilla y arranque sincronizados por PR #41 (`cef17c2`). La confirmación humana acredita la instalación, no una inspección directa del campo ni una garantía técnica de cumplimiento futuro. Se conserva la obligación de consulta por turno. Issue #36: Node aprobado hasta `f69be75`, autocontracción SO false ratificada; discrepancia externa resuelta por confirmación del mantenedor. No se repiten pruebas funcionales. T02 pasa a activa tras verificar el cierre.
 
@@ -27,8 +29,8 @@ Activa: T02. T01 resuelta; T03–T50 bloqueadas. 1/50 cerradas.
 | ID | Tarea | Criterio mínimo de cierre | Estado |
 | --- | --- | --- | --- |
 | T01 | Reglas rectoras y sincronización de instrucciones | Reglas y cola publicadas en ambas ramas; bloque de arranque activo reconciliado, incluido #36; comprobación de lectura íntegra por turno de la plantilla extensa de main. | Resuelta |
-| T02 | Contradicciones documentales residuales | Contrastar documentos e issues y corregir estados vigentes, incluido A10. | En ejecución |
-| T03 | Inventario completo de problemas y dependencias | Inventario reproducible de fuentes, dependencias, hallazgos y límites; ampliar cola con hallazgos nuevos. | Bloqueada |
+| T02 | Contradicciones documentales residuales | Contrastar documentos e issues y corregir estados vigentes, incluido A10. | Resuelta |
+| T03 | Inventario completo de problemas y dependencias | Inventario reproducible de fuentes, dependencias, hallazgos y límites; ampliar cola con hallazgos nuevos. | En ejecución |
 | T04 | Suite Node y CI existente | Ejecución completa con resultado real registrado. | Bloqueada |
 | T05 | Límites de ejecución por prueba | Timeout individual y prueba de proceso bloqueado (A08). | Bloqueada |
 | T06 | qmllint | Análisis reproducible con imports Qt/KDE correctos y errores resueltos. | Bloqueada |
