@@ -166,6 +166,8 @@ void StatusNotifierBridge::refresh() {
             const QString iconName = item.property("IconName").toString();
             if (id.isEmpty() && title.isEmpty() && iconName.isEmpty()) continue;
             itemInterface = interfaceName;
+            // Identidad de presentación; nunca reemplaza service/objectPath para acciones.
+            entry.insert(QStringLiteral("itemId"), id.size() <= 255 ? id : QString());
             entry.insert(QStringLiteral("service"), service);
             entry.insert(QStringLiteral("objectPath"), objectPath);
             entry.insert(QStringLiteral("title"), clean(title.isEmpty() ? id : title));
