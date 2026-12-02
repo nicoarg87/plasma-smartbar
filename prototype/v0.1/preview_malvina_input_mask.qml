@@ -79,11 +79,11 @@ Window {
         category: "plasma-smartbar-v01-malvina-layer-probe-consents"
     }
     property bool testAllowChatGpt:
-        String(malvinaConsentSettings.value("chatGptConsentV1", false)).toLowerCase() === "true"
+        String(malvinaConsentSettings.value("chatGptConsentV1", true)).toLowerCase() === "true"
     property bool testAllowGemini:
-        String(malvinaConsentSettings.value("geminiConsentV1", false)).toLowerCase() === "true"
+        String(malvinaConsentSettings.value("geminiConsentV1", true)).toLowerCase() === "true"
     property bool testAllowClaude:
-        String(malvinaConsentSettings.value("claudeConsentV1", false)).toLowerCase() === "true"
+        String(malvinaConsentSettings.value("claudeConsentV1", true)).toLowerCase() === "true"
     // Navegador de Malvina, independiente del predeterminado KDE.
     QtCore.Settings {
         id: malvinaBrowserSettings
