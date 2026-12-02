@@ -73,6 +73,17 @@ Window {
         startWaiting()
     }
 
+    function acceptResult(registeredId, data) {
+        if (!runtimeActive || !requested ||
+            requestedId !== registeredId || waiting ||
+            !stillRegistered(registeredId)) return
+        const visibleRows = []
+        for (let i = 0; i < data.entries.length; ++i)
+            if (data.entries[i].visible === true) visibleRows.push(data.entries[i])
+        rows = visibleRows
+        loading = false
+    }
+
     onRuntimeActiveChanged: if (!runtimeActive) closeMenu()
     onSourceEntriesChanged: if (requested && !stillRegistered(requestedId)) closeMenu()
     onActiveChanged: {
@@ -87,11 +98,7 @@ Window {
             if (!menu.reader.busy) menu.startWaiting()
         }
         function onMenuReady(registeredId, data) {
-            if (!menu.runtimeActive || !menu.requested ||
-                menu.requestedId !== registeredId || menu.waiting ||
-                !menu.stillRegistered(registeredId)) return
-            menu.rows = data.entries.filter(row => row.visible === true)
-            menu.loading = false
+            menu.acceptResult(registeredId, data)
         }
         function onMenuFailed(registeredId) {
             if (menu.requestedId !== registeredId || menu.waiting) return
