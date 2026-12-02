@@ -1288,6 +1288,7 @@ Item {
     signal requestLauncherIconDisplayChange(bool iconsWithNames)
     signal requestMalvinaOptionsOpacityChange(bool overrideOpacity, real opacityValue)
     signal requestAutoCollapseTrayChange(bool newValue)
+    signal requestTrayMenuAppearanceChange(bool overrideColor, color solidColor)
     onWidthChanged: console.log("SmartBar v0.1: ancho útil de las islas =", width)
 
     // Preferencia local del prototipo: ensanchar nombres SO sin achicar fuente.
@@ -2116,6 +2117,10 @@ Item {
                                                switchColor, maxVisibleSlots) {
             root.requestLauncherStyleChange(layoutMode, switchShape, customColor,
                                             switchColor, maxVisibleSlots)
+        }
+        onSaveTrayMenuAppearanceRequested: function(overrideColor, solidColor) {
+            if (!root.runtimeAppearanceEnabled)
+                root.requestTrayMenuAppearanceChange(overrideColor, solidColor)
         }
         onSaveLauncherOpacityRequested: function(customOpacity, opacityValue) {
             root.requestLauncherOpacityChange(customOpacity, opacityValue)
