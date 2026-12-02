@@ -1,5 +1,7 @@
 # Manual maestro de diseño y funcionamiento
 
+**Bandeja de dos niveles — decisión 02/12/2026:** fila horizontal de indicadores seleccionados, panel flotante secundario bajo flecha mediante clic derecho, arrastre bidireccional sin activar servicios ni cambiar grosor; clic izquierdo breve sobre un indicador abre su acción habitual en ambas zonas, clic derecho conserva menú contextual. Guardar ubicación sin duplicar indicadores ni confundir arrastre con activación. Mantener las reglas de autocontracción y seguridad existentes; nuevos defaults y tratamiento especial de privacidad pendientes de ratificación.
+
 **Ratificación de Malvina — 02/12/2026:** durante el desarrollo experimental los tres buscadores Web y los tres permisos de consulta IA se inicializan activados cuando no existe una preferencia guardada; en el paquete de distribución los seis valores iniciales son desactivados. Respetar preferencias explícitas, restricciones técnicas y autorización por proveedor; Gemini continúa sin envío de consulta. No se habilita transmisión a proveedores personalizados.
 
 **Ratificación de bandeja SNI — 02/12/2026:** los menús contextuales muestran iconos temáticos junto a las opciones, preferentemente los nombres provistos por la aplicación, con respaldo semántico cuando sea inequívoco; nunca ejecutar acciones por el icono de presentación. Abrir manualmente la bandeja conserva su expansión al elegir opciones, salvo autocontracción explícitamente habilitada o falta real de espacio. El menú contextual puede cerrarse tras la selección sin cerrar la bandeja.
