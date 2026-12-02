@@ -6,7 +6,7 @@ function iconName(row) {
     const supplied = String(row.iconName || "")
     if (/^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/.test(supplied)) return supplied
     const label = String(row.label || "").replace(/_/g, "").toLowerCase()
-    if (/^(des)?silenciar\b|^(un)?mute\b|^activar sonido\b/.test(label))
+    if (/^(de)?silenciar\b|^(un)?mute\b|^activar sonido\b/.test(label))
         return /^(des|un|activar)/.test(label) ? "audio-volume-high" : "audio-volume-muted"
     if (/mezclador|mixer/.test(label)) return "multimedia-volume-control"
     if (/canal maestro|master channel/.test(label)) return "audio-card"
