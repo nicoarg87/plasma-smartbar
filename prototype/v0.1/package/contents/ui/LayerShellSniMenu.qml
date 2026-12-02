@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
-// Menú SNI real de SOLO LECTURA; separado de la superficie de Soledad.
-// No envía eventos, no cambia preferencias ni contrae la bandeja.
+// Menú SNI separado de Soledad. Las selecciones se revalidan fuera de Qt.
+// Sin llamadas D-Bus directas ni cambios de preferencias.
 import QtQuick
 import QtQuick.Window
 import QtQuick.Controls as QQC2
@@ -17,6 +17,8 @@ Window {
     property string itemTitle: ""
     property bool waiting: false
     property bool loading: false
+    property bool selecting: false
+    signal selectionAcknowledged()
     property bool wasActive: false
     property var rows: []
     readonly property bool requested: requestedId.length > 0
@@ -40,7 +42,7 @@ Window {
         loading = false
         rows = []
         wasActive = false
-        if (reader && reader.busy) reader.cancel()
+        if (reader) reader.cancel()
     }
 
     function startWaiting() {
@@ -56,7 +58,7 @@ Window {
     }
 
     function openFor(id, title, x) {
-        if (!runtimeActive || !reader || !reader.available || !stillRegistered(id))
+        if (selecting || !runtimeActive || !reader || !reader.available || !stillRegistered(id))
             return
         if (requestedId === id) {
             closeMenu()
@@ -86,6 +88,29 @@ Window {
         console.log("SmartBar SNI: menú leído; opciones visibles=" + visibleRows.length)
     }
 
+    function displayLabel(label) {
+        // DBusMenu usa "_" para mnemónicos y "__" para un guion bajo literal.
+        return String(label || "").replace(/__|_(?=.)/g, function(token) {
+            return token === "__" ? "_" : ""
+        })
+    }
+
+    function eligibleRow(row) {
+        return !!row && row.visible === true && row.enabled === true &&
+            row.submenu === false && (row.type === "" || row.type === "standard")
+    }
+
+    function selectRow(row) {
+        if (!runtimeActive || !requested || loading || selecting ||
+            !reader || !reader.actionAvailable || reader.busy ||
+            !stillRegistered(requestedId) || !eligibleRow(row)) return
+        selecting = true
+        if (!reader.selectEntry(requestedId, row.id)) {
+            selecting = false
+            closeMenu()
+        }
+    }
+
     onRuntimeActiveChanged: if (!runtimeActive) closeMenu()
     onSourceEntriesChanged: if (requested && !stillRegistered(requestedId)) closeMenu()
     onActiveChanged: {
@@ -101,6 +126,19 @@ Window {
         }
         function onMenuReady(registeredId, data) {
             menu.acceptResult(registeredId, data)
+        }
+        function onSelectionFinished(registeredId, acknowledged) {
+            if (!menu.selecting) return
+            menu.selecting = false
+            const current = menu.requestedId === registeredId &&
+                menu.runtimeActive && menu.stillRegistered(registeredId)
+            if (current) menu.closeMenu()
+            if (acknowledged) {
+                console.log("SmartBar SNI: selección confirmada por D-Bus")
+                if (current) menu.selectionAcknowledged()
+            } else {
+                console.warn("SmartBar SNI: selección no confirmada; sin reintento")
+            }
         }
         function onMenuFailed(registeredId) {
             if (menu.requestedId !== registeredId || menu.waiting) return
@@ -142,7 +180,7 @@ Window {
             Text {
                 width: parent.width
                 height: menu.headerHeight
-                text: menu.itemTitle + " — solo lectura"
+                text: menu.itemTitle + (menu.reader && menu.reader.actionAvailable ? "" : " — solo lectura")
                 textFormat: Text.PlainText
                 color: "#f0f6fc"
                 font.bold: true
@@ -150,16 +188,16 @@ Window {
                 verticalAlignment: Text.AlignVCenter
             }
             Text {
-                visible: menu.loading || menu.rows.length === 0
+                visible: menu.loading || menu.selecting || menu.rows.length === 0
                 width: parent.width
                 height: menu.rowHeight
-                text: menu.loading ? "Cargando menú…" : "Sin opciones visibles"
+                text: menu.selecting ? "Procesando selección…" : (menu.loading ? "Cargando menú…" : "Sin opciones visibles")
                 textFormat: Text.PlainText
                 color: "#d9e8f2"
                 verticalAlignment: Text.AlignVCenter
             }
             ListView {
-                visible: !menu.loading && menu.rows.length > 0
+                visible: !menu.loading && !menu.selecting && menu.rows.length > 0
                 width: parent.width
                 height: Math.max(0, parent.height - menu.headerHeight)
                 clip: true
@@ -177,18 +215,26 @@ Window {
                         height: 1
                         color: "#425968"
                     }
-                    Text {
+                    QQC2.ItemDelegate {
+                        id: option
                         anchors.fill: parent
-                        anchors.leftMargin: 8
-                        anchors.rightMargin: 12
                         visible: modelData.type !== "separator"
-                        text: String(modelData.label || "") + (modelData.submenu ? "  ›" : "")
-                        textFormat: Text.PlainText
-                        color: modelData.enabled ? "#d9e8f2" : "#91a8b8"
-                        elide: Text.ElideRight
-                        verticalAlignment: Text.AlignVCenter
-                        Accessible.role: Accessible.StaticText
+                        enabled: menu.reader && menu.reader.actionAvailable &&
+                            !menu.reader.busy && !menu.selecting && menu.eligibleRow(modelData)
+                        text: menu.displayLabel(modelData.label) + (modelData.submenu ? "  ›" : "")
                         Accessible.name: text
+                        onClicked: menu.selectRow(modelData)
+                        contentItem: Text {
+                            text: option.text
+                            textFormat: Text.PlainText
+                            color: option.enabled ? "#d9e8f2" : "#91a8b8"
+                            elide: Text.ElideRight
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                        background: Rectangle {
+                            color: option.enabled && (option.hovered || option.activeFocus)
+                                ? "#30485a" : "transparent"
+                        }
                     }
                 }
             }
