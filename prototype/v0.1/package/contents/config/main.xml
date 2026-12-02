@@ -158,6 +158,8 @@
     <entry name="backgroundOpacity" type="Double"><default>0.9</default></entry>
     <entry name="showBackground" type="Bool"><default>false</default></entry>
     <!-- Botones de bandeja y agarre heredan color y alfa de Soledad, salvo opt-in. -->
+    <entry name="trayMenuColorOverride" type="Bool"><default>false</default></entry>
+    <entry name="trayMenuColor" type="Color"><default>#172331</default></entry>
     <entry name="trayButtonColorOverride" type="Bool"><default>false</default></entry>
     <entry name="trayButtonColor" type="String"><default>#010111</default></entry>
     <entry name="trayButtonOpacity" type="Double"><default>0.9</default></entry>
