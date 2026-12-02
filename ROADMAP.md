@@ -713,7 +713,7 @@ Las modificaciones nunca deben modificar el grosor de la barra o de sus expansio
 
 ## Cajón SO: ventanas ficticias manejables y audio para versión posterior — 20/11/2026
 
-**Decisión del mantenedor:** los **controles de audio por aplicación, silencio/volumen y multimedia/MPRIS** quedan agendados **para la versión siguiente a v0.1**, no forman parte del prototipo actual. Referencia: [issue #16](https://github.com/nicoarg87/plasma-smartbar/issues/16). Las miniaturas y las demás opciones del gestor de tareas deberán evaluarse con Qt/KDE y KWin/Wayland antes de implementarse en ventanas reales; por ahora solo simular fichas.
+**Decisión del mantenedor:** los **controles de audio por aplicación, silencio/volumen y multimedia/MPRIS** quedan agendados **para la versión siguiente a v0.1**, no forman parte del prototipo actual. Referencia: [issue #16](https://github.com/nicoarg87/plasma-smartbar/issues/16). Las miniaturas de ventanas reales ya se implementaron experimentalmente; el mantenedor validó el selector agrupado horizontal por hover el 24/11. La persistencia de miniatura individual al entrar en el popup tiene corrección publicada, pendiente de evidencia específica. La ocultación de otras ventanas y la compatibilidad integral Qt/KWin/Wayland siguen pendientes. No extender el alcance de v0.1 a audio ni MPRIS.
 
 **Prueba v0.1 en rama experimental** (solo visor Qt, nunca el panel instalado):
 
