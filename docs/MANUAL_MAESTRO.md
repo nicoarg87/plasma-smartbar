@@ -502,7 +502,7 @@ No copiar el texto conceptual de la primera etapa. Usar la [plantilla de instruc
 - **CONFIRMADO:** en SO la vista predeterminada **agrupa ventanas por aplicación**. Tres ventanas de Dolphin se representan en **una ficha Dolphin**.
 - **CONFIRMADO:** hacer clic sobre una ficha agrupada con varias ventanas permite verlas individualmente y seleccionar la deseada.
 - **CONFIRMADO:** el usuario puede activar **modo desagrupado** desde configuración; entonces cada ventana ocupa una ficha independiente.
-- **PENDIENTE SOLO EN PRESENTACIÓN:** forma exacta del selector secundario de ventanas del grupo, uso de miniaturas y la opción de volver/cerrar. Un popup flotante con miniaturas es una propuesta, **no un compromiso ya aprobado**.
+- **DECISIÓN POSTERIOR APROBADA (24/11):** selector flotante de miniaturas reales de ventanas agrupadas al pasar el cursor por la ficha, horizontal por defecto y vertical opcional; selección individual mediante clic. El mantenedor confirmó el funcionamiento horizontal por hover en CachyOS. La persistencia de la miniatura individual al trasladar el cursor tiene corrección experimental publicada, pendiente de evidencia específica. Conservar altura, agrupación y accesibilidad (#16).
 - Se actualizan las pruebas del MVP, el texto de traspaso y la sección de decisiones cerradas para que ningún chat futuro vuelva a preguntar si agrupar o desagrupar por defecto.
 
 
