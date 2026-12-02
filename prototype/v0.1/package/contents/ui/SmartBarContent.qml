@@ -1522,6 +1522,8 @@ Item {
     // En visor y sin backend se conserva la bandeja simulada original.
     property bool useRealSystemTray: false
     property var realSystemTrayEntries: []
+    property bool trayMenuColorOverride: false
+    property color trayMenuColor: "#172331"
     property bool realTrayMenuReadEnabled: false
     signal requestRealTrayMenuRead(string registeredId, string title, real centerX)
     readonly property var demoTray: SystemTrayModel.demoEntries()
@@ -1866,11 +1868,15 @@ Item {
                     "(sin controlar ventanas reales)")
     }
 
+    function completeTraySelection() {
+        trayExpanded = SystemTrayController.afterIconSelection(trayExpanded, autoCollapseTray === true)
+        console.log("SmartBar SNI: selección; autocontracción=" + autoCollapseTray + "; bandeja=" + trayExpanded)
+    }
+
     function selectDemoTray(iconName) {
         // El módulo decide la contracción sin tocar SO ni aplicaciones.
         // Todavía son indicadores SIMULADOS, sin acciones sobre KDE.
-        trayExpanded = SystemTrayController.afterIconSelection(
-            trayExpanded, autoCollapseTray)
+        completeTraySelection()
         console.log("Soledad: icono de bandeja simulado", iconName,
                     "autocontraer bandeja =", autoCollapseTray,
                     "(sin acciones reales)")
