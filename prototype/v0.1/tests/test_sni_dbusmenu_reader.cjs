@@ -37,8 +37,8 @@ function mock(opts={}) {
         }
         if(key==="layout") {
             assert.deepEqual(args,["--json=short","call",":1.54",menuPath,
-                "com.canonical.dbusmenu","GetLayout","iias","0","1","5",
-                "label","enabled","visible","type","children-display"]);
+                "com.canonical.dbusmenu","GetLayout","iias","0","1","6",
+                "label","enabled","visible","type","children-display","icon-name"]);
             return layout;
         }
         return null;
