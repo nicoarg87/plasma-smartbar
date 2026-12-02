@@ -8,6 +8,8 @@ Repeater {
     id: realTray
     property var sourceEntries: []
     property bool expanded: false
+    property bool menuReadEnabled: false
+    signal menuReadRequested(string registeredId, string title, real centerX)
     property color trayColor: "#010111"
     property real trayOpacity: 0.9
     property string trayOutlineStyle: "solid"
@@ -18,6 +20,7 @@ Repeater {
     // Repeater crea los delegates directamente en la Row del componente padre.
     model: expanded ? sourceEntries : []
     delegate: IslandButton {
+        id: trayItem
         required property var modelData
         readonly property string itemTitle: String(modelData.title || modelData.iconName || "Indicador KDE")
         readonly property string itemIcon: String(modelData.iconSource || "")
@@ -33,9 +36,28 @@ Repeater {
         outlineWidth: realTray.trayOutlineWidth
         outlineColor: realTray.trayOutlineColor
         outlineOpacity: realTray.trayOutlineOpacity
-        // Prohibir clics simulados sobre aplicaciones reales. Ningún
-        // cambio KDE ni autocontracción por un icono todavía inactivo.
-        enabled: false
+        // Solo el gesto contextual permite leer el menú, nunca ejecutar acciones.
+        enabled: realTray.menuReadEnabled
+        focusPolicy: enabled ? Qt.StrongFocus : Qt.NoFocus
+        function requestReadOnlyMenu() {
+            if (!realTray.menuReadEnabled || !realTray.expanded) return
+            const service = String(modelData.service || "")
+            const path = String(modelData.objectPath || "")
+            if (!service.length || !path.length) return
+            const point = trayItem.mapToItem(null, trayItem.width / 2, trayItem.height / 2)
+            realTray.menuReadRequested(service + path, itemTitle, point.x)
+        }
+        TapHandler {
+            acceptedButtons: Qt.RightButton
+            onTapped: trayItem.requestReadOnlyMenu()
+        }
+        Keys.onPressed: function(event) {
+            if (event.key === Qt.Key_Menu ||
+                (event.key === Qt.Key_F10 && (event.modifiers & Qt.ShiftModifier))) {
+                trayItem.requestReadOnlyMenu()
+                event.accepted = true
+            }
+        }
         Accessible.name: itemTitle + " (indicador KDE, solo lectura)"
         QQC2.ToolTip.visible: false
     }
