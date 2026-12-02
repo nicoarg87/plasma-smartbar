@@ -1,5 +1,8 @@
 # Estado actual de Plasma SmartBar Islands
 
+**Gobernanza — 02/12/2026:** el mantenedor ratificó seis criterios obligatorios de evaluación, resolución y cierre y reglas contra bucles tras el incidente T02. Plantilla vigente `0454745ebc45349b18f9485cdbea5acbf5f07455`, commits `6ff5c5d`/`4804a03`; referencias sincronizadas en Constitución, Manual, Continuidad y Plan. T03 permanece activa (2/50 cerradas). Sin cambios funcionales ni nuevas pruebas nativas. El bloque de arranque existente remite a la plantilla completa; no requiere modificación del campo activo.
+
+
 **Cierre T02 — 02/12/2026:** reconciliación documental de contradicciones identificadas, incluido A10, cerrada y verificada. Plan actualizado en `bd033ff` (main) y `b4a2aee` (experimental); T03 activa, 2/50 tareas cerradas. Arquitectura Malvina `612836f`/`00e7726`; issues #5 y #15 corregidos; plantilla `6a652983`. No se afirma cierre de las funcionalidades pendientes ni validación nativa nueva. No se modificó código ni panel KDE.
 
 
