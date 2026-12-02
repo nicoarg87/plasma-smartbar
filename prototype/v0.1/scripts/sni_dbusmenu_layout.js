@@ -19,6 +19,13 @@ function properties(raw) {
     if (!plain(raw)) throw new Error("properties: expected dictionary");
     const safe = {};
     for (const [key, value] of Object.entries(raw)) {
+        // Metadato visual opcional: solo nombres de iconos del tema, nunca rutas ni URL.
+        if (key === "icon-name") {
+            const icon = variant(value, "s");
+            if (typeof icon === "string" && /^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/.test(icon))
+                safe[key] = icon;
+            continue;
+        }
         if (!KEYS.has(key)) continue;
         const signature = (key === "enabled" || key === "visible") ? "b" : "s";
         const data = variant(value, signature);
@@ -62,7 +69,8 @@ function decodeLayout(raw, options = {}) {
         return Object.freeze({
             id: node[0], label: p.label || "", enabled: p.enabled !== false,
             visible: p.visible !== false, type: p.type || "",
-            submenu: p["children-display"] === "submenu"
+            submenu: p["children-display"] === "submenu",
+            iconName: p["icon-name"] || ""
         });
     });
     return Object.freeze({
