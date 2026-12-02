@@ -39,7 +39,12 @@ for (const file of [
     "docs/PLANTILLA_INSTRUCCIONES_CHATGPT.md"
 ]) {
     const text = load(file);
-    assert(!/\bGPL(?:-[0-9.]+)?\b/i.test(text),
+    // Excepción estricta: la plantilla niega expresamente la vigencia de GPL.
+    // Cualquier otra mención sigue siendo revisada por la comprobación original.
+    const operativeText = file === "docs/PLANTILLA_INSTRUCCIONES_CHATGPT.md"
+        ? text.replace(/^- GPL-3\.0 ya no es la licencia general del proyecto\.$/m, "")
+        : text;
+    assert(!/\bGPL(?:-[0-9.]+)?\b/i.test(operativeText),
         "Referencia obsoleta de licencia en documentación operativa: "+file);
 }
 
