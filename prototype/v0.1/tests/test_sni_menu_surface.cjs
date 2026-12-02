@@ -18,7 +18,10 @@ assert.match(qml,/visible: runtimeActive && requested/);
 assert.match(qml,/Screen.height - topOffset - 8/);
 assert.match(qml,/Screen.width - width, centerX - width \/ 2/);
 assert.match(qml,/textFormat: Text.PlainText/g);
-assert.doesNotMatch(qml,/onClicked:|onTapped:|onTriggered:|\.activate\(|\.triggerMenuEntry\(|\.contextMenu\(|autoCollapseTray|QQC2\.Menu\s*\{/);
+assert.doesNotMatch(qml,/onTapped:|onTriggered:|\.activate\(|\.triggerMenuEntry\(|\.contextMenu\(|autoCollapseTray|QQC2\.Menu\s*\{/);
+assert.match(qml,/onClicked: menu.selectRow\(modelData\)/);
+assert.match(qml,/reader.selectEntry\(requestedId, row.id\)/);
+assert.match(preview,/onSelectionAcknowledged: \{\s*if \(bar.autoCollapseTray\) bar.trayExpanded = false/);
 assert.match(qml,/onRuntimeActiveChanged: if \(!runtimeActive\) closeMenu\(\)/);
 assert.match(qml,/onSourceEntriesChanged: if \(requested && !stillRegistered\(requestedId\)\) closeMenu\(\)/);
 assert.match(qml,/Keys.onEscapePressed: menu.closeMenu\(\)/);
@@ -45,13 +48,13 @@ const a=":1.54/StatusNotifierItem", b=":1.55/StatusNotifierItem";
 const state={runtimeActive:true,sourceEntries:[
     {service:":1.54",objectPath:"/StatusNotifierItem"},
     {service:":1.55",objectPath:"/StatusNotifierItem"}
-], requestedId:"",waiting:false,loading:false,rows:[],wasActive:false,centerX:0,itemTitle:""};
+], requestedId:"",waiting:false,loading:false,selecting:false,rows:[],wasActive:false,centerX:0,itemTitle:""};
 const requests=[];
 let cancels=0;
-state.reader={available:true,busy:false,readMenu(id){requests.push(id);this.busy=true;return true;},cancel(){cancels++;}};
+state.reader={available:true,busy:false,readMenu(id){requests.push(id);this.busy=true;return true;},cancel(){if(this.busy)cancels++;}};
 Object.defineProperty(state,"requested",{get(){return this.requestedId.length>0;}});
 vm.createContext(state);
-for(const name of ["stillRegistered","closeMenu","startWaiting","openFor","acceptResult"])
+for(const name of ["stillRegistered","closeMenu","startWaiting","openFor","acceptResult","displayLabel","eligibleRow","selectRow"])
     vm.runInContext(extract(name),state);
 const data={entries:[{id:7,visible:true,label:"<b>texto literal</b>"},{id:8,visible:false}]};
 state.openFor(a,"KMix",100);
@@ -94,4 +97,24 @@ state.reader.readMenu=()=>false;
 state.openFor(a,"KMix",100);
 assert.equal(state.requestedId,"");
 assert.equal(state.loading,false);
-console.log("OK: superficie SNI de solo lectura, cierre y sustitución de solicitudes, datos tardíos, fullscreen y geometría (simulación + revisión estructural).");
+assert.equal(state.displayLabel("_Silenciar"),"Silenciar");
+assert.equal(state.displayLabel("A__B_"),"A_B_");
+const row={id:7,visible:true,enabled:true,submenu:false,type:""};
+assert.equal(state.eligibleRow(row),true);
+assert.equal(state.eligibleRow({...row,submenu:true}),false);
+assert.equal(state.eligibleRow({...row,enabled:false}),false);
+assert.equal(state.eligibleRow({...row,type:"separator"}),false);
+state.requestedId=a;
+state.loading=false;
+state.reader.actionAvailable=true;
+let selections=0;
+state.reader.selectEntry=(id,itemId)=>{assert.equal(id,a);assert.equal(itemId,7);selections++;return true;};
+state.selectRow({...row,visible:false});
+assert.equal(selections,0);
+state.selectRow(row);
+state.selectRow(row);
+assert.equal(selections,1);
+assert.equal(state.selecting,true);
+state.openFor(b,"Otro",200);
+assert.equal(state.requestedId,a);
+console.log("OK: superficie SNI, solicitudes, geometría, selección única y etiquetas (simulación + revisión estructural).");
