@@ -726,6 +726,16 @@ Window {
         }
     }
 
+    SmartBar.LayerShellTraySecondary {
+        id: traySecondary
+        screen: probe.screen
+        appearanceHost: bar
+        sourceEntries: bar.trayPlacement.secondary
+        runtimeActive: smartbarContinuousMode && probe.visible &&
+            bar.useRealSystemTray && !bar.realTrackedFullscreen
+        topOffset: probe.height + 4
+    }
+
     SmartBar.LayerShellSniMenu {
         id: trayMenu
         screen: probe.screen
@@ -771,6 +781,12 @@ Window {
         // Sin ese modo, este visor conserva los tres iconos de demostración.
         useRealSystemTray: smartbarSni.enabled && smartbarSni.available
         realSystemTrayEntries: smartbarSni.entries
+        traySecondaryEnabled: traySecondary.runtimeActive
+        traySecondaryOpen: traySecondary.visible
+        onRequestTraySecondaryToggle: function(centerX) {
+            trayMenu.closeMenu()
+            traySecondary.toggleAt(centerX)
+        }
         realTrayMenuReadEnabled: smartbarContinuousMode && smartbarSniMenu.available
         onRequestRealTrayMenuRead: function(registeredId, title, centerX) {
             trayMenu.openFor(registeredId, title, centerX)
@@ -996,6 +1012,7 @@ Window {
             probe.refreshInputRegion()
         }
         onTrayExpandedChanged: {
+            if (!bar.trayExpanded) traySecondary.opened = false
             console.log("SmartBar SNI: bandeja=" + bar.trayExpanded +
                         "; autocontracción=" + bar.autoCollapseTray)
             probe.refreshInputRegion()
