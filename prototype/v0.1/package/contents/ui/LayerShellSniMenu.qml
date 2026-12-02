@@ -251,7 +251,7 @@ Window {
                                 width: 20
                                 height: 20
                                 source: SniMenuIcons.iconName(modelData)
-                                fallback: ""
+                                fallback: SniMenuIcons.fallbackIconName(modelData)
                                 isMask: false
                                 visible: source !== "" && valid
                                 opacity: option.enabled ? 1 : 0.5
