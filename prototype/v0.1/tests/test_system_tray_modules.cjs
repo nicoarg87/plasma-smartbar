@@ -52,7 +52,8 @@ assert.match(bar, /SystemTrayView\s*\{[\s\S]*?onIconActivated: function\(iconNam
 assert.match(bar, /id: trayToggle/);
 assert.match(bar, /SoledadTrayToggle\s*\{\s*id: trayToggle\s*host: root\s*\}/);
 assert.match(read("SoledadTrayToggle.qml"), /onClicked: host\.toggleTray\(\)/);
-assert.match(bar, /id: traySOSeparator[\s\S]*?visible: root\.trayExpanded && root\.soExpanded/);
+assert.match(bar, /SoledadTaskWidthSeparator\s*\{\s*host: root\s*\}/);
+assert.match(read("SoledadTaskWidthSeparator.qml"), /visible: host\.trayExpanded && host\.soExpanded/);
 assert.match(view, /^\/\/[^]*?\nRepeater\s*\{/);
 assert.match(view, /delegate: IslandButton\s*\{/);
 assert.match(view, /required property string modelData/);
