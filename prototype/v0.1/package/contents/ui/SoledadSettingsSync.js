@@ -120,6 +120,8 @@ function sync(host, settings) {
         settings.malvinaOpacity = host.malvinaOpacity
         settings.backgroundOpacity = host.backgroundOpacity
         settings.showBackground = host.showBackground
+        settings.trayMenuColorOverride = host.trayMenuColorOverride
+        settings.trayMenuColor = host.trayMenuColor
         settings.trayButtonColorOverride = host.trayButtonColorOverride
         settings.trayButtonColor = host.trayButtonColor
         settings.trayButtonOpacity = host.trayButtonOpacity
