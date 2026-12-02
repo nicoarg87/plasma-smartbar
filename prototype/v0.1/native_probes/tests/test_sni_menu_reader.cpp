@@ -32,7 +32,6 @@ else {
     if (mode === "duplicate") value.layout.entries.push(row);
     if (mode === "wrongpath") value.identity.itemPath="/Otro";
     if (mode === "wrongtype") row.enabled="true";
-    if (mode === "unique") value.identity.service=":1.55";
     console.log(JSON.stringify(value));
 }
 )JS";
@@ -83,12 +82,20 @@ else {
     }
     run(":1.54"); // fixture interpreta 54 como modo normal: mismo propietario
     check(ready==2 && failed==6,"identidad única correcta");
+    run(":1.55");
+    check(ready==2 && failed==7,"rechazar otro propietario único");
+    auto cancelBeforeStart=QObject::connect(&reader,&SniMenuReader::busyChanged,&app,[&] {
+        if (reader.busy()) reader.cancel();
+    });
+    check(!reader.readMenu("org.ok") && !reader.busy(),"cancelación antes de arrancar");
+    QObject::disconnect(cancelBeforeStart);
+    check(ready==2 && failed==7,"sin entrega por cancelación previa");
     run("org.slow",true);
-    check(ready==2 && failed==6,"cancelación sin entrega tardía");
+    check(ready==2 && failed==7,"cancelación sin entrega tardía");
     run("org.ok");
-    check(ready==3 && failed==6,"reutilización tras cancelar");
+    check(ready==3 && failed==7,"reutilización tras cancelar");
     run("org.slow");
-    check(ready==3 && failed==7,"límite total de tiempo");
+    check(ready==3 && failed==8,"límite total de tiempo");
     qInfo() << "OK: consumidor Qt SNI, respuestas, cancelación y timeout; sin KDE ni D-Bus.";
     return 0;
 }
