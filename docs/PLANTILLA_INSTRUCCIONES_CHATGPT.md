@@ -81,6 +81,7 @@ Si GitHub no está disponible, utilizar los archivos del Proyecto aclarando sus 
 - Las preferencias de autocontracción son independientes.
 - Autocontracción de SO desactivada por defecto (ratificación expresa del 25/11, issue #23); conservar preferencias guardadas. El launcher de aplicaciones instaladas siempre se cierra al elegir un programa.
 - Autocontracción de bandeja desactivada por defecto.
+- Menús contextuales de bandeja: heredan por defecto colores, degradado, respiración y opacidad de Soledad; fondo sólido propio configurable opcional (ratificación 02/12/2026). La apertura del menú no contrae la bandeja; solo una selección efectiva con autocontracción habilitada puede hacerlo, aparte de la regla de espacio insuficiente.
 - Los paneles flotantes no deben modificar el grosor de las islas.
 - No desplazar pestañas de navegadores ni redimensionar ventanas como consecuencia de las expansiones.
 - Los controles de ventana permanecen independientes y anclados al extremo derecho.
