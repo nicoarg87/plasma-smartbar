@@ -8,8 +8,8 @@ function iconName(row) {
     const label = String(row.label || "").replace(/_/g, "").toLowerCase()
     if (/^(de)?silenciar\b|^(un)?mute\b|^activar sonido\b/.test(label))
         return /^(des|un|activar)/.test(label) ? "audio-volume-high" : "audio-volume-muted"
-    if (/mezclador|mixer/.test(label)) return "multimedia-volume-control"
-    if (/canal maestro|master channel/.test(label)) return "audio-card"
+    if (/mezclador|mixer/.test(label)) return "audio-volume-high"
+    if (/canal maestro|master channel/.test(label)) return "audio-volume-medium"
     if (/configurar|configure|settings|preferencias|preferences/.test(label)) return "configure"
     if (/^(salir|quit|exit)\b/.test(label)) return "application-exit"
     if (/^(mostrar|show|abrir|open)\b/.test(label)) return "window"
