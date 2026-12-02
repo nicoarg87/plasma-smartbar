@@ -214,10 +214,15 @@ QVariantMap SniMenuReader::parseReply(const QByteArray &payload, const QString &
         const int id = row.value("id").toInt();
         if (seen.contains(id)) return {};
         seen.insert(id);
+        // Icono opcional, limitado a nombres del tema local. No cargar rutas remotas.
+        const QString icon = row.value("iconName").toString();
+        static const QRegularExpression iconPattern(QStringLiteral(R"(^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$)"));
+        const QString safeIcon = iconPattern.match(icon).hasMatch() ? icon : QString{};
         // Presentación exclusivamente. No propagar campos desconocidos ni permisos.
         rows.append(QVariantMap{{"id", id}, {"label", row.value("label").toString()},
             {"type", row.value("type").toString()}, {"enabled", row.value("enabled").toBool()},
-            {"visible", row.value("visible").toBool()}, {"submenu", row.value("submenu").toBool()}});
+            {"visible", row.value("visible").toBool()}, {"submenu", row.value("submenu").toBool()},
+            {"iconName", safeIcon}});
     }
     return {{"service", service}, {"itemPath", itemPath}, {"menuPath", menuPath},
             {"revision", layout.value("revision").toVariant()}, {"entries", rows}};
