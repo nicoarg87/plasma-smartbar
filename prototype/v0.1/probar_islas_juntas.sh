@@ -58,7 +58,7 @@ finish() {
     if [[ "${SMARTBAR_ENABLE_REAL_TRAY:-0}" == "1" &&
           -f "$SESSION_DIR/soledad.log" ]]; then
         printf '\n=== Acciones SNI de esta sesión (últimos mensajes) ===\n'
-        if ! grep -F 'SmartBar SNI:' "$SESSION_DIR/soledad.log" | tail -n 32; then
+        if ! grep -E 'SmartBar (SNI|bandeja):' "$SESSION_DIR/soledad.log" | tail -n 32; then
             printf 'No hay mensajes de interacción SNI registrados.\n'
         fi
     fi
