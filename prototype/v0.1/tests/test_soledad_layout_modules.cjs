@@ -124,7 +124,8 @@ for(const name of ["SoledadExpansionPolicy", "SoledadLauncherPlacement", "Soleda
     assert(bar.includes('import "' + name + '.js" as ' + name), "importación " + name);
 assert(bar.includes("const next = SoledadExpansionPolicy.fit({"));
 assert(bar.includes("if (next.soExpanded !== soExpanded) soExpanded = next.soExpanded"));
-assert(bar.includes("if (next.trayExpanded !== trayExpanded) trayExpanded = next.trayExpanded"));
+assert.match(bar, /if \(next.trayExpanded !== trayExpanded\) \{[\s\S]*?trayExpanded = next.trayExpanded/);
+assert.match(bar, /Qt.callLater\(root.applyExpansionFit\)/);
 assert(bar.includes("if (next.centeredOverflow)"));
 assert.equal((bar.match(/SoledadLauncherPlacement\.screenLeft\(\{/g) || []).length, 2,
              "un solo algoritmo para la posición del launcher real y de visor");
