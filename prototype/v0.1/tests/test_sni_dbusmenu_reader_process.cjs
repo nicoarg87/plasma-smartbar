@@ -1,0 +1,63 @@
+#!/usr/bin/env node
+"use strict";
+// SPDX-License-Identifier: MIT
+// Verifica el límite de proceso real con busctl falso; nunca accede al bus de sesión.
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const {spawnSync} = require("node:child_process");
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), "smartbar-menu-"));
+const log = path.join(dir, "calls.jsonl");
+const cli = path.resolve(__dirname, "../scripts/leer_menu_sni_seguro.cjs");
+const id = "org.kde.kmix/StatusNotifierItem";
+try {
+    const fake = [
+        "#!/usr/bin/env node",
+        'const fs = require("node:fs");',
+        'const a = process.argv.slice(2);',
+        'fs.appendFileSync(process.env.SMARTBAR_TEST_LOG, JSON.stringify(a)+"\\n");',
+        'if (a.slice(0,3).join(" ") !== "--user --no-pager --timeout=2s") process.exit(9);',
+        'const k = a.at(-1);',
+        'if (a.includes("GetNameOwner")) {',
+        '  if (k === "org.kde.StatusNotifierWatcher") console.log(\'s ":1.10"\');',
+        '  else if (k === "org.kde.kmix") console.log(\'s ":1.54"\');',
+        '  else process.exit(1);',
+        '} else if (k === "RegisteredStatusNotifierItems" && a[4] === ":1.10") {',
+        '  console.log(process.env.SMARTBAR_TEST_MODE === "absent" ? "as 0" : \'as 1 "org.kde.kmix/StatusNotifierItem"\');',
+        '} else if (k === "Menu" && a[4] === ":1.54") {',
+        '  console.log(process.env.SMARTBAR_TEST_MODE === "no-menu" ? \'o "/"\' : \'o "/MenuBar"\');',
+        '} else if (a[3] === "--json=short" && a[4] === "call" && a[5] === ":1.54" && a[8] === "GetLayout") {',
+        '  console.log(JSON.stringify({type:"u(ia{sv}av)",data:[3,[0,{},[{type:"(ia{sv}av)",data:[7,{label:{type:"s",data:"Volumen"}},[]]}]]]}));',
+        '} else process.exit(9);'
+    ].join("\n") + "\n";
+    fs.writeFileSync(path.join(dir, "busctl"), fake, {mode:0o700});
+    function run(args, mode="ok") {
+        return spawnSync(process.execPath, [cli, ...args], {
+            encoding:"utf8", timeout:15000, maxBuffer:262144,
+            env:{...process.env, PATH:dir+path.delimiter+process.env.PATH,
+                SMARTBAR_TEST_LOG:log, SMARTBAR_TEST_MODE:mode}
+        });
+    }
+    const good = run([id]);
+    assert.equal(good.status,0,good.stderr);
+    const parsed = JSON.parse(good.stdout);
+    assert.deepEqual(parsed.identity,{service:":1.54",itemPath:"/StatusNotifierItem",menuPath:"/MenuBar"});
+    assert.equal(parsed.layout.entries[0].label,"Volumen");
+    assert.equal(Object.hasOwn(parsed,"policy"),false);
+    assert.equal(good.stderr,"");
+    for(const mode of ["absent","no-menu"]){
+        const result=run([id],mode);
+        assert.equal(result.status,4);
+        assert.equal(result.stdout,"");
+        assert.equal(result.stderr,"");
+    }
+    assert.equal(run([]).status,2);
+    assert.equal(run(["--bad"]).status,4);
+    const calls=fs.readFileSync(log,"utf8").trim().split("\n").map(JSON.parse);
+    assert.equal(calls.filter(a=>a.includes("GetLayout")).length,1);
+    assert(!calls.some(a=>a.some(v=>["Event","Activate","ContextMenu","RegisterStatusNotifierHost"].includes(v))));
+    console.log("OK: adaptador de proceso SNI, JSON local y 5 escenarios; busctl simulado, sin acciones.");
+} finally {
+    fs.rmSync(dir,{recursive:true,force:true});
+}
