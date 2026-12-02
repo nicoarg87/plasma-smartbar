@@ -1452,6 +1452,7 @@ Window {
                                      bool customColor, string switchColor,
                                      int maxVisibleSlots)
     signal saveLauncherOpacityRequested(bool customOpacity, real opacityValue)
+    signal saveTrayMenuAppearanceRequested(bool overrideColor, color solidColor)
     signal saveLauncherIconDisplayRequested(bool iconsWithNames)
     signal saveMalvinaOptionsOpacityRequested(bool customOpacity, real opacityValue)
     signal saveBehaviorRequested(bool collapseSO, bool collapseTray,
@@ -1566,6 +1567,7 @@ Window {
                                    launcherSwitchColorOverride, toHex(launcherSwitchColor),
                                    launcherMaxSlots)
         saveLauncherOpacityRequested(launcherOpacityOverride, launcherOpacity)
+        saveTrayMenuAppearanceRequested(trayMenuColorOverride, trayMenuColor)
         saveLauncherIconDisplayRequested(launcherIconsWithNames)
         saveMalvinaOptionsOpacityRequested(malvinaOptionsOpacityOverride,
                                            malvinaOptionsOpacity)
