@@ -1,5 +1,8 @@
 # Estado actual de Plasma SmartBar Islands
 
+**Gobernanza consolidada y sincronización T03 — 02/12/2026:** criterios de T02/T03 fusionados en seis etapas, con progreso efectivo, método alternativo, alcance, control de interrupción y cierre integral; informe obligatorio de fallos en toda respuesta incompleta. Plantilla `d742d61f430feee3ac29789d3198cffc323e1861`, commits `4f8e2c8`/`08db902`. T03 cerrada en plan (`dd6c079`/`860c3aa`), inventario `2c3431c`/`5577908`, A13→T51. T04 activa, 3/51 cerradas. Se subsana aquí la omisión de sincronizar Estado tras el cierre del plan. No se ejecutó nueva suite ni se modificó código.
+
+
 **Gobernanza — 02/12/2026:** el mantenedor ratificó seis criterios obligatorios de evaluación, resolución y cierre y reglas contra bucles tras el incidente T02. Plantilla vigente `0454745ebc45349b18f9485cdbea5acbf5f07455`, commits `6ff5c5d`/`4804a03`; referencias sincronizadas en Constitución, Manual, Continuidad y Plan. T03 permanece activa (2/50 cerradas). Sin cambios funcionales ni nuevas pruebas nativas. El bloque de arranque existente remite a la plantilla completa; no requiere modificación del campo activo.
 
 
@@ -32,7 +35,7 @@
 
 > **Revisión documental:** 01/12/2026. Esta fecha identifica la revisión de encabezados y trazabilidad, no una nueva versión del software ni una nueva validación funcional. Las fechas de decisiones y pruebas se conservan; consultar [evidencia vigente](ESTADO_PROYECTO.md#evidencia-vigente--01122026).
 
-> **Saneamiento obligatorio:** [PLAN_SANEAMIENTO.md](PLAN_SANEAMIENTO.md). T01 y T02 resueltas; T03 activa; 2/50 cerradas.
+> **Saneamiento obligatorio:** [PLAN_SANEAMIENTO.md](PLAN_SANEAMIENTO.md). T01–T03 resueltas; T04 activa; 3/51 cerradas.
 
 
 **Autonomía operativa ratificada el 01/12/2026:** ejecutar automáticamente las acciones autorizadas de diagnóstico, corrección, pruebas, verificación, documentación y cierre, sin pedir confirmaciones redundantes. Resolver impedimentos con herramientas disponibles antes de requerir intervención. No sustituir decisiones funcionales del mantenedor, no inventar permisos ni evidencias y no avanzar con tareas pendientes sin excepción expresa. Si una operación exige acceso no disponible, registrar el impedimento concreto y limitar la intervención del mantenedor a lo indispensable. Esta autorización general no equivale a una excepción al cierre secuencial.
