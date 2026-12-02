@@ -912,6 +912,11 @@ Window {
                         "solicitada =", newValue,
                         "coincide =", bar.autoCollapseSO === newValue)
         }
+        onRequestAutoCollapseTrayChange: function(newValue) {
+            // Misma persistencia explícita que el cajón SO, nunca por tema o foco.
+            if (!appearanceBridge.commitPatch(JSON.stringify({demoAutoCollapseTray: newValue === true})))
+                console.warn("SmartBar bandeja: no se guardó autocontracción")
+        }
         onRequestRuntimeAppearancePatch: function(json) {
             // Qt signals son sincrónicas: confirmar el resultado antes de
             // que Aplicar avance la línea base de Cancelar.
