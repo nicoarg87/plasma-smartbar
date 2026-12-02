@@ -617,9 +617,9 @@ Window {
     property bool demoMalvinaWebGoogleEnabled: true
     property bool demoMalvinaWebDuckEnabled: true
     property bool demoMalvinaWebYahooEnabled: true
-    property bool demoMalvinaAllowChatGpt: false
-    property bool demoMalvinaAllowGemini: false
-    property bool demoMalvinaAllowClaude: false
+    property bool demoMalvinaAllowChatGpt: true
+    property bool demoMalvinaAllowGemini: true
+    property bool demoMalvinaAllowClaude: true
     // Perfiles nuevos: ícono y nombre. Respetar los perfiles ya guardados.
     property string demoTaskDisplayMode: "both"
     property string demoTaskCloseMode: "both"
