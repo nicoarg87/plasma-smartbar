@@ -55,7 +55,7 @@
 
 **Implementado en rama experimental:** archivos Malvina ya separados; extraccion de `MalvinaUrlPolicy.js` (validacion/creacion de URL), `MalvinaSearch.qml` delegado y `closeSearch()` definido para la llamada existente de `MalvinaIsland.qml`.
 
-**Probado anteriormente en CachyOS:** diagnostico independiente de lectura dinamica de ventanas KDE. **No probado tras esta refactorizacion:** carga e interaccion Qt del buscador, plantillas personalizadas y nueva politica URL.
+**Probado anteriormente en CachyOS:** diagnostico independiente de lectura dinamica de ventanas KDE. **Estado histórico de esa refactorización:** aún no se había probado la carga e interacción Qt del buscador. Posteriormente se aprobaron Google/DuckDuckGo, doble Enter y navegación básica en CachyOS (23/11); siguen pendientes la cobertura de plantillas personalizadas y la validación integral de proveedores (#12).
 
 **Pendiente:** pruebas QML reales, pruebas de URLs limite, persistencia KConfig, atajo global Wayland, seleccion de navegador, separar secciones demasiado grandes de `SmartBarContent.qml` y `SoledadSettings.qml` en intervenciones pequenas con retest. No dividirlos masivamente sin pruebas intermedias. Superposicion de pestañas/controles y fullscreen en KWin/Wayland no resueltos.
 
