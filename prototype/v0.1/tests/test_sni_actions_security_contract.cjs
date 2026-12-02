@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 "use strict";
 // Barrera de seguridad tras SIGABRT en QtDBus: hasta completar un lector
-// DBusMenu probado, los indicadores visibles no deben recibir clics.
+// DBusMenu probado, ningún gesto debe ejecutar una acción remota.
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -13,8 +13,11 @@ const view = read("package/contents/ui/SystemTrayRealView.qml");
 const bar = read("package/contents/ui/SmartBarContent.qml");
 const preview = read("preview_soledad_input_mask.qml");
 assert.match(view, /delegate:\s*IslandButton\s*\{/);
-assert.match(view, /enabled:\s*false/);
-assert.doesNotMatch(view, /onClicked:|onTapped:|onActionRequested:|remoteMenu|Instantiator/);
+assert.match(view, /property bool menuReadEnabled: false/);
+assert.match(view, /enabled: realTray\.menuReadEnabled/);
+assert.match(view, /acceptedButtons: Qt\.RightButton/);
+assert.match(view, /onTapped: trayItem\.requestReadOnlyMenu\(\)/);
+assert.doesNotMatch(view, /onClicked:|onActionRequested:|remoteMenu|Instantiator/);
 assert.doesNotMatch(header, /Q_INVOKABLE\s+bool\s+(?:activate|contextMenu|requestMenu|triggerMenuEntry)\(/);
 assert.doesNotMatch(cpp, /QDBusArgument|readMenuRoot|readMenuNode|QStringLiteral\("GetLayout"\)|QStringLiteral\("Event"\)|QDBusMessage::createMethodCall/);
 assert.match(cpp, /QIcon::fromTheme/);
