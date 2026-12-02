@@ -730,14 +730,13 @@ Window {
         id: trayMenu
         screen: probe.screen
         reader: smartbarSniMenu
+        appearanceHost: bar
         sourceEntries: bar.realSystemTrayEntries
         runtimeActive: smartbarContinuousMode && probe.visible &&
             bar.useRealSystemTray && bar.trayExpanded &&
             !bar.realTrackedFullscreen && smartbarSniMenu.available
         topOffset: probe.height + 4
-        onSelectionAcknowledged: {
-            if (bar.autoCollapseTray) bar.trayExpanded = false
-        }
+        onSelectionAcknowledged: bar.completeTraySelection()
     }
 
     SmartBar.RuntimeAppearanceBridge {
@@ -991,7 +990,11 @@ Window {
             trayMenu.closeMenu()
             probe.refreshInputRegion()
         }
-        onTrayExpandedChanged: probe.refreshInputRegion()
+        onTrayExpandedChanged: {
+            console.log("SmartBar SNI: bandeja=" + bar.trayExpanded +
+                        "; autocontracción=" + bar.autoCollapseTray)
+            probe.refreshInputRegion()
+        }
     }
 
     // Límite del ensayo. La aplicación termina con la última ventana.
