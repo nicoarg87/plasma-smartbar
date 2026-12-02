@@ -726,6 +726,17 @@ Window {
         }
     }
 
+    SmartBar.LayerShellSniMenu {
+        id: trayMenu
+        screen: probe.screen
+        reader: smartbarSniMenu
+        sourceEntries: bar.realSystemTrayEntries
+        runtimeActive: smartbarContinuousMode && probe.visible &&
+            bar.useRealSystemTray && bar.trayExpanded &&
+            !bar.realTrackedFullscreen && smartbarSniMenu.available
+        topOffset: probe.height + 4
+    }
+
     SmartBar.RuntimeAppearanceBridge {
         id: appearanceBridge
         target: bar
@@ -758,6 +769,10 @@ Window {
         // Sin ese modo, este visor conserva los tres iconos de demostración.
         useRealSystemTray: smartbarSni.enabled && smartbarSni.available
         realSystemTrayEntries: smartbarSni.entries
+        realTrayMenuReadEnabled: smartbarContinuousMode && smartbarSniMenu.available
+        onRequestRealTrayMenuRead: function(registeredId, title, centerX) {
+            trayMenu.openFor(registeredId, title, centerX)
+        }
         realTaskActivationEnabled: smartbarContinuousMode
         realTaskPreviewEnabled: smartbarContinuousMode
         onTaskCloseModeChanged: {
@@ -961,11 +976,18 @@ Window {
         layerShellDragCompensation: false
 
         onIslandOffsetChanged: {
+            trayMenu.closeMenu()
             probe.refreshInputRegion()
             probe.rememberVisibleIslandOffset()
         }
-        onActualIslandWidthChanged: probe.refreshInputRegion()
-        onControlsReservationChanged: probe.refreshInputRegion()
+        onActualIslandWidthChanged: {
+            trayMenu.closeMenu()
+            probe.refreshInputRegion()
+        }
+        onControlsReservationChanged: {
+            trayMenu.closeMenu()
+            probe.refreshInputRegion()
+        }
         onTrayExpandedChanged: probe.refreshInputRegion()
     }
 
