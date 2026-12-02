@@ -3,6 +3,8 @@
 // Sin llamadas D-Bus directas ni cambios de preferencias.
 import QtQuick
 import QtQuick.Window
+import org.kde.kirigami as Kirigami
+import "SniMenuIcons.js" as SniMenuIcons
 import QtQuick.Controls as QQC2
 import org.kde.layershell 1.0 as LayerShell
 
@@ -241,12 +243,31 @@ Window {
                         text: menu.displayLabel(modelData.label) + (modelData.submenu ? "  ›" : "")
                         Accessible.name: text
                         onClicked: menu.selectRow(modelData)
-                        contentItem: Text {
-                            text: option.text
-                            textFormat: Text.PlainText
-                            color: option.enabled ? "#d9e8f2" : "#91a8b8"
-                            elide: Text.ElideRight
-                            verticalAlignment: Text.AlignVCenter
+                        contentItem: Item {
+                            Kirigami.Icon {
+                                id: rowIcon
+                                anchors.left: parent.left
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 20
+                                height: 20
+                                source: SniMenuIcons.iconName(modelData)
+                                fallback: ""
+                                isMask: false
+                                visible: source !== "" && valid
+                                opacity: option.enabled ? 1 : 0.5
+                            }
+                            Text {
+                                anchors.left: rowIcon.right
+                                anchors.leftMargin: 8
+                                anchors.right: parent.right
+                                anchors.top: parent.top
+                                anchors.bottom: parent.bottom
+                                text: option.text
+                                textFormat: Text.PlainText
+                                color: option.enabled ? "#d9e8f2" : "#91a8b8"
+                                elide: Text.ElideRight
+                                verticalAlignment: Text.AlignVCenter
+                            }
                         }
                         background: Rectangle {
                             color: option.enabled && (option.hovered || option.activeFocus)
