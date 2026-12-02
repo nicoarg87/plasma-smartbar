@@ -5,7 +5,7 @@ import QtQuick.Controls as QQC2
 IslandButton {
                     id: trayToggleButton
                     required property var host
-                    text: host.trayExpanded ? "▶" : "◀"
+                    text: host.traySecondaryOpen ? "▼" : (host.trayExpanded ? "▶" : "◀")
                     frameShape: host.trayButtonShape
                     useTileColor: true
                     tileColor: host.effectiveTrayButtonColor
@@ -20,6 +20,15 @@ IslandButton {
                     outlineColor: host.displayOutlineTrayColor
                     outlineOpacity: host.outlineConfig.tray.opacity
                     onClicked: host.toggleTray()
+                    TapHandler {
+                        enabled: host.traySecondaryEnabled
+                        acceptedButtons: Qt.RightButton
+                        onTapped: {
+                            const point = trayToggleButton.mapToItem(null,
+                                trayToggleButton.width / 2, trayToggleButton.height / 2)
+                            host.requestTraySecondaryToggle(point.x)
+                        }
+                    }
                     QQC2.ToolTip.visible: false
-                    QQC2.ToolTip.text: "Cajón de sistema: abrir/cerrar bandeja"
+                    QQC2.ToolTip.text: "Cajón de sistema: clic izquierdo, fila; derecho, panel secundario"
                 }
