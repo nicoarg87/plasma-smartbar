@@ -16,7 +16,10 @@ assert.doesNotMatch(bridge, /readMenuRoot|readMenuNode|beginStructure\(|beginMap
 assert.doesNotMatch(bridge, /GetLayout|com\.canonical\.dbusmenu|KWaylandExtras|ProvideXdgActivationToken/);
 assert.doesNotMatch(header, /menuEntries|menuChanged|triggerMenuEntry|requestMenu/);
 assert.doesNotMatch(view, /QQC2\.Menu\s*\{|Instantiator\s*\{|actionRequested|onClicked:/);
-assert.match(view, /enabled:\s*false/);
+assert.match(view, /property bool menuReadEnabled: false/);
+assert.match(view, /enabled: realTray\.menuReadEnabled/);
+assert.match(view, /acceptedButtons: Qt\.RightButton/);
+assert.match(view, /onTapped: trayItem\.requestReadOnlyMenu\(\)/);
 assert.doesNotMatch(cmake, /KF6WindowSystem|SMARTBAR_HAS_KWAYLAND_ACTIVATION/);
 assert.match(cmake, /if\(TARGET Qt6::DBus\)/);
 console.log("OK: decoder DBusMenu inseguro aislado; visualización SNI conservada.");
