@@ -1522,6 +1522,8 @@ Item {
     // En visor y sin backend se conserva la bandeja simulada original.
     property bool useRealSystemTray: false
     property var realSystemTrayEntries: []
+    property bool realTrayMenuReadEnabled: false
+    signal requestRealTrayMenuRead(string registeredId, string title, real centerX)
     readonly property var demoTray: SystemTrayModel.demoEntries()
     // Menú de muestra: NO representa las aplicaciones instaladas todavía.
     readonly property var demoInstalledApps: ["Dolphin", "Konsole", "Brave", "Firefox", "Configuración"]
@@ -2273,6 +2275,10 @@ Item {
                 SystemTrayRealView {
                     sourceEntries: root.realSystemTrayEntries
                     expanded: root.trayExpanded && root.useRealSystemTray
+                    menuReadEnabled: root.realTrayMenuReadEnabled && !root.realTrackedFullscreen
+                    onMenuReadRequested: function(registeredId, title, centerX) {
+                        root.requestRealTrayMenuRead(registeredId, title, centerX)
+                    }
                     trayColor: root.effectiveTrayButtonColor
                     trayOpacity: root.effectiveTrayButtonOpacity
                     trayOutlineStyle: root.outlineConfig.tray.style
