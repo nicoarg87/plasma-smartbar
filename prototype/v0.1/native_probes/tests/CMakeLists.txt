@@ -1,0 +1,12 @@
+cmake_minimum_required(VERSION 3.20)
+project(smartbar_sni_menu_reader_test LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_AUTOMOC ON)
+find_package(Qt6 6.2 REQUIRED COMPONENTS Core)
+enable_testing()
+add_executable(test_sni_menu_reader test_sni_menu_reader.cpp
+    ../sni_menu_reader.cpp ../sni_menu_reader.h)
+target_link_libraries(test_sni_menu_reader PRIVATE Qt6::Core)
+add_test(NAME sni_menu_reader COMMAND test_sni_menu_reader)
+set_tests_properties(sni_menu_reader PROPERTIES TIMEOUT 45)
