@@ -72,6 +72,12 @@ QQC2.Menu {
                                 host.requestAutoCollapseSOChange(!host.autoCollapseSO)
                             }
                         }
+                        QQC2.MenuItem {
+                            text: "Autocontraer bandeja al usar un icono"
+                            checkable: true
+                            checked: host.autoCollapseTray
+                            onTriggered: host.requestAutoCollapseTrayChange(!host.autoCollapseTray)
+                        }
                         QQC2.MenuSeparator {}
                         QQC2.MenuItem {
                             enabled: !host.usingRealTasks
