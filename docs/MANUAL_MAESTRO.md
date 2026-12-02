@@ -1,5 +1,7 @@
 # Manual maestro de diseño y funcionamiento
 
+**Ratificación de Malvina — 02/12/2026:** durante el desarrollo experimental los tres buscadores Web y los tres permisos de consulta IA se inicializan activados cuando no existe una preferencia guardada; en el paquete de distribución los seis valores iniciales son desactivados. Respetar preferencias explícitas, restricciones técnicas y autorización por proveedor; Gemini continúa sin envío de consulta. No se habilita transmisión a proveedores personalizados.
+
 **Ratificación de bandeja SNI — 02/12/2026:** los menús contextuales muestran iconos temáticos junto a las opciones, preferentemente los nombres provistos por la aplicación, con respaldo semántico cuando sea inequívoco; nunca ejecutar acciones por el icono de presentación. Abrir manualmente la bandeja conserva su expansión al elegir opciones, salvo autocontracción explícitamente habilitada o falta real de espacio. El menú contextual puede cerrarse tras la selección sin cerrar la bandeja.
 
 **Ratificación del 02/12/2026 — bandeja real:** la bandeja permanece expandida al utilizar una opción de un indicador salvo autocontracción habilitada expresamente o limitación de espacio ya aprobada. Abrir/cerrar el menú no contrae la bandeja. Los menús contextuales SNI heredan por defecto los colores, degradado, respiración y opacidad de Soledad; el usuario puede elegir fondo sólido propio configurable, sin alterar la isla, otros paneles ni preferencias de autocontracción. No repetir validaciones funcionales aprobadas sin cambio relevante.
