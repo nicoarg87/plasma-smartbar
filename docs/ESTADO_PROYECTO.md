@@ -1,5 +1,8 @@
 # Estado actual de Plasma SmartBar Islands
 
+**Cierre T02 — 02/12/2026:** reconciliación documental de contradicciones identificadas, incluido A10, cerrada y verificada. Plan actualizado en `bd033ff` (main) y `b4a2aee` (experimental); T03 activa, 2/50 tareas cerradas. Arquitectura Malvina `612836f`/`00e7726`; issues #5 y #15 corregidos; plantilla `6a652983`. No se afirma cierre de las funcionalidades pendientes ni validación nativa nueva. No se modificó código ni panel KDE.
+
+
 **T02 — avance 02/12/2026:** issues #8, #13 y #24 reconciliados y releídos: análisis GIF según decisión vigente, fábrica inmutable y Atardecer provisional separado, procedimientos históricos DBusMenu no repetidos. Se conserva bandeja real pasiva y pendientes de acciones seguras. Plantilla `6a652983`. Sin cambios funcionales ni nuevas pruebas nativas.
 
 
@@ -24,7 +27,7 @@
 **Consulta obligatoria por turno (ratificación 01/12/2026):** antes de toda respuesta sustantiva o acción del proyecto, leer íntegramente la [plantilla rectora vigente de main](https://github.com/nicoarg87/plasma-smartbar/blob/main/docs/PLANTILLA_INSTRUCCIONES_CHATGPT.md). Aplicar sus reglas, registrar revisión consultada en actuaciones técnicas y releer tras cambios normativos. GitHub main prevalece sobre copias antiguas y resúmenes, sin desplazar decisiones posteriores expresas del mantenedor. El [bloque de arranque](INSTRUCCIONES_ARRANQUE_CHATGPT.md) debe instalarse en el campo activo; la plantilla completa no se recorta. No afirmar instalación ni cumplimiento automático sin evidencia.
 
 
-> **Saneamiento obligatorio:** [PLAN_SANEAMIENTO.md](PLAN_SANEAMIENTO.md). T01 resuelta; T02 activa; 1/50 cerradas.
+> **Saneamiento obligatorio:** [PLAN_SANEAMIENTO.md](PLAN_SANEAMIENTO.md). T01 y T02 resueltas; T03 activa; 2/50 cerradas.
 
 
 **Autonomía operativa ratificada el 01/12/2026:** ejecutar automáticamente las acciones autorizadas de diagnóstico, corrección, pruebas, verificación, documentación y cierre, sin pedir confirmaciones redundantes. Resolver impedimentos con herramientas disponibles antes de requerir intervención. No sustituir decisiones funcionales del mantenedor, no inventar permisos ni evidencias y no avanzar con tareas pendientes sin excepción expresa. Si una operación exige acceso no disponible, registrar el impedimento concreto y limitar la intervención del mantenedor a lo indispensable. Esta autorización general no equivale a una excepción al cierre secuencial.
