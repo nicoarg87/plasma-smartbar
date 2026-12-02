@@ -248,6 +248,8 @@ PlasmoidItem {
         malvinaOpacity: Plasmoid.configuration.malvinaOpacity
         backgroundOpacity: Plasmoid.configuration.backgroundOpacity
         showBackground: Plasmoid.configuration.showBackground
+        trayMenuColorOverride: Plasmoid.configuration.trayMenuColorOverride
+        trayMenuColor: Plasmoid.configuration.trayMenuColor
         trayButtonColorOverride: Plasmoid.configuration.trayButtonColorOverride
         trayButtonColor: Plasmoid.configuration.trayButtonColor
         trayButtonOpacity: Plasmoid.configuration.trayButtonOpacity
@@ -352,6 +354,10 @@ PlasmoidItem {
             Plasmoid.configuration.soledadGradientThird = h
             Plasmoid.configuration.malvinaGradientColorCount = i
             Plasmoid.configuration.malvinaGradientThird = j
+        }
+        onRequestTrayMenuAppearanceChange: function(overrideColor, solidColor) {
+            Plasmoid.configuration.trayMenuColorOverride = overrideColor
+            Plasmoid.configuration.trayMenuColor = solidColor
         }
         onRequestAppearanceChange: function(a, alphaA, b, alphaB, shown, bg,
                                             alphaBg, trayOverride, trayColor,
