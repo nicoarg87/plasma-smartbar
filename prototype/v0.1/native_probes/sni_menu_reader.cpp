@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #include "sni_menu_reader.h"
 #include <QFileInfo>
+#include <QDir>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -44,8 +45,17 @@ SniMenuReader::SniMenuReader(bool enabled, const QString &scriptPath, QObject *p
         if (script.isAbsolute() && script.isFile() && script.isReadable())
             m_script = script.canonicalFilePath();
         m_available = !m_node.isEmpty() && !m_script.isEmpty();
+        const QFileInfo action(script.dir().filePath(QStringLiteral("ejecutar_menu_sni_seguro.cjs")));
+        if (action.isFile() && action.isReadable()) m_actionScript = action.canonicalFilePath();
     }
-    m_process.setStandardInputFile(QProcess::nullDevice());
+    connect(&m_process, &QProcess::started, this, [this] {
+        if (m_selecting && m_process.write(m_input) != m_input.size()) {
+            m_overflow = true;
+            m_process.kill();
+        }
+        m_input.clear();
+        m_process.closeWriteChannel();
+    });
     m_process.setStandardErrorFile(QProcess::nullDevice());
     m_deadline.setSingleShot(true);
     connect(&m_deadline, &QTimer::timeout, this, [this] {
@@ -73,6 +83,9 @@ bool SniMenuReader::readMenu(const QString &registeredId) {
     QString service, path;
     if (!m_available || m_busy || m_process.state() != QProcess::NotRunning ||
         !splitId(registeredId, service, path)) return false;
+    m_snapshot.clear();
+    m_snapshotId.clear();
+    m_selecting = false;
     m_requested = registeredId;
     m_output.clear();
     m_discard = false;
@@ -88,8 +101,42 @@ bool SniMenuReader::readMenu(const QString &registeredId) {
     m_process.start(m_node, {m_script, registeredId});
     return true;
 }
+bool SniMenuReader::selectEntry(const QString &registeredId, int id) {
+    if (!actionAvailable() || m_busy || m_process.state() != QProcess::NotRunning ||
+        registeredId != m_snapshotId || m_snapshot.isEmpty() || id <= 0) return false;
+    QVariantMap selected;
+    for (const QVariant &entry : m_snapshot.value("entries").toList()) {
+        const QVariantMap row = entry.toMap();
+        if (row.value("id").toInt() == id) { selected = row; break; }
+    }
+    const QString type = selected.value("type").toString();
+    if (selected.isEmpty() || !selected.value("visible").toBool() ||
+        !selected.value("enabled").toBool() || selected.value("submenu").toBool() ||
+        (!type.isEmpty() && type != QStringLiteral("standard"))) return false;
+    QVariantMap input = m_snapshot;
+    input.insert("entries", QVariantList{selected});
+    m_input = QJsonDocument::fromVariant(input).toJson(QJsonDocument::Compact);
+    // Consumir la instantánea una sola vez, incluso si el envío falla.
+    m_snapshot.clear();
+    m_snapshotId.clear();
+    if (m_input.isEmpty() || m_input.size() > 100000) { m_input.clear(); return false; }
+    m_requested = registeredId;
+    m_output.clear();
+    m_discard = false;
+    m_overflow = false;
+    m_selecting = true;
+    m_busy = true;
+    m_deadline.start(16500);
+    emit busyChanged();
+    // La selección explícita ya se comprometió; cerrar el menú no la reintenta
+    // ni interrumpe un Event posiblemente entregado.
+    m_process.start(m_node, {m_actionScript, registeredId, QString::number(id)});
+    return true;
+}
 void SniMenuReader::cancel() {
-    if (!m_busy) return;
+    m_snapshot.clear();
+    m_snapshotId.clear();
+    if (!m_busy || m_selecting) return;
     m_discard = true;
     m_output.clear();
     m_deadline.stop();
@@ -110,17 +157,26 @@ void SniMenuReader::finish(bool success) {
     if (!m_busy) return;
     m_deadline.stop();
     const bool discarded = m_discard;
+    const bool selecting = m_selecting;
     const QString requested = m_requested;
-    const QVariantMap menu = success && !m_overflow && !discarded
+    const QVariantMap menu = !selecting && success && !m_overflow && !discarded
         ? parseReply(m_output, requested) : QVariantMap{};
     m_requested.clear();
     m_output.clear();
     // Mantener busy durante la entrega: impedir una solicitud reentrante
     // desde menuReady/menuFailed antes de terminar este ciclo.
-    if (!discarded) {
+    m_input.clear();
+    if (selecting) {
+        emit selectionFinished(requested, success && !m_overflow && !discarded);
+    } else if (!discarded) {
         if (menu.isEmpty()) emit menuFailed(requested);
-        else emit menuReady(requested, menu);
+        else {
+            m_snapshot = menu;
+            m_snapshotId = requested;
+            emit menuReady(requested, menu);
+        }
     }
+    m_selecting = false;
     m_busy = false;
     emit busyChanged();
 }
