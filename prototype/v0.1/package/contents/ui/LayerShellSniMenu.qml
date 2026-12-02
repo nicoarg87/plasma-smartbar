@@ -9,6 +9,8 @@ import org.kde.layershell 1.0 as LayerShell
 Window {
     id: menu
     property var reader: null
+    property var appearanceHost: null
+    readonly property bool solidBackground: !appearanceHost || appearanceHost.trayMenuColorOverride
     property var sourceEntries: []
     property bool runtimeActive: false
     property real topOffset: 48
@@ -165,13 +167,28 @@ Window {
         top: Math.max(0, Math.round(topOffset)), right: 0, bottom: 0
     })
 
-    Rectangle {
+    Item {
         anchors.fill: parent
-        radius: 8
-        color: "#172331"
-        border.color: "#5d7c90"
         clip: true
         focus: true
+        IslandPopupSurface {
+            anchors.fill: parent
+            cornerRadius: 8
+            baseColor: menu.solidBackground
+                ? (menu.appearanceHost ? menu.appearanceHost.trayMenuColor : "#172331")
+                : menu.appearanceHost.displaySoledadColor
+            endColor: menu.appearanceHost ? menu.appearanceHost.displaySoledadGradientEnd : baseColor
+            thirdColor: menu.appearanceHost ? menu.appearanceHost.displaySoledadGradientThird : baseColor
+            gradientColorCount: menu.appearanceHost ? menu.appearanceHost.soledadGradientColorCount : 2
+            gradientEnabled: !menu.solidBackground && menu.appearanceHost.soledadGradientEnabled
+            gradientDirection: menu.appearanceHost ? menu.appearanceHost.soledadGradientDirection : "topBottom"
+            baseOpacity: menu.solidBackground ? 1 : menu.appearanceHost.soledadOpacity
+            breathingFactor: gradientEnabled ? menu.appearanceHost.gradientBreathingFactor : 1
+            outlineColor: menu.appearanceHost ? menu.appearanceHost.displayOutlineSoColor : "#5d7c90"
+            outlineOpacity: menu.appearanceHost ? menu.appearanceHost.outlineConfig.soledad.opacity : 1
+            outlineWidth: menu.appearanceHost ? menu.appearanceHost.outlineConfig.soledad.width : 1
+            outlineStyle: menu.appearanceHost ? menu.appearanceHost.outlineConfig.soledad.style : "solid"
+        }
         Keys.onEscapePressed: menu.closeMenu()
         Column {
             anchors.fill: parent
