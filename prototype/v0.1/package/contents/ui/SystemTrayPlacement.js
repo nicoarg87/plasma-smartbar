@@ -1,0 +1,52 @@
+.pragma library
+// SPDX-License-Identifier: MIT
+// Política de ubicación, sin acciones D-Bus ni dependencias de QML.
+// La identidad de presentación jamás autoriza una acción remota.
+function identity(entry) {
+    if (!entry || typeof entry.itemId !== "string" || !entry.itemId.trim() ||
+        entry.itemId.length > 255) return ""
+    if (typeof entry.objectPath !== "string" ||
+        !/^\/(?:[A-Za-z0-9_]+(?:\/[A-Za-z0-9_]+)*)?$/.test(entry.objectPath) ||
+        entry.objectPath.length > 255) return ""
+    return JSON.stringify(["sni", entry.itemId, entry.objectPath])
+}
+function normalize(raw) {
+    const result = Object.create(null)
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return result
+    for (const key of Object.keys(raw).slice(0, 512)) {
+        if (key.length <= 1600 && (raw[key] === "primary" || raw[key] === "secondary"))
+            result[key] = raw[key]
+    }
+    return result
+}
+function uniqueIdentity(entries, entry) {
+    const key = identity(entry)
+    if (!key || !Array.isArray(entries)) return ""
+    return entries.filter(item => identity(item) === key).length === 1 ? key : ""
+}
+function partition(entries, preferences) {
+    const result = {primary: [], secondary: []}
+    if (!Array.isArray(entries)) return result
+    const saved = normalize(preferences)
+    for (const entry of entries) {
+        const key = uniqueIdentity(entries, entry)
+        // Preservar la fila existente hasta que se ratifique otra política
+        // para indicadores nuevos. Una identidad ambigua no se persiste.
+        const target = key && saved[key] === "secondary" ? "secondary" : "primary"
+        result[target].push(entry)
+    }
+    return result
+}
+function move(entries, preferences, entry, target) {
+    const saved = normalize(preferences)
+    if (target !== "primary" && target !== "secondary")
+        return {ok: false, preferences: saved}
+    if (!Array.isArray(entries) || !entries.includes(entry))
+        return {ok: false, preferences: saved}
+    const key = uniqueIdentity(entries, entry)
+    if (!key || (!Object.prototype.hasOwnProperty.call(saved, key) &&
+                 Object.keys(saved).length >= 512))
+        return {ok: false, preferences: saved}
+    saved[key] = target
+    return {ok: true, preferences: saved}
+}
