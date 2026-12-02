@@ -7,10 +7,10 @@ Ratificado por el mantenedor: resolver una tarea por vez, sin excepciones salvo 
 
 ## Reglas de transición
 
-Una sola tarea activa. Estados: pendiente/bloqueada, en ejecución, verificación, resuelta. Un impedimento se registra como subtarea de la activa y se resuelve antes de avanzar. Hallazgos nuevos se incorporan con identificadores permanentes y criterios de aceptación; no se descartan ni se renumeran. Si una tarea no puede verificarse, permanece bloqueada; solo el mantenedor puede autorizar una excepción explícita, registrada con alcance y razón, sin etiquetar falsamente el problema como resuelto. Cierre exige diagnóstico, implementación o justificación comprobada de inexistencia del defecto, pruebas pertinentes, revisión de regresiones, evidencias y commits/issues, actualización documental y revisión de instrucciones. No modificar requisitos confirmados. No promover prototipo a main ni tocar panel KDE.
+Una sola tarea activa dentro del desarrollo o auditoría autorizada. Estados: pendiente, diferida, bloqueada por dependencia concreta, en ejecución, verificación, resuelta. La excepción ratificada del 02/12 permite desarrollo funcional sin cierre previo de todo el saneamiento. Un impedimento se registra como subtarea de la activa y se resuelve antes de avanzar. Hallazgos nuevos se incorporan con identificadores permanentes y criterios de aceptación; no se descartan ni se renumeran. Si una tarea no puede verificarse, permanece bloqueada; solo el mantenedor puede autorizar una excepción explícita, registrada con alcance y razón, sin etiquetar falsamente el problema como resuelto. Cierre exige diagnóstico, implementación o justificación comprobada de inexistencia del defecto, pruebas pertinentes, revisión de regresiones, evidencias y commits/issues, actualización documental y revisión de instrucciones. No modificar requisitos confirmados. No promover prototipo a main ni tocar panel KDE.
 
 
-**Autonomía operativa ratificada el 01/12/2026:** ejecutar automáticamente las acciones autorizadas de diagnóstico, corrección, pruebas, verificación, documentación y cierre, sin pedir confirmaciones redundantes. Resolver impedimentos con herramientas disponibles antes de requerir intervención. No sustituir decisiones funcionales del mantenedor, no inventar permisos ni evidencias y no avanzar con tareas pendientes sin excepción expresa. Si una operación exige acceso no disponible, registrar el impedimento concreto y limitar la intervención del mantenedor a lo indispensable. Esta autorización general no equivale a una excepción al cierre secuencial.
+**Autonomía operativa ratificada el 01/12/2026:** ejecutar automáticamente las acciones autorizadas de diagnóstico, corrección, pruebas, verificación, documentación y cierre, sin pedir confirmaciones redundantes. Resolver impedimentos con herramientas disponibles antes de requerir intervención. No sustituir decisiones funcionales del mantenedor, no inventar permisos ni evidencias y no avanzar con tareas pendientes sin excepción expresa. Si una operación exige acceso no disponible, registrar el impedimento concreto y limitar la intervención del mantenedor a lo indispensable. La excepción de desarrollo funcional ratificada el 02/12/2026 se aplica según el plan vigente; no permite declarar cerrado un pendiente.
 
 **Criterios operativos de evaluación y cierre — ratificación 02/12/2026:** aplicar íntegramente el [protocolo de seis pasos y reglas contra bucles](https://github.com/nicoarg87/plasma-smartbar/blob/main/docs/PLANTILLA_INSTRUCCIONES_CHATGPT.md#criterios-obligatorios-de-evaluación-resolución-y-cierre--ratificados-02122026). Para cada tarea: diagnóstico con alcance y aceptación → corrección → verificación y regresiones pertinentes → documentación → cierre formal publicado y releído → continuidad. Si falla una etapa, corregir esa etapa; no reiniciar las aprobadas sin motivo técnico. Registrar hallazgos ajenos al alcance en la cola, no ampliar artificialmente la tarea activa. Comprobar cualquier impedimento antes de alegarlo. No terminar una actuación dejando un cierre ejecutable sin realizar. El cierre T02 se conserva. T03 cerrada en el corte posterior; consultar cola vigente. Este refuerzo no modifica requisitos funcionales ni criterios de aceptación. Aplicar también el informe obligatorio de resolución incompleta o fallo de la misma plantilla: etapa pendiente, ejecución/evidencia, errores propios o impedimentos concretos, alternativas y corrección/reanudación, e intervención humana mínima si procede. No sustituir ejecución por informe; sincronizar todos los registros antes de comunicar cierre.
 
@@ -27,7 +27,9 @@ Una sola tarea activa. Estados: pendiente/bloqueada, en ejecución, verificació
 
 **División T04 ratificada por el mantenedor — 02/12/2026:** T04-A activa: sanear las pruebas existentes, corregir comprobaciones obsoletas sin reducir cobertura, ejecutar la suite completa y clasificar individualmente cada fallo residual. Solo se difieren defectos funcionales demostrados, vinculados a tareas posteriores con evidencia y criterio de aceptación; los fallos no clasificados bloquean T04-A. T04-B diferida expresamente hasta T50: ejecutar y verificar toda la suite corregida tras las demás tareas, sin fallos pendientes. T05 puede activarse únicamente al cierre verificado de T04-A; T04 sigue abierta hasta T04-B. Se conserva el total de 51 tareas. Baseline CI `ca40574` 58/100; tras `f22ed5d` y `864003e`, [CI 46921291188](https://github.com/nicoarg87/plasma-smartbar/actions/runs/46921291188) confirma `test_system_tray_modules.cjs` aprobado y 59/100, 41 fallos pendientes de clasificación/corrección. Plantilla consultada `d742d61f430feee3ac29789d3198cffc323e1861`. Sin cambios funcionales.
 
-Activa: T04-A. T04-B diferida hasta T50; T01–T03 resueltas; T05–T51 bloqueadas hasta cerrar T04-A. 3/51 cerradas.
+**Decisión vigente del mantenedor — 02/12/2026 (posterior a la división T04):** prioridad al desarrollo funcional autorizado, comenzando por la bandeja real (#24), con mantenimiento continuo y corrección secuencial de problemas concretos. Se suspende la obligación de completar todo el saneamiento antes de desarrollar: T04-A y T04-B quedan diferidas, no resueltas. T05–T51 permanecen pendientes, ordenables por dependencia/riesgo, con auditoría integral antes de estabilizar una versión; T21–T27 se vinculan a la bandeja sin cierre anticipado. Las auditorías expresamente ordenadas mantienen su secuencia. Registrar todos los problemas solicitados, resolver uno por uno, verificar y continuar sin órdenes redundantes; no confundir falta de validación con defecto ni repetir pruebas aprobadas sin causa. Mantener seguridad, arquitectura modular y criterios de aceptación. No habilitar acciones SNI inseguras sin evidencia. Último CI [46923551768](https://github.com/nicoarg87/plasma-smartbar/actions/runs/46923551768): 61/100, 39 fallidas sin clasificación completa; correcciones `ff7af40` y `47cbb1c` verificadas. Plantilla vigente `4be9fabf1a3e9aa5e31145bdbc929c63995b8b57`.
+
+Activa funcional: bandeja real (#24). T01–T03 resueltas; T04-A/B diferidas; T05–T51 pendientes según dependencia/riesgo. 3/51 cerradas.
 
 **Cierre T01 — 01/12/2026:** el mantenedor confirma que actualizó el campo activo de instrucciones y ordena continuar. Lectura íntegra de main realizada en este turno, blob `f8f4f6d1f8f4302be7765296ede945b9cf022a07`; plantilla y arranque sincronizados por PR #41 (`cef17c2`). La confirmación humana acredita la instalación, no una inspección directa del campo ni una garantía técnica de cumplimiento futuro. Se conserva la obligación de consulta por turno. Issue #36: Node aprobado hasta `f69be75`, autocontracción SO false ratificada; discrepancia externa resuelta por confirmación del mantenedor. No se repiten pruebas funcionales. T02 pasa a activa tras verificar el cierre.
 
@@ -37,55 +39,55 @@ Activa: T04-A. T04-B diferida hasta T50; T01–T03 resueltas; T05–T51 bloquead
 | T01 | Reglas rectoras y sincronización de instrucciones | Reglas y cola publicadas en ambas ramas; bloque de arranque activo reconciliado, incluido #36; comprobación de lectura íntegra por turno de la plantilla extensa de main. | Resuelta |
 | T02 | Contradicciones documentales residuales | Contrastar documentos e issues y corregir estados vigentes, incluido A10. | Resuelta |
 | T03 | Inventario completo de problemas y dependencias | Inventario reproducible de fuentes, dependencias, hallazgos y límites; ampliar cola con hallazgos nuevos. | Resuelta |
-| T04 | Suite Node y CI existente (A/B) | T04-A: pruebas saneadas y fallos clasificados con evidencia; T04-B: suite final íntegra aprobada en T50. | A en ejecución; B diferida |
-| T05 | Límites de ejecución por prueba | Timeout individual y prueba de proceso bloqueado (A08). | Bloqueada |
-| T06 | qmllint | Análisis reproducible con imports Qt/KDE correctos y errores resueltos. | Bloqueada |
-| T07 | Compilación C++/Qt automatizada | Build reproducible y evidencia de CI. | Bloqueada |
-| T08 | Clang-Tidy | Análisis y resolución de hallazgos aplicables. | Bloqueada |
-| T09 | ASan/UBSan | Pruebas nativas instrumentadas sin defectos pendientes. | Bloqueada |
-| T10 | Qt Quick Test | Pruebas de comportamiento de componentes, no solo texto. | Bloqueada |
-| T11 | Cobertura y fragilidad de tests | Inventario de cobertura y casos críticos; consolidar redundancias (A07). | Bloqueada |
-| T12 | ShellCheck | Scripts Bash analizados y hallazgos resueltos; Fish sigue como shell interactiva. | Bloqueada |
-| T13 | Claves y defaults | Inventario y contraste de todas las representaciones. | Bloqueada |
-| T14 | Esquema central tipado | Fuente de verdad verificable; adaptadores compatibles (A06). | Bloqueada |
-| T15 | saveAppearancePatch | Rechazar claves, tipos y rangos inválidos; conservar atomicidad (A01). | Bloqueada |
-| T16 | Separar apariencia, comportamiento y permisos | Categorías explícitas; temas no cambian comportamiento ni permisos. | Bloqueada |
-| T17 | Sincronización redundante | Eliminar duplicaciones justificadas sin alterar persistencia. | Bloqueada |
-| T18 | Compatibilidad de preferencias | Preservar claves y valores explícitos; pruebas de compatibilidad. | Bloqueada |
-| T19 | Recuperación de perfiles dañados | Pruebas de fallo seguro sin sobrescribir datos. | Bloqueada |
-| T20 | Seguridad de ejecución, URLs y datos | Revisar fronteras de confianza y exposición de datos; corregir hallazgos. | Bloqueada |
-| T21 | Contratos SNI | Revisar identidad, formatos, límites y dependencias de puente. | Bloqueada |
-| T22 | D-Bus asíncrono | Proveedor lento simulado no bloquea UI (A02). | Bloqueada |
-| T23 | Actualización individual SNI | No recargar iconos no modificados (A03). | Bloqueada |
-| T24 | Suscripciones y desconexiones | Comprobar resultados y recuperación ante cambios de propietarios. | Bloqueada |
-| T25 | Identidad, revalidación y DBusMenu | Validar nombres únicos/conocidos según protocolo y prevenir acciones obsoletas; no reactivar sin evidencia. | Bloqueada |
-| T26 | Proveedores defectuosos | Mocks de retrasos, caídas y datos malformados; sin abortos. | Bloqueada |
-| T27 | Interacción real bandeja | Prueba nativa dirigida de acciones SNI seguras; sin afectar panel. | Bloqueada |
-| T28 | Inventario de módulos | Grafo de dependencias, entradas dinámicas y referencias; no borrar por heurística. | Bloqueada |
-| T29 | SmartBarContent.qml | Separar responsabilidades demostrablemente (A04). | Bloqueada |
-| T30 | SoledadSettings.qml | Reducir responsabilidades con contratos explícitos. | Bloqueada |
-| T31 | Anfitriones y preview_redimensionable.qml | Adaptadores mínimos sin pérdida de funciones. | Bloqueada |
-| T32 | Acoplamiento de páginas y sincronizadores | Reducir accesos a objetos completos (A05). | Bloqueada |
-| T33 | Logo y apariencia | Revisar SoledadLogoPage y SoledadAppearancePage; preservar controles. | Bloqueada |
-| T34 | Malvina y launcher | Revisar MalvinaSearch y SoLauncherPopup; preservar interacción. | Bloqueada |
-| T35 | Scripts de temas y recuperación | Consolidar operaciones comunes sin perder respaldos. | Bloqueada |
-| T36 | Código obsoleto | Demostrar falta de uso antes de retirar o archivar (A09). | Bloqueada |
-| T37 | Sobreingeniería y dependencias | Eliminar complejidad injustificada con evidencia. | Bloqueada |
-| T38 | Regresiones de arquitectura | Pruebas dirigidas de contratos modificados y suite. | Bloqueada |
-| T39 | Métricas de rendimiento | Baseline reproducible con entorno y escenarios definidos. | Bloqueada |
-| T40 | CPU, RAM, GPU y animaciones | Medir, optimizar cuellos comprobados y comparar baseline. | Bloqueada |
-| T41 | Accesibilidad | Pruebas de teclado, foco, contraste y tecnologías asistivas. | Bloqueada |
-| T42 | Escalado y multimonitor | Pruebas de resolución, escala y desconexión. | Bloqueada |
-| T43 | Geometría y KWin/Wayland | Evidencia de decoraciones, pestañas, fullscreen y controles sin desplazamientos indebidos. | Bloqueada |
-| T44 | Temas de fábrica y Playa 24hs | Verificar presets efectivos, recursos autorizados, restauración y horarios (A12). | Bloqueada |
-| T45 | Estabilidad y recuperación | Fallos externos y recuperación reproducible; sin pérdida de datos. | Bloqueada |
-| T46 | Licencias y terceros | Inventario SPDX/REUSE, versiones, atribuciones y modalidad de distribución (A11). | Bloqueada |
-| T47 | Compatibilidad Qt/Plasma | Matriz soportada con pruebas y limitaciones explícitas. | Bloqueada |
-| T48 | Empaquetado reproducible | Build y paquete verificables, sin promover prototipo sin autorización. | Bloqueada |
-| T49 | Instalación y desinstalación | Validar en entorno aislado, proteger panel y preferencias. | Bloqueada |
-| T50 | Auditoría integral final | Resolver todo hallazgo nuevo; verificar evidencias y ausencia de pendientes no autorizados; ejecutar y cerrar T04-B. | Bloqueada |
+| T04 | Suite Node y CI existente (A/B) | T04-A: pruebas saneadas y fallos clasificados con evidencia; T04-B: suite final íntegra aprobada en T50. | A y B diferidas |
+| T05 | Límites de ejecución por prueba | Timeout individual y prueba de proceso bloqueado (A08). | Pendiente |
+| T06 | qmllint | Análisis reproducible con imports Qt/KDE correctos y errores resueltos. | Pendiente |
+| T07 | Compilación C++/Qt automatizada | Build reproducible y evidencia de CI. | Pendiente |
+| T08 | Clang-Tidy | Análisis y resolución de hallazgos aplicables. | Pendiente |
+| T09 | ASan/UBSan | Pruebas nativas instrumentadas sin defectos pendientes. | Pendiente |
+| T10 | Qt Quick Test | Pruebas de comportamiento de componentes, no solo texto. | Pendiente |
+| T11 | Cobertura y fragilidad de tests | Inventario de cobertura y casos críticos; consolidar redundancias (A07). | Pendiente |
+| T12 | ShellCheck | Scripts Bash analizados y hallazgos resueltos; Fish sigue como shell interactiva. | Pendiente |
+| T13 | Claves y defaults | Inventario y contraste de todas las representaciones. | Pendiente |
+| T14 | Esquema central tipado | Fuente de verdad verificable; adaptadores compatibles (A06). | Pendiente |
+| T15 | saveAppearancePatch | Rechazar claves, tipos y rangos inválidos; conservar atomicidad (A01). | Pendiente |
+| T16 | Separar apariencia, comportamiento y permisos | Categorías explícitas; temas no cambian comportamiento ni permisos. | Pendiente |
+| T17 | Sincronización redundante | Eliminar duplicaciones justificadas sin alterar persistencia. | Pendiente |
+| T18 | Compatibilidad de preferencias | Preservar claves y valores explícitos; pruebas de compatibilidad. | Pendiente |
+| T19 | Recuperación de perfiles dañados | Pruebas de fallo seguro sin sobrescribir datos. | Pendiente |
+| T20 | Seguridad de ejecución, URLs y datos | Revisar fronteras de confianza y exposición de datos; corregir hallazgos. | Pendiente |
+| T21 | Contratos SNI | Revisar identidad, formatos, límites y dependencias de puente. | Pendiente (bandeja #24) |
+| T22 | D-Bus asíncrono | Proveedor lento simulado no bloquea UI (A02). | Pendiente |
+| T23 | Actualización individual SNI | No recargar iconos no modificados (A03). | Pendiente |
+| T24 | Suscripciones y desconexiones | Comprobar resultados y recuperación ante cambios de propietarios. | Pendiente |
+| T25 | Identidad, revalidación y DBusMenu | Validar nombres únicos/conocidos según protocolo y prevenir acciones obsoletas; no reactivar sin evidencia. | Pendiente |
+| T26 | Proveedores defectuosos | Mocks de retrasos, caídas y datos malformados; sin abortos. | Pendiente |
+| T27 | Interacción real bandeja | Prueba nativa dirigida de acciones SNI seguras; sin afectar panel. | Pendiente |
+| T28 | Inventario de módulos | Grafo de dependencias, entradas dinámicas y referencias; no borrar por heurística. | Pendiente |
+| T29 | SmartBarContent.qml | Separar responsabilidades demostrablemente (A04). | Pendiente |
+| T30 | SoledadSettings.qml | Reducir responsabilidades con contratos explícitos. | Pendiente |
+| T31 | Anfitriones y preview_redimensionable.qml | Adaptadores mínimos sin pérdida de funciones. | Pendiente |
+| T32 | Acoplamiento de páginas y sincronizadores | Reducir accesos a objetos completos (A05). | Pendiente |
+| T33 | Logo y apariencia | Revisar SoledadLogoPage y SoledadAppearancePage; preservar controles. | Pendiente |
+| T34 | Malvina y launcher | Revisar MalvinaSearch y SoLauncherPopup; preservar interacción. | Pendiente |
+| T35 | Scripts de temas y recuperación | Consolidar operaciones comunes sin perder respaldos. | Pendiente |
+| T36 | Código obsoleto | Demostrar falta de uso antes de retirar o archivar (A09). | Pendiente |
+| T37 | Sobreingeniería y dependencias | Eliminar complejidad injustificada con evidencia. | Pendiente |
+| T38 | Regresiones de arquitectura | Pruebas dirigidas de contratos modificados y suite. | Pendiente |
+| T39 | Métricas de rendimiento | Baseline reproducible con entorno y escenarios definidos. | Pendiente |
+| T40 | CPU, RAM, GPU y animaciones | Medir, optimizar cuellos comprobados y comparar baseline. | Pendiente |
+| T41 | Accesibilidad | Pruebas de teclado, foco, contraste y tecnologías asistivas. | Pendiente |
+| T42 | Escalado y multimonitor | Pruebas de resolución, escala y desconexión. | Pendiente |
+| T43 | Geometría y KWin/Wayland | Evidencia de decoraciones, pestañas, fullscreen y controles sin desplazamientos indebidos. | Pendiente |
+| T44 | Temas de fábrica y Playa 24hs | Verificar presets efectivos, recursos autorizados, restauración y horarios (A12). | Pendiente |
+| T45 | Estabilidad y recuperación | Fallos externos y recuperación reproducible; sin pérdida de datos. | Pendiente |
+| T46 | Licencias y terceros | Inventario SPDX/REUSE, versiones, atribuciones y modalidad de distribución (A11). | Pendiente |
+| T47 | Compatibilidad Qt/Plasma | Matriz soportada con pruebas y limitaciones explícitas. | Pendiente |
+| T48 | Empaquetado reproducible | Build y paquete verificables, sin promover prototipo sin autorización. | Pendiente |
+| T49 | Instalación y desinstalación | Validar en entorno aislado, proteger panel y preferencias. | Pendiente |
+| T50 | Auditoría integral final | Resolver todo hallazgo nuevo; verificar evidencias y ausencia de pendientes no autorizados; ejecutar y cerrar T04-B. | Pendiente |
 
-| T51 | Mensaje de inicio desactualizado (A13) | Corregir mensaje de probar_islas_juntas.sh para distinguir miniaturas y wallpaper parcialmente validados de pendientes reales; comprobar sin modificar ejecución. | Bloqueada |
+| T51 | Mensaje de inicio desactualizado (A13) | Corregir mensaje de probar_islas_juntas.sh para distinguir miniaturas y wallpaper parcialmente validados de pendientes reales; comprobar sin modificar ejecución. | Pendiente |
 
 ## Continuidad
 
