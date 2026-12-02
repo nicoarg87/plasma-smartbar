@@ -12,6 +12,7 @@ import "WallpaperFadeDuration.js" as WallpaperFadeDuration
 import "DemoWindows.js" as DemoWindows
 import "SystemTrayModel.js" as SystemTrayModel
 import "SystemTrayController.js" as SystemTrayController
+import "SystemTrayPlacement.js" as SystemTrayPlacement
 import "SoledadExpansionPolicy.js" as SoledadExpansionPolicy
 import "SoledadLauncherPlacement.js" as SoledadLauncherPlacement
 import "SoledadTaskSizing.js" as SoledadTaskSizing
@@ -1523,6 +1524,12 @@ Item {
     // En visor y sin backend se conserva la bandeja simulada original.
     property bool useRealSystemTray: false
     property var realSystemTrayEntries: []
+    property var trayPlacementPreferences: ({})
+    readonly property var trayPlacement: SystemTrayPlacement.partition(
+        Array.from(realSystemTrayEntries || []), trayPlacementPreferences)
+    property bool traySecondaryEnabled: false
+    property bool traySecondaryOpen: false
+    signal requestTraySecondaryToggle(real centerX)
     property bool trayMenuColorOverride: false
     property color trayMenuColor: "#172331"
     property bool realTrayMenuReadEnabled: false
@@ -2298,7 +2305,7 @@ Item {
                 // ni crear una segunda bandeja. Las acciones reales siguen
                 // bloqueadas hasta integrar menús SNI bajo Wayland.
                 SystemTrayRealView {
-                    sourceEntries: root.realSystemTrayEntries
+                    sourceEntries: root.trayPlacement.primary
                     expanded: root.trayExpanded && root.useRealSystemTray
                     menuReadEnabled: root.realTrayMenuReadEnabled && !root.realTrackedFullscreen
                     onMenuReadRequested: function(registeredId, title, centerX) {
