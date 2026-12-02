@@ -2,6 +2,8 @@
 
 Alcance: lectura selectiva de fuentes vigentes del prototipo y documentos rectores; referencia inicial 49e1a6d. No equivale a auditoría exhaustiva de cada archivo, compilación Qt, benchmark, certificación ni ejecución nueva de la suite Node. No se modifica código en este registro.
 
+**Seguimiento posterior al corte:** A10 corregido en Estado, Roadmap y Continuidad (PR #43) y issue #1; #36 cerrado (PR #42). El informe original siguiente conserva el diagnóstico histórico, no el estado operativo vigente. Consultar [plan de saneamiento](PLAN_SANEAMIENTO.md).
+
 ## Hallazgos priorizados
 
 | ID | Evidencia | Prioridad | Criterio de aceptación propuesto |
