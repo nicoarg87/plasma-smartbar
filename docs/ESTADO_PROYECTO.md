@@ -1,5 +1,8 @@
 # Estado actual de Plasma SmartBar Islands
 
+**T02 — avance 02/12/2026:** #17 reconciliado: preflight SHA-256 de tres wallpapers, cambio interactivo de apariencia y wallpaper hasta `27488af`, opacidad 60 % exclusiva de Playa aprobada; los tres Factory*Theme.js siguen con preset=null según lectura directa de rama experimental. Atardecer provisional local no es original de fábrica. Pendientes de distribución y validación integral conservados en T44. #16 reconciliado con miniaturas agrupadas aprobadas y audio posterior a v0.1; Roadmap experimental `701eb50`. #7 reconciliado con efectos luminosos implementados, sin atribuir pruebas nativas. Plantilla `6a652983`. Sin cambios funcionales.
+
+
 **T02 — avance 02/12/2026:** issues #2 y #10 reconciliados y releídos: controles inferiores independientes y anclados a la derecha; eliminación de tooltips flotantes según #22, preservando accesibilidad; pruebas parciales de tareas diferenciadas de validaciones pendientes. Issue #4: encabezado histórico reconciliado y verificado. Plantilla `6a652983`. Sin cambios funcionales ni nuevas pruebas nativas.
 
 
