@@ -735,6 +735,9 @@ Window {
             bar.useRealSystemTray && bar.trayExpanded &&
             !bar.realTrackedFullscreen && smartbarSniMenu.available
         topOffset: probe.height + 4
+        onSelectionAcknowledged: {
+            if (bar.autoCollapseTray) bar.trayExpanded = false
+        }
     }
 
     SmartBar.RuntimeAppearanceBridge {
