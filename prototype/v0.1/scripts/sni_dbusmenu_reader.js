@@ -99,8 +99,8 @@ function createReader(query = busctl) {
             const menu = await menuPath(service);
             if (!menu) return null;
             const raw = await call(["--json=short", "call", service, menu,
-                "com.canonical.dbusmenu", "GetLayout", "iias", "0", "1", "5",
-                "label", "enabled", "visible", "type", "children-display"]);
+                "com.canonical.dbusmenu", "GetLayout", "iias", "0", "1", "6",
+                "label", "enabled", "visible", "type", "children-display", "icon-name"]);
             if (raw === null) return null;
             const layout = decodeLayout(raw);
             // Revalidar registro, propietarios y ruta después de la lectura.
