@@ -8,9 +8,9 @@ const ui = path.join(__dirname, "../package/contents/ui");
 const helperSource = fs.readFileSync(path.join(ui, "SoledadSettingsBaseline.js"), "utf8");
 const qmlSource = fs.readFileSync(path.join(ui, "SoledadSettings.qml"), "utf8");
 const sandbox = {};
-vm.runInNewContext(helperSource.replace(/^\\.pragma library\\s*/m, ""), sandbox);
+vm.runInNewContext(helperSource.replace(/^\.pragma library\s*/m, ""), sandbox);
 assert.match(qmlSource, /import "SoledadSettingsBaseline.js" as SoledadSettingsBaseline/);
-assert.match(qmlSource, /return SoledadSettingsBaseline\\.preferenceCopy\\(key, value, editableColorKeys\\)/);
+assert.match(qmlSource, /return SoledadSettingsBaseline\.preferenceCopy\(key, value, editableColorKeys\)/);
 const oldCopy = (key, value, colors) => {
     if (value === undefined || value === null) return value;
     if (colors.indexOf(key) !== -1) return String(value);
