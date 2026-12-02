@@ -1694,6 +1694,12 @@ Item {
     }
 
     function ensureExpansionFits() {
+        // Row/Repeater y los anclajes no se actualizan en una sola operación.
+        // Coalescer cambios de indicadores, foco y geometría antes de decidir.
+        Qt.callLater(root.applyExpansionFit)
+    }
+
+    function applyExpansionFit() {
         // La política es independiente de QML, bandeja y ventanas KDE.
         // Aplicar únicamente cambios reales evita repintados innecesarios.
         const next = SoledadExpansionPolicy.fit({
@@ -1711,7 +1717,12 @@ Item {
             availableIslandWidth: availableIslandWidth
         })
         if (next.soExpanded !== soExpanded) soExpanded = next.soExpanded
-        if (next.trayExpanded !== trayExpanded) trayExpanded = next.trayExpanded
+        if (next.trayExpanded !== trayExpanded) {
+            console.log("SmartBar bandeja: cierre por capacidad; natural=" + naturalIslandWidth +
+                        "; disponible=" + availableIslandWidth + "; centrada=" + centeredPresentation +
+                        "; x=" + systemIsland.x + "; ancho=" + systemIsland.width)
+            trayExpanded = next.trayExpanded
+        }
         if (next.centeredOverflow)
             console.warn("Soledad: expansion centrada fuera de limites; contraida")
     }
@@ -1849,6 +1860,7 @@ Item {
     function toggleTray() {
         closeInstalledLauncher()
         const next = SystemTrayController.toggle(trayExpanded, lastExpandedMode)
+        console.log("SmartBar bandeja: gesto manual; abierta=" + next.expanded)
         lastExpandedMode = next.lastExpandedMode
         trayExpanded = next.expanded
         // Si hay espacio, SO permanece abierto: sin autocontracción cruzada.
@@ -1870,7 +1882,9 @@ Item {
     }
 
     function completeTraySelection() {
-        trayExpanded = SystemTrayController.afterIconSelection(trayExpanded, autoCollapseTray === true)
+        // No escribir trayExpanded cuando se deshabilitó la autocontracción.
+        if (autoCollapseTray === true)
+            trayExpanded = SystemTrayController.afterIconSelection(trayExpanded, autoCollapseTray === true)
         console.log("SmartBar SNI: selección; autocontracción=" + autoCollapseTray + "; bandeja=" + trayExpanded)
     }
 
