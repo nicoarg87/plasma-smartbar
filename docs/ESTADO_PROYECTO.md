@@ -1,5 +1,8 @@
 # Estado actual de Plasma SmartBar Islands
 
+**T02 — avance 02/12/2026:** issues #8, #13 y #24 reconciliados y releídos: análisis GIF según decisión vigente, fábrica inmutable y Atardecer provisional separado, procedimientos históricos DBusMenu no repetidos. Se conserva bandeja real pasiva y pendientes de acciones seguras. Plantilla `6a652983`. Sin cambios funcionales ni nuevas pruebas nativas.
+
+
 **T02 — avance 02/12/2026:** issues #6, #11 y #12 reconciliados y releídos: búsqueda Web Google/DDG y doble Enter aprobados; selección de navegador conservada tras reinicio según mantenedor; Gemini diferido, límite de proveedores y cobertura específica pendientes; los temas no modifican permisos IA. Plantilla `6a652983`. Sin cambios funcionales ni nuevas pruebas nativas.
 
 
