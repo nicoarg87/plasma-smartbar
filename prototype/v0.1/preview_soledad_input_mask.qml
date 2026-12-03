@@ -726,11 +726,18 @@ Window {
         }
     }
 
+    SmartBar.SystemTrayPlacementController {
+        id: trayPlacementStore
+        entries: bar.realSystemTrayEntries
+        operational: traySecondary.visible && bar.useRealSystemTray && !bar.realTrackedFullscreen
+    }
+
     SmartBar.LayerShellTraySecondary {
         id: traySecondary
         screen: probe.screen
         appearanceHost: bar
         sourceEntries: bar.trayPlacement.secondary
+        placementController: trayPlacementStore
         runtimeActive: smartbarContinuousMode && probe.visible &&
             bar.useRealSystemTray && !bar.realTrackedFullscreen
         topOffset: probe.height + 4
@@ -781,6 +788,8 @@ Window {
         // Sin ese modo, este visor conserva los tres iconos de demostración.
         useRealSystemTray: smartbarSni.enabled && smartbarSni.available
         realSystemTrayEntries: smartbarSni.entries
+        trayPlacementController: trayPlacementStore
+        trayPlacementPreferences: trayPlacementStore.preferences
         traySecondaryEnabled: traySecondary.runtimeActive
         traySecondaryOpen: traySecondary.visible
         onRequestTraySecondaryToggle: function(centerX) {
