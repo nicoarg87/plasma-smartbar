@@ -1525,6 +1525,7 @@ Item {
     property bool useRealSystemTray: false
     property var realSystemTrayEntries: []
     property var trayPlacementPreferences: ({})
+    property var trayPlacementController: null
     readonly property var trayPlacement: SystemTrayPlacement.partition(
         Array.from(realSystemTrayEntries || []), trayPlacementPreferences)
     property bool traySecondaryEnabled: false
@@ -2272,6 +2273,19 @@ Item {
                 host: root
                 anchors.fill: parent
             }
+            SystemTrayDrop {
+                z: 2
+                controller: root.trayPlacementController
+                zone: "primary"
+                x: systemRow.x + trayToggle.x
+                y: systemRow.y
+                height: systemRow.height
+                width: {
+                    const last = primaryTrayView.count > 0
+                        ? primaryTrayView.itemAt(primaryTrayView.count - 1) : null
+                    return last ? last.x + last.width - trayToggle.x : trayToggle.width
+                }
+            }
             Row {
                 id: systemRow
                 spacing: 4
@@ -2305,6 +2319,8 @@ Item {
                 // ni crear una segunda bandeja. Las acciones reales siguen
                 // bloqueadas hasta integrar menús SNI bajo Wayland.
                 SystemTrayRealView {
+                    id: primaryTrayView
+                    placementController: root.trayPlacementController
                     sourceEntries: root.trayPlacement.primary
                     expanded: root.trayExpanded && root.useRealSystemTray
                     menuReadEnabled: root.realTrayMenuReadEnabled && !root.realTrackedFullscreen
