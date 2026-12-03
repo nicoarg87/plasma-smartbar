@@ -25,9 +25,9 @@ Item {
         catch (e) { preferences = ({}) }
     }
     onOperationalChanged: if (!operational) cancel()
-    function currentEntry() {
+    function currentEntry(all) {
         if (!snapshot) return null
-        const all = Array.from(entries || [])
+        all = all || Array.from(entries || [])
         const matches = all.filter(e => e.service === snapshot.service &&
             e.objectPath === snapshot.objectPath && Placement.identity(e) === snapshot.identity)
         return matches.length === 1 && Placement.uniqueIdentity(all, matches[0]) ? matches[0] : null
@@ -39,6 +39,8 @@ Item {
         const matches = all.filter(e => e.service === entry.service &&
             e.objectPath === entry.objectPath && Placement.identity(e) === key)
         if (!key || matches.length !== 1 || !Placement.uniqueIdentity(all, matches[0])) return ""
+        const group = Placement.partition(all, preferences)[zone]
+        if (!group.includes(matches[0])) return ""
         snapshot = {service: entry.service, objectPath: entry.objectPath, identity: key}
         sourceZone = zone
         targetZone = ""
@@ -63,10 +65,11 @@ Item {
     }
     function finish(value, accepted) {
         if (!token || token !== value) return
-        const item = currentEntry()
+        const all = Array.from(entries || [])
+        const item = currentEntry(all)
         const zone = targetZone
         const allowed = accepted && eligible(value, zone)
-        const next = allowed ? Placement.move(Array.from(entries || []), preferences, item, zone) : null
+        const next = allowed ? Placement.move(all, preferences, item, zone) : null
         cancel()
         if (!next || !next.ok) return
         // Guardar únicamente después de una entrega aceptada por nuestra superficie.
