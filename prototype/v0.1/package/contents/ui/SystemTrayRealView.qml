@@ -9,6 +9,7 @@ Repeater {
     property var sourceEntries: []
     property bool expanded: false
     property bool menuReadEnabled: false
+    property var placementController: null
     signal menuReadRequested(string registeredId, string title, real centerX)
     property color trayColor: "#010111"
     property real trayOpacity: 0.9
@@ -37,7 +38,7 @@ Repeater {
         outlineColor: realTray.trayOutlineColor
         outlineOpacity: realTray.trayOutlineOpacity
         // Solo el gesto contextual permite leer el menú, nunca ejecutar acciones.
-        enabled: realTray.menuReadEnabled
+        enabled: realTray.menuReadEnabled || (realTray.placementController !== null && realTray.placementController.operational)
         focusPolicy: enabled ? Qt.StrongFocus : Qt.NoFocus
         function requestReadOnlyMenu() {
             if (!realTray.menuReadEnabled || !realTray.expanded) return
@@ -46,6 +47,13 @@ Repeater {
             if (!service.length || !path.length) return
             const point = trayItem.mapToItem(null, trayItem.width / 2, trayItem.height / 2)
             realTray.menuReadRequested(service + path, itemTitle, point.x)
+        }
+        SystemTrayDrag {
+            anchors.fill: parent
+            controller: realTray.placementController
+            entry: trayItem.modelData
+            zone: "primary"
+            imageSource: trayItem.itemIcon
         }
         TapHandler {
             acceptedButtons: Qt.RightButton
