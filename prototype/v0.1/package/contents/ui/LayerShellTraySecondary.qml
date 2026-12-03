@@ -9,6 +9,7 @@ Window {
     id: panel
     required property var appearanceHost
     property var sourceEntries: []
+    property var placementController: null
     property bool runtimeActive: false
     property bool opened: false
     property real topOffset: 48
@@ -69,6 +70,12 @@ Window {
             elide: Text.ElideRight
             visible: panel.sourceEntries.length === 0
         }
+        SystemTrayDrop {
+            anchors.fill: parent
+            z: 2
+            controller: panel.placementController
+            zone: "secondary"
+        }
         GridView {
             anchors.fill: parent
             anchors.margins: 6
@@ -92,7 +99,14 @@ Window {
                     useTileColor: true
                     tileColor: panel.appearanceHost.effectiveTrayButtonColor
                     tileOpacity: panel.appearanceHost.effectiveTrayButtonOpacity
-                    enabled: false
+                    enabled: panel.placementController !== null && panel.placementController.operational
+                    SystemTrayDrag {
+                        anchors.fill: parent
+                        controller: panel.placementController
+                        entry: modelData
+                        zone: "secondary"
+                        imageSource: String(modelData.iconSource || "")
+                    }
                     Accessible.name: String(modelData.title || modelData.iconName || "Indicador KDE")
                 }
             }
