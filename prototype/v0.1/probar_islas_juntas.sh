@@ -33,7 +33,7 @@ if command -v flock >/dev/null 2>&1; then
     if ! flock -n 9; then
         printf 'El bloqueo de sesión sigue ocupado; no iniciar duplicados.\n' >&2
         printf 'Para identificar los procesos que lo conservan (solo lectura):\n' >&2
-        printf '  fuser -v -- %q\n' "$LOG_ROOT/.islas-juntas.lock" >&2
+        printf '  fuser -v %q\n' "$LOG_ROOT/.islas-juntas.lock" >&2
         exit 6
     fi
 fi
