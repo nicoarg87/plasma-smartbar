@@ -10,6 +10,7 @@ Repeater {
     property bool expanded: false
     property bool menuReadEnabled: false
     property var placementController: null
+    signal nativeNetworkRequested()
     signal menuReadRequested(string registeredId, string title, real centerX)
     property color trayColor: "#010111"
     property real trayOpacity: 0.9
@@ -41,7 +42,7 @@ Repeater {
         enabled: realTray.menuReadEnabled || (realTray.placementController !== null && realTray.placementController.operational)
         focusPolicy: enabled ? Qt.StrongFocus : Qt.NoFocus
         function requestReadOnlyMenu() {
-            if (!realTray.menuReadEnabled || !realTray.expanded) return
+            if (!realTray.menuReadEnabled || !realTray.expanded || modelData.provider === "native-network") return
             const service = String(modelData.service || "")
             const path = String(modelData.objectPath || "")
             if (!service.length || !path.length) return
@@ -54,6 +55,12 @@ Repeater {
             entry: trayItem.modelData
             zone: "primary"
             imageSource: trayItem.itemIcon
+        }
+        TapHandler {
+            enabled: trayItem.modelData.provider === "native-network"
+            acceptedButtons: Qt.LeftButton
+            gesturePolicy: TapHandler.DragThreshold
+            onTapped: realTray.nativeNetworkRequested()
         }
         TapHandler {
             acceptedButtons: Qt.RightButton
