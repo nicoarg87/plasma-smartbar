@@ -69,7 +69,8 @@ function partition(entries, preferences) {
         const role = defaultRole(entry)
         const hasKmix = role === "volume" && entry.provider === "native-applet" &&
             entries.some(e => !e.provider && defaultRole(e) === "volume")
-        const target = key && saved[key] ? saved[key] :
+        const pinned = key && (saved.$pinned || []).includes(key)
+        const target = pinned ? "primary" : key && saved[key] ? saved[key] :
             role && !hasKmix ? "primary" : "secondary"
         result[target].push(entry)
     }
@@ -114,21 +115,19 @@ function setPinned(entries, preferences, entry, pinned) {
     const saved = normalize(preferences)
     const key = uniqueIdentity(entries, entry)
     if (!key || !entries.includes(entry)) return {ok: false, preferences: saved}
-    let next = saved
-    if (pinned) {
-        if (!Object.prototype.hasOwnProperty.call(saved, key) && Object.keys(saved).length >= 512)
-            return {ok: false, preferences: saved}
-        const moved = partition(entries, saved).primary.includes(entry)
-            ? {ok: true, preferences: saved} : move(entries, saved, entry, "primary")
-        if (!moved.ok) return moved
-        next = moved.preferences
-        next[key] = "primary"
-    }
-    const keys = (next.$pinned || []).filter(k => k !== key)
+    // Pinning is a visibility overlay, never a write to the placement or order.
+    const keys = (saved.$pinned || []).filter(k => k !== key)
     if (pinned) {
         if (keys.length >= 512) return {ok: false, preferences: saved}
         keys.push(key)
+    } else if (entry.provider === "native-applet" &&
+               entry.itemId === "org.kde.plasma.volume" &&
+               entries.some(e => !e.provider && defaultRole(e) === "volume") &&
+               saved[key] === "primary") {
+        // Correct the explicitly unwanted duplicate access when it is unchecked.
+        // Older pin implementation wrote "primary" even for a secondary entry.
+        saved[key] = "secondary"
     }
-    next.$pinned = keys
-    return {ok: true, preferences: next}
+    saved.$pinned = keys
+    return {ok: true, preferences: saved}
 }
