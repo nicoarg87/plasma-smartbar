@@ -19,14 +19,27 @@ IslandButton {
                     outlineWidth: host.outlineConfig.tray.width
                     outlineColor: host.displayOutlineTrayColor
                     outlineOpacity: host.outlineConfig.tray.opacity
+                    // Mantener la geometría al alternar ◀/▶/▼.
+                    preferredButtonWidth: 40
+                    // Activación por teclado/accesibilidad del Button; el ratón
+                    // pertenece exclusivamente a la superficie siguiente.
                     onClicked: host.toggleTray()
-                    TapHandler {
-                        enabled: host.traySecondaryEnabled
-                        acceptedButtons: Qt.RightButton
-                        onTapped: {
-                            const point = trayToggleButton.mapToItem(null,
-                                trayToggleButton.width / 2, trayToggleButton.height / 2)
-                            host.requestTraySecondaryToggle(point.x)
+                    MouseArea {
+                        anchors.fill: parent
+                        z: 100
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        preventStealing: true
+                        propagateComposedEvents: false
+                        onPressed: function(mouse) { mouse.accepted = true }
+                        onClicked: function(mouse) {
+                            mouse.accepted = true
+                            if (mouse.button === Qt.LeftButton) {
+                                host.toggleTray()
+                            } else if (mouse.button === Qt.RightButton && host.traySecondaryEnabled) {
+                                const point = trayToggleButton.mapToItem(null,
+                                    trayToggleButton.width / 2, trayToggleButton.height / 2)
+                                host.requestTraySecondaryToggle(point.x)
+                            }
                         }
                     }
                     QQC2.ToolTip.visible: false
