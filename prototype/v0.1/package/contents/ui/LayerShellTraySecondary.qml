@@ -3,6 +3,7 @@
 import QtQuick
 import QtQuick.Window
 import "SystemTrayPlacement.js" as Placement
+import "TrayScroll.js" as TrayScroll
 import QtQuick.Controls as QQC2
 import org.kde.layershell 1.0 as LayerShell
 
@@ -48,8 +49,21 @@ Window {
         top: Math.max(0, Math.round(topOffset)), right: 0, bottom: 0
     })
     Item {
+        id: surface
         anchors.fill: parent
         clip: true
+        readonly property real cellSize: 44
+        readonly property bool overflow: panel.sourceEntries.length * cellSize > Math.max(0, width - 12)
+        readonly property real arrowWidth: overflow ? Math.min(28, Math.max(0, (width - 12 - cellSize) / 2)) : 0
+        readonly property real maxOffset: TrayScroll.limit(panel.sourceEntries.length, cellSize, secondaryList.width)
+        function clampOffset() {
+            secondaryList.contentX = TrayScroll.clamp(secondaryList.contentX, maxOffset)
+        }
+        function scrollBy(direction) {
+            secondaryList.contentX = TrayScroll.step(secondaryList.contentX, direction, cellSize, maxOffset)
+        }
+        onMaxOffsetChanged: Qt.callLater(clampOffset)
+        Component.onCompleted: Qt.callLater(clampOffset)
         focus: true
         Keys.onEscapePressed: panel.opened = false
         IslandPopupSurface {
@@ -79,12 +93,12 @@ Window {
             visible: panel.sourceEntries.length === 0
         }
         SystemTrayDrop {
-            anchors.fill: parent
+            anchors.fill: secondaryList
             z: 2
             controller: panel.placementController
             zone: "secondary"
             beforeKeyAt: function(px, py) {
-                const index = Math.max(0, Math.floor((px - 6 + secondaryList.contentX + 22) / 44))
+                const index = TrayScroll.insertionIndex(px, secondaryList.contentX, surface.cellSize, panel.sourceEntries.length)
                 for (let i = index; i < panel.sourceEntries.length; ++i) {
                     const key = Placement.identity(panel.sourceEntries[i])
                     if (key && key !== panel.placementController.snapshot.identity) return key
@@ -95,16 +109,22 @@ Window {
         ListView {
             id: secondaryList
             orientation: ListView.Horizontal
-            anchors.fill: parent
-            anchors.margins: 6
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.leftMargin: 6 + surface.arrowWidth
+            anchors.rightMargin: 6 + surface.arrowWidth
+            anchors.topMargin: 6
+            anchors.bottomMargin: 6
             clip: true
             model: panel.sourceEntries
-            interactive: contentWidth > width
+            interactive: false // El arrastre pertenece al indicador, no al Flickable.
             boundsBehavior: Flickable.StopAtBounds
-            QQC2.ScrollBar.horizontal: QQC2.ScrollBar {}
+            layoutDirection: Qt.LeftToRight
             delegate: Item {
                 required property var modelData
-                width: 44
+                width: surface.cellSize
                 height: ListView.view.height
                 IslandButton {
                     id: secondaryItem
@@ -134,7 +154,7 @@ Window {
                         onTapped: {
                             if (modelData.provider === "native-applet") panel.nativeAppletRequested(String(modelData.itemId))
                             else if (modelData.provider === "native-clipboard") panel.nativeClipboardRequested()
-                else if (modelData.provider === "native-bluetooth") panel.nativeBluetoothRequested()
+                            else if (modelData.provider === "native-bluetooth") panel.nativeBluetoothRequested()
                             else panel.nativeNetworkRequested()
                         }
                     }
@@ -158,6 +178,36 @@ Window {
                     }
                     Accessible.name: String(modelData.title || modelData.iconName || "Indicador KDE")
                 }
+            }
+        }
+        Repeater {
+            model: [-1, 1]
+            delegate: QQC2.ToolButton {
+                required property int modelData
+                readonly property bool leftward: modelData < 0
+                x: leftward ? 6 : surface.width - 6 - width
+                y: 0
+                width: surface.arrowWidth
+                height: surface.height
+                visible: surface.overflow && width > 0
+                enabled: leftward ? secondaryList.contentX > 0.5
+                                  : secondaryList.contentX < surface.maxOffset - 0.5
+                text: leftward ? "‹" : "›"
+                Accessible.name: leftward ? "Desplazar indicadores a la izquierda" : "Desplazar indicadores a la derecha"
+                font.pixelSize: 22
+                contentItem: Text {
+                    text: parent.text
+                    font: parent.font
+                    color: "#f0f6fc"
+                    opacity: parent.enabled ? 1 : 0.35
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+                background: Rectangle {
+                    radius: Math.min(width, height) / 2
+                    color: parent.down ? "#40ffffff" : parent.hovered ? "#20ffffff" : "transparent"
+                }
+                onClicked: surface.scrollBy(modelData)
             }
         }
     }
