@@ -14,6 +14,8 @@ Window {
     property bool opened: false
     property real topOffset: 48
     property real centerX: 0
+    property real liveAnchorX: -1
+    readonly property real anchorX: liveAnchorX >= 0 ? liveAnchorX : centerX
     function toggleAt(x) {
         if (!runtimeActive) return
         if (opened) { opened = false; return }
@@ -36,7 +38,7 @@ Window {
     LayerShell.Window.exclusionZone: -1
     LayerShell.Window.keyboardInteractivity: LayerShell.Window.KeyboardInteractivityOnDemand
     LayerShell.Window.margins: ({
-        left: Math.round(Math.max(0, Math.min(Screen.width - width, centerX - width / 2))),
+        left: Math.round(Math.max(0, Math.min(Screen.width - width, anchorX - width / 2))),
         top: Math.max(0, Math.round(topOffset)), right: 0, bottom: 0
     })
     Item {
@@ -83,6 +85,7 @@ Window {
             cellWidth: width / panel.columns
             cellHeight: 44
             model: panel.sourceEntries
+            interactive: contentHeight > height
             boundsBehavior: Flickable.StopAtBounds
             QQC2.ScrollBar.vertical: QQC2.ScrollBar {}
             delegate: Item {
