@@ -133,7 +133,7 @@ Window {
                         gesturePolicy: TapHandler.DragThreshold
                         onTapped: {
                             if (modelData.provider === "native-applet") panel.nativeAppletRequested(String(modelData.itemId))
-                else if (modelData.provider === "native-clipboard") panel.nativeClipboardRequested()
+                            else if (modelData.provider === "native-clipboard") panel.nativeClipboardRequested()
                 else if (modelData.provider === "native-bluetooth") panel.nativeBluetoothRequested()
                             else panel.nativeNetworkRequested()
                         }
