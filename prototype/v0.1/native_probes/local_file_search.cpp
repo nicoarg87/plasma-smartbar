@@ -7,6 +7,7 @@
 #include <QDir>
 #include <QStandardPaths>
 #include <QVariantMap>
+#include <QStringList>
 
 namespace {
 constexpr int maxResults = 200;
@@ -63,8 +64,7 @@ void LocalFileSearch::consume(QProcess *process) {
         m_results.append(QVariantMap{
             {QStringLiteral("fileName"), info.fileName()},
             {QStringLiteral("fileIsDir"), info.isDir()},
-            {QStringLiteral("fileUrl"), QUrl::fromLocalFile(path)},
-            {QStringLiteral("filePath"), path}
+            {QStringLiteral("fileUrl"), QUrl::fromLocalFile(path).toString(QUrl::FullyEncoded)}
         });
         if (m_results.size() >= maxResults) {
             finish(process, QStringLiteral("limited"));
@@ -78,13 +78,15 @@ void LocalFileSearch::search(const QUrl &folder, const QString &query) {
     cancel();
     const auto term = query.trimmed();
     if (term.isEmpty()) return;
-    const QString root = QFileInfo(folder.toLocalFile()).canonicalFilePath();
-    const auto program = QStandardPaths::findExecutable(QStringLiteral("find"));
     if (term.size() > 256 || term.contains(QChar::Null) || !folder.isLocalFile() ||
-        !folder.host().isEmpty() || root.isEmpty() || root == QDir::rootPath() ||
-        !QFileInfo(root).isDir()) {
+        !folder.host().isEmpty()) {
         m_status = QStringLiteral("invalid"); emit changed(); return;
     }
+    const QString root = QFileInfo(folder.toLocalFile()).canonicalFilePath();
+    if (root.isEmpty() || root == QDir::rootPath() || !QFileInfo(root).isDir()) {
+        m_status = QStringLiteral("invalid"); emit changed(); return;
+    }
+    const auto program = QStandardPaths::findExecutable(QStringLiteral("find"));
     if (program.isEmpty()) {
         m_status = QStringLiteral("unavailable"); emit changed(); return;
     }
