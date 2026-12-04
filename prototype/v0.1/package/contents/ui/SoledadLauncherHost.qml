@@ -81,6 +81,7 @@ SoLauncherPopup {
         outlineWidth: host.outlineConfig.soledad.width
         outlineStyle: host.outlineConfig.soledad.style
         malvinaVisible: host.launcherIslandVisible
+        localFileSearch: host.localFileSearch
         installedApplications: host.localAppCatalog
         catalogIsReal: host.localCatalogReady
         realLaunchEnabled: host.realAppLaunchEnabled
