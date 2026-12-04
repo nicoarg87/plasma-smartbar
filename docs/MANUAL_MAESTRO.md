@@ -1,5 +1,8 @@
 # Manual maestro de diseño y funcionamiento
 
+**Interruptor de bandeja — precisión posterior:** clic izquierdo alterna exclusivamente la fila horizontal; clic derecho alterna exclusivamente el panel secundario, incluso con fila abierta o cerrada. No vincular el cierre de la secundaria a cualquier cambio de estado de la fila. Conservar restricciones reales de espacio, fullscreen y autocontracción expresamente habilitada.
+
+
 **Desplazamiento de bandeja secundaria — decisión posterior:** flechas con movimiento suave, rueda del mouse sobre el recuadro desplaza horizontalmente; durante un arrastre sostenido cerca de los extremos, desplazar automáticamente hasta llegar al destino sin soltar. Al salir de la zona de borde o finalizar el arrastre, detener el avance; no activar indicadores, alterar dimensiones ni mostrar barra de scroll.
 
 
