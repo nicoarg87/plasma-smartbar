@@ -39,7 +39,8 @@ QQC2.Popup {
         fileSearchDelay.stop()
         recursiveFiles.clear()
         if (localFileSearch) localFileSearch.cancel()
-        if (visible && recursiveSearch) fileSearchDelay.restart()
+        if (visible && filesMode && localFileSearch && searchInput.text.trim().length)
+            fileSearchDelay.restart()
     }
     onFilesModeChanged: scheduleFileSearch()
     onVisibleChanged: scheduleFileSearch()
@@ -506,6 +507,7 @@ QQC2.Popup {
                 visible: launcher.filesMode
                 Layout.fillWidth: true
                 text: "Carpeta: " + launcher.displayFilePath(fileList.folder)
+                textFormat: Text.PlainText
                 color: "#ffffff"
                 font.pixelSize: 11
                 wrapMode: Text.WrapAnywhere
@@ -604,7 +606,7 @@ QQC2.Popup {
                         required property int index
                         required property string fileName
                         required property bool fileIsDir
-                        required property url fileUrl
+                        required property var fileUrl
                         width: filesList.width - 5
                         height: 66
                         readonly property string fileLabel: fileName
