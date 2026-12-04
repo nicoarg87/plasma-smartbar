@@ -737,6 +737,7 @@ Window {
         screen: probe.screen
         appearanceHost: bar
         sourceEntries: bar.trayPlacement.secondary
+        liveAnchorX: bar.trayToggleCenterX
         placementController: trayPlacementStore
         runtimeActive: smartbarContinuousMode && probe.visible &&
             bar.useRealSystemTray && !bar.realTrackedFullscreen
