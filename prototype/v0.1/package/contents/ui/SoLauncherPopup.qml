@@ -23,6 +23,12 @@ QQC2.Popup {
         (realLaunchEnabled ? QQC2.Popup.Window : QQC2.Popup.Item)
     property string selectedCategory: ""
     property bool filesMode: false
+    property bool browseRequested: false
+    property url currentFolder: homeFolder
+    readonly property bool fileResultsRequested: visible && filesMode &&
+        (browseRequested || searchInput.text.trim().length > 0)
+    readonly property bool imagePreviewsEnabled: localFileActions
+        ? localFileActions.imagePreviewsEnabled : true
     property var localFileSearch: null
     property var localFileActions: null
     property color selectionAccent: "#35d7ff"
@@ -51,14 +57,20 @@ QQC2.Popup {
         folderHistory = result.history
         folderHistoryIndex = result.index
         searchInput.text = ""
-        fileList.folder = url
+        launcher.currentFolder = url
+        browseRequested = true
+        folderActionError = ""
+        scheduleFileSearch()
     }
     function moveHistory(delta) {
         const next = folderHistoryIndex + delta
         if (next < 0 || next >= folderHistory.length) return
         folderHistoryIndex = next
         searchInput.text = ""
-        fileList.folder = folderHistory[next]
+        launcher.currentFolder = folderHistory[next]
+        browseRequested = true
+        folderActionError = ""
+        scheduleFileSearch()
     }
     function openSelected() {
         folderActionError = ""
@@ -146,7 +158,7 @@ QQC2.Popup {
         repeat: false
         onTriggered: {
             if (launcher.visible && launcher.recursiveSearch)
-                launcher.localFileSearch.search(fileList.folder, searchInput.text)
+                launcher.localFileSearch.search(launcher.currentFolder, searchInput.text)
         }
     }
     function scheduleFileSearch() {
@@ -158,13 +170,21 @@ QQC2.Popup {
             fileSearchDelay.restart()
     }
     onFilesModeChanged: {
+        browseRequested = false
         if (filesMode) {
             folderHistory = [String(homeFolder)]
             folderHistoryIndex = 0
         }
         scheduleFileSearch()
     }
-    onVisibleChanged: scheduleFileSearch()
+    onVisibleChanged: {
+        if (!visible) {
+            browseRequested = false
+            if (filesMode) searchInput.text = ""
+            fileSettings.close()
+        }
+        scheduleFileSearch()
+    }
     Connections {
         target: launcher.localFileSearch
         function onChanged() {
@@ -254,7 +274,7 @@ QQC2.Popup {
     property bool switchCustomColor: false
     property color switchColor: "#010111"
     readonly property color effectiveSwitchColor: switchCustomColor ? switchColor : islandColor
-    readonly property int visibleCount: filesMode ? (recursiveSearch ? recursiveFiles.count : fileList.count) :
+    readonly property int visibleCount: filesMode ? (fileResultsRequested ? filesList.count : 0) :
         (searchInput.text.trim().length ? appMatches().length :
          (showCategoryPanel ? appsForCategory().length : categoryOptions().length))
     readonly property int rowsToShow: Math.min(maxVisibleSlots, Math.max(0, visibleCount))
@@ -407,10 +427,11 @@ QQC2.Popup {
         }
         searchInput.text = ""
         filesMode = nextMode
-        if (nextMode) fileList.folder = homeFolder
+        if (nextMode) launcher.currentFolder = homeFolder
         searchInput.forceActiveFocus()
     }
     function resetAndFocus() {
+        browseRequested = false
         filesMode = false
         selectedCategory = ""
         expandedCanvas = false
@@ -418,7 +439,7 @@ QQC2.Popup {
         searchInput.text = ""
         lastChosenApplication = ""
         folderActionError = ""
-        fileList.folder = homeFolder
+        launcher.currentFolder = homeFolder
         searchInput.forceActiveFocus()
     }
     function focusInput() { searchInput.forceActiveFocus() }
@@ -428,13 +449,13 @@ QQC2.Popup {
     function openCurrentFolderInManager() {
         folderActionError = ""
         if (!filesMode) return
-        const folderUrl = String(fileList.folder)
+        const folderUrl = String(launcher.currentFolder)
         if (!folderUrl.startsWith("file:///")) {
             folderActionError = "No se puede abrir: carpeta local inválida."
             console.warn("SmartBar: carpeta local inválida para abrir")
             return
         }
-        if (!(localFileActions ? localFileActions.openFolder(fileList.folder) : Qt.openUrlExternally(fileList.folder)))
+        if (!(localFileActions ? localFileActions.openFolder(launcher.currentFolder) : Qt.openUrlExternally(launcher.currentFolder)))
             folderActionError = "No se pudo solicitar la apertura al gestor de archivos."
     }
     readonly property url homeFolder: StandardPaths.writableLocation(StandardPaths.HomeLocation)
@@ -623,7 +644,7 @@ QQC2.Popup {
                 onAccepted: {
                     if (launcher.filesMode) {
                         if (launcher.selectedFiles.length) launcher.openSelected()
-                        else launcher.openCurrentFolderInManager()
+                        else if (launcher.fileResultsRequested) launcher.openCurrentFolderInManager()
                     }
                     else if (launcher.realLaunchEnabled && launcher.catalogIsReal &&
                              text.trim().length > 0) {
@@ -632,14 +653,18 @@ QQC2.Popup {
                     }
                 }
                 onTextChanged: {
-                    if (launcher.filesMode) launcher.scheduleFileSearch()
+                    if (launcher.filesMode) {
+                        launcher.browseRequested = false
+                        launcher.folderActionError = ""
+                        launcher.scheduleFileSearch()
+                    }
                     else if (text.length > 0) launcher.selectedCategory = ""
                 }
             }
             QQC2.Label {
                 visible: launcher.filesMode
                 Layout.fillWidth: true
-                text: "Carpeta: " + launcher.displayFilePath(fileList.folder)
+                text: "Carpeta: " + launcher.displayFilePath(launcher.currentFolder)
                 textFormat: Text.PlainText
                 color: "#ffffff"
                 font.pixelSize: 11
@@ -706,30 +731,15 @@ QQC2.Popup {
                     id: managerButton
                     Layout.preferredWidth: 34
                     icon.name: "configure"
-                    Accessible.name: "Gestor de archivos"
+                    Accessible.name: "Configuración de archivos"
                     enabled: launcher.localFileActions !== null
-                    onClicked: managerMenu.open()
-                    QQC2.Menu {
-                        id: managerMenu
-                        popupType: QQC2.Popup.Item
-                        Instantiator {
-                            model: launcher.localFileActions ? launcher.localFileActions.managers : []
-                            onObjectAdded: function(index, object) { managerMenu.insertItem(index, object) }
-                            onObjectRemoved: function(index, object) { managerMenu.removeItem(object) }
-                            delegate: QQC2.MenuItem {
-                                required property var modelData
-                                text: modelData.label
-                                checkable: true
-                                checked: launcher.localFileActions && launcher.localFileActions.manager === modelData.id
-                                onTriggered: launcher.localFileActions.manager = modelData.id
-                            }
-                        }
-                    }
+                    onClicked: fileSettings.open()
+
                 }
             }
             QQC2.Label {
                 Layout.fillWidth: true
-                text: launcher.filesMode ? (launcher.folderActionError.length ? launcher.folderActionError : ((launcher.recursiveSearch ? launcher.fileSearchStatus : "Archivos de esta carpeta") + (launcher.selectedFiles.length ? " · " + launcher.selectedFiles.length + " seleccionados" : "")))
+                text: launcher.filesMode ? (launcher.folderActionError.length ? launcher.folderActionError : ((launcher.recursiveSearch ? launcher.fileSearchStatus : (launcher.fileResultsRequested ? "Archivos de esta carpeta" : "")) + (launcher.selectedFiles.length ? " · " + launcher.selectedFiles.length + " seleccionados" : "")))
                     : (launcher.lastChosenApplication.length > 0
                        ? (launcher.realLaunchEnabled && launcher.catalogIsReal
                           ? "Inicio solicitado: " : "Seleccionada (simulación): ") +
@@ -779,11 +789,12 @@ QQC2.Popup {
                     clip: true
                     spacing: 4
                     QQC2.ScrollBar.vertical: QQC2.ScrollBar { policy: QQC2.ScrollBar.AsNeeded }
-                    model: launcher.recursiveSearch ? recursiveFiles : fileList
+                    model: !launcher.fileResultsRequested ? null :
+                        (launcher.recursiveSearch ? recursiveFiles : folderModelLoader.item)
                     currentIndex: -1
                     Text {
                         anchors.centerIn: parent
-                        visible: filesList.count === 0 && (!launcher.recursiveSearch ||
+                        visible: launcher.fileResultsRequested && filesList.count === 0 && (!launcher.recursiveSearch ||
                             (!fileSearchDelay.running && !launcher.localFileSearch.busy && launcher.localFileSearch.status === "complete"))
                         text: launcher.recursiveSearch ? "Sin coincidencias" : "Sin archivos coincidentes en esta carpeta"
                         color: "#ffffff"
@@ -834,7 +845,7 @@ QQC2.Popup {
                                 previewParent: launcher.contentItem
                                 scrollOffset: filesList.contentY
                                 rowOffset: fileRow.y
-                                enabledPreview: launcher.visible
+                                enabledPreview: launcher.fileResultsRequested && launcher.imagePreviewsEnabled
                             }
                         }
                         Loader {
@@ -888,19 +899,28 @@ QQC2.Popup {
         }
 
     }
-    FolderListModel {
-        id: fileList
-        folder: launcher.homeFolder
-        onFolderChanged: {
-            launcher.folderActionError = ""
-            if (launcher.filesMode) launcher.scheduleFileSearch()
+    // Do not instantiate the directory enumerator until explicitly requested.
+    Loader {
+        id: folderModelLoader
+        active: launcher.fileResultsRequested && !launcher.recursiveSearch
+        sourceComponent: Component {
+            FolderListModel {
+                folder: launcher.currentFolder
+                nameFilters: searchInput.text.trim().length
+                    ? ["*" + searchInput.text.trim() + "*"] : ["*"]
+                caseSensitive: false
+                showDirs: searchInput.text.trim().length === 0
+                showFiles: true
+                showDotAndDotDot: false
+                sortField: FolderListModel.Name
+            }
         }
-        nameFilters: searchInput.text.trim().length
-            && !launcher.recursiveSearch ? ["*" + searchInput.text.trim() + "*"] : ["*"]
-        caseSensitive: false
-        showDirs: searchInput.text.trim().length === 0
-        showFiles: true
-        showDotAndDotDot: false
-        sortField: FolderListModel.Name
+    }
+    LauncherFileSettingsDialog {
+        id: fileSettings
+        parent: launcher.contentItem
+        actions: launcher.localFileActions
+        surfaceColor: launcher.islandColor
+        borderColor: launcher.outlineColor
     }
 }
