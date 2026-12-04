@@ -10,6 +10,7 @@
 #include <QSettings>
 #include <QMimeDatabase>
 #include <QSet>
+#include <QStringList>
 #include <QVariantList>
 #include <QVariantMap>
 
