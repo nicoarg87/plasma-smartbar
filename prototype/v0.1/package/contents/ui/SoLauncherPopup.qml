@@ -216,7 +216,7 @@ QQC2.Popup {
     readonly property var currentApplications: catalogIsReal ? installedApplications : demoApplications
     readonly property bool showCategoryPanel: !filesMode && selectedCategory.length > 0
     // La posición y el orden del subpanel son configurables (A/B).
-    width: filesMode ? (expandedCanvas ? primaryWidth + categoryWidth + 1 : filesWidth) :
+    width: filesMode ? Math.min(availableScreenWidth, expandedCanvas ? Math.max(460, primaryWidth + categoryWidth + 1) : filesWidth) :
         (showCategoryPanel ? primaryWidth + categoryWidth + 1 : primaryWidth)
     height: Math.min(Math.max(170, popupHeightLimit),
         Math.max(filesMode ? Math.max(realLaunchEnabled ? 540 : 240, heightOnFileSwitch) :
@@ -643,9 +643,11 @@ QQC2.Popup {
                     QQC2.Menu {
                         id: managerMenu
                         popupType: QQC2.Popup.Item
-                        Repeater {
+                        Instantiator {
                             model: launcher.localFileActions ? launcher.localFileActions.managers : []
-                            QQC2.MenuItem {
+                            onObjectAdded: function(index, object) { managerMenu.insertItem(index, object) }
+                            onObjectRemoved: function(index, object) { managerMenu.removeItem(object) }
+                            delegate: QQC2.MenuItem {
                                 required property var modelData
                                 text: modelData.label
                                 checkable: true
@@ -757,7 +759,7 @@ QQC2.Popup {
                             LauncherFileThumbnail {
                                 Layout.preferredWidth: 64
                                 Layout.preferredHeight: 48
-                                fileName: fileLabel
+                                fileName: fileRow.fileLabel
                                 fileUrl: fileRow.fileUrl
                                 directory: fileRow.fileIsDir
                                 previewParent: launcher.contentItem
