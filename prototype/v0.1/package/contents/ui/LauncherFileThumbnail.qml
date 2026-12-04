@@ -18,7 +18,7 @@ Item {
         text: thumb.directory ? "📁" : "▤"
         color: "white"
         font.pixelSize: 24
-        visible: miniature.status !== Image.Ready
+        visible: !thumb.enabledPreview || miniature.status !== Image.Ready
     }
     Image {
         id: miniature
@@ -70,13 +70,13 @@ Item {
         y: previewPlacement.y
         background: Rectangle { color: "#202a35"; radius: 8; border.color: "#9bbccc" }
         contentItem: Loader {
-            active: zoom.visible
+            active: zoom.visible && thumb.enabledPreview
             sourceComponent: thumb.gif ? animated : still
         }
         Component {
             id: still
             Image {
-                source: thumb.fileUrl
+                source: thumb.enabledPreview ? thumb.fileUrl : ""
                 asynchronous: true
                 cache: false
                 sourceSize: Qt.size(192,144)
@@ -86,7 +86,7 @@ Item {
         Component {
             id: animated
             AnimatedImage {
-                source: thumb.fileUrl
+                source: thumb.enabledPreview ? thumb.fileUrl : ""
                 playing: zoom.visible
                 cache: false
                 sourceSize: Qt.size(192,144)
