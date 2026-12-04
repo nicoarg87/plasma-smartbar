@@ -59,6 +59,7 @@ Window {
         property real scrollTarget: 0
         property string edgeToken: ""
         property real edgeX: 0
+        readonly property real edgeSpeed: TrayScroll.edgeVelocity(edgeX, secondaryList.width, 28)
         function clampOffset() {
             scrollAnimation.stop()
             secondaryList.contentX = TrayScroll.clamp(secondaryList.contentX, maxOffset)
@@ -96,14 +97,14 @@ Window {
             interval: 16
             repeat: true
             running: panel.visible && surface.edgeToken.length > 0 &&
-                panel.placementController !== null && panel.placementController.token === surface.edgeToken
+                panel.placementController !== null && panel.placementController.token === surface.edgeToken &&
+                surface.edgeSpeed !== 0 && TrayScroll.canScroll(secondaryList.contentX, surface.edgeSpeed, surface.maxOffset)
             onTriggered: {
                 if (!panel.placementController.eligible(surface.edgeToken, "secondary")) {
                     surface.stopTracking()
                     return
                 }
-                const velocity = TrayScroll.edgeVelocity(surface.edgeX, secondaryList.width, 28)
-                secondaryList.contentX = TrayScroll.clamp(secondaryList.contentX + velocity, surface.maxOffset)
+                secondaryList.contentX = TrayScroll.clamp(secondaryList.contentX + surface.edgeSpeed, surface.maxOffset)
                 surface.scrollTarget = secondaryList.contentX
             }
         }
