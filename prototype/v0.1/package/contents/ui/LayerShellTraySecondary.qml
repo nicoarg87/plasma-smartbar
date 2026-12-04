@@ -10,12 +10,15 @@ Window {
     required property var appearanceHost
     property var sourceEntries: []
     property var placementController: null
+    property bool menuReadEnabled: false
+    signal menuReadRequested(string registeredId, string title, real centerX)
     property bool runtimeActive: false
     property bool opened: false
     property real topOffset: 48
     property real centerX: 0
     property real liveAnchorX: -1
     readonly property real anchorX: liveAnchorX >= 0 ? liveAnchorX : centerX
+    readonly property real leftOffset: Math.max(0, Math.min(Screen.width - width, anchorX - width / 2))
     function toggleAt(x) {
         if (!runtimeActive) return
         if (opened) { opened = false; return }
@@ -38,7 +41,7 @@ Window {
     LayerShell.Window.exclusionZone: -1
     LayerShell.Window.keyboardInteractivity: LayerShell.Window.KeyboardInteractivityOnDemand
     LayerShell.Window.margins: ({
-        left: Math.round(Math.max(0, Math.min(Screen.width - width, anchorX - width / 2))),
+        left: Math.round(leftOffset),
         top: Math.max(0, Math.round(topOffset)), right: 0, bottom: 0
     })
     Item {
@@ -93,6 +96,7 @@ Window {
                 width: GridView.view.cellWidth
                 height: GridView.view.cellHeight
                 IslandButton {
+                    id: secondaryItem
                     anchors.centerIn: parent
                     preferredButtonWidth: 40
                     preferredButtonHeight: 34
@@ -102,7 +106,27 @@ Window {
                     useTileColor: true
                     tileColor: panel.appearanceHost.effectiveTrayButtonColor
                     tileOpacity: panel.appearanceHost.effectiveTrayButtonOpacity
-                    enabled: panel.placementController !== null && panel.placementController.operational
+                    enabled: panel.menuReadEnabled || (panel.placementController !== null && panel.placementController.operational)
+                    focusPolicy: enabled ? Qt.StrongFocus : Qt.NoFocus
+                    function requestMenu() {
+                        if (!panel.visible || !panel.menuReadEnabled) return
+                        const service = String(modelData.service || "")
+                        const path = String(modelData.objectPath || "")
+                        if (!service.length || !path.length) return
+                        const point = secondaryItem.mapToItem(null, secondaryItem.width / 2, secondaryItem.height / 2)
+                        panel.menuReadRequested(service + path, String(modelData.title || modelData.iconName || "Indicador KDE"), panel.leftOffset + point.x)
+                    }
+                    TapHandler {
+                        acceptedButtons: Qt.RightButton
+                        onTapped: secondaryItem.requestMenu()
+                    }
+                    Keys.onPressed: function(event) {
+                        if (event.key === Qt.Key_Menu ||
+                            (event.key === Qt.Key_F10 && (event.modifiers & Qt.ShiftModifier))) {
+                            secondaryItem.requestMenu()
+                            event.accepted = true
+                        }
+                    }
                     SystemTrayDrag {
                         anchors.fill: parent
                         controller: panel.placementController
