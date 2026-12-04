@@ -11,7 +11,7 @@ assert.match(host, /SoledadTrayToggle\s*\{\s*id:\s*trayToggle\s*host:\s*root\s*\
 assert.match(host, /trayToggle\.implicitWidth \+ soButton\.implicitWidth/);
 for (const part of [
  "required property var host",
- 'text: host.trayExpanded ? "▶" : "◀"',
+ 'text: host.traySecondaryOpen ? "▼" : (host.trayExpanded ? "▶" : "◀")',
  "frameShape: host.trayButtonShape",
  "useTileColor: true",
  "tileColor: host.effectiveTrayButtonColor",
@@ -23,8 +23,36 @@ for (const part of [
  "outlineColor: host.displayOutlineTrayColor",
  "outlineOpacity: host.outlineConfig.tray.opacity",
  "onClicked: host.toggleTray()",
- 'QQC2.ToolTip.text: "Cajón de sistema: abrir/cerrar bandeja"'
+ 'QQC2.ToolTip.text: "Cajón de sistema: clic izquierdo, fila; derecho, panel secundario"'
 ]) assert.ok(view.includes(part), "Contrato perdido: " + part);
 assert.doesNotMatch(view, /\broot\.|QtCore\.Settings|requestRealTaskClose/);
 assert.equal((host.match(/SoledadTrayToggle\s*\{/g) || []).length,1);
+const preview = fs.readFileSync(path.resolve(__dirname, "../preview_soledad_input_mask.qml"), "utf8");
+assert.match(view,/preferredButtonWidth: 40/);
+assert.match(view,/acceptedButtons: Qt.LeftButton \| Qt.RightButton/);
+assert.match(view,/preventStealing: true/);
+assert.match(view,/propagateComposedEvents: false/);
+assert.doesNotMatch(view,/TapHandler\s*\{/);
+const dispatch = view.match(/onClicked: function\(mouse\) \{([\s\S]*?)\n                        \}\n                    \}/)[1];
+const Qt = {LeftButton:1,RightButton:2};
+const trayToggleButton={width:40,height:34,mapToItem(){return {x:20}}};
+let primary=true, secondary=false, calls=[];
+const mockHost={traySecondaryEnabled:true,toggleTray(){primary=!primary;calls.push("left")},requestTraySecondaryToggle(x){secondary=!secondary;calls.push("right")}};
+const click = new Function("mouse","Qt","host","trayToggleButton",dispatch);
+click({button:2},Qt,mockHost,trayToggleButton);
+assert.equal(primary,true);
+assert.equal(secondary,true);
+click({button:2},Qt,mockHost,trayToggleButton);
+assert.equal(primary,true);
+assert.equal(secondary,false);
+click({button:1},Qt,mockHost,trayToggleButton);
+assert.equal(primary,false);
+click({button:2},Qt,mockHost,trayToggleButton);
+assert.equal(primary,false);
+assert.equal(secondary,true);
+mockHost.traySecondaryEnabled=false;
+click({button:2},Qt,mockHost,trayToggleButton);
+assert.equal(calls.length,4);
+assert.doesNotMatch(preview,/onTrayExpandedChanged:\s*\{[\s\S]*?if \(!bar.trayExpanded\) traySecondary.opened = false/);
+assert.match(preview,/onRequestTraySecondaryToggle: function\(centerX\) \{\s*trayMenu.closeMenu\(\)\s*const primaryBefore = bar.trayExpanded\s*traySecondary.toggleAt\(centerX\)/);
 console.log("OK: bandeja modular sin cambios de interacción, contorno ni reserva de ancho.");
