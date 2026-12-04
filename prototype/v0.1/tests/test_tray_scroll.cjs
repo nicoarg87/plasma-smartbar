@@ -1,0 +1,34 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: MIT
+"use strict";
+const assert = require("node:assert/strict");
+const fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
+const read = f => fs.readFileSync(path.join(__dirname,"../package/contents/ui",f),"utf8");
+const api = {};
+vm.runInNewContext(read("TrayScroll.js").replace(/^\.pragma library\s*/,""),api);
+assert.equal(api.limit(3,44,180),0);
+assert.equal(api.limit(10,44,220),220);
+assert.equal(api.step(0,1,44,220),44);
+assert.equal(api.step(44,-1,44,220),0);
+assert.equal(api.step(210,1,44,220),220);
+assert.equal(api.step(10,-1,44,220),0);
+assert.equal(api.clamp(220,40),40);
+assert.equal(api.insertionIndex(22,44,44,10),2);
+assert.equal(api.insertionIndex(999,0,44,10),10);
+assert.equal(api.insertionIndex(-100,0,44,10),0);
+assert.equal(api.canScroll(0,-1,220),false);
+assert.equal(api.canScroll(0,1,220),true);
+assert.equal(api.canScroll(44,-1,220),true);
+assert.equal(api.canScroll(44,1,220),true);
+assert.equal(api.canScroll(220,-1,220),true);
+assert.equal(api.canScroll(220,1,220),false);
+assert.equal(api.canScroll(0,-1,0),false);
+assert.equal(api.canScroll(0,1,0),false);
+const qml = read("LayerShellTraySecondary.qml");
+assert.doesNotMatch(qml,/ScrollBar/);
+assert.match(qml,/interactive: false/);
+assert.match(qml,/anchors.fill: secondaryList/);
+assert.match(qml,/6 \+ surface.arrowWidth/);
+assert.match(qml,/onClicked: surface.scrollBy\(modelData\)/);
+assert.match(qml,/visible: surface.overflow && width > 0 && canScroll/);
+console.log("OK: flechas laterales independientes, límites y posición de arrastre.");
