@@ -5,6 +5,17 @@ const fs = require("node:fs"), path = require("node:path"), assert = require("no
 const read = p => fs.readFileSync(path.join(__dirname,"..",p),"utf8");
 const cpp = read("native_probes/local_file_search.cpp");
 const ui = read("package/contents/ui/SoLauncherPopup.qml");
+const header = read("native_probes/local_file_search.h");
+assert.match(header,/Q_OBJECT/);
+const signals = header.match(/(?:signals|Q_SIGNALS)\s*:\s*([\s\S]*?)(?=\b(?:public|private|protected)\s*:|};)/);
+assert.ok(signals, "QObject must declare its signals");
+for (const [,name] of header.matchAll(/Q_PROPERTY\([^\n]*\bNOTIFY\s+(\w+)\)/g)) {
+    assert.match(signals[1], new RegExp("\\bvoid\\s+"+name+"\\s*\\(\\s*\\)\\s*;"));
+}
+for (const [,name] of cpp.matchAll(/\bemit\s+(\w+)\s*\(/g)) {
+    assert.match(signals[1], new RegExp("\\bvoid\\s+"+name+"\\s*\\("));
+}
+assert.match(ui,/target: launcher.localFileSearch[\s\S]*?function onChanged\(\)/);
 assert.match(cpp,/constexpr int maxResults = 200/);
 assert.match(cpp,/constexpr int timeoutMs = 5000/);
 assert.match(cpp,/constexpr int maxBytes = 1024 \* 1024/);
