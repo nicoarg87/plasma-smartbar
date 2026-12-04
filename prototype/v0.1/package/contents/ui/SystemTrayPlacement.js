@@ -116,6 +116,8 @@ function setPinned(entries, preferences, entry, pinned) {
     if (!key || !entries.includes(entry)) return {ok: false, preferences: saved}
     let next = saved
     if (pinned) {
+        if (!Object.prototype.hasOwnProperty.call(saved, key) && Object.keys(saved).length >= 512)
+            return {ok: false, preferences: saved}
         const moved = partition(entries, saved).primary.includes(entry)
             ? {ok: true, preferences: saved} : move(entries, saved, entry, "primary")
         if (!moved.ok) return moved
