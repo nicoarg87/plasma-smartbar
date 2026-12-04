@@ -2,6 +2,7 @@
 // Ensayo diagnóstico nativo: ventana LayerShellQt FIJA + región de entrada.
 // NO instala plasmoides, no modifica ventanas externas ni guarda preferencias.
 #include "status_notifier_bridge.h"
+#include "native_network_indicator.h"
 #include "sni_menu_reader.h"
 #include <QQuickImageProvider>
 #include <QGuiApplication>
@@ -384,6 +385,7 @@ int main(int argc, char *argv[]) {
         QFileInfo(QString::fromLocal8Bit(argv[1])).fileName() ==
             QStringLiteral("preview_soledad_input_mask.qml");
     StatusNotifierBridge sni(enableRealTray, &app);
+    NativeNetworkIndicator nativeNetwork(enableRealTray, &app);
     const QString menuReaderPath = QDir(QFileInfo(QString::fromLocal8Bit(argv[1])).absolutePath())
         .filePath(QStringLiteral("scripts/leer_menu_sni_seguro.cjs"));
     SniMenuReader sniMenu(sni.enabled(), menuReaderPath);
@@ -396,6 +398,7 @@ int main(int argc, char *argv[]) {
     }
     engine.addImageProvider(QStringLiteral("smartbar-sni"), createStatusNotifierIconProvider());
     engine.rootContext()->setContextProperty("smartbarSni", &sni);
+    engine.rootContext()->setContextProperty("smartbarNativeNetwork", &nativeNetwork);
     engine.rootContext()->setContextProperty("smartbarSniMenu", &sniMenu);
     engine.rootContext()->setContextProperty("soledadInputMask", &input);
     // Solo el lanzador conjunto habilita sesiones sin autocierre; el resto
