@@ -82,6 +82,18 @@ SoLauncherPopup {
         outlineStyle: host.outlineConfig.soledad.style
         malvinaVisible: host.launcherIslandVisible
         localFileSearch: host.localFileSearch
+        localFileActions: host.localFileActions
+        selectionAccent: host.displaySoActivityColor
+        selectionGlow: host.displaySoActivityGlowColor
+        selectionGlowGradient: host.soActivityGlowGradient
+        selectionMotion: host.soActivityMotion
+        selectionStroke: host.soActivityStroke
+        selectionPulseSpeed: host.soActivityPulseSpeed
+        selectionPulseDepth: host.soActivityPulseDepth
+        selectionGlowSpread: host.soActivityGlowSpread
+        selectionGlowIntensity: host.soActivityGlowIntensity
+        selectionExternalPulse: host.sharedBreathingActive
+        selectionPhase: host.sharedBreathingPhase
         installedApplications: host.localAppCatalog
         catalogIsReal: host.localCatalogReady
         realLaunchEnabled: host.realAppLaunchEnabled
