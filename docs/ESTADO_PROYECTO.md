@@ -1,5 +1,8 @@
 # Estado actual de Plasma SmartBar Islands
 
+**Bandeja #24 — cierre funcional provisional ratificado, 04/12/2026:** el mantenedor considera resuelta por el momento la bandeja y ordena continuar con el launcher y su buscador de archivos. Se termina esta etapa de ajustes sin nuevas pruebas manuales redundantes. Permanecen registrados cierre externo exacto Wayland (actualmente pérdida de foco), cámara, estados vivos de accesos experimentales incluida batería, acciones directas y validaciones nativas no acreditadas. #24 permanece abierto para esos pendientes técnicos, no como bloqueo funcional. No se modifica código de bandeja ni panel KDE.
+
+
 **Menú del agarre #24 — limpieza 04/12/2026:** por pedido del mantenedor se retira la entrada informativa deshabilitada «SO conectado a tareas reales (solo lectura)» del modo real; se conservan las cuatro opciones de simulación y su separador exclusivamente para modo de pruebas (`98ab79b`). Regresión `81b22bd`: 30/30 aserciones estructurales positivas ejecutadas en V8 sobre fuente publicada con FS/assert simulados. Validación visual Qt/Wayland pendiente. No se cambia el modelo de tareas, preferencias ni panel KDE.
 
 
