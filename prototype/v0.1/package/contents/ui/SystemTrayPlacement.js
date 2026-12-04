@@ -12,6 +12,10 @@ function identity(entry) {
         if (entry.itemId !== "network" || entry.objectPath !== "/org/freedesktop/NetworkManager") return ""
         return JSON.stringify(["native-network", entry.itemId])
     }
+    if (entry.provider === "native-bluetooth") {
+        if (entry.itemId !== "bluetooth" || entry.objectPath !== "/") return ""
+        return JSON.stringify(["native-bluetooth", entry.itemId])
+    }
     return JSON.stringify(["sni", entry.itemId, entry.objectPath])
 }
 function normalize(raw) {
@@ -37,7 +41,7 @@ function partition(entries, preferences) {
         // Preservar la fila existente hasta que se ratifique otra política
         // para indicadores nuevos. Una identidad ambigua no se persiste.
         const target = key && saved[key] ? saved[key] :
-            entry && entry.provider === "native-network" ? "secondary" : "primary"
+            entry && (entry.provider === "native-network" || entry.provider === "native-bluetooth") ? "secondary" : "primary"
         result[target].push(entry)
     }
     return result
