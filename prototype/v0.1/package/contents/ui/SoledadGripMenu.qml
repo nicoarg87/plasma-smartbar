@@ -182,15 +182,16 @@ QQC2.Menu {
                 : "Alinear isla 1 a la derecha ahora")
         onTriggered: host.returnToConfiguredPosition()
     }
-    QQC2.MenuSeparator {}
-    // Diagnóstico y simulación
+    QQC2.MenuSeparator {
+        visible: !host.usingRealTasks
+    }
+    // Simulación: exclusivamente en el modo de pruebas.
     QQC2.MenuItem {
+        visible: !host.usingRealTasks
         enabled: !host.usingRealTasks
-        text: host.usingRealTasks
-            ? "SO conectado a tareas reales (solo lectura)"
-            : (host.demoHasRunningWindows
-               ? "Simular SO SIN ventanas (0)"
-               : "Simular SO CON ventanas (3)")
+        text: host.demoHasRunningWindows
+            ? "Simular SO SIN ventanas (0)"
+            : "Simular SO CON ventanas (3)"
         onTriggered: {
             if (host.demoHasRunningWindows) {
                 host.demoHasRunningWindows = false
