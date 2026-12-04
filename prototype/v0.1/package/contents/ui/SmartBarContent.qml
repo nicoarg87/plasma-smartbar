@@ -1537,6 +1537,7 @@ Item {
     property color trayMenuColor: "#172331"
     property bool realTrayMenuReadEnabled: false
     signal requestNativeNetwork()
+    signal requestNativeBluetooth()
     signal requestRealTrayMenuRead(string registeredId, string title, real centerX)
     readonly property var demoTray: SystemTrayModel.demoEntries()
     // Menú de muestra: NO representa las aplicaciones instaladas todavía.
@@ -2328,6 +2329,7 @@ Item {
                     expanded: root.trayExpanded && root.useRealSystemTray
                     menuReadEnabled: root.realTrayMenuReadEnabled && !root.realTrackedFullscreen
                     onNativeNetworkRequested: root.requestNativeNetwork()
+                    onNativeBluetoothRequested: root.requestNativeBluetooth()
                     onMenuReadRequested: function(registeredId, title, centerX) {
                         root.requestRealTrayMenuRead(registeredId, title, centerX)
                     }
