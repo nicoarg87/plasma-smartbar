@@ -78,6 +78,26 @@ QQC2.Menu {
                             checked: host.autoCollapseTray
                             onTriggered: host.requestAutoCollapseTrayChange(!host.autoCollapseTray)
                         }
+                        QQC2.Menu {
+                            id: pinMenu
+                            title: "Indicadores visibles con bandeja contraída"
+                            enabled: host.useRealSystemTray && host.trayPlacementController !== null
+                            Instantiator {
+                                model: host.useRealSystemTray ? host.realSystemTrayEntries : []
+                                delegate: QQC2.MenuItem {
+                                    required property var modelData
+                                    text: String(modelData.title || modelData.itemId || "Indicador KDE")
+                                    checkable: true
+                                    checked: host.trayPlacementController !== null &&
+                                             host.trayPlacementController.pinned(modelData)
+                                    enabled: host.trayPlacementController !== null &&
+                                             host.trayPlacementController.canPin(modelData)
+                                    onTriggered: host.trayPlacementController.setPinned(modelData, checked)
+                                }
+                                onObjectAdded: function(index, object) { pinMenu.insertItem(index, object) }
+                                onObjectRemoved: function(index, object) { pinMenu.removeItem(object) }
+                            }
+                        }
                         QQC2.MenuSeparator {}
                         QQC2.MenuItem {
                             enabled: !host.usingRealTasks
