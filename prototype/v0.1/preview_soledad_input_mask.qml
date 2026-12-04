@@ -832,6 +832,7 @@ Window {
         positionMode: "right"
         panelHeight: 48
         soledadHeight: 44
+        localFileSearch: smartbarContinuousMode ? smartbarLocalFileSearch : null
         launcherIslandVisible: false
         showBackground: false
         previewMaximized: false
