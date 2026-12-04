@@ -23,7 +23,7 @@ NativeBluetoothIndicator::NativeBluetoothIndicator(bool enabled, QObject *parent
     : QObject(parent), m_enabled(enabled) {
 #ifdef SMARTBAR_HAS_DBUS
     if (!m_enabled) return;
-    const auto bus = QDBusConnection::systemBus();
+    auto bus = QDBusConnection::systemBus();
     m_debounce.setSingleShot(true);
     m_debounce.setInterval(200);
     connect(&m_debounce, &QTimer::timeout, this, &NativeBluetoothIndicator::refresh);
