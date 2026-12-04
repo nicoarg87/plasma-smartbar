@@ -1528,6 +1528,8 @@ Item {
     property var trayPlacementController: null
     readonly property var trayPlacement: SystemTrayPlacement.partition(
         Array.from(realSystemTrayEntries || []), trayPlacementPreferences)
+    readonly property var trayPinnedEntries: SystemTrayPlacement.pinnedEntries(
+        Array.from(realSystemTrayEntries || []), trayPlacementPreferences)
     readonly property real trayIslandWidth: systemIsland.width
     readonly property real trayIslandHeight: systemIsland.height
     readonly property real trayIslandLeft: x + systemIsland.x
@@ -2341,6 +2343,7 @@ Item {
                     id: primaryTrayView
                     placementController: root.trayPlacementController
                     sourceEntries: root.trayPlacement.primary
+                    pinnedEntries: root.useRealSystemTray ? root.trayPinnedEntries : []
                     expanded: root.trayExpanded && root.useRealSystemTray
                     menuReadEnabled: root.realTrayMenuReadEnabled && !root.realTrackedFullscreen
                     onNativeNetworkRequested: root.requestNativeNetwork()
