@@ -27,11 +27,11 @@ assert.doesNotMatch(cpp,/waitForFinished|waitForStarted|QStringLiteral\("Set"\)/
 assert.match(read("native_probes/CMakeLists.txt"),/native_network_indicator.cpp/);
 const host=read("preview_soledad_input_mask.qml");
 assert.match(host,/sourceEntries: smartbarSni.entries/);
-assert.match(host,/concat\(Array.from\(smartbarNativeNetwork.entries\), Array.from\(smartbarNativeBluetooth.entries\)\)/);
+assert.match(host,/concat\(Array.from\(smartbarNativeNetwork.entries\), Array.from\(smartbarNativeBluetooth.entries\), Array.from\(smartbarNativeClipboard.entries\), Array.from\(smartbarNativeApplets.entries\)\)/);
 assert.match(host,/onRequestNativeNetwork:/);
 assert.match(host,/onNativeNetworkRequested:/);
 for (const file of ["SystemTrayRealView.qml","LayerShellTraySecondary.qml"]) {
-    assert.match(read(ui+file),/modelData.provider === "native-network" \|\| modelData.provider === "native-bluetooth"\)\) return/);
+    assert.match(read(ui+file),/modelData.provider === "native-network" \|\| modelData.provider === "native-bluetooth" \|\| modelData.provider === "native-clipboard" \|\| modelData.provider === "native-applet"\)\) return/);
     assert.match(read(ui+file),/gesturePolicy: TapHandler.DragThreshold/);
 }
 console.log("OK: proveedor de red, identidad separada, ubicación y ruta de acción.");
