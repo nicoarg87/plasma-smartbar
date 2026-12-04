@@ -1,5 +1,8 @@
 # Estado actual de Plasma SmartBar Islands
 
+**Bandeja #24 — independencia de gestos del interruptor:** mantenedor reporta contracción recurrente al pulsar derecho tras expansión horizontal. Detectadas dos vulnerabilidades estructurales: gestión paralela Button/TapHandler y cierre secundario asociado a cualquier contracción horizontal. Corregidas mediante MouseArea exclusiva con botones explícitos y ancho 40 (`678e9e9`), separación de estados y log de gesto derecho (`1ef202d`). Test actualizado `44809a5`: 33 aserciones positivas con fuentes GitHub y ejecución JS V8 con FS/assert simulados; no validación de entrega de eventos Qt/Wayland. Causa exacta del episodio nativo aún no reproducida. No se modifica política de capacidad, preferencias ni panel KDE.
+
+
 **Bandeja secundaria #24 — desplazamiento suave, rueda y autoavance durante arrastre:** mantenedor confirma funcionamiento aparente de flechas y solicita suavidad, navegación con rueda y arrastre continuo hasta extremos sin soltar. Implementados animación 180 ms OutCubic acumulable, rueda vertical, autoavance gradual por proximidad al borde con token validado, detención al salir/soltar/cancelar/ocultar o alcanzar límite; Flickable+Row+Repeater mantiene delegates durante el desplazamiento. Commits `253321d`, `6e1bf0d`, `2534be4`, `2014534`, test `5554dec`. 49 aserciones del test ejecutadas en V8 con FS/VM/assert simulados sobre fuentes publicadas; no ejecución Node nativa ni Qt/Wayland. Pendiente prueba dirigida de rueda y arrastre largo. Flechas condicionales, grosor, ancho y preferencias conservados. No se altera panel KDE.
 
 
