@@ -20,9 +20,21 @@ class LocalFileActions final : public QObject {
     Q_PROPERTY(QString manager READ manager WRITE setManager NOTIFY managerChanged)
     Q_PROPERTY(QVariantList managers READ managers CONSTANT)
     Q_PROPERTY(bool openWithAvailable READ openWithAvailable CONSTANT)
+    Q_PROPERTY(bool imagePreviewsEnabled READ imagePreviewsEnabled WRITE setImagePreviewsEnabled NOTIFY imagePreviewsEnabledChanged)
 public:
     explicit LocalFileActions(QObject *parent = nullptr) : QObject(parent) {}
     bool openWithAvailable() const { return FileOpenWith::available(); }
+    bool imagePreviewsEnabled() const {
+        QSettings s(QSettings::IniFormat, QSettings::UserScope, "PlasmaSmartBar", "Launcher");
+        return s.value("imagePreviewsEnabled", true).toBool();
+    }
+    void setImagePreviewsEnabled(bool enabled) {
+        if (imagePreviewsEnabled() == enabled) return;
+        QSettings s(QSettings::IniFormat, QSettings::UserScope, "PlasmaSmartBar", "Launcher");
+        s.setValue("imagePreviewsEnabled", enabled);
+        s.sync();
+        emit imagePreviewsEnabledChanged();
+    }
     Q_INVOKABLE QVariantList applicationGroups(const QVariantList &urls) const {
         return FileOpenWith::choices(urls);
     }
@@ -96,6 +108,7 @@ public:
     }
 signals:
     void managerChanged();
+    void imagePreviewsEnabledChanged();
 private:
     static QStringList managerIds() {
         return {"dolphin", "konqueror", "thunar", "nautilus", "nemo", "pcmanfm", "pcmanfm-qt"};
