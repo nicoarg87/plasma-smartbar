@@ -39,7 +39,7 @@ Repeater {
         outlineColor: realTray.trayOutlineColor
         outlineOpacity: realTray.trayOutlineOpacity
         // Solo el gesto contextual permite leer el menú, nunca ejecutar acciones.
-        enabled: realTray.menuReadEnabled || (realTray.placementController !== null && realTray.placementController.operational)
+        enabled: trayItem.modelData.provider === "native-network" || realTray.menuReadEnabled || (realTray.placementController !== null && realTray.placementController.operational)
         focusPolicy: enabled ? Qt.StrongFocus : Qt.NoFocus
         function requestReadOnlyMenu() {
             if (!realTray.menuReadEnabled || !realTray.expanded || modelData.provider === "native-network") return
