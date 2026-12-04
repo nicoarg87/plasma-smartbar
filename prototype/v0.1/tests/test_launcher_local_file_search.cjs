@@ -1,0 +1,36 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: MIT
+"use strict";
+const fs = require("node:fs"), path = require("node:path"), assert = require("node:assert/strict");
+const read = p => fs.readFileSync(path.join(__dirname,"..",p),"utf8");
+const cpp = read("native_probes/local_file_search.cpp");
+const ui = read("package/contents/ui/SoLauncherPopup.qml");
+assert.match(cpp,/constexpr int maxResults = 200/);
+assert.match(cpp,/constexpr int timeoutMs = 5000/);
+assert.match(cpp,/constexpr int maxBytes = 1024 \* 1024/);
+assert.match(cpp,/!folder.isLocalFile\(\)/);
+assert.match(cpp,/root == QDir::rootPath\(\)/);
+assert.match(cpp,/QStringLiteral\("-P"\), root, QStringLiteral\("-xdev"\)/);
+assert.match(cpp,/QStringLiteral\("-name"\), QStringLiteral\("\.\*"\), QStringLiteral\("-prune"\)/);
+assert.match(cpp,/QStringLiteral\("-iname"\), literalPattern\(term\), QStringLiteral\("-print0"\)/);
+assert.match(cpp,/QFile::encodeName\(path\) != bytes/);
+assert.match(cpp,/QUrl::FullyEncoded/);
+assert.match(cpp,/process != m_process/);
+assert.match(cpp,/if \(old\) old->kill\(\)/);
+assert.match(cpp,/QTimer::singleShot\(timeoutMs/);
+assert.doesNotMatch(cpp,/waitForFinished|waitForStarted|startCommand|QStringLiteral\("-exec"\)|qDebug\(|qInfo\(/);
+assert.match(ui,/interval: 250/);
+assert.match(ui,/localFileSearch.cancel\(\)/);
+assert.match(ui,/onVisibleChanged: scheduleFileSearch\(\)/);
+assert.match(ui,/onFilesModeChanged: scheduleFileSearch\(\)/);
+assert.match(ui,/onFolderChanged: if \(launcher.filesMode\) launcher.scheduleFileSearch\(\)/);
+assert.match(ui,/launcher.localFileSearch.search\(fileList.folder, searchInput.text\)/);
+assert.match(ui,/model: launcher.recursiveSearch \? recursiveFiles : fileList/);
+assert.match(ui,/filesList.currentIndex = index/);
+assert.match(ui,/Qt.openUrlExternally\(fileList.folder\)/);
+assert.match(ui,/launcher.selectApplication\(matches\[0\]\)/);
+assert.match(read("native_probes/CMakeLists.txt"),/local_file_search.cpp/);
+assert.match(read("native_probes/soledad_input_mask_main.cpp"),/setContextProperty\("smartbarLocalFileSearch", &localFileSearch\)/);
+assert.match(read("preview_soledad_input_mask.qml"),/localFileSearch: smartbarContinuousMode \? smartbarLocalFileSearch : null/);
+assert.match(read("package/contents/ui/SoledadLauncherHost.qml"),/localFileSearch: host.localFileSearch/);
+console.log("OK: local file search bounds, cancellation, privacy, UI integration and existing actions.");
