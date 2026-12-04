@@ -1,5 +1,8 @@
 # Protocolo de continuidad entre conversaciones de ChatGPT
 
+**Diagnóstico nativo del bloqueo, 04/12/2026:** la salida de `fuser -v` identifica a Konqueror (PID 141105 en esa sesión) como único proceso listado con el archivo `.islas-juntas.lock` abierto tras Ctrl+C. Evidencia coherente con herencia del FD 9 corregida en `78b3089`. No se atribuye un defecto a Konqueror: el supervisor anterior no cerraba ese descriptor antes de lanzar Qt. Acción mínima: cerrar Konqueror normalmente tras guardar trabajo; si persiste, verificar de nuevo identidad y PID con fuser antes de SIGTERM selectivo. No borrar lock ni reiniciar KDE. Pendiente confirmar nuevo arranque con la versión corregida y cierre sin retener el lock. Plantilla main `370830b6db7d2f1e4c42e6e24d4a109f4393c3ae`.
+
+
 **Actualización del bloqueo 04/12/2026:** mantenedor actualiza hasta `53fa483` pero el bloqueo previo sigue ocupado. `fuser -v -- ruta` devuelve error de sintaxis en CachyOS; reproducido en contenedor Linux con psmisc, `fuser -v ruta` identifica correctamente el PID de un proceso propio de prueba. Corregido mensaje del script `a8a94df`; se repite diagnóstico solo lectura sin `--`. Prueba real adicional confirma bloqueo heredado por hijo vivo con FD 9 abierto y liberación con `9>&-` mientras el hijo sigue vivo. No se identifica aún el proceso real ni se puede liberar desde ChatGPT; no borrar lock ni terminar procesos sin identificar. Pendiente salida de fuser en CachyOS.
 
 
