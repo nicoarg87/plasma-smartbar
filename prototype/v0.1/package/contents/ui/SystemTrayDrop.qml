@@ -11,10 +11,12 @@ DropArea {
     }
     onEntered: function(event) {
         event.accepted = controller !== null && controller.eligible(tokenOf(event), zone)
+        if (event.accepted) console.log("SmartBar bandeja: destino reconocido; zona=" + zone)
     }
     onDropped: function(event) {
-        if (controller && controller.stage(tokenOf(event), zone))
+        if (controller && controller.stage(tokenOf(event), zone)) {
             event.accept(Qt.MoveAction)
-        else event.accepted = false
+            console.log("SmartBar bandeja: entrega aceptada; zona=" + zone)
+        } else event.accepted = false
     }
 }
