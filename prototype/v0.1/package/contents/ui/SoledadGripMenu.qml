@@ -1,4 +1,5 @@
 import QtQuick
+import QtQml.Models
 import QtQuick.Controls as QQC2
 import "DemoWindowInstances.js" as DemoWindowInstances
 
