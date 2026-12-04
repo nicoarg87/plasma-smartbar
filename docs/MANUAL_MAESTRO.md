@@ -1,5 +1,8 @@
 # Manual maestro de diseño y funcionamiento
 
+**Menú del agarre — precisión 04/12/2026:** eliminar del menú de uso real la entrada informativa «SO conectado a tareas reales (solo lectura)». El grupo de simulación y su separador aparecen exclusivamente en modo de pruebas; no se altera la conexión a tareas reales ni sus funcionalidades.
+
+
 **Menú contextual del agarre — organización ratificada:** agrupar con separadores configuración y apariencia, comportamientos automáticos (autocontraer SO, autocontraer bandeja y volver a la derecha al desmaximizar), indicadores anclados, posición/perfiles por aplicación y, al final, diagnóstico/simulación. Conservar acciones, visibilidad contextual, casillas y preferencias; no añadir controles.
 
 
