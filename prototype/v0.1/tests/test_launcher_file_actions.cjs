@@ -134,4 +134,11 @@ for(const prop of ["surfaceEndColor","surfaceThirdColor","surfaceGradientCount",
 }
 assert.match(settings,/background: ThemedSurface \{\}/);
 assert.match(settings,/popup.background: ThemedSurface/);
+const modeSelector = ui.slice(ui.indexOf("id: modeSelector"),ui.indexOf("id: searchInput"));
+assert.match(modeSelector,/Layout.alignment: Qt.AlignRight\s*Layout.fillWidth: false/);
+assert.match(modeSelector,/font: launcher.filesMode \? filesModeLabel.font : appsModeLabel.font/);
+assert.equal((modeSelector.match(/Layout.preferredWidth: Math.ceil\(modeLabelMetrics.advanceWidth\(text\)\)/g)||[]).length,2);
+assert.match(modeSelector,/id: appFileSwitch\s*Layout.alignment: Qt.AlignVCenter/);
+assert.match(modeSelector,/font.bold: !launcher.filesMode/);
+assert.match(modeSelector,/font.bold: launcher.filesMode/);
 console.log("OK: selection, history, toolbar, preview and native action contracts");
