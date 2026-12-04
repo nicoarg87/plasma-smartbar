@@ -213,8 +213,7 @@ QQC2.Popup {
         try { return decodeURIComponent(value) }
         catch (error) { return value }
     }
-    // Después de abrir una categoría, conservar el ancho completo al
-    // pasar a Archivos. El panel de apps se retira, pero no salta el popup.
+    // Capture the Applications footprint on transition; file names may widen it only when necessary.
     property bool expandedCanvas: false
     property real heightOnFileSwitch: 0
     property real widthOnFileSwitch: 0
@@ -719,7 +718,7 @@ QQC2.Popup {
                 Layout.fillWidth: true
                 Layout.minimumWidth: 0
                 readonly property bool compact: launcher.width < 435
-                readonly property bool veryCompact: launcher.width < 305
+                readonly property bool veryCompact: launcher.width < 245
                 spacing: compact ? 2 : 4
                 // Uniform height, icon size and padding; fixed label widths avoid jumps.
                 component FileToolButton: LauncherActionButton {
