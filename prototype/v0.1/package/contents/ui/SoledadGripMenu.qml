@@ -87,13 +87,22 @@ QQC2.Menu {
                                 model: host.useRealSystemTray ? host.realSystemTrayEntries : []
                                 delegate: QQC2.MenuItem {
                                     required property var modelData
-                                    text: String(modelData.title || modelData.itemId || "Indicador KDE")
+                                    text: host.trayPlacementController !== null
+                                        ? host.trayPlacementController.pinLabel(modelData)
+                                        : String(modelData.title || modelData.itemId || "Indicador KDE")
+                                    icon.source: String(modelData.iconSource || "")
+                                    icon.width: 20
+                                    icon.height: 20
+                                    icon.color: "transparent"
                                     checkable: true
                                     checked: host.trayPlacementController !== null &&
                                              host.trayPlacementController.pinned(modelData)
                                     enabled: host.trayPlacementController !== null &&
                                              host.trayPlacementController.canPin(modelData)
-                                    onTriggered: host.trayPlacementController.setPinned(modelData, checked)
+                                    onTriggered: {
+                                        const ctl = host.trayPlacementController
+                                        if (ctl) ctl.setPinned(modelData, !ctl.pinned(modelData))
+                                    }
                                 }
                                 onObjectAdded: function(index, object) { pinMenu.insertItem(index, object) }
                                 onObjectRemoved: function(index, object) { pinMenu.removeItem(object) }
