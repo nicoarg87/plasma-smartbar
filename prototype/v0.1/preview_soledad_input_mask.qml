@@ -740,6 +740,12 @@ Window {
         liveAnchorX: bar.trayToggleCenterX
         placementController: trayPlacementStore
         menuReadEnabled: bar.realTrayMenuReadEnabled
+        onNativeNetworkRequested: {
+            if (smartbarNativeNetwork.openSettings() && bar.autoCollapseTray === true) {
+                traySecondary.opened = false
+                bar.completeTraySelection()
+            }
+        }
         onMenuReadRequested: function(registeredId, title, centerX) {
             if (!trayMenu.fromSecondary) trayMenu.closeMenu()
             trayMenu.fromSecondary = true
@@ -756,7 +762,7 @@ Window {
         screen: probe.screen
         reader: smartbarSniMenu
         appearanceHost: bar
-        sourceEntries: bar.realSystemTrayEntries
+        sourceEntries: smartbarSni.entries
         runtimeActive: smartbarContinuousMode && probe.visible &&
             bar.useRealSystemTray && (fromSecondary ? traySecondary.visible : bar.trayExpanded) &&
             !bar.realTrackedFullscreen && smartbarSniMenu.available
@@ -797,8 +803,11 @@ Window {
         // El lector SNI se habilita solo al lanzar el ensayo con
         // SMARTBAR_ENABLE_REAL_TRAY=1 y Qt6::DBus disponible.
         // Sin ese modo, este visor conserva los tres iconos de demostración.
-        useRealSystemTray: smartbarSni.enabled && smartbarSni.available
-        realSystemTrayEntries: smartbarSni.entries
+        useRealSystemTray: smartbarSni.enabled && (smartbarSni.available || smartbarNativeNetwork.entries.length > 0)
+        realSystemTrayEntries: Array.from(smartbarSni.entries).concat(Array.from(smartbarNativeNetwork.entries))
+        onRequestNativeNetwork: {
+            if (smartbarNativeNetwork.openSettings()) bar.completeTraySelection()
+        }
         trayPlacementController: trayPlacementStore
         trayPlacementPreferences: trayPlacementStore.preferences
         traySecondaryEnabled: traySecondary.runtimeActive
