@@ -81,8 +81,9 @@ void NativeNetworkIndicator::refresh() {
                         const bool wifi = type == QStringLiteral("802-11-wireless");
                         const bool connected = state >= 50 && state <= 70;
                         const auto icon = !connected ? QStringLiteral("network-disconnect")
-                            : wifi ? QStringLiteral("network-wireless-connected")
-                                   : QStringLiteral("network-wired");
+                            : wifi ? QStringLiteral("network-wireless")
+                            : type == QStringLiteral("802-3-ethernet") ? QStringLiteral("network-wired")
+                            : QStringLiteral("network-transmit-receive");
                         const auto title = !connected ? QStringLiteral("Redes: sin conexión activa")
                             : wifi ? QStringLiteral("Redes: conexión Wi-Fi activa")
                                    : QStringLiteral("Redes: conexión activa");
