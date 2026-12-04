@@ -83,11 +83,11 @@ NativeAppletAccess::NativeAppletAccess(bool enabled, QObject *parent) : QObject(
         QStringList command;
         if (id == QStringLiteral("org.kde.plasma.notifications")) {
             // Do not create a second notification server.
-            if (!kcm.isEmpty()) command = {kcm, QStringLiteral("kcm_notifications")};
+            if (!kcm.isEmpty()) command = QStringList{kcm, QStringLiteral("kcm_notifications")};
         } else if (id == QStringLiteral("org.kde.merkuro.contact.applet") && !contacts.isEmpty()) {
-            command = {contacts};
+            command = QStringList{contacts};
         } else if (!windowed.isEmpty()) {
-            command = {windowed, id};
+            command = QStringList{windowed, id};
         }
         if (command.isEmpty()) continue;
         auto icon = meta.value(QStringLiteral("Icon")).toString();
