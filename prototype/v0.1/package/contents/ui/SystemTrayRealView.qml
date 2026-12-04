@@ -7,6 +7,7 @@ import QtQuick.Controls as QQC2
 Repeater {
     id: realTray
     property var sourceEntries: []
+    property var pinnedEntries: []
     property bool expanded: false
     property bool menuReadEnabled: false
     property var placementController: null
@@ -23,7 +24,7 @@ Repeater {
     property real trayOutlineOpacity: 1
 
     // Repeater crea los delegates directamente en la Row del componente padre.
-    model: expanded ? sourceEntries : []
+    model: expanded ? sourceEntries : pinnedEntries
     delegate: IslandButton {
         id: trayItem
         required property var modelData
@@ -45,7 +46,7 @@ Repeater {
         enabled: trayItem.modelData.provider === "native-network" || trayItem.modelData.provider === "native-bluetooth" || trayItem.modelData.provider === "native-clipboard" || trayItem.modelData.provider === "native-applet" || realTray.menuReadEnabled || (realTray.placementController !== null && realTray.placementController.operational)
         focusPolicy: enabled ? Qt.StrongFocus : Qt.NoFocus
         function requestReadOnlyMenu() {
-            if (!realTray.menuReadEnabled || !realTray.expanded || (modelData.provider === "native-network" || modelData.provider === "native-bluetooth" || modelData.provider === "native-clipboard" || modelData.provider === "native-applet")) return
+            if (!realTray.menuReadEnabled || (modelData.provider === "native-network" || modelData.provider === "native-bluetooth" || modelData.provider === "native-clipboard" || modelData.provider === "native-applet")) return
             const service = String(modelData.service || "")
             const path = String(modelData.objectPath || "")
             if (!service.length || !path.length) return
