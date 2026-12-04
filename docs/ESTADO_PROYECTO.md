@@ -1,5 +1,8 @@
 # Estado actual de Plasma SmartBar Islands
 
+**Bandeja secundaria #24 — desplazamiento suave, rueda y autoavance durante arrastre:** mantenedor confirma funcionamiento aparente de flechas y solicita suavidad, navegación con rueda y arrastre continuo hasta extremos sin soltar. Implementados animación 180 ms OutCubic acumulable, rueda vertical, autoavance gradual por proximidad al borde con token validado, detención al salir/soltar/cancelar/ocultar o alcanzar límite; Flickable+Row+Repeater mantiene delegates durante el desplazamiento. Commits `253321d`, `6e1bf0d`, `2534be4`, `2014534`, test `5554dec`. 49 aserciones del test ejecutadas en V8 con FS/VM/assert simulados sobre fuentes publicadas; no ejecución Node nativa ni Qt/Wayland. Pendiente prueba dirigida de rueda y arrastre largo. Flechas condicionales, grosor, ancho y preferencias conservados. No se altera panel KDE.
+
+
 **Bandeja secundaria #24 — navegación lateral, 03/12/2026:** el mantenedor observa nuevos iconos y reporta que la barra horizontal superpuesta intercepta clics. Solicita flechas laterales visibles únicamente si existe contenido restante en esa dirección. Eliminado ScrollBar, separado el viewport de los controles y desactivado el desplazamiento por arrastre del Flickable para preservar gestos de indicadores (`9d6649e`, `58961b6`); visibilidad independiente (`1d86627`, `4a24702`). Se conservan dimensiones y ubicación de Soledad. Espacio lateral reservado mientras exista desbordamiento para evitar saltos al ocultar una flecha. 24 comprobaciones de lógica/estructura en V8 sobre fuentes publicadas positivas; prueba Node registrada `c28e4f6`, compilación/renderizado Qt y validación nativa pendientes. No se presume validación integral de los accesos a applets.
 
 
