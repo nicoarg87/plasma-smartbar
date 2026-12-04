@@ -1,5 +1,8 @@
 # Estado actual de Plasma SmartBar Islands
 
+**Regla vigente de aceptación operativa — 04/12/2026:** durante el desarrollo experimental, toda funcionalidad implementada se acepta por defecto para continuar, sin pedir pruebas manuales al mantenedor ni bloquear el avance por falta de validación individual. El mantenedor comunica defectos durante el uso habitual; reabrir solo el alcance afectado. La IA conserva las verificaciones propias, la evidencia real y las salvaguardas de seguridad. No confundir aprobación operativa con ejecución de pruebas ni con certificación de una versión estable. Las indicaciones históricas de pruebas manuales quedan subordinadas a esta regla. Véase [plantilla rectora vigente](PLANTILLA_INSTRUCCIONES_CHATGPT.md#7-pruebas-y-validación), commit `8327918`.
+
+
 **Launcher #6/#14 — validación nativa aceptada, 04/12/2026:** tras publicar `84db743`/`106f3c1` y la regresión `5327974` (193 aserciones V8), el mantenedor confirma funcionamiento satisfactorio del último conjunto de ajustes: dimensiones estándar sin oscilaciones y doble clic para navegación/apertura. Se acepta el alcance de la prueba informada, sin exigir reiteraciones ni cambiar comportamiento aprobado. Conservar como referencia funcional el código experimental actual. No extender esta aceptación a pruebas individuales no informadas (persistencia entre reinicios, desactivación de miniaturas, ventanas independientes con Abrir todos, tema/alineación y liberación del bloqueo tras cierre posterior); quedan registradas sin bloquear uso ordinario. Issues #6/#14 abiertos por su alcance restante. Plantilla main consultada `370830b6db7d2f1e4c42e6e24d4a109f4393c3ae`.
 
 
