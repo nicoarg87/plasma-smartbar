@@ -44,4 +44,13 @@ for (const file of ["SystemTrayRealView.qml","LayerShellTraySecondary.qml"]) {
     assert.match(read(ui+file),/nativeBluetoothRequested\(\)/);
     assert.match(read(ui+file),/gesturePolicy: TapHandler.DragThreshold/);
 }
+const iconProvider = read("native_probes/status_notifier_bridge.cpp");
+for (const state of ["off", "on", "connected"]) {
+    assert.ok(cpp.includes('QStringLiteral("smartbar-bluetooth-' + state + '")'));
+    assert.ok(iconProvider.includes('QStringLiteral("smartbar-bluetooth-' + state + '")'));
+}
+assert.match(iconProvider,/network-bluetooth-inactive/);
+assert.match(iconProvider,/network-bluetooth-activated/);
+assert.match(iconProvider,/QPainter painter\(&fallback\)/);
+assert.match(iconProvider,/return fallback;/);
 console.log("OK: Bluetooth, identidad, traslado, aislamiento y consulta de estado.");
