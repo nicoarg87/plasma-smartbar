@@ -189,9 +189,9 @@ Window {
                 y: 0
                 width: surface.arrowWidth
                 height: surface.height
-                visible: surface.overflow && width > 0
-                enabled: leftward ? secondaryList.contentX > 0.5
-                                  : secondaryList.contentX < surface.maxOffset - 0.5
+                readonly property bool canScroll: TrayScroll.canScroll(secondaryList.contentX, modelData, surface.maxOffset)
+                visible: surface.overflow && width > 0 && canScroll
+                enabled: visible
                 text: leftward ? "‹" : "›"
                 Accessible.name: leftward ? "Desplazar indicadores a la izquierda" : "Desplazar indicadores a la derecha"
                 font.pixelSize: 22
