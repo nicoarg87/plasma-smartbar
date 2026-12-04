@@ -396,6 +396,20 @@ QQC2.Popup {
         icon.width: 19
         icon.height: 19
     }
+    // Shared mode transition for the switch and both labels.
+    function setLauncherFilesMode(nextMode) {
+        if (filesMode === nextMode) return
+        if (nextMode) {
+            expandedCanvas = showCategoryPanel
+            heightOnFileSwitch = height
+        } else {
+            expandedCanvas = false
+        }
+        searchInput.text = ""
+        filesMode = nextMode
+        if (nextMode) fileList.folder = homeFolder
+        searchInput.forceActiveFocus()
+    }
     function resetAndFocus() {
         filesMode = false
         selectedCategory = ""
@@ -523,6 +537,10 @@ QQC2.Popup {
                 spacing: 5
                 QQC2.Label {
                     text: "Aplicaciones"
+                    Accessible.role: Accessible.Button
+                    Accessible.onPressAction: launcher.setLauncherFilesMode(false)
+                    TapHandler { onTapped: launcher.setLauncherFilesMode(false) }
+                    HoverHandler { cursorShape: Qt.PointingHandCursor }
                     color: launcher.filesMode ? "#aab8c3" : "#ffffff"
                     font.bold: !launcher.filesMode
                 }
@@ -566,28 +584,15 @@ QQC2.Popup {
                             border.width: Math.max(1, launcher.outlineWidth)
                         }
                     }
-                    onToggled: {
-                        if (checked) {
-                            // Conservar categoría y altura originales mientras
-                            // Archivos ocupa la misma superficie ensanchada.
-                            launcher.expandedCanvas = launcher.showCategoryPanel
-                            launcher.heightOnFileSwitch = launcher.height
-                        } else {
-                            // selectedCategory se conserva: al volver se
-                            // reabre Internet/Oficina/etc. sin salto de ancho.
-                            launcher.expandedCanvas = false
-                        }
-                        // Primero limpiar la búsqueda mientras todavía está
-                        // activo el modo anterior. No tocar selectedCategory.
-                        searchInput.text = ""
-                        launcher.filesMode = checked
-                        if (checked) fileList.folder = launcher.homeFolder
-                        searchInput.forceActiveFocus()
-                    }
+                    onToggled: launcher.setLauncherFilesMode(checked)
                     Accessible.name: "Elegir búsqueda entre aplicaciones y archivos"
                 }
                 QQC2.Label {
                     text: "Archivos"
+                    Accessible.role: Accessible.Button
+                    Accessible.onPressAction: launcher.setLauncherFilesMode(true)
+                    TapHandler { onTapped: launcher.setLauncherFilesMode(true) }
+                    HoverHandler { cursorShape: Qt.PointingHandCursor }
                     color: launcher.filesMode ? "#ffffff" : "#aab8c3"
                     font.bold: launcher.filesMode
                 }
