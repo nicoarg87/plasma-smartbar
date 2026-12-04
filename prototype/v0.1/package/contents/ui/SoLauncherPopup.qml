@@ -7,6 +7,7 @@ import Qt.labs.folderlistmodel
 import QtCore
 import QtQml.Models
 import "LauncherFileSelection.js" as FileSelection
+import "LauncherFileGeometry.js" as FileGeometry
 
 QQC2.Popup {
     id: launcher
@@ -165,6 +166,7 @@ QQC2.Popup {
         fileSearchDelay.stop()
         selectedFiles = []
         recursiveFiles.clear()
+        measuredFileWidth = 0
         if (localFileSearch) localFileSearch.cancel()
         if (visible && filesMode && localFileSearch && searchInput.text.trim().length)
             fileSearchDelay.restart()
@@ -215,6 +217,37 @@ QQC2.Popup {
     // pasar a Archivos. El panel de apps se retira, pero no salta el popup.
     property bool expandedCanvas: false
     property real heightOnFileSwitch: 0
+    property real widthOnFileSwitch: 0
+    property real measuredFileWidth: 0
+    FontMetrics { id: fileNameMetrics; font.pixelSize: 14; font.bold: true }
+    FontMetrics { id: filePathMetrics; font.pixelSize: 10 }
+    Timer {
+        id: fileWidthMeasure
+        interval: 80
+        repeat: false
+        onTriggered: launcher.measureFileWidth()
+    }
+    function measureFileWidth() {
+        if (!fileResultsRequested) { measuredFileWidth = 0; return }
+        const model = recursiveSearch ? recursiveFiles : folderModelLoader.item
+        if (!model) { measuredFileWidth = 0; return }
+        let needed = 0
+        // Bound work: scan at most 200 rows, stop once the existing maximum is reached.
+        for (let i = 0; i < Math.min(200, model.count); ++i) {
+            const name = recursiveSearch ? model.get(i).fileName : model.get(i, "fileName")
+            const url = recursiveSearch ? model.get(i).fileUrl : model.get(i, "fileUrl")
+            needed = Math.max(needed, fileNameMetrics.advanceWidth(String(name || "")) + 112,
+                Math.ceil(filePathMetrics.advanceWidth(displayFilePath(url)) / 2) + 112)
+            if (needed >= filesWidth) break
+        }
+        measuredFileWidth = needed
+    }
+    onFileResultsRequestedChanged: {
+        if (!fileResultsRequested) {
+            fileWidthMeasure.stop()
+            measuredFileWidth = 0
+        } else fileWidthMeasure.restart()
+    }
     // Iconos de tema KDE (sin modo de solo iconos: el nombre siempre visible).
     property bool iconsWithNames: true
     // En la sesión real, los DOS paneles tienen siempre la MISMA anchura.
@@ -300,12 +333,13 @@ QQC2.Popup {
     readonly property var currentApplications: catalogIsReal ? installedApplications : demoApplications
     readonly property bool showCategoryPanel: !filesMode && selectedCategory.length > 0
     // La posición y el orden del subpanel son configurables (A/B).
-    width: filesMode ? Math.min(availableScreenWidth, expandedCanvas ? Math.max(460, primaryWidth + categoryWidth + 1) : filesWidth) :
+    width: filesMode ? FileGeometry.fileWidth(widthOnFileSwitch || primaryWidth,
+        filesWidth, availableScreenWidth, fileResultsRequested ? measuredFileWidth : 0) :
         (showCategoryPanel ? primaryWidth + categoryWidth + 1 : primaryWidth)
-    height: Math.min(Math.max(170, popupHeightLimit),
-        Math.max(filesMode ? Math.max(realLaunchEnabled ? 540 : 240, heightOnFileSwitch) :
-                 Math.max(realLaunchEnabled ? 540 : 170, heightOnFileSwitch),
-                 headerHeight + rowsToShow * rowHeight))
+    height: filesMode ? FileGeometry.fileHeight(heightOnFileSwitch || (realLaunchEnabled ? 540 : 240), popupHeightLimit) :
+        Math.min(Math.max(170, popupHeightLimit),
+            Math.max(realLaunchEnabled ? 540 : 170, heightOnFileSwitch,
+                headerHeight + rowsToShow * rowHeight))
     padding: 9
     modal: false
     focus: true
@@ -421,6 +455,7 @@ QQC2.Popup {
         if (filesMode === nextMode) return
         if (nextMode) {
             expandedCanvas = showCategoryPanel
+            widthOnFileSwitch = width
             heightOnFileSwitch = height
         } else {
             expandedCanvas = false
@@ -436,6 +471,8 @@ QQC2.Popup {
         selectedCategory = ""
         expandedCanvas = false
         heightOnFileSwitch = 0
+        widthOnFileSwitch = 0
+        measuredFileWidth = 0
         searchInput.text = ""
         lastChosenApplication = ""
         folderActionError = ""
@@ -680,7 +717,10 @@ QQC2.Popup {
                 id: fileToolbar
                 visible: launcher.filesMode
                 Layout.fillWidth: true
-                spacing: 4
+                Layout.minimumWidth: 0
+                readonly property bool compact: launcher.width < 435
+                readonly property bool veryCompact: launcher.width < 305
+                spacing: compact ? 2 : 4
                 // Uniform height, icon size and padding; fixed label widths avoid jumps.
                 component FileToolButton: LauncherActionButton {
                     Layout.preferredHeight: 34
@@ -688,40 +728,54 @@ QQC2.Popup {
                     Layout.maximumHeight: 34
                     Layout.minimumWidth: 0
                     font.pixelSize: 12
-                    leftPadding: 6
-                    rightPadding: 6
+                    leftPadding: fileToolbar.compact ? 3 : 6
+                    rightPadding: fileToolbar.compact ? 3 : 6
                     icon.width: 16
                     icon.height: 16
                 }
                 FileToolButton {
-                    Layout.preferredWidth: 34
+                    Layout.preferredWidth: fileToolbar.compact ? 28 : 34
                     icon.name: "go-previous"
                     Accessible.name: "Atrás"
                     enabled: launcher.folderHistoryIndex > 0
                     onClicked: launcher.moveHistory(-1)
                 }
                 FileToolButton {
-                    Layout.preferredWidth: 34
+                    Layout.preferredWidth: fileToolbar.compact ? 28 : 34
                     icon.name: "go-next"
                     Accessible.name: "Adelante"
                     enabled: launcher.folderHistoryIndex + 1 < launcher.folderHistory.length
                     onClicked: launcher.moveHistory(1)
                 }
                 FileToolButton {
-                    Layout.preferredWidth: 76
+                    Layout.preferredWidth: fileToolbar.veryCompact ? 28 : fileToolbar.compact ? 64 : 76
                     text: "Inicio"
                     icon.name: "go-home"
+                    display: fileToolbar.veryCompact ? QQC2.AbstractButton.IconOnly : QQC2.AbstractButton.TextBesideIcon
+                    Accessible.name: text
+                    QQC2.ToolTip.visible: hovered && fileToolbar.veryCompact
+                    QQC2.ToolTip.text: text
                     onClicked: launcher.navigateFolder(launcher.homeFolder)
                 }
                 FileToolButton {
-                    Layout.preferredWidth: 126
+                    Layout.preferredWidth: fileToolbar.compact ? 28 : 126
                     text: "Abrir ubicación"
+                    icon.name: "folder-open"
+                    display: fileToolbar.compact ? QQC2.AbstractButton.IconOnly : QQC2.AbstractButton.TextOnly
+                    Accessible.name: text
+                    QQC2.ToolTip.visible: hovered && fileToolbar.compact
+                    QQC2.ToolTip.text: text
                     enabled: launcher.localFileActions !== null && launcher.selectedFiles.length > 0
                     onClicked: launcher.openSelectedLocations()
                 }
                 FileToolButton {
-                    Layout.preferredWidth: 88
+                    Layout.preferredWidth: fileToolbar.compact ? 28 : 88
                     text: launcher.selectedFiles.length > 1 ? "Abrir todos" : "Abrir"
+                    icon.name: launcher.selectedFiles.length > 1 ? "document-open-recent" : "document-open"
+                    display: fileToolbar.compact ? QQC2.AbstractButton.IconOnly : QQC2.AbstractButton.TextOnly
+                    Accessible.name: text
+                    QQC2.ToolTip.visible: hovered && fileToolbar.compact
+                    QQC2.ToolTip.text: text
                     enabled: launcher.selectedFiles.length > 0 && (launcher.localFileActions !== null ||
                         (launcher.selectedFiles.length === 1 && launcher.selectedFiles[0].isDir))
                     onClicked: launcher.openSelected()
@@ -729,7 +783,7 @@ QQC2.Popup {
                 Item { Layout.fillWidth: true }
                 FileToolButton {
                     id: managerButton
-                    Layout.preferredWidth: 34
+                    Layout.preferredWidth: fileToolbar.compact ? 28 : 34
                     icon.name: "configure"
                     Accessible.name: "Configuración de archivos"
                     enabled: launcher.localFileActions !== null
@@ -786,6 +840,7 @@ QQC2.Popup {
                 }
                 ListView {
                     id: filesList
+                    onCountChanged: if (launcher.fileResultsRequested) fileWidthMeasure.restart()
                     clip: true
                     spacing: 4
                     QQC2.ScrollBar.vertical: QQC2.ScrollBar { policy: QQC2.ScrollBar.AsNeeded }
@@ -903,6 +958,7 @@ QQC2.Popup {
     Loader {
         id: folderModelLoader
         active: launcher.fileResultsRequested && !launcher.recursiveSearch
+        onLoaded: fileWidthMeasure.restart()
         sourceComponent: Component {
             FolderListModel {
                 folder: launcher.currentFolder
@@ -921,6 +977,16 @@ QQC2.Popup {
         parent: launcher.contentItem
         actions: launcher.localFileActions
         surfaceColor: launcher.islandColor
+        surfaceEndColor: launcher.islandGradientEnd
+        surfaceThirdColor: launcher.islandGradientThird
+        surfaceGradientCount: launcher.islandGradientColorCount
+        surfaceGradientEnabled: launcher.islandGradientEnabled
+        surfaceGradientDirection: launcher.islandGradientDirection
+        surfaceOpacity: launcher.islandOpacity
+        surfaceBreathingFactor: launcher.islandBreathingFactor
         borderColor: launcher.outlineColor
+        borderOpacity: launcher.outlineOpacity
+        borderWidth: launcher.outlineWidth
+        borderStyle: launcher.outlineStyle
     }
 }
