@@ -13,13 +13,22 @@
 #include <QStringList>
 #include <QVariantList>
 #include <QVariantMap>
+#include "local_file_open_with.h"
 
 class LocalFileActions final : public QObject {
     Q_OBJECT
     Q_PROPERTY(QString manager READ manager WRITE setManager NOTIFY managerChanged)
     Q_PROPERTY(QVariantList managers READ managers CONSTANT)
+    Q_PROPERTY(bool openWithAvailable READ openWithAvailable CONSTANT)
 public:
     explicit LocalFileActions(QObject *parent = nullptr) : QObject(parent) {}
+    bool openWithAvailable() const { return FileOpenWith::available(); }
+    Q_INVOKABLE QVariantList applicationGroups(const QVariantList &urls) const {
+        return FileOpenWith::choices(urls);
+    }
+    Q_INVOKABLE QString openWith(const QVariantList &urls, const QVariantMap &selected) {
+        return FileOpenWith::launch(urls, selected);
+    }
     QVariantList managers() const {
         QVariantList rows{QVariantMap{{"id", "default"}, {"label", "Predeterminado del sistema"}}};
         for (const auto &id : managerIds())
@@ -54,13 +63,8 @@ public:
                 if (!openDirectory(path)) ++failures;
                 continue;
             }
-            const auto mime = QMimeDatabase().mimeTypeForFile(info, QMimeDatabase::MatchDefault);
             // Open documents, never launch selected executables or desktop entries.
-            if (!info.isFile() || info.isExecutable() ||
-                mime.inherits("application/x-executable") ||
-                mime.inherits("application/x-executable-script") ||
-                mime.inherits("application/x-desktop") ||
-                info.suffix().compare("desktop", Qt::CaseInsensitive) == 0 ||
+            if (!FileOpenWith::safeDocument(info) ||
                 !QDesktopServices::openUrl(QUrl::fromLocalFile(path))) ++failures;
         }
         return failures ? QStringLiteral("No se pudo abrir %1 elemento(s).").arg(failures) : QString();
@@ -89,10 +93,7 @@ private:
         return {"dolphin", "konqueror", "thunar", "nautilus", "nemo", "pcmanfm", "pcmanfm-qt"};
     }
     static QFileInfo localInfo(const QUrl &url) {
-        if (!url.isLocalFile() || !url.host().isEmpty() || !QDir::isAbsolutePath(url.toLocalFile()))
-            return QFileInfo();
-        const QFileInfo info(url.toLocalFile());
-        return info.isSymLink() ? QFileInfo() : info;
+        return FileOpenWith::localInfo(url);
     }
     bool openDirectory(const QString &path) {
         if (path.isEmpty() || !QFileInfo(path).isDir()) return false;
