@@ -2,6 +2,8 @@
 #pragma once
 #include <QObject>
 #include <QVariantList>
+#include <QVariantMap>
+#include <QStringList>
 #include <QTimer>
 class NativeNetworkIndicator final : public QObject {
     Q_OBJECT
