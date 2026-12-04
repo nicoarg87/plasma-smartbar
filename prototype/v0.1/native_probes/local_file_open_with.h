@@ -9,6 +9,9 @@
 #include <QVariantList>
 #include <QVariantMap>
 #include <QList>
+#include <QProcess>
+#include <QStandardPaths>
+#include <QDebug>
 #ifdef SMARTBAR_HAS_GIO
 // Qt's signals/slots macros must not rewrite GLib declarations.
 #pragma push_macro("signals")
@@ -66,6 +69,41 @@ inline bool usable(GAppInfo *app) {
         (g_app_info_supports_files(app) || g_app_info_supports_uris(app));
 }
 #endif
+// A desktop association alone does not promise a fresh window.
+// Gwenview documents a single image argument and creates a MainWindow at startup.
+// Limit direct launches to a verified desktop ID and executable; no shell or
+// guessed flags, and never substitute a different viewer.
+enum class SeparateLaunch { Unsupported, Started, Failed };
+#ifdef SMARTBAR_HAS_GIO
+inline SeparateLaunch launchSeparate(GAppInfo *app, const QUrl &url) {
+    if (!app) return SeparateLaunch::Unsupported;
+    const QString id = QString::fromUtf8(g_app_info_get_id(app));
+    const QString program = QFileInfo(QString::fromUtf8(g_app_info_get_executable(app))).fileName();
+    if (id != "org.kde.gwenview.desktop" || program != "gwenview")
+        return SeparateLaunch::Unsupported;
+    const QString executable = QStandardPaths::findExecutable(QStringLiteral("gwenview"));
+    const auto info = localInfo(url);
+    if (executable.isEmpty() || !safeDocument(info)) return SeparateLaunch::Failed;
+    return QProcess::startDetached(executable, {info.canonicalFilePath()})
+        ? SeparateLaunch::Started : SeparateLaunch::Failed;
+}
+#endif
+inline SeparateLaunch launchDefaultSeparate(const QFileInfo &info) {
+#ifdef SMARTBAR_HAS_GIO
+    const auto mime = QMimeDatabase().mimeTypeForFile(info, QMimeDatabase::MatchDefault).name();
+    GAppInfo *app = g_app_info_get_default_for_type(mime.toUtf8().constData(), false);
+    const auto result = launchSeparate(app, QUrl::fromLocalFile(info.canonicalFilePath()));
+    if (result == SeparateLaunch::Unsupported)
+        qInfo() << "SmartBar apertura múltiple: aplicación sin adaptador de ventana"
+                << (app ? QString::fromUtf8(g_app_info_get_id(app)) : QStringLiteral("sin asociación GIO"));
+    if (app) g_object_unref(app);
+    return result;
+#else
+    Q_UNUSED(info);
+    qInfo() << "SmartBar apertura múltiple: asociación GIO no disponible";
+    return SeparateLaunch::Unsupported;
+#endif
+}
 inline QVariantList choices(const QVariantList &urls) {
     QVariantList rows;
 #ifdef SMARTBAR_HAS_GIO
@@ -119,19 +157,30 @@ inline QString launch(const QVariantList &urls, const QVariantMap &selected) {
         apps.append(chosen);
     }
     int failures = 0;
+    bool independentUnverified = false;
     int index = 0;
     for (auto it = groups.cbegin(); it != groups.cend(); ++it) {
+        GAppInfo *app = apps[index++];
         GList *files = nullptr;
-        for (const auto &url : it.value())
+        for (const auto &url : it.value()) {
+            if (urls.size() > 1) {
+                const auto result = launchSeparate(app, url);
+                if (result == SeparateLaunch::Started) continue;
+                if (result == SeparateLaunch::Failed) { ++failures; continue; }
+                independentUnverified = true;
+            }
             files = g_list_prepend(files, g_file_new_for_path(url.toLocalFile().toUtf8().constData()));
+        }
+        if (!files) continue;
         files = g_list_reverse(files);
         GError *error = nullptr;
-        if (!g_app_info_launch(apps[index++], files, nullptr, &error)) ++failures;
+        if (!g_app_info_launch(app, files, nullptr, &error)) ++failures;
         if (error) g_error_free(error);
         g_list_free_full(files, g_object_unref);
     }
     for (auto *app : apps) g_object_unref(app);
-    return failures ? QStringLiteral("No se pudo abrir %1 grupo(s) de archivos.").arg(failures) : QString();
+    if (failures) return QStringLiteral("No se pudo abrir %1 solicitud(es).").arg(failures);
+    return independentUnverified ? QStringLiteral("La aplicación elegida puede reutilizar una ventana.") : QString();
 #else
     Q_UNUSED(urls);
     Q_UNUSED(selected);
