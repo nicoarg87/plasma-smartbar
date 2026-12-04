@@ -1,5 +1,8 @@
 # Estado actual de Plasma SmartBar Islands
 
+**Menú del agarre #24 — limpieza 04/12/2026:** por pedido del mantenedor se retira la entrada informativa deshabilitada «SO conectado a tareas reales (solo lectura)» del modo real; se conservan las cuatro opciones de simulación y su separador exclusivamente para modo de pruebas (`98ab79b`). Regresión `81b22bd`: 30/30 aserciones estructurales positivas ejecutadas en V8 sobre fuente publicada con FS/assert simulados. Validación visual Qt/Wayland pendiente. No se cambia el modelo de tareas, preferencias ni panel KDE.
+
+
 **Bandeja #24 — organización del menú del agarre:** mantenedor confirma funcionamiento visual de miniaturas y anclajes en la prueba anterior. Solicita agrupar acciones por función y reunir retorno a la derecha al desmaximizar con ambas autocontracciones. Reordenado exclusivamente SoledadGripMenu.qml (`3e79031`), cuatro separadores, cinco grupos, sin alterar las 15 unidades de menú de primer nivel (comparación de bloques antes/después ignorando indentación: idénticos). Prueba `aa2abbb`: 21 aserciones estructurales positivas ejecutadas en V8 con FS/assert simulados sobre fuente publicada. Primera comparación usó recuento esperado incorrecto de 14 bloques; corregido a 15 (14 acciones de primer nivel y un submenú). Validación visual Qt/Wayland pendiente; no repetir validaciones de acciones no modificadas. No se alteran datos, anclajes ni panel KDE.
 
 
