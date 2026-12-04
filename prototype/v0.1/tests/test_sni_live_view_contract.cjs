@@ -23,7 +23,7 @@ assert.match(bar, /readonly property var demoTray: SystemTrayModel\.demoEntries\
 assert.match(bar, /SystemTrayView\s*\{[\s\S]*?expanded: root\.trayExpanded && !root\.useRealSystemTray/);
 assert.match(bar, /SystemTrayRealView\s*\{[\s\S]*?expanded: root\.trayExpanded && root\.useRealSystemTray/);
 assert.match(real, /Repeater\s*\{/);
-assert.match(real, /model: expanded \? sourceEntries : \[\]/);
+assert.match(real, /model: expanded \? sourceEntries : pinnedEntries/);
 assert.match(real, /delegate: IslandButton\s*\{/);
 assert.match(real, /iconSource: itemIcon/);
 assert.match(real, /preferredButtonWidth: 40/);
