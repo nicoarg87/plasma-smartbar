@@ -33,11 +33,11 @@ assert.doesNotMatch(cpp,/waitForFinished|waitForStarted|startCommand|QStringLite
 assert.match(ui,/interval: 250/);
 assert.match(ui,/localFileSearch.cancel\(\)/);
 assert.match(ui,/onVisibleChanged: scheduleFileSearch\(\)/);
-assert.match(ui,/onFilesModeChanged: scheduleFileSearch\(\)/);
+assert.match(ui,/onFilesModeChanged:\s*\{[\s\S]*?scheduleFileSearch\(\)/);
 assert.match(ui,/onFolderChanged:\s*\{\s*launcher.folderActionError = ""\s*if \(launcher.filesMode\) launcher.scheduleFileSearch\(\)/);
 assert.match(ui,/launcher.localFileSearch.search\(fileList.folder, searchInput.text\)/);
 assert.match(ui,/model: launcher.recursiveSearch \? recursiveFiles : fileList/);
-assert.match(ui,/filesList.currentIndex = index/);
+assert.match(ui,/launcher.selectFile\(fileUrl, fileIsDir, !!\(mouse.modifiers & Qt.ControlModifier\)\)/);
 assert.match(ui,/Qt.openUrlExternally\(fileList.folder\)/);
 assert.match(ui,/launcher.selectApplication\(matches\[0\]\)/);
 assert.match(read("native_probes/CMakeLists.txt"),/local_file_search.cpp/);
@@ -48,7 +48,7 @@ assert.match(read("package/contents/ui/SoledadLauncherHost.qml"),/localFileSearc
 assert.match(ui,/readonly property url homeFolder: StandardPaths\.writableLocation\(StandardPaths\.HomeLocation\)/);
 assert.doesNotMatch(ui,/"file:\/\/"\s*\+\s*StandardPaths/);
 assert.match(ui,/folder: launcher.homeFolder/);
-assert.match(ui,/text: "Inicio"[\s\S]*?fileList.folder = launcher.homeFolder/);
-assert.match(ui,/if \(!Qt.openUrlExternally\(fileList.folder\)\)\s*folderActionError =/);
+assert.match(ui,/text: "Inicio"[\s\S]*?launcher.navigateFolder\(launcher.homeFolder\)/);
+assert.match(ui,/if \(!\(localFileActions \? localFileActions.openFolder\(fileList.folder\) : Qt.openUrlExternally\(fileList.folder\)\)\)\s*folderActionError =/);
 assert.match(ui,/launcher.folderActionError.length \? launcher.folderActionError/);
 console.log("OK: local file search bounds, cancellation, privacy, UI integration and existing actions.");
