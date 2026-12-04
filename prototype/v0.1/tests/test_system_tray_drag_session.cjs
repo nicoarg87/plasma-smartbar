@@ -13,7 +13,7 @@ const a = {itemId:"kmix",objectPath:"/StatusNotifierItem",service:":1.4"};
 const b = {itemId:"steam",objectPath:"/StatusNotifierItem",service:":1.5"};
 function setup() {
     const state={entries:[a,b],operational:true,preferences:{},token:"",sourceZone:"",
-        targetZone:"",snapshot:null,serial:0,Placement:policy,
+        targetZone:"",targetBeforeKey:"",snapshot:null,serial:0,Placement:policy,
         storage:{locations:"{}",writes:0,sync(){this.writes++}},console:{log(){}}};
     vm.createContext(state);
     vm.runInContext(methods,state);
@@ -45,12 +45,17 @@ s=setup(); t=s.begin(a,"primary"); s.finish(t,true);
 assert.equal(s.storage.writes,0);
 assert.equal(s.begin(a,"secondary"),"");
 assert.equal(s.begin(null,"primary"),"");
+s=setup(); t=s.begin(b,"primary");
+assert.equal(s.stage(t,"primary",policy.identity(a)),true);
+s.finish(t,true);
+assert.equal(policy.partition(s.entries,s.preferences).primary[0],b);
+assert.equal(s.storage.writes,1);
 const drag = read(ui+"SystemTrayDrag.qml");
 assert.match(drag,/Drag\.dragType:\s*Drag\.None/);
 assert.match(drag,/gesture\.Drag\.active = true\s*gesture\.Drag\.startDrag\(Qt\.MoveAction\)/);
 assert.match(drag,/Drag\.onDragFinished:/);
 assert.match(drag,/gesture\.controller\.cancel\(\)/);
-assert.match(read(ui+"SystemTrayDrop.qml"),/controller\.stage\(tokenOf\(event\), zone\)/);
+assert.match(read(ui+"SystemTrayDrop.qml"),/controller\.stage\(tokenOf\(event\), zone, beforeKeyAt/);
 assert.match(read(ui+"SystemTrayRealView.qml"),/zone: "primary"/);
 assert.match(read(ui+"LayerShellTraySecondary.qml"),/zone: "secondary"/);
 assert.match(read(ui+"SmartBarContent.qml"),/placementController: root\.trayPlacementController/);
