@@ -1,5 +1,8 @@
 # Estado actual de Plasma SmartBar Islands
 
+**Bluetooth #24-N2 — iconografía, 03/12/2026:** mantenedor confirma compilación y aparición en secundaria, con icono genérico incorrecto. Se añade resolución de nombres temáticos y respaldo vectorial específico para los tres estados (`6268efa`, `ccc34f6`), sin cambiar acciones ni panel KDE. Diez comprobaciones estructurales positivas sobre fuentes publicadas (`d6a15b4`); falta recompilación Qt y validación visual del icono corregido. No se valida aún apertura del KCM. 
+
+
 **Corrección de compilación Bluetooth #24-N2 — 03/12/2026:** el mantenedor reportó fallo C++ en CachyOS sobre `d888735`: QDBusConnection::connect no admite receptor const. Se elimina const de la variable bus (`a12e40d`); dos comprobaciones estructurales añadidas (`aebf9a8`), evaluadas positivamente sobre fuente publicada; suite Node completa y recompilación Qt pendientes. No se modifica comportamiento ni panel KDE. La advertencia Vulkan no fue el error fatal. Próximo paso: recompilar y validar Bluetooth, sin repetir Wi-Fi.
 
 
