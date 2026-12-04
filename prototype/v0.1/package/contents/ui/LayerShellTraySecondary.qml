@@ -2,6 +2,7 @@
 // Superficie secundaria de bandeja, sin acciones remotas ni estado de ubicación.
 import QtQuick
 import QtQuick.Window
+import "SystemTrayPlacement.js" as Placement
 import QtQuick.Controls as QQC2
 import org.kde.layershell 1.0 as LayerShell
 
@@ -20,7 +21,7 @@ Window {
     property real centerX: 0
     property real liveAnchorX: -1
     readonly property real anchorX: liveAnchorX >= 0 ? liveAnchorX : centerX
-    readonly property real leftOffset: Math.max(0, Math.min(Screen.width - width, anchorX - width / 2))
+    readonly property real leftOffset: Math.max(0, Math.min(Screen.width - width, Math.max(appearanceHost.trayIslandLeft, Math.min(appearanceHost.trayIslandLeft + appearanceHost.trayIslandWidth - width, anchorX - width / 2))))
     function toggleAt(x) {
         if (!runtimeActive) return
         if (opened) { opened = false; return }
@@ -34,10 +35,8 @@ Window {
     flags: Qt.Window | Qt.FramelessWindowHint
     transientParent: null
     title: "Plasma SmartBar — bandeja secundaria"
-    readonly property int columns: Math.max(1, Math.min(5, Math.floor((width - 12) / 44)))
-    width: Math.max(1, Math.min(240, Screen.width - 12))
-    height: Math.max(1, Math.min(Math.max(1, Screen.height - topOffset - 8),
-        12 + Math.max(1, Math.ceil(sourceEntries.length / columns)) * 44))
+    width: Math.max(1, Math.min(appearanceHost.trayIslandWidth, Screen.width))
+    height: Math.max(1, Math.min(appearanceHost.trayIslandHeight, Screen.height - topOffset))
     LayerShell.Window.anchors: LayerShell.Window.AnchorTop | LayerShell.Window.AnchorLeft
     LayerShell.Window.layer: LayerShell.Window.LayerTop
     LayerShell.Window.exclusionZone: -1
@@ -82,26 +81,34 @@ Window {
             z: 2
             controller: panel.placementController
             zone: "secondary"
+            beforeKeyAt: function(px, py) {
+                const index = Math.max(0, Math.floor((px - 6 + secondaryList.contentX + 22) / 44))
+                for (let i = index; i < panel.sourceEntries.length; ++i) {
+                    const key = Placement.identity(panel.sourceEntries[i])
+                    if (key && key !== panel.placementController.snapshot.identity) return key
+                }
+                return ""
+            }
         }
-        GridView {
+        ListView {
+            id: secondaryList
+            orientation: ListView.Horizontal
             anchors.fill: parent
             anchors.margins: 6
             clip: true
-            cellWidth: width / panel.columns
-            cellHeight: 44
             model: panel.sourceEntries
-            interactive: contentHeight > height
+            interactive: contentWidth > width
             boundsBehavior: Flickable.StopAtBounds
-            QQC2.ScrollBar.vertical: QQC2.ScrollBar {}
+            QQC2.ScrollBar.horizontal: QQC2.ScrollBar {}
             delegate: Item {
                 required property var modelData
-                width: GridView.view.cellWidth
-                height: GridView.view.cellHeight
+                width: 44
+                height: ListView.view.height
                 IslandButton {
                     id: secondaryItem
                     anchors.centerIn: parent
                     preferredButtonWidth: 40
-                    preferredButtonHeight: 34
+                    preferredButtonHeight: Math.min(34, parent.height)
                     text: modelData.iconSource ? "" : "•"
                     iconSource: String(modelData.iconSource || "")
                     iconFitMode: "fit"
