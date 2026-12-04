@@ -20,6 +20,8 @@ assert.equal(moved.ok,true);
 assert.equal(ctx.partition([{...bt},net,sni],JSON.parse(JSON.stringify(moved.preferences))).primary.length,2);
 assert.equal(ctx.identity({...bt,objectPath:"/invalid"}),"");
 const cpp=read("native_probes/native_bluetooth_indicator.cpp");
+assert.match(cpp,/^\s*auto bus = QDBusConnection::systemBus\(\);/m);
+assert.doesNotMatch(cpp,/const\s+auto\s+bus\s*=\s*QDBusConnection::systemBus/);
 assert.match(cpp,/GetManagedObjects/);
 assert.match(cpp,/a\{oa\{sa\{sv\}\}\}/);
 assert.match(cpp,/org.bluez.Adapter1/);
