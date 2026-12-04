@@ -115,10 +115,12 @@ function setPinned(entries, preferences, entry, pinned) {
     const key = uniqueIdentity(entries, entry)
     if (!key || !entries.includes(entry)) return {ok: false, preferences: saved}
     let next = saved
-    if (pinned && !partition(entries, saved).primary.includes(entry)) {
-        const moved = move(entries, saved, entry, "primary")
+    if (pinned) {
+        const moved = partition(entries, saved).primary.includes(entry)
+            ? {ok: true, preferences: saved} : move(entries, saved, entry, "primary")
         if (!moved.ok) return moved
         next = moved.preferences
+        next[key] = "primary"
     }
     const keys = (next.$pinned || []).filter(k => k !== key)
     if (pinned) {
