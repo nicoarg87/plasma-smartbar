@@ -40,7 +40,7 @@ assert.match(host,/Array.from\(smartbarNativeBluetooth.entries\)/);
 assert.match(host,/onRequestNativeBluetooth:/);
 assert.match(host,/onNativeBluetoothRequested:/);
 for (const file of ["SystemTrayRealView.qml","LayerShellTraySecondary.qml"]) {
-    assert.match(read(ui+file),/modelData.provider === "native-bluetooth" \|\| modelData.provider === "native-clipboard"\)\) return/);
+    assert.match(read(ui+file),/modelData.provider === "native-bluetooth" \|\| modelData.provider === "native-clipboard" \|\| modelData.provider === "native-applet"\)\) return/);
     assert.match(read(ui+file),/nativeBluetoothRequested\(\)/);
     assert.match(read(ui+file),/gesturePolicy: TapHandler.DragThreshold/);
 }
