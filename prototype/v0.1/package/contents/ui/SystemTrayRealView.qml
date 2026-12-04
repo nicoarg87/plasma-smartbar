@@ -11,6 +11,7 @@ Repeater {
     property bool menuReadEnabled: false
     property var placementController: null
     signal nativeNetworkRequested()
+    signal nativeBluetoothRequested()
     signal menuReadRequested(string registeredId, string title, real centerX)
     property color trayColor: "#010111"
     property real trayOpacity: 0.9
@@ -39,10 +40,10 @@ Repeater {
         outlineColor: realTray.trayOutlineColor
         outlineOpacity: realTray.trayOutlineOpacity
         // Solo el gesto contextual permite leer el menú, nunca ejecutar acciones.
-        enabled: trayItem.modelData.provider === "native-network" || realTray.menuReadEnabled || (realTray.placementController !== null && realTray.placementController.operational)
+        enabled: trayItem.modelData.provider === "native-network" || trayItem.modelData.provider === "native-bluetooth" || realTray.menuReadEnabled || (realTray.placementController !== null && realTray.placementController.operational)
         focusPolicy: enabled ? Qt.StrongFocus : Qt.NoFocus
         function requestReadOnlyMenu() {
-            if (!realTray.menuReadEnabled || !realTray.expanded || modelData.provider === "native-network") return
+            if (!realTray.menuReadEnabled || !realTray.expanded || (modelData.provider === "native-network" || modelData.provider === "native-bluetooth")) return
             const service = String(modelData.service || "")
             const path = String(modelData.objectPath || "")
             if (!service.length || !path.length) return
@@ -57,10 +58,13 @@ Repeater {
             imageSource: trayItem.itemIcon
         }
         TapHandler {
-            enabled: trayItem.modelData.provider === "native-network"
+            enabled: trayItem.modelData.provider === "native-network" || trayItem.modelData.provider === "native-bluetooth"
             acceptedButtons: Qt.LeftButton
             gesturePolicy: TapHandler.DragThreshold
-            onTapped: realTray.nativeNetworkRequested()
+            onTapped: {
+                if (trayItem.modelData.provider === "native-bluetooth") realTray.nativeBluetoothRequested()
+                else realTray.nativeNetworkRequested()
+            }
         }
         TapHandler {
             acceptedButtons: Qt.RightButton
