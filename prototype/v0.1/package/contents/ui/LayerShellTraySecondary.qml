@@ -11,6 +11,7 @@ Window {
     property var sourceEntries: []
     property var placementController: null
     property bool menuReadEnabled: false
+    signal nativeNetworkRequested()
     signal menuReadRequested(string registeredId, string title, real centerX)
     property bool runtimeActive: false
     property bool opened: false
@@ -109,12 +110,18 @@ Window {
                     enabled: panel.menuReadEnabled || (panel.placementController !== null && panel.placementController.operational)
                     focusPolicy: enabled ? Qt.StrongFocus : Qt.NoFocus
                     function requestMenu() {
-                        if (!panel.visible || !panel.menuReadEnabled) return
+                        if (!panel.visible || !panel.menuReadEnabled || modelData.provider === "native-network") return
                         const service = String(modelData.service || "")
                         const path = String(modelData.objectPath || "")
                         if (!service.length || !path.length) return
                         const point = secondaryItem.mapToItem(null, secondaryItem.width / 2, secondaryItem.height / 2)
                         panel.menuReadRequested(service + path, String(modelData.title || modelData.iconName || "Indicador KDE"), panel.leftOffset + point.x)
+                    }
+                    TapHandler {
+                        enabled: modelData.provider === "native-network"
+                        acceptedButtons: Qt.LeftButton
+                        gesturePolicy: TapHandler.DragThreshold
+                        onTapped: panel.nativeNetworkRequested()
                     }
                     TapHandler {
                         acceptedButtons: Qt.RightButton
