@@ -732,8 +732,32 @@ Window {
         operational: (traySecondary.visible || bar.trayExpanded || bar.trayPinnedEntries.length > 0) && bar.useRealSystemTray && !bar.realTrackedFullscreen
     }
 
+    // Wayland does not expose arbitrary clicks in other clients. Use focus
+    // leaving our application, without a fullscreen input surface or grab.
+    Timer {
+        id: trayExternalFocusDismiss
+        interval: 120
+        repeat: false
+        onTriggered: {
+            if (!traySecondary.visible || trayPlacementStore.token ||
+                    Qt.application.state === Qt.ApplicationActive ||
+                    probe.active || traySecondary.active || trayMenu.active) return
+            traySecondary.opened = false
+            console.log("SmartBar bandeja: secundaria cerrada por foco externo")
+        }
+    }
+    Connections {
+        target: Qt.application
+        function onStateChanged() {
+            if (Qt.application.state === Qt.ApplicationActive)
+                trayExternalFocusDismiss.stop()
+            else if (traySecondary.visible && !trayPlacementStore.token)
+                trayExternalFocusDismiss.restart()
+        }
+    }
     SmartBar.LayerShellTraySecondary {
         id: traySecondary
+        onVisibleChanged: if (!visible) trayExternalFocusDismiss.stop()
         screen: probe.screen
         appearanceHost: bar
         sourceEntries: bar.trayPlacement.secondary
