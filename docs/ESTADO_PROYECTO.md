@@ -1,5 +1,8 @@
 # Estado actual de Plasma SmartBar Islands
 
+**Bandeja #24 — reordenamiento y proporciones, 03/12/2026:** el mantenedor solicita reordenar horizontalmente indicadores en ambas zonas y limitar la secundaria a las dimensiones de Soledad. Implementado orden persistente compatible con ubicaciones previas (`fbaff49`), entrega posicional (`7b5d50e`, `f7c0019`), integración primaria y secundaria (`962ad8a`, `0421c7b`), operación primaria independiente (`fb5d194`). Se adopta desplazamiento horizontal interno como decisión técnica para mantener una fila. Dos escenarios de lógica V8 positivos sobre fuente publicada; prueba de sesión ampliada (`3080b0f`), ejecución Node completa y validación Qt/Wayland pendientes. No se modifica panel KDE ni preferencias de autocontracción.
+
+
 **Bluetooth #24-N2 — iconografía, 03/12/2026:** mantenedor confirma compilación y aparición en secundaria, con icono genérico incorrecto. Se añade resolución de nombres temáticos y respaldo vectorial específico para los tres estados (`6268efa`, `ccc34f6`), sin cambiar acciones ni panel KDE. Diez comprobaciones estructurales positivas sobre fuentes publicadas (`d6a15b4`); falta recompilación Qt y validación visual del icono corregido. No se valida aún apertura del KCM. 
 
 
