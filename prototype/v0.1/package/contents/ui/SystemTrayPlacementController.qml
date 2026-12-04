@@ -13,6 +13,7 @@ Item {
     property string token: ""
     property string sourceZone: ""
     property string targetZone: ""
+    property string targetBeforeKey: ""
     property var snapshot: null
     property int serial: 0
     QtCore.Settings {
@@ -50,11 +51,13 @@ Item {
     }
     function eligible(value, zone) {
         return operational && token.length > 0 && value === token &&
-            (zone === "primary" || zone === "secondary") && zone !== sourceZone &&
+            (zone === "primary" || zone === "secondary") &&
             currentEntry() !== null
     }
-    function stage(value, zone) {
+    function stage(value, zone, beforeKey) {
         if (!eligible(value, zone)) return false
+        if (zone === sourceZone && beforeKey === undefined) return false
+        targetBeforeKey = beforeKey || ""
         targetZone = zone
         return true
     }
@@ -62,6 +65,7 @@ Item {
         token = ""
         sourceZone = ""
         targetZone = ""
+        targetBeforeKey = ""
         snapshot = null
     }
     function finish(value, accepted) {
@@ -70,7 +74,7 @@ Item {
         const item = currentEntry(all)
         const zone = targetZone
         const allowed = accepted && eligible(value, zone)
-        const next = allowed ? Placement.move(all, preferences, item, zone) : null
+        const next = allowed ? Placement.move(all, preferences, item, zone, targetBeforeKey) : null
         cancel()
         if (!next || !next.ok) return
         // Guardar únicamente después de una entrega aceptada por nuestra superficie.
