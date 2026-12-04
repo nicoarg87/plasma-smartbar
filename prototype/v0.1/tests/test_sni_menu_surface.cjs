@@ -36,7 +36,7 @@ assert.match(view,/Qt.Key_Menu/);
 assert.doesNotMatch(view,/onClicked:|autoCollapseTray/);
 assert.match(bar,/property bool realTrayMenuReadEnabled: false/);
 assert.match(bar,/root.requestRealTrayMenuRead\(registeredId, title, centerX\)/);
-assert.match(preview,/runtimeActive: smartbarContinuousMode && probe.visible &&\s*bar.useRealSystemTray && \(fromSecondary \? traySecondary.visible : bar.trayExpanded\) &&\s*!bar.realTrackedFullscreen && smartbarSniMenu.available/);
+assert.match(preview,/runtimeActive: smartbarContinuousMode && probe.visible &&\s*bar.useRealSystemTray && \(fromSecondary \? traySecondary.visible : \(bar.trayExpanded \|\| bar.trayPinnedEntries.length > 0\)\) &&\s*!bar.realTrackedFullscreen && smartbarSniMenu.available/);
 assert.match(preview,/topOffset: probe.height \+ 4/);
 assert.match(preview,/trayMenu.openFor\(registeredId, title, centerX\)/);
 assert.match(secondary,/acceptedButtons: Qt.RightButton/);
