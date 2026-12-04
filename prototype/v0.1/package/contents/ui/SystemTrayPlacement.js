@@ -34,6 +34,7 @@ function normalize(raw) {
             result[key] = raw[key]
     }
     if (Array.isArray(raw.$order)) result.$order = Array.from(new Set(raw.$order.filter(k => typeof k === "string" && k.length <= 1600))).slice(0, 512)
+    if (Array.isArray(raw.$pinned)) result.$pinned = Array.from(new Set(raw.$pinned.filter(k => typeof k === "string" && k.length <= 1600))).slice(0, 512)
     return result
 }
 function uniqueIdentity(entries, entry) {
@@ -41,16 +42,35 @@ function uniqueIdentity(entries, entry) {
     if (!key || !Array.isArray(entries)) return ""
     return entries.filter(item => identity(item) === key).length === 1 ? key : ""
 }
+// Only known audio providers, network and battery default to primary.
+// A microphone SNI is promoted only when its provider reports Active/NeedsAttention;
+// never infer hardware use from the presence of an icon alone.
+function defaultRole(entry) {
+    if (!entry) return ""
+    const id = String(entry.itemId || "").toLowerCase()
+    if (entry.provider === "native-network") return "network"
+    if (entry.provider === "native-applet") {
+        if (id === "org.kde.plasma.battery") return "battery"
+        if (id === "org.kde.plasma.volume") return "volume"
+        return ""
+    }
+    if (entry.provider) return ""
+    if (["kmix","org.kde.kmix","org.kde.plasma.volume","plasma-volume-control"].includes(id)) return "volume"
+    if (["org.kde.plasma.micindicator","microphone","microphoneindicator","micindicator"].includes(id) &&
+        (entry.status === "Active" || entry.status === "NeedsAttention")) return "microphone"
+    return ""
+}
 function partition(entries, preferences) {
     const result = {primary: [], secondary: []}
     if (!Array.isArray(entries)) return result
     const saved = normalize(preferences)
     for (const entry of entries) {
         const key = uniqueIdentity(entries, entry)
-        // Preservar la fila existente hasta que se ratifique otra política
-        // para indicadores nuevos. Una identidad ambigua no se persiste.
+        const role = defaultRole(entry)
+        const hasKmix = role === "volume" && entry.provider === "native-applet" &&
+            entries.some(e => !e.provider && defaultRole(e) === "volume")
         const target = key && saved[key] ? saved[key] :
-            entry && (entry.provider === "native-network" || entry.provider === "native-bluetooth" || entry.provider === "native-clipboard" || entry.provider === "native-applet") ? "secondary" : "primary"
+            role && !hasKmix ? "primary" : "secondary"
         result[target].push(entry)
     }
     const order = saved.$order || []
@@ -78,5 +98,33 @@ function move(entries, preferences, entry, target, beforeKey) {
     const otherKeys = (saved.$order || []).filter(k => k !== key && !targetKeys.includes(k))
     saved.$order = targetKeys.concat(otherKeys).slice(0, 512)
     saved[key] = target
+    if (target === "secondary" && saved.$pinned) saved.$pinned = saved.$pinned.filter(k => k !== key)
     return {ok: true, preferences: saved}
+}
+
+function isPinned(entries, preferences, entry) {
+    const key = uniqueIdentity(entries, entry)
+    return !!key && (normalize(preferences).$pinned || []).includes(key)
+}
+function pinnedEntries(entries, preferences) {
+    const groups = partition(entries, preferences)
+    return groups.primary.filter(e => isPinned(entries, preferences, e))
+}
+function setPinned(entries, preferences, entry, pinned) {
+    const saved = normalize(preferences)
+    const key = uniqueIdentity(entries, entry)
+    if (!key || !entries.includes(entry)) return {ok: false, preferences: saved}
+    let next = saved
+    if (pinned && !partition(entries, saved).primary.includes(entry)) {
+        const moved = move(entries, saved, entry, "primary")
+        if (!moved.ok) return moved
+        next = moved.preferences
+    }
+    const keys = (next.$pinned || []).filter(k => k !== key)
+    if (pinned) {
+        if (keys.length >= 512) return {ok: false, preferences: saved}
+        keys.push(key)
+    }
+    next.$pinned = keys
+    return {ok: true, preferences: next}
 }
