@@ -14,6 +14,7 @@ Window {
     property bool menuReadEnabled: false
     signal nativeNetworkRequested()
     signal nativeBluetoothRequested()
+    signal nativeClipboardRequested()
     signal menuReadRequested(string registeredId, string title, real centerX)
     property bool runtimeActive: false
     property bool opened: false
@@ -115,10 +116,10 @@ Window {
                     useTileColor: true
                     tileColor: panel.appearanceHost.effectiveTrayButtonColor
                     tileOpacity: panel.appearanceHost.effectiveTrayButtonOpacity
-                    enabled: modelData.provider === "native-network" || modelData.provider === "native-bluetooth" || panel.menuReadEnabled || (panel.placementController !== null && panel.placementController.operational)
+                    enabled: modelData.provider === "native-network" || modelData.provider === "native-bluetooth" || modelData.provider === "native-clipboard" || panel.menuReadEnabled || (panel.placementController !== null && panel.placementController.operational)
                     focusPolicy: enabled ? Qt.StrongFocus : Qt.NoFocus
                     function requestMenu() {
-                        if (!panel.visible || !panel.menuReadEnabled || (modelData.provider === "native-network" || modelData.provider === "native-bluetooth")) return
+                        if (!panel.visible || !panel.menuReadEnabled || (modelData.provider === "native-network" || modelData.provider === "native-bluetooth" || modelData.provider === "native-clipboard")) return
                         const service = String(modelData.service || "")
                         const path = String(modelData.objectPath || "")
                         if (!service.length || !path.length) return
@@ -126,11 +127,12 @@ Window {
                         panel.menuReadRequested(service + path, String(modelData.title || modelData.iconName || "Indicador KDE"), panel.leftOffset + point.x)
                     }
                     TapHandler {
-                        enabled: modelData.provider === "native-network" || modelData.provider === "native-bluetooth"
+                        enabled: modelData.provider === "native-network" || modelData.provider === "native-bluetooth" || modelData.provider === "native-clipboard"
                         acceptedButtons: Qt.LeftButton
                         gesturePolicy: TapHandler.DragThreshold
                         onTapped: {
-                            if (modelData.provider === "native-bluetooth") panel.nativeBluetoothRequested()
+                            if (modelData.provider === "native-clipboard") panel.nativeClipboardRequested()
+                else if (modelData.provider === "native-bluetooth") panel.nativeBluetoothRequested()
                             else panel.nativeNetworkRequested()
                         }
                     }
