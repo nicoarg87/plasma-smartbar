@@ -838,7 +838,10 @@ Window {
         traySecondaryOpen: traySecondary.visible
         onRequestTraySecondaryToggle: function(centerX) {
             trayMenu.closeMenu()
+            const primaryBefore = bar.trayExpanded
             traySecondary.toggleAt(centerX)
+            console.log("SmartBar bandeja: gesto derecho; secundaria=" + traySecondary.opened +
+                        "; horizontal antes=" + primaryBefore + "; horizontal después=" + bar.trayExpanded)
         }
         realTrayMenuReadEnabled: smartbarContinuousMode && smartbarSniMenu.available
         onRequestRealTrayMenuRead: function(registeredId, title, centerX) {
@@ -1067,7 +1070,7 @@ Window {
             probe.refreshInputRegion()
         }
         onTrayExpandedChanged: {
-            if (!bar.trayExpanded) traySecondary.opened = false
+            // La expansión horizontal no gobierna la superficie secundaria.
             console.log("SmartBar SNI: bandeja=" + bar.trayExpanded +
                         "; autocontracción=" + bar.autoCollapseTray)
             probe.refreshInputRegion()
