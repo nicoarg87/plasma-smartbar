@@ -26,6 +26,9 @@ Item {
         catch (e) { preferences = ({}) }
     }
     onOperationalChanged: if (!operational) cancel()
+    function canPin(entry) {
+        return !!Placement.uniqueIdentity(Array.from(entries || []), entry) && !token
+    }
     function pinned(entry) {
         return Placement.isPinned(Array.from(entries || []), preferences, entry)
     }
