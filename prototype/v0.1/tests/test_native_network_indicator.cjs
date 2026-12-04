@@ -11,11 +11,11 @@ const net={provider:"native-network",itemId:"network",service:"org.freedesktop.N
 const sni={itemId:"network",service:":1.4",objectPath:"/org/freedesktop/NetworkManager"};
 const all=[sni,net];
 assert.notEqual(ctx.identity(net),ctx.identity(sni));
-assert.equal(ctx.partition(all,{}).secondary[0],net);
-assert.equal(ctx.partition(all,{}).primary[0],sni);
+assert.equal(ctx.partition(all,{}).primary[0],net);
+assert.equal(ctx.partition(all,{}).secondary[0],sni);
 const moved=ctx.move(all,{},net,"primary");
 assert.equal(moved.ok,true);
-assert.equal(ctx.partition([{...net},sni],JSON.parse(JSON.stringify(moved.preferences))).primary.length,2);
+assert.equal(ctx.partition([{...net},sni],JSON.parse(JSON.stringify(moved.preferences))).primary.length,1);
 assert.equal(ctx.identity({...net,itemId:"other"}),"");
 const cpp=read("native_probes/native_network_indicator.cpp");
 assert.match(cpp,/asyncCall\(message, 3000\)/);
