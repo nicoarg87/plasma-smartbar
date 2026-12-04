@@ -1530,6 +1530,8 @@ Item {
         Array.from(realSystemTrayEntries || []), trayPlacementPreferences)
     property bool traySecondaryEnabled: false
     property bool traySecondaryOpen: false
+    readonly property real trayToggleCenterX: x + systemIsland.x + systemRow.x +
+        trayToggle.x + trayToggle.width / 2
     signal requestTraySecondaryToggle(real centerX)
     property bool trayMenuColorOverride: false
     property color trayMenuColor: "#172331"
