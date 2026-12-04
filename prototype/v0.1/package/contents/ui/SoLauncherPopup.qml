@@ -166,7 +166,6 @@ QQC2.Popup {
         fileSearchDelay.stop()
         selectedFiles = []
         recursiveFiles.clear()
-        measuredFileWidth = 0
         if (localFileSearch) localFileSearch.cancel()
         if (visible && filesMode && localFileSearch && searchInput.text.trim().length)
             fileSearchDelay.restart()
@@ -213,11 +212,10 @@ QQC2.Popup {
         try { return decodeURIComponent(value) }
         catch (error) { return value }
     }
-    // Capture the Applications footprint on transition; file names may widen it only when necessary.
+    // Use the standard Applications widths; expansion stays latched during a search.
     property bool expandedCanvas: false
     property real heightOnFileSwitch: 0
     property real widthOnFileSwitch: 0
-    property real measuredFileWidth: 0
     FontMetrics { id: fileNameMetrics; font.pixelSize: 14; font.bold: true }
     FontMetrics { id: filePathMetrics; font.pixelSize: 10 }
     Timer {
@@ -227,24 +225,24 @@ QQC2.Popup {
         onTriggered: launcher.measureFileWidth()
     }
     function measureFileWidth() {
-        if (!fileResultsRequested) { measuredFileWidth = 0; return }
+        if (!fileResultsRequested || expandedCanvas) return
         const model = recursiveSearch ? recursiveFiles : folderModelLoader.item
-        if (!model) { measuredFileWidth = 0; return }
+        if (!model) return
         let needed = 0
-        // Bound work: scan at most 200 rows, stop once the existing maximum is reached.
+        // Stop at the first result requiring the standard expanded width.
         for (let i = 0; i < Math.min(200, model.count); ++i) {
             const name = recursiveSearch ? model.get(i).fileName : model.get(i, "fileName")
             const url = recursiveSearch ? model.get(i).fileUrl : model.get(i, "fileUrl")
             needed = Math.max(needed, fileNameMetrics.advanceWidth(String(name || "")) + 112,
                 Math.ceil(filePathMetrics.advanceWidth(displayFilePath(url)) / 2) + 112)
-            if (needed >= filesWidth) break
+            if (needed > primaryWidth) break
         }
-        measuredFileWidth = needed
+        expandedCanvas = FileGeometry.retainExpansion(expandedCanvas, needed, primaryWidth)
     }
     onFileResultsRequestedChanged: {
         if (!fileResultsRequested) {
             fileWidthMeasure.stop()
-            measuredFileWidth = 0
+            if (filesMode) expandedCanvas = widthOnFileSwitch > primaryWidth
         } else fileWidthMeasure.restart()
     }
     // Iconos de tema KDE (sin modo de solo iconos: el nombre siempre visible).
@@ -332,8 +330,8 @@ QQC2.Popup {
     readonly property var currentApplications: catalogIsReal ? installedApplications : demoApplications
     readonly property bool showCategoryPanel: !filesMode && selectedCategory.length > 0
     // La posición y el orden del subpanel son configurables (A/B).
-    width: filesMode ? FileGeometry.fileWidth(widthOnFileSwitch || primaryWidth,
-        filesWidth, availableScreenWidth, fileResultsRequested ? measuredFileWidth : 0) :
+    width: filesMode ? FileGeometry.fileWidth(primaryWidth,
+        primaryWidth + categoryWidth + 1, availableScreenWidth, expandedCanvas) :
         (showCategoryPanel ? primaryWidth + categoryWidth + 1 : primaryWidth)
     height: filesMode ? FileGeometry.fileHeight(heightOnFileSwitch || (realLaunchEnabled ? 540 : 240), popupHeightLimit) :
         Math.min(Math.max(170, popupHeightLimit),
@@ -471,7 +469,6 @@ QQC2.Popup {
         expandedCanvas = false
         heightOnFileSwitch = 0
         widthOnFileSwitch = 0
-        measuredFileWidth = 0
         searchInput.text = ""
         lastChosenApplication = ""
         folderActionError = ""
@@ -953,6 +950,12 @@ QQC2.Popup {
                         MouseArea {
                             anchors.fill: parent
                             acceptedButtons: Qt.LeftButton | Qt.RightButton
+                            onDoubleClicked: function(mouse) {
+                                if (mouse.button !== Qt.LeftButton || (mouse.modifiers & Qt.ControlModifier)) return
+                                // The clicked row, not the previous multi-selection, is the target.
+                                launcher.selectFile(fileUrl, fileIsDir, false)
+                                launcher.openSelected()
+                            }
                             onClicked: function(mouse) {
                                 if (mouse.button === Qt.RightButton) {
                                     if (!launcher.isSelected(fileUrl)) launcher.selectFile(fileUrl, fileIsDir, false)
