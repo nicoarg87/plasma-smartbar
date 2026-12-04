@@ -25,6 +25,7 @@ function normalize(raw) {
         if (key.length <= 1600 && (raw[key] === "primary" || raw[key] === "secondary"))
             result[key] = raw[key]
     }
+    if (Array.isArray(raw.$order)) result.$order = Array.from(new Set(raw.$order.filter(k => typeof k === "string" && k.length <= 1600))).slice(0, 512)
     return result
 }
 function uniqueIdentity(entries, entry) {
@@ -44,9 +45,14 @@ function partition(entries, preferences) {
             entry && (entry.provider === "native-network" || entry.provider === "native-bluetooth") ? "secondary" : "primary"
         result[target].push(entry)
     }
+    const order = saved.$order || []
+    for (const zone of ["primary", "secondary"]) {
+        const rank = item => { const i = order.indexOf(uniqueIdentity(entries, item)); return i < 0 ? order.length : i }
+        result[zone].sort((a,b) => rank(a) - rank(b))
+    }
     return result
 }
-function move(entries, preferences, entry, target) {
+function move(entries, preferences, entry, target, beforeKey) {
     const saved = normalize(preferences)
     if (target !== "primary" && target !== "secondary")
         return {ok: false, preferences: saved}
@@ -56,6 +62,13 @@ function move(entries, preferences, entry, target) {
     if (!key || (!Object.prototype.hasOwnProperty.call(saved, key) &&
                  Object.keys(saved).length >= 512))
         return {ok: false, preferences: saved}
+    if (beforeKey === key) return {ok: false, preferences: saved}
+    const groups = partition(entries, saved)
+    const targetKeys = groups[target].map(item => uniqueIdentity(entries, item)).filter(k => k && k !== key)
+    if (beforeKey && !targetKeys.includes(beforeKey)) return {ok: false, preferences: saved}
+    targetKeys.splice(beforeKey ? targetKeys.indexOf(beforeKey) : targetKeys.length, 0, key)
+    const otherKeys = (saved.$order || []).filter(k => k !== key && !targetKeys.includes(k))
+    saved.$order = targetKeys.concat(otherKeys).slice(0, 512)
     saved[key] = target
     return {ok: true, preferences: saved}
 }
