@@ -1,5 +1,8 @@
 # Manual maestro de diseño y funcionamiento
 
+**Menú contextual del agarre — organización ratificada:** agrupar con separadores configuración y apariencia, comportamientos automáticos (autocontraer SO, autocontraer bandeja y volver a la derecha al desmaximizar), indicadores anclados, posición/perfiles por aplicación y, al final, diagnóstico/simulación. Conservar acciones, visibilidad contextual, casillas y preferencias; no añadir controles.
+
+
 **Anclajes — precisión del mantenedor, 03/12/2026:** la selección de indicadores permanentes debe ser reversible. Anclar muestra temporalmente el indicador en primaria, también cuando está contraída, sin modificar su ubicación ni orden guardados. Desanclar lo retira de la fila contraída y restaura su ubicación habitual (si pertenece a primaria, permanece allí cuando está expandida). Mover mediante arrastre conserva su semántica independiente. El menú de anclajes muestra el icono real de cada proveedor y distingue el acceso independiente al volumen de Plasma del indicador SNI habitual. Esta precisión reemplaza la promoción persistente de ubicación por anclaje de la decisión anterior.
 
 
