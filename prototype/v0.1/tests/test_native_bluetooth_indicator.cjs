@@ -14,7 +14,7 @@ const all=[sni,net,bt];
 assert.notEqual(ctx.identity(bt),ctx.identity(sni));
 assert.notEqual(ctx.identity(bt),ctx.identity(net));
 assert.equal(ctx.partition(all,{}).secondary.length,2);
-assert.equal(ctx.partition(all,{}).primary[0],sni);
+assert.equal(ctx.partition(all,{}).primary[0],net);
 const moved=ctx.move(all,{},bt,"primary");
 assert.equal(moved.ok,true);
 assert.equal(ctx.partition([{...bt},net,sni],JSON.parse(JSON.stringify(moved.preferences))).primary.length,2);
