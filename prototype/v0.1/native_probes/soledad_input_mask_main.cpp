@@ -5,6 +5,7 @@
 #include "native_network_indicator.h"
 #include "native_bluetooth_indicator.h"
 #include "native_clipboard_indicator.h"
+#include "native_applet_access.h"
 #include "sni_menu_reader.h"
 #include <QQuickImageProvider>
 #include <QGuiApplication>
@@ -388,6 +389,7 @@ int main(int argc, char *argv[]) {
             QStringLiteral("preview_soledad_input_mask.qml");
     StatusNotifierBridge sni(enableRealTray, &app);
     NativeNetworkIndicator nativeNetwork(enableRealTray, &app);
+    NativeAppletAccess nativeApplets(enableRealTray, &app);
     NativeClipboardIndicator nativeClipboard(enableRealTray, &app);
     NativeBluetoothIndicator nativeBluetooth(enableRealTray, &app);
     const QString menuReaderPath = QDir(QFileInfo(QString::fromLocal8Bit(argv[1])).absolutePath())
@@ -403,6 +405,7 @@ int main(int argc, char *argv[]) {
     engine.addImageProvider(QStringLiteral("smartbar-sni"), createStatusNotifierIconProvider());
     engine.rootContext()->setContextProperty("smartbarSni", &sni);
     engine.rootContext()->setContextProperty("smartbarNativeNetwork", &nativeNetwork);
+    engine.rootContext()->setContextProperty("smartbarNativeApplets", &nativeApplets);
     engine.rootContext()->setContextProperty("smartbarNativeClipboard", &nativeClipboard);
     engine.rootContext()->setContextProperty("smartbarNativeBluetooth", &nativeBluetooth);
     engine.rootContext()->setContextProperty("smartbarSniMenu", &sniMenu);
