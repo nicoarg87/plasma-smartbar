@@ -39,7 +39,26 @@ assert.match(host,/selectionGlow: host.displaySoActivityGlowColor/);
 assert.match(ui,/launcher.localFileSearch.search\(fileList.folder, searchInput.text\)/);
 assert.match(thumb,/sourceSize: Qt.size\(64, 48\)/);
 assert.match(thumb,/pointer.hovered && miniature.status === Image.Ready/);
-assert.match(thumb,/sourceSize: Qt.size\(256,192\)/);
+assert.match(thumb,/sourceSize: Qt.size\(192,144\)/);
+assert.match(thumb,/width: Math.min\(198,/);
+assert.match(thumb,/height: Math.min\(150,/);
+assert.match(thumb,/padding: 3/);
+assert.match(thumb,/onAboutToShow: thumb.updatePreviewAnchor\(\)/);
+assert.match(ui,/scrollOffset: filesList.contentY/);
+const placementSource = thumb.match(/function previewPosition\([^)]*\) \{[\s\S]*?\n    \}/);
+assert.ok(placementSource);
+const placement = new Function(placementSource[0] + "\nreturn previewPosition;")();
+assert.deepEqual(placement(570,250,640,750,198,150),{x:364,y:175});
+assert.deepEqual(placement(570,25,640,750,198,150),{x:364,y:0});
+assert.deepEqual(placement(570,735,640,750,198,150),{x:364,y:600});
+assert.deepEqual(placement(30,80,200,160,198,150),{x:0,y:5});
+for(const [w,h] of [[640,750],[460,270],[120,100]]) {
+    const pw = Math.min(198,w), ph = Math.min(150,h);
+    for(const y of [0,h/2,h]) {
+        const pos = placement(w-64,y,w,h,pw,ph);
+        assert.ok(pos.x >= 0 && pos.y >= 0 && pos.x+pw <= w && pos.y+ph <= h);
+    }
+}
 assert.match(thumb,/AnimatedImage/);
 assert.match(thumb,/cache: false/);
 assert.match(native,/QSettings::UserScope/);
