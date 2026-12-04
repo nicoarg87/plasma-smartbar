@@ -590,10 +590,22 @@ QQC2.Popup {
                 color: "#eaf7ff"
             }
             RowLayout {
-                Layout.fillWidth: true
+                id: modeSelector
+                Layout.alignment: Qt.AlignRight
+                Layout.fillWidth: false
                 spacing: 5
+                // Reserve the bold text widths in both modes so switching
+                // does not move the switch or change the group's footprint.
+                FontMetrics {
+                    id: modeLabelMetrics
+                    font: launcher.filesMode ? filesModeLabel.font : appsModeLabel.font
+                }
                 QQC2.Label {
+                    id: appsModeLabel
                     text: "Aplicaciones"
+                    Layout.preferredWidth: Math.ceil(modeLabelMetrics.advanceWidth(text))
+                    Layout.alignment: Qt.AlignVCenter
+                    horizontalAlignment: Text.AlignRight
                     Accessible.role: Accessible.Button
                     Accessible.onPressAction: launcher.setLauncherFilesMode(false)
                     TapHandler { onTapped: launcher.setLauncherFilesMode(false) }
@@ -603,7 +615,7 @@ QQC2.Popup {
                 }
                 QQC2.Switch {
                     id: appFileSwitch
-                    Layout.alignment: Qt.AlignHCenter
+                    Layout.alignment: Qt.AlignVCenter
                     checked: launcher.filesMode
                     implicitWidth: 58
                     implicitHeight: 30
@@ -645,7 +657,11 @@ QQC2.Popup {
                     Accessible.name: "Elegir búsqueda entre aplicaciones y archivos"
                 }
                 QQC2.Label {
+                    id: filesModeLabel
                     text: "Archivos"
+                    Layout.preferredWidth: Math.ceil(modeLabelMetrics.advanceWidth(text))
+                    Layout.alignment: Qt.AlignVCenter
+                    horizontalAlignment: Text.AlignLeft
                     Accessible.role: Accessible.Button
                     Accessible.onPressAction: launcher.setLauncherFilesMode(true)
                     TapHandler { onTapped: launcher.setLauncherFilesMode(true) }
