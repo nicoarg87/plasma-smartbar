@@ -1,5 +1,8 @@
 # Estado actual de Plasma SmartBar Islands
 
+**Bandeja #24-N3 — portapapeles, 03/12/2026:** mantenedor solicita ampliar indicadores. Implementado proveedor Klipper (`7ee07ce`, `72c95cf`), detección de propietario por D-Bus, apertura explícita de popup nativo sin lectura de historial ni modificación del portapapeles; integración build/modelo/ambas vistas hasta `2e75e52`, ajuste regresión Bluetooth `45abf69`. Cinco comprobaciones V8 sobre fuentes positivas, suite Node y Qt nativo pendientes. Ubicación inicial secundaria, conserva traslado/orden. Notificaciones, batería, brillo pendientes; otros indicadores sugeridos no son requisitos ratificados individualmente. API: https://github.com/KDE/plasma-workspace/blob/master/klipper/klipper.cpp. No se altera panel KDE.
+
+
 **Bandeja #24 — reordenamiento y proporciones, 03/12/2026:** el mantenedor solicita reordenar horizontalmente indicadores en ambas zonas y limitar la secundaria a las dimensiones de Soledad. Implementado orden persistente compatible con ubicaciones previas (`fbaff49`), entrega posicional (`7b5d50e`, `f7c0019`), integración primaria y secundaria (`962ad8a`, `0421c7b`), operación primaria independiente (`fb5d194`). Se adopta desplazamiento horizontal interno como decisión técnica para mantener una fila. Dos escenarios de lógica V8 positivos sobre fuente publicada; prueba de sesión ampliada (`3080b0f`), ejecución Node completa y validación Qt/Wayland pendientes. No se modifica panel KDE ni preferencias de autocontracción.
 
 
