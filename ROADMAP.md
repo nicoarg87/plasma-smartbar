@@ -1,6 +1,6 @@
 # Hoja de ruta de Plasma SmartBar Islands
 
-**Prioridad actual 04/12/2026:** búsqueda recursiva por nombre validada por mantenedor en CachyOS; ampliación de navegación, selección múltiple, miniaturas y acciones de archivo publicada en rama experimental. Próximo paso: validar únicamente las nuevas acciones y proporciones en CachyOS, sin repetir pruebas ajenas. Véase Estado del Proyecto e issues #6/#14.
+**Prioridad actual 04/12/2026:** búsqueda recursiva por nombre validada por mantenedor en CachyOS; ampliación de navegación, selección múltiple, miniaturas y acciones de archivo publicada en rama experimental. Mantenedor confirma funcionamiento general y zoom nativo; ajuste de tamaño y posición publicado. Próximo paso: verificar visualmente solo el nuevo zoom en CachyOS; acciones individuales no acreditadas quedan registradas en Estado. Véase Estado del Proyecto e issues #6/#14.
 
 
 **Prioridad vigente 04/12/2026:** bandeja aceptada provisionalmente; avanzar con launcher SO y búsqueda de archivos (#6, #14). Primer corte en rama experimental: búsqueda recursiva por nombre acotada; validar en CachyOS, luego continuar con gestor de archivos configurable y acciones de resultados conforme a requisitos ratificados. No asumir indexación global ni integración Baloo, no repetir pruebas manuales de bandeja aceptadas.
