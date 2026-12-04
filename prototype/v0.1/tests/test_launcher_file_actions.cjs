@@ -6,7 +6,7 @@ const ui = read("package/contents/ui/SoLauncherPopup.qml");
 const thumb = read("package/contents/ui/LauncherFileThumbnail.qml");
 const host = read("package/contents/ui/SoledadLauncherHost.qml");
 const native = read("native_probes/local_file_actions.h");
-const js = read("package/contents/ui/LauncherFileSelection.js").replace(/^\.pragma library\s*/, "");
+const js = read("package/contents/ui/LauncherFileSelection.js").replace(/^\.pragma library\s*$/m, "");
 const {toggle, visit, urls} = new Function(js + "\nreturn {toggle,visit,urls};")();
 let rows = toggle([], "file:///a%20b.gif", false, false);
 assert.deepEqual(urls(rows), ["file:///a%20b.gif"]);
