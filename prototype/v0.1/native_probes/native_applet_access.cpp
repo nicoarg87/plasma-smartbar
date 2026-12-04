@@ -13,6 +13,7 @@
 #include <QVariantMap>
 #include <QProcess>
 #include <QDebug>
+#include <QIcon>
 
 namespace {
 struct Spec { const char *id; const char *title; const char *icon; };
@@ -92,7 +93,7 @@ NativeAppletAccess::NativeAppletAccess(bool enabled, QObject *parent) : QObject(
         if (command.isEmpty()) continue;
         auto icon = meta.value(QStringLiteral("Icon")).toString();
         static const QRegularExpression safe(QStringLiteral("^[A-Za-z0-9_+-][A-Za-z0-9_.+-]{0,127}$"));
-        if (!safe.match(icon).hasMatch()) icon = QString::fromLatin1(spec.icon);
+        if (!safe.match(icon).hasMatch() || !QIcon::hasThemeIcon(icon)) icon = QString::fromLatin1(spec.icon);
         m_commands.insert(id, command);
         m_entries.append(QVariantMap{
             {QStringLiteral("provider"), QStringLiteral("native-applet")},
