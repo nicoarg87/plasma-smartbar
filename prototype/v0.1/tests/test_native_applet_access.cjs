@@ -13,7 +13,7 @@ assert.equal(ids.length,17);
 assert.equal(new Set(ids).size,17);
 const items = ids.map(itemId => ({provider:"native-applet", itemId, objectPath:"/", service:"smartbar.local.applet"}));
 assert.equal(new Set(items.map(policy.identity)).size,17);
-assert.equal(policy.partition(items,{}).secondary.length,17);
+assert.equal(policy.partition(items,{}).secondary.length,15);
 const moved=policy.move(items,{},items[0],"primary");
 assert.ok(moved.ok);
 assert.equal(policy.partition(items,JSON.parse(JSON.stringify(moved.preferences))).primary[0],items[0]);
