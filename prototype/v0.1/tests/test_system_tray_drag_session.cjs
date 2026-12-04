@@ -12,7 +12,7 @@ const methods = controller.slice(controller.indexOf("    function currentEntry("
 const a = {itemId:"kmix",objectPath:"/StatusNotifierItem",service:":1.4"};
 const b = {itemId:"steam",objectPath:"/StatusNotifierItem",service:":1.5"};
 function setup() {
-    const state={entries:[a,b],operational:true,preferences:{},token:"",sourceZone:"",
+    const state={entries:[a,b],operational:true,preferences:{[policy.identity(b)]:"primary"},token:"",sourceZone:"",
         targetZone:"",targetBeforeKey:"",snapshot:null,serial:0,Placement:policy,
         storage:{locations:"{}",writes:0,sync(){this.writes++}},console:{log(){}}};
     vm.createContext(state);
