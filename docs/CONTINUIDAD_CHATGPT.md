@@ -1,5 +1,8 @@
 # Protocolo de continuidad entre conversaciones de ChatGPT
 
+**Ensayo conjunto — bloqueo heredado tras Ctrl+C, 04/12/2026:** mantenedor informa que el script niega iniciar otra sesión después de cerrar con Ctrl+C. Causa reproducida en Linux: FD 9 de flock heredado por hijos puede conservar bloqueo tras salir supervisor. No está identificado todavía el proceso concreto que lo conserva en CachyOS. `78b3089` cierra FD 9 en compilación, catálogo, importación y ambos procesos Qt, manteniendo exclusión en Bash supervisor; diagnóstico fuser solo lectura. No borrar inode del lock ni matar procesos ajenos. Prueba real Bash/flock en contenedor: versión antigua reproduce bloqueo tras salida; con 9>&- se libera mientras hijo sigue vivo y se conserva exclusión durante supervisor. Test reproducible publicado `53fa483`. Pendiente liberar sesión previa identificando proceso con fuser y cerrándolo normalmente; luego validar arranque/cierre nativo. Selector de modo alineado a derecha publicado `a319b5e`, test `cf3b773` 139/139 aserciones V8 simuladas, pendiente visual; no altera anclaje de ventana. Plantilla main `370830b6db7d2f1e4c42e6e24d4a109f4393c3ae`.
+
+
 **Continuidad launcher 04/12/2026 (tamaño y tema):** entrada vacía, diálogo, Aplicar Konqueror, apertura individual y ubicación aprobadas. Tamaño inicial igual a Aplicaciones, crecimiento horizontal solo por texto y tema heredado del diálogo publicados `3662658`/`0e25dc8`/`6c36140`/`75ce674`; 181 aserciones V8 aprobadas (`83747b8` y regresión previa). Próximo paso validar visualmente tamaño y tema; no repetir apertura individual/ubicación aprobadas. Persistencia, desactivación miniaturas y apertura múltiple no acreditadas. Ver Estado.
 
 
