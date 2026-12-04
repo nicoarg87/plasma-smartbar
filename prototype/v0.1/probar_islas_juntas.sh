@@ -31,7 +31,9 @@ chmod 700 -- "$LOG_ROOT"
 if command -v flock >/dev/null 2>&1; then
     exec 9>"$LOG_ROOT/.islas-juntas.lock"
     if ! flock -n 9; then
-        printf 'Ya existe una sesión conjunta activa; no iniciar duplicados.\n' >&2
+        printf 'El bloqueo de sesión sigue ocupado; no iniciar duplicados.\n' >&2
+        printf 'Para identificar los procesos que lo conservan (solo lectura):\n' >&2
+        printf '  fuser -v -- %q\n' "$LOG_ROOT/.islas-juntas.lock" >&2
         exit 6
     fi
 fi
@@ -70,11 +72,11 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 printf 'Compilando puente Qt en directorio temporal...\n'
-if ! cmake -S "$HERE/native_probes" -B "$BUILD_DIR" -DCMAKE_BUILD_TYPE=Release >"$SESSION_DIR/compilacion.log" 2>&1; then
+if ! cmake -S "$HERE/native_probes" -B "$BUILD_DIR" -DCMAKE_BUILD_TYPE=Release 9>&- >"$SESSION_DIR/compilacion.log" 2>&1; then
     tail -n 60 "$SESSION_DIR/compilacion.log" >&2
     exit 4
 fi
-if ! cmake --build "$BUILD_DIR" --parallel 2 >>"$SESSION_DIR/compilacion.log" 2>&1; then
+if ! cmake --build "$BUILD_DIR" --parallel 2 9>&- >>"$SESSION_DIR/compilacion.log" 2>&1; then
     tail -n 60 "$SESSION_DIR/compilacion.log" >&2
     exit 5
 fi
@@ -83,7 +85,7 @@ fi
 if [[ ! -e "$CATALOG_FILE" ]]; then
     if command -v python3 >/dev/null 2>&1 &&
        python3 "$HERE/catalogo_aplicaciones.py" "$CATALOG_FILE" \
-           >"$SESSION_DIR/catalogo.log" 2>&1; then
+           9>&- >"$SESSION_DIR/catalogo.log" 2>&1; then
         CATALOG_CREATED=1
     else
         printf 'AVISO: catálogo local no disponible; launcher de muestra.\n' >&2
@@ -107,9 +109,9 @@ if [[ ! -e "$APPEARANCE_FILE" ]]; then
     if [[ -n "$QML_READER" ]] && command -v node >/dev/null 2>&1; then
         if env QT_QPA_PLATFORM=offscreen "$QML_READER" \
            "$HERE/scripts/leer_apariencia_playa.qml" \
-           >"$SESSION_DIR/apariencia-origen-privado.log" 2>&1; then
+           9>&- >"$SESSION_DIR/apariencia-origen-privado.log" 2>&1; then
             if ! node "$HERE/scripts/importar_apariencia_conjunta.cjs" \
-                "$SESSION_DIR/apariencia-origen-privado.log" "$APPEARANCE_FILE"; then
+                "$SESSION_DIR/apariencia-origen-privado.log" "$APPEARANCE_FILE" 9>&-; then
                 printf 'AVISO: no se pudo importar la apariencia previa.\n' >&2
             fi
         else
@@ -127,13 +129,15 @@ BIN="$BUILD_DIR/smartbar_input_mask_probe"
 MESSAGE_PATTERN='[%{time yyyy-MM-dd hh:mm:ss.zzz}] %{type}: %{message}'
 # Soledad: ventana fija y máscara de entrada ya ensayadas; posiciones por AppId.
 # LayerShell se declara en el QML raíz; no forzarlo sobre las ventanas Popup.
+# FD 9 belongs exclusively to the supervising Bash process. Never pass
+# it to Qt or applications launched by Qt (they can outlive the session).
 env -u QT_WAYLAND_SHELL_INTEGRATION SMARTBAR_CONTINUOUS=1 \
     SMARTBAR_SHARED_APPEARANCE_PATH="$APPEARANCE_FILE" \
     SMARTBAR_WALLPAPER_HELPER_PATH="$HERE/scripts/wallpaper_playa_kde.cjs" \
     QT_QPA_PLATFORM=wayland QML_XHR_ALLOW_FILE_READ=1 \
     QT_MESSAGE_PATTERN="$MESSAGE_PATTERN" \
     "$BIN" "$HERE/preview_soledad_input_mask.qml" \
-    >"$SESSION_DIR/soledad.log" 2>&1 &
+    9>&- >"$SESSION_DIR/soledad.log" 2>&1 &
 SO_PID=$!
 # Malvina: capa Top independiente y teclado OnDemand. No imponer LayerShell
 # globalmente a Configuración; su ventana conserva decoración KDE normal.
@@ -142,7 +146,7 @@ env -u QT_WAYLAND_SHELL_INTEGRATION SMARTBAR_CONTINUOUS=1 \
     QT_QPA_PLATFORM=wayland QML_XHR_ALLOW_FILE_READ=1 \
     QT_MESSAGE_PATTERN="$MESSAGE_PATTERN" \
     "$BIN" "$HERE/preview_malvina_input_mask.qml" \
-    >"$SESSION_DIR/malvina.log" 2>&1 &
+    9>&- >"$SESSION_DIR/malvina.log" 2>&1 &
 MAL_PID=$!
 
 printf '\nIslas experimentales iniciadas (Soledad PID %s; Malvina PID %s).\n' "$SO_PID" "$MAL_PID"
