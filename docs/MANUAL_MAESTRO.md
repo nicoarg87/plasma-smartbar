@@ -1,5 +1,8 @@
 # Manual maestro de diseño y funcionamiento
 
+**Navegación de bandeja secundaria — decisión 03/12/2026:** reemplazar la barra de desplazamiento superpuesta por flechas laterales independientes, visibles solo si existen iconos por mostrar hacia ese lado. Si todos caben, ocultar ambas. Las flechas no invaden las áreas de clic/arrastre de los indicadores ni modifican ancho o grosor de Soledad; no contraen la bandeja.
+
+
 **Bandeja #24 — reordenamiento y proporciones, 03/12/2026:** el mantenedor solicita reordenar horizontalmente indicadores en ambas zonas y limitar la secundaria a las dimensiones de Soledad. Implementado orden persistente compatible con ubicaciones previas (`fbaff49`), entrega posicional (`7b5d50e`, `f7c0019`), integración primaria y secundaria (`962ad8a`, `0421c7b`), operación primaria independiente (`fb5d194`). Se adopta desplazamiento horizontal interno como decisión técnica para mantener una fila. Dos escenarios de lógica V8 positivos sobre fuente publicada; prueba de sesión ampliada (`3080b0f`), ejecución Node completa y validación Qt/Wayland pendientes. No se modifica panel KDE ni preferencias de autocontracción.
 
 
