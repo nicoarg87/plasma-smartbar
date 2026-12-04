@@ -26,6 +26,15 @@ Item {
         catch (e) { preferences = ({}) }
     }
     onOperationalChanged: if (!operational) cancel()
+    function pinLabel(entry) {
+        const title = String(entry.title || entry.itemId || "Indicador KDE")
+        if (entry.provider === "native-applet" &&
+                entry.itemId === "org.kde.plasma.volume")
+            return "Volumen de Plasma — acceso en ventana"
+        if (!entry.provider && Placement.defaultRole(entry) === "volume")
+            return title + " — indicador de bandeja"
+        return title
+    }
     function canPin(entry) {
         return !!Placement.uniqueIdentity(Array.from(entries || []), entry) && !token
     }
