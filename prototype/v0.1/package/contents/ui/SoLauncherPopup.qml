@@ -6,6 +6,7 @@ import QtQuick.Controls as QQC2
 import Qt.labs.folderlistmodel
 import QtCore
 import QtQml.Models
+import "LauncherFileSelection.js" as FileSelection
 
 QQC2.Popup {
     id: launcher
@@ -23,6 +24,55 @@ QQC2.Popup {
     property string selectedCategory: ""
     property bool filesMode: false
     property var localFileSearch: null
+    property var localFileActions: null
+    property color selectionAccent: "#35d7ff"
+    property color selectionGlow: "#ffab52"
+    property bool selectionGlowGradient: true
+    property bool selectionMotion: true
+    property real selectionStroke: 0.75
+    property real selectionPulseSpeed: 0.3
+    property real selectionPulseDepth: 0.7
+    property real selectionGlowSpread: 5
+    property real selectionGlowIntensity: 0.7
+    property bool selectionExternalPulse: false
+    property real selectionPhase: 0
+    property var selectedFiles: []
+    property var folderHistory: []
+    property int folderHistoryIndex: -1
+    function selectFile(url, isDir, additive) {
+        folderActionError = ""
+        selectedFiles = FileSelection.toggle(selectedFiles, url, isDir, additive)
+    }
+    function isSelected(url) {
+        return selectedFiles.some(row => row.url === String(url))
+    }
+    function navigateFolder(url) {
+        const result = FileSelection.visit(folderHistory, folderHistoryIndex, url)
+        folderHistory = result.history
+        folderHistoryIndex = result.index
+        searchInput.text = ""
+        fileList.folder = url
+    }
+    function moveHistory(delta) {
+        const next = folderHistoryIndex + delta
+        if (next < 0 || next >= folderHistory.length) return
+        folderHistoryIndex = next
+        searchInput.text = ""
+        fileList.folder = folderHistory[next]
+    }
+    function openSelected() {
+        folderActionError = ""
+        if (selectedFiles.length === 1 && selectedFiles[0].isDir) {
+            navigateFolder(selectedFiles[0].url)
+            return
+        }
+        if (localFileActions && selectedFiles.length)
+            folderActionError = localFileActions.openFiles(FileSelection.urls(selectedFiles))
+    }
+    function openSelectedLocations() {
+        if (localFileActions && selectedFiles.length)
+            folderActionError = localFileActions.openLocations(FileSelection.urls(selectedFiles))
+    }
     readonly property bool recursiveSearch: filesMode && localFileSearch !== null &&
         searchInput.text.trim().length > 0
     ListModel { id: recursiveFiles }
@@ -37,12 +87,19 @@ QQC2.Popup {
     }
     function scheduleFileSearch() {
         fileSearchDelay.stop()
+        selectedFiles = []
         recursiveFiles.clear()
         if (localFileSearch) localFileSearch.cancel()
         if (visible && filesMode && localFileSearch && searchInput.text.trim().length)
             fileSearchDelay.restart()
     }
-    onFilesModeChanged: scheduleFileSearch()
+    onFilesModeChanged: {
+        if (filesMode) {
+            folderHistory = [String(homeFolder)]
+            folderHistoryIndex = 0
+        }
+        scheduleFileSearch()
+    }
     onVisibleChanged: scheduleFileSearch()
     Connections {
         target: launcher.localFileSearch
@@ -249,7 +306,7 @@ QQC2.Popup {
         implicitHeight: 34
         hoverEnabled: true
         // Un nombre largo jamás se pierde: tooltip completo si no cabe.
-        QQC2.ToolTip.visible: hovered && text.length > 0
+        QQC2.ToolTip.visible: hovered && text.length > 0 && !launcher.filesMode
         QQC2.ToolTip.text: text
         background: IslandPopupSurface {
             baseColor: launcher.islandColor
@@ -299,7 +356,7 @@ QQC2.Popup {
             console.warn("SmartBar: carpeta local inválida para abrir")
             return
         }
-        if (!Qt.openUrlExternally(fileList.folder))
+        if (!(localFileActions ? localFileActions.openFolder(fileList.folder) : Qt.openUrlExternally(fileList.folder)))
             folderActionError = "No se pudo solicitar la apertura al gestor de archivos."
     }
     readonly property url homeFolder: StandardPaths.writableLocation(StandardPaths.HomeLocation)
@@ -495,8 +552,10 @@ QQC2.Popup {
                 // administrador predeterminado del sistema (Dolphin en KDE
                 // si está configurado como predeterminado).
                 onAccepted: {
-                    if (launcher.filesMode)
-                        launcher.openCurrentFolderInManager()
+                    if (launcher.filesMode) {
+                        if (launcher.selectedFiles.length) launcher.openSelected()
+                        else launcher.openCurrentFolderInManager()
+                    }
                     else if (launcher.realLaunchEnabled && launcher.catalogIsReal &&
                              text.trim().length > 0) {
                         const matches = launcher.appMatches()
@@ -524,34 +583,82 @@ QQC2.Popup {
                 HoverHandler { id: folderPathHover }
             }
             RowLayout {
+                id: fileToolbar
                 visible: launcher.filesMode
                 Layout.fillWidth: true
-                LauncherActionButton {
+                spacing: 4
+                // Uniform height, icon size and padding; fixed label widths avoid jumps.
+                component FileToolButton: LauncherActionButton {
+                    Layout.preferredHeight: 34
+                    Layout.minimumHeight: 34
+                    Layout.maximumHeight: 34
+                    Layout.minimumWidth: 0
+                    font.pixelSize: 12
+                    leftPadding: 6
+                    rightPadding: 6
+                    icon.width: 16
+                    icon.height: 16
+                }
+                FileToolButton {
+                    Layout.preferredWidth: 34
+                    icon.name: "go-previous"
+                    Accessible.name: "Atrás"
+                    enabled: launcher.folderHistoryIndex > 0
+                    onClicked: launcher.moveHistory(-1)
+                }
+                FileToolButton {
+                    Layout.preferredWidth: 34
+                    icon.name: "go-next"
+                    Accessible.name: "Adelante"
+                    enabled: launcher.folderHistoryIndex + 1 < launcher.folderHistory.length
+                    onClicked: launcher.moveHistory(1)
+                }
+                FileToolButton {
+                    Layout.preferredWidth: 76
                     text: "Inicio"
-                    onClicked: {
-                        launcher.folderActionError = ""
-                        fileList.folder = launcher.homeFolder
-                    }
+                    icon.name: "go-home"
+                    onClicked: launcher.navigateFolder(launcher.homeFolder)
                 }
-                LauncherActionButton {
-                    text: "Subir carpeta"
-                    onClicked: {
-                        const path = String(fileList.folder).replace(/\/$/, "")
-                        const cut = path.lastIndexOf("/")
-                        if (cut > "file://".length)
-                            fileList.folder = path.slice(0,cut)
-                    }
+                FileToolButton {
+                    Layout.preferredWidth: 126
+                    text: "Abrir ubicación"
+                    enabled: launcher.localFileActions !== null && launcher.selectedFiles.length > 0
+                    onClicked: launcher.openSelectedLocations()
                 }
-                LauncherActionButton {
-                    text: "Abrir en gestor"
-                    QQC2.ToolTip.visible: hovered
-                    QQC2.ToolTip.text: "Abrir la carpeta actual con el administrador de archivos predeterminado"
-                    onClicked: launcher.openCurrentFolderInManager()
+                FileToolButton {
+                    Layout.preferredWidth: 88
+                    text: launcher.selectedFiles.length > 1 ? "Abrir todos" : "Abrir"
+                    enabled: launcher.selectedFiles.length > 0 && (launcher.localFileActions !== null ||
+                        (launcher.selectedFiles.length === 1 && launcher.selectedFiles[0].isDir))
+                    onClicked: launcher.openSelected()
+                }
+                Item { Layout.fillWidth: true }
+                FileToolButton {
+                    id: managerButton
+                    Layout.preferredWidth: 34
+                    icon.name: "configure"
+                    Accessible.name: "Gestor de archivos"
+                    enabled: launcher.localFileActions !== null
+                    onClicked: managerMenu.open()
+                    QQC2.Menu {
+                        id: managerMenu
+                        popupType: QQC2.Popup.Item
+                        Repeater {
+                            model: launcher.localFileActions ? launcher.localFileActions.managers : []
+                            QQC2.MenuItem {
+                                required property var modelData
+                                text: modelData.label
+                                checkable: true
+                                checked: launcher.localFileActions && launcher.localFileActions.manager === modelData.id
+                                onTriggered: launcher.localFileActions.manager = modelData.id
+                            }
+                        }
+                    }
                 }
             }
             QQC2.Label {
                 Layout.fillWidth: true
-                text: launcher.filesMode ? (launcher.folderActionError.length ? launcher.folderActionError : (launcher.recursiveSearch ? launcher.fileSearchStatus : "Enter: abrir carpeta en el administrador predeterminado"))
+                text: launcher.filesMode ? (launcher.folderActionError.length ? launcher.folderActionError : ((launcher.recursiveSearch ? launcher.fileSearchStatus : "Archivos de esta carpeta") + (launcher.selectedFiles.length ? " · " + launcher.selectedFiles.length + " seleccionados" : "")))
                     : (launcher.lastChosenApplication.length > 0
                        ? (launcher.realLaunchEnabled && launcher.catalogIsReal
                           ? "Inicio solicitado: " : "Seleccionada (simulación): ") +
@@ -611,6 +718,7 @@ QQC2.Popup {
                         color: "#ffffff"
                     }
                     delegate: LauncherActionButton {
+                        id: fileRow
                         required property int index
                         required property string fileName
                         required property bool fileIsDir
@@ -619,40 +727,72 @@ QQC2.Popup {
                         height: 66
                         readonly property string fileLabel: fileName
                         readonly property string fullPath: launcher.displayFilePath(fileUrl)
-                        highlighted: ListView.isCurrentItem
+                        highlighted: launcher.isSelected(fileUrl)
                         text: fileLabel + (fileIsDir ? "  📁" : "")
-                        contentItem: Column {
-                            spacing: 3
-                            Text {
-                                width: parent.width
-                                textFormat: Text.PlainText
-                                text: fileLabel + (fileIsDir ? "  📁" : "")
-                                color: "white"
-                                font.bold: true
-                                elide: Text.ElideRight
+                        contentItem: RowLayout {
+                            spacing: 6
+                            Column {
+                                Layout.fillWidth: true
+                                Layout.minimumWidth: 0
+                                spacing: 3
+                                Text {
+                                    width: parent.width
+                                    textFormat: Text.PlainText
+                                    text: fileLabel + (fileIsDir ? "  📁" : "")
+                                    color: "white"
+                                    font.bold: true
+                                    elide: Text.ElideRight
+                                }
+                                Text {
+                                    width: parent.width
+                                    textFormat: Text.PlainText
+                                    text: fullPath
+                                    font.pixelSize: 10
+                                    color: "#ececec"
+                                    wrapMode: Text.WrapAnywhere
+                                    maximumLineCount: 2
+                                    elide: Text.ElideRight
+                                }
                             }
-                            Text {
-                                width: parent.width
-                                textFormat: Text.PlainText
-                                text: fullPath
-                                font.pixelSize: 10
-                                color: "#ececec"
-                                wrapMode: Text.WrapAnywhere
-                                maximumLineCount: 2
-                                elide: Text.ElideRight
+                            LauncherFileThumbnail {
+                                Layout.preferredWidth: 64
+                                Layout.preferredHeight: 48
+                                fileName: fileLabel
+                                fileUrl: fileRow.fileUrl
+                                directory: fileRow.fileIsDir
+                                previewParent: launcher.contentItem
+                                enabledPreview: launcher.visible
                             }
                         }
-                        QQC2.ToolTip.visible: hovered
-                        QQC2.ToolTip.text: fullPath
-                        onClicked: {
-                            if (fileIsDir) {
-                                fileList.folder = fileUrl
-                                searchInput.text = ""
-                            } else {
-                                // Selección local: no ejecutar archivos ni registrar nombres.
-                                filesList.currentIndex = index
+                        Loader {
+                            anchors.fill: parent
+                            active: launcher.isSelected(fileUrl)
+                            sourceComponent: SoActivityOutline {
+                                shape: "taskRounded"
+                                borderMarginX: 5
+                                borderMarginY: 5
+                                activeForState: true
+                                effectStyle: "breathe"
+                                accentColor: launcher.selectionAccent
+                                glowColor: launcher.selectionGlow
+                                glowGradient: launcher.selectionGlowGradient
+                                allowMotion: launcher.selectionMotion
+                                strokeSize: Math.max(1, launcher.selectionStroke)
+                                glowIntensity: Math.max(0.35, launcher.selectionGlowIntensity)
+                                glowSpread: launcher.selectionGlowSpread
+                                pulseDepth: Math.min(0.75, launcher.selectionPulseDepth)
+                                pulseSpeed: launcher.selectionPulseSpeed
+                                useExternalPulse: launcher.selectionExternalPulse
+                                externalPulsePhase: launcher.selectionPhase
                             }
                         }
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: function(mouse) {
+                                launcher.selectFile(fileUrl, fileIsDir, !!(mouse.modifiers & Qt.ControlModifier))
+                            }
+                        }
+                        onClicked: launcher.selectFile(fileUrl, fileIsDir, false)
                     }
                 }
             }
