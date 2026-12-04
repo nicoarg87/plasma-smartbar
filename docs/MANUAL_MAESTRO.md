@@ -1,5 +1,8 @@
 # Manual maestro de diseño y funcionamiento
 
+**Anclajes — precisión del mantenedor, 03/12/2026:** la selección de indicadores permanentes debe ser reversible. Anclar muestra temporalmente el indicador en primaria, también cuando está contraída, sin modificar su ubicación ni orden guardados. Desanclar lo retira de la fila contraída y restaura su ubicación habitual (si pertenece a primaria, permanece allí cuando está expandida). Mover mediante arrastre conserva su semántica independiente. El menú de anclajes muestra el icono real de cada proveedor y distingue el acceso independiente al volumen de Plasma del indicador SNI habitual. Esta precisión reemplaza la promoción persistente de ubicación por anclaje de la decisión anterior.
+
+
 **Bandeja — nuevos valores y anclajes ratificados:** al abrir la secundaria, conservar clics en Soledad y dentro de la secundaria; cerrarla al hacer clic fuera sin contraer la fila ni SO. Por defecto, fila expandida: audio, redes/Wi-Fi, batería cuando disponible y micrófono mientras su indicador de captura está activo; restantes en secundaria. Conservar ubicaciones explícitas, incluso anteriores. Fila contraída: ningún indicador por defecto; selección individual de anclajes persistentes mediante el menú del agarre. Anclar promueve a primaria, desanclar conserva ubicación, mover a secundaria quita el anclaje. No simular estados ni sustituir la acción propia de cada proveedor. La implementación de cierre externo por pérdida de foco en Wayland no equivale todavía a detectar todo clic global.
 
 
