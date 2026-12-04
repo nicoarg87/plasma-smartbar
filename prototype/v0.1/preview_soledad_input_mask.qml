@@ -739,6 +739,12 @@ Window {
         sourceEntries: bar.trayPlacement.secondary
         liveAnchorX: bar.trayToggleCenterX
         placementController: trayPlacementStore
+        menuReadEnabled: bar.realTrayMenuReadEnabled
+        onMenuReadRequested: function(registeredId, title, centerX) {
+            if (!trayMenu.fromSecondary) trayMenu.closeMenu()
+            trayMenu.fromSecondary = true
+            trayMenu.openFor(registeredId, title, centerX)
+        }
         runtimeActive: smartbarContinuousMode && probe.visible &&
             bar.useRealSystemTray && !bar.realTrackedFullscreen
         topOffset: probe.height + 4
@@ -746,15 +752,19 @@ Window {
 
     SmartBar.LayerShellSniMenu {
         id: trayMenu
+        property bool fromSecondary: false
         screen: probe.screen
         reader: smartbarSniMenu
         appearanceHost: bar
         sourceEntries: bar.realSystemTrayEntries
         runtimeActive: smartbarContinuousMode && probe.visible &&
-            bar.useRealSystemTray && bar.trayExpanded &&
+            bar.useRealSystemTray && (fromSecondary ? traySecondary.visible : bar.trayExpanded) &&
             !bar.realTrackedFullscreen && smartbarSniMenu.available
-        topOffset: probe.height + 4
-        onSelectionAcknowledged: bar.completeTraySelection()
+        topOffset: fromSecondary ? traySecondary.topOffset + traySecondary.height + 4 : probe.height + 4
+        onSelectionAcknowledged: {
+            if (fromSecondary && bar.autoCollapseTray === true) traySecondary.opened = false
+            bar.completeTraySelection()
+        }
     }
 
     SmartBar.RuntimeAppearanceBridge {
@@ -799,6 +809,8 @@ Window {
         }
         realTrayMenuReadEnabled: smartbarContinuousMode && smartbarSniMenu.available
         onRequestRealTrayMenuRead: function(registeredId, title, centerX) {
+            if (trayMenu.fromSecondary) trayMenu.closeMenu()
+            trayMenu.fromSecondary = false
             trayMenu.openFor(registeredId, title, centerX)
         }
         realTaskActivationEnabled: smartbarContinuousMode
