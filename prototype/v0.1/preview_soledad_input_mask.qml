@@ -741,7 +741,7 @@ Window {
         placementController: trayPlacementStore
         menuReadEnabled: bar.realTrayMenuReadEnabled
         onNativeNetworkRequested: {
-            if (smartbarNativeNetwork.openSettings() && bar.autoCollapseTray === true) {
+            if (smartbarContinuousMode && !bar.realTrackedFullscreen && smartbarNativeNetwork.openSettings() && bar.autoCollapseTray === true) {
                 traySecondary.opened = false
                 bar.completeTraySelection()
             }
@@ -806,7 +806,7 @@ Window {
         useRealSystemTray: smartbarSni.enabled && (smartbarSni.available || smartbarNativeNetwork.entries.length > 0)
         realSystemTrayEntries: Array.from(smartbarSni.entries).concat(Array.from(smartbarNativeNetwork.entries))
         onRequestNativeNetwork: {
-            if (smartbarNativeNetwork.openSettings()) bar.completeTraySelection()
+            if (smartbarContinuousMode && !bar.realTrackedFullscreen && smartbarNativeNetwork.openSettings()) bar.completeTraySelection()
         }
         trayPlacementController: trayPlacementStore
         trayPlacementPreferences: trayPlacementStore.preferences
