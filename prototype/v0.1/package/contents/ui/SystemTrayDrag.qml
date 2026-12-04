@@ -16,7 +16,9 @@ Item {
     Drag.mimeData: ({"application/x-plasma-smartbar-tray": dragToken})
     Drag.imageSource: gesture.imageSource
     Drag.hotSpot: Qt.point(width / 2, height / 2)
+    Drag.onDragStarted: console.log("SmartBar bandeja: arrastre nativo iniciado; origen=" + zone)
     Drag.onDragFinished: function(action) {
+        console.log("SmartBar bandeja: arrastre nativo finalizado; aceptado=" + (action === Qt.MoveAction))
         const ctl = controller
         const value = dragToken
         dragToken = ""
@@ -29,7 +31,20 @@ Item {
         onActiveChanged: {
             if (!active || !gesture.enabled || gesture.dragToken) return
             gesture.dragToken = gesture.controller.begin(gesture.entry, gesture.zone)
-            if (gesture.dragToken) gesture.Drag.startDrag(Qt.MoveAction)
+            if (!gesture.dragToken) {
+                console.warn("SmartBar bandeja: arrastre rechazado por identidad o estado")
+                return
+            }
+            // Drag.None evita inicio automático, pero startDrag exige active=true.
+            gesture.Drag.active = true
+            gesture.Drag.startDrag(Qt.MoveAction)
+            // Si Qt rechazó el inicio y no emitió dragFinished, liberar la sesión.
+            if (gesture.dragToken) {
+                gesture.Drag.active = false
+                gesture.controller.cancel()
+                gesture.dragToken = ""
+                console.warn("SmartBar bandeja: arrastre sin confirmación de Qt")
+            }
         }
     }
     Component.onDestruction: {
