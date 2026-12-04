@@ -1,5 +1,8 @@
 # Protocolo de continuidad entre conversaciones de ChatGPT
 
+**Continuidad launcher 04/12/2026 (posterior):** zoom reducido y centrado aprobado en prueba nativa. Selección Ctrl y Abrir todos operativos, pero visor reutiliza ventana entre GIF. Adaptador Gwenview condicionado a asociación real `f14b09f`/`78a6b80`; etiquetas de modo clicables `af8dc69`. 71 aserciones V8 aprobadas (`a1abf0f`); pendiente validación nativa de ventanas independientes y clic en textos; si persiste, identificar asociación GIF, no repetir zoom.
+
+
 **Continuidad launcher 04/12/2026:** búsqueda recursiva validada; mantenedor confirma funcionamiento general de nuevos controles y miniaturas, solicita zoom un 25 % menor, centrado en fila y próximo al extremo derecho dentro del launcher. Ajuste experimental `1243e17`/`5321b00`/`642c300`; 58 aserciones V8 aprobadas (`ead6dba`); falta validación visual del ajuste. Consultar Estado; no repetir pruebas aprobadas.
 
 
