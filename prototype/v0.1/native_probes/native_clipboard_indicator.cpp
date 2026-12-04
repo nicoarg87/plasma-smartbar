@@ -28,7 +28,10 @@ NativeClipboardIndicator::NativeClipboardIndicator(bool enabled, QObject *parent
     connect(pending, &QDBusPendingCallWatcher::finished, this, [this,generation](QDBusPendingCallWatcher *call) {
         const QDBusPendingReply<QString> reply = *call;
         call->deleteLater();
-        if (generation == m_generation) setOwner(reply.isError() ? QString() : reply.value());
+        if (generation == m_generation) {
+            if (reply.isError()) qWarning() << "SmartBar portapapeles: consulta propietario fallida" << reply.error().name();
+            setOwner(reply.isError() ? QString() : reply.value());
+        }
     });
 #else
     Q_UNUSED(enabled);
@@ -47,6 +50,7 @@ void NativeClipboardIndicator::setOwner(const QString &owner) {
         {QStringLiteral("iconSource"), QStringLiteral("image://smartbar-sni/edit-paste")},
         {QStringLiteral("status"), QStringLiteral("Active")}
     });
+    qInfo() << "SmartBar portapapeles: servicio disponible=" << !m_owner.isEmpty() << " indicadores=" << next.size();
     if (next != m_entries) { m_entries = next; emit entriesChanged(); }
 }
 bool NativeClipboardIndicator::openPopup() {
