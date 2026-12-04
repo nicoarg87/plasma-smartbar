@@ -1,5 +1,8 @@
 # Protocolo de continuidad entre conversaciones de ChatGPT
 
+**Continuidad launcher 04/12/2026 (tamaño y tema):** entrada vacía, diálogo, Aplicar Konqueror, apertura individual y ubicación aprobadas. Tamaño inicial igual a Aplicaciones, crecimiento horizontal solo por texto y tema heredado del diálogo publicados `3662658`/`0e25dc8`/`6c36140`/`75ce674`; 181 aserciones V8 aprobadas (`83747b8` y regresión previa). Próximo paso validar visualmente tamaño y tema; no repetir apertura individual/ubicación aprobadas. Persistencia, desactivación miniaturas y apertura múltiple no acreditadas. Ver Estado.
+
+
 **Continuidad launcher 04/12/2026 (privacidad):** estado inicial vacío, listado solo por solicitud, preferencia de miniaturas y diálogo propio publicados `1961e45`/`8e7fcd8`/`8841100`/`5b3d5da`. 142 aserciones V8 aprobadas (`3bd99e1`/`8bbf53b`); falta prueba visual y persistencia en CachyOS. Apertura múltiple anterior sigue pendiente de confirmación. No repetir zoom aprobado.
 
 
