@@ -1,5 +1,8 @@
 # Arquitectura modular y seguridad de Plasma SmartBar
 
+**Launcher de archivos — separación de acciones y presentación, 04/12/2026 (#6/#14):** LocalFileSearch permanece independiente. LocalFileActions coordina apertura de documentos y ubicaciones con preferencia local del gestor; FileOpenWith valida URL local y tipo de documento y agrupa aplicaciones por MIME mediante GIO opcional, sin cambiar asociaciones ni ejecutar archivos seleccionados como programas. LauncherFileSelection.js maneja selección por URL e historial; LauncherFileThumbnail.qml carga miniaturas raster asíncronas y zoom bajo demanda; SoLauncherPopup usa SoActivityOutline y colores del host, sin alterar geometría de islas. Validación nativa pendiente; ver Estado.
+
+
 **Proveedor nativo Bluetooth — 03/12/2026 (#24-N2):** NativeBluetoothIndicator consulta BlueZ asíncronamente y expone estado agregado del adaptador/dispositivos sin conservar datos identificatorios. Reutiliza identidad y ubicación de bandeja, acción nativa separada de SNI y KCM Bluetooth de KDE. Validación nativa pendiente; ver Estado del Proyecto.
 
 **Proveedor nativo de redes — 03/12/2026 (#24-N1):** NativeNetworkIndicator (C++ Qt/DBus asíncrono) produce entradas reales independientes de StatusNotifierBridge. SystemTrayPlacement conserva identidad nativa distinta, fila/secondary y almacenamiento común; los gestos envían señal nativa al host, nunca a DBusMenu. Clic breve solicita abrir KCM de redes mediante comando fijo, sin shell. Primer corte, ver pruebas y pendientes en Estado del Proyecto.
