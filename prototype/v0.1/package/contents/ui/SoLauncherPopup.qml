@@ -827,6 +827,8 @@ QQC2.Popup {
                                 fileUrl: fileRow.fileUrl
                                 directory: fileRow.fileIsDir
                                 previewParent: launcher.contentItem
+                                scrollOffset: filesList.contentY
+                                rowOffset: fileRow.y
                                 enabledPreview: launcher.visible
                             }
                         }
