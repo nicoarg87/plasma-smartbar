@@ -56,14 +56,82 @@ Window {
         readonly property bool overflow: panel.sourceEntries.length * cellSize > Math.max(0, width - 12)
         readonly property real arrowWidth: overflow ? Math.min(28, Math.max(0, (width - 12 - cellSize) / 2)) : 0
         readonly property real maxOffset: TrayScroll.limit(panel.sourceEntries.length, cellSize, secondaryList.width)
+        property real scrollTarget: 0
+        property string edgeToken: ""
+        property real edgeX: 0
         function clampOffset() {
+            scrollAnimation.stop()
             secondaryList.contentX = TrayScroll.clamp(secondaryList.contentX, maxOffset)
+            scrollTarget = secondaryList.contentX
         }
-        function scrollBy(direction) {
-            secondaryList.contentX = TrayScroll.step(secondaryList.contentX, direction, cellSize, maxOffset)
+        function scrollDistance(distance) {
+            if (!distance || edgeToken.length) return
+            const base = scrollAnimation.running ? scrollTarget : secondaryList.contentX
+            scrollAnimation.stop()
+            scrollTarget = TrayScroll.clamp(base + distance, maxOffset)
+            scrollAnimation.from = secondaryList.contentX
+            scrollAnimation.to = scrollTarget
+            if (Math.abs(scrollTarget - secondaryList.contentX) > 0.001) scrollAnimation.start()
         }
+        function scrollBy(direction) { scrollDistance(direction * cellSize) }
+        function trackDrag(px, token) {
+            if (edgeToken !== token) {
+                scrollAnimation.stop()
+                scrollTarget = secondaryList.contentX
+            }
+            edgeToken = token
+            edgeX = px - secondaryList.x
+        }
+        function stopTracking() { edgeToken = "" }
         onMaxOffsetChanged: Qt.callLater(clampOffset)
         Component.onCompleted: Qt.callLater(clampOffset)
+        NumberAnimation {
+            id: scrollAnimation
+            target: secondaryList
+            property: "contentX"
+            duration: 180
+            easing.type: Easing.OutCubic
+        }
+        Timer {
+            interval: 16
+            repeat: true
+            running: panel.visible && surface.edgeToken.length > 0 &&
+                panel.placementController !== null && panel.placementController.token === surface.edgeToken
+            onTriggered: {
+                if (!panel.placementController.eligible(surface.edgeToken, "secondary")) {
+                    surface.stopTracking()
+                    return
+                }
+                const velocity = TrayScroll.edgeVelocity(surface.edgeX, secondaryList.width, 28)
+                secondaryList.contentX = TrayScroll.clamp(secondaryList.contentX + velocity, surface.maxOffset)
+                surface.scrollTarget = secondaryList.contentX
+            }
+        }
+        Connections {
+            target: panel.placementController
+            function onTokenChanged() {
+                if (!panel.placementController || panel.placementController.token !== surface.edgeToken)
+                    surface.stopTracking()
+            }
+        }
+        Connections {
+            target: panel
+            function onVisibleChanged() {
+                if (!panel.visible) {
+                    surface.stopTracking()
+                    scrollAnimation.stop()
+                }
+            }
+        }
+        WheelHandler {
+            target: null
+            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+            onWheel: function(event) {
+                surface.scrollDistance(TrayScroll.wheelDistance(event.pixelDelta.x, event.pixelDelta.y,
+                    event.angleDelta.x, event.angleDelta.y, surface.cellSize))
+                event.accepted = true
+            }
+        }
         focus: true
         Keys.onEscapePressed: panel.opened = false
         IslandPopupSurface {
@@ -93,12 +161,14 @@ Window {
             visible: panel.sourceEntries.length === 0
         }
         SystemTrayDrop {
-            anchors.fill: secondaryList
+            anchors.fill: parent
             z: 2
             controller: panel.placementController
             zone: "secondary"
+            onDragPosition: function(px, py, token) { surface.trackDrag(px, token) }
+            onDragEnded: surface.stopTracking()
             beforeKeyAt: function(px, py) {
-                const index = TrayScroll.insertionIndex(px, secondaryList.contentX, surface.cellSize, panel.sourceEntries.length)
+                const index = TrayScroll.insertionIndex(Math.max(0, Math.min(secondaryList.width, px - secondaryList.x)), secondaryList.contentX, surface.cellSize, panel.sourceEntries.length)
                 for (let i = index; i < panel.sourceEntries.length; ++i) {
                     const key = Placement.identity(panel.sourceEntries[i])
                     if (key && key !== panel.placementController.snapshot.identity) return key
@@ -106,9 +176,8 @@ Window {
                 return ""
             }
         }
-        ListView {
+        Flickable {
             id: secondaryList
-            orientation: ListView.Horizontal
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
@@ -118,65 +187,73 @@ Window {
             anchors.topMargin: 6
             anchors.bottomMargin: 6
             clip: true
-            model: panel.sourceEntries
+            contentWidth: indicatorRow.width
+            contentHeight: height
             interactive: false // El arrastre pertenece al indicador, no al Flickable.
             boundsBehavior: Flickable.StopAtBounds
-            layoutDirection: Qt.LeftToRight
-            delegate: Item {
-                required property var modelData
-                width: surface.cellSize
-                height: ListView.view.height
-                IslandButton {
-                    id: secondaryItem
-                    anchors.centerIn: parent
-                    preferredButtonWidth: 40
-                    preferredButtonHeight: Math.min(34, parent.height)
-                    text: modelData.iconSource ? "" : "•"
-                    iconSource: String(modelData.iconSource || "")
-                    iconFitMode: "fit"
-                    useTileColor: true
-                    tileColor: panel.appearanceHost.effectiveTrayButtonColor
-                    tileOpacity: panel.appearanceHost.effectiveTrayButtonOpacity
-                    enabled: modelData.provider === "native-network" || modelData.provider === "native-bluetooth" || modelData.provider === "native-clipboard" || modelData.provider === "native-applet" || panel.menuReadEnabled || (panel.placementController !== null && panel.placementController.operational)
-                    focusPolicy: enabled ? Qt.StrongFocus : Qt.NoFocus
-                    function requestMenu() {
-                        if (!panel.visible || !panel.menuReadEnabled || (modelData.provider === "native-network" || modelData.provider === "native-bluetooth" || modelData.provider === "native-clipboard" || modelData.provider === "native-applet")) return
-                        const service = String(modelData.service || "")
-                        const path = String(modelData.objectPath || "")
-                        if (!service.length || !path.length) return
-                        const point = secondaryItem.mapToItem(null, secondaryItem.width / 2, secondaryItem.height / 2)
-                        panel.menuReadRequested(service + path, String(modelData.title || modelData.iconName || "Indicador KDE"), panel.leftOffset + point.x)
-                    }
-                    TapHandler {
-                        enabled: modelData.provider === "native-network" || modelData.provider === "native-bluetooth" || modelData.provider === "native-clipboard" || modelData.provider === "native-applet"
-                        acceptedButtons: Qt.LeftButton
-                        gesturePolicy: TapHandler.DragThreshold
-                        onTapped: {
-                            if (modelData.provider === "native-applet") panel.nativeAppletRequested(String(modelData.itemId))
-                            else if (modelData.provider === "native-clipboard") panel.nativeClipboardRequested()
-                            else if (modelData.provider === "native-bluetooth") panel.nativeBluetoothRequested()
-                            else panel.nativeNetworkRequested()
+            Row {
+                id: indicatorRow
+                height: secondaryList.height
+                layoutDirection: Qt.LeftToRight
+                Repeater {
+                    model: panel.sourceEntries
+                    delegate: Item {
+                        required property var modelData
+                        width: surface.cellSize
+                        height: secondaryList.height
+                        IslandButton {
+                            id: secondaryItem
+                            anchors.centerIn: parent
+                            preferredButtonWidth: 40
+                            preferredButtonHeight: Math.min(34, parent.height)
+                            text: modelData.iconSource ? "" : "•"
+                            iconSource: String(modelData.iconSource || "")
+                            iconFitMode: "fit"
+                            useTileColor: true
+                            tileColor: panel.appearanceHost.effectiveTrayButtonColor
+                            tileOpacity: panel.appearanceHost.effectiveTrayButtonOpacity
+                            enabled: modelData.provider === "native-network" || modelData.provider === "native-bluetooth" || modelData.provider === "native-clipboard" || modelData.provider === "native-applet" || panel.menuReadEnabled || (panel.placementController !== null && panel.placementController.operational)
+                            focusPolicy: enabled ? Qt.StrongFocus : Qt.NoFocus
+                            function requestMenu() {
+                                if (!panel.visible || !panel.menuReadEnabled || (modelData.provider === "native-network" || modelData.provider === "native-bluetooth" || modelData.provider === "native-clipboard" || modelData.provider === "native-applet")) return
+                                const service = String(modelData.service || "")
+                                const path = String(modelData.objectPath || "")
+                                if (!service.length || !path.length) return
+                                const point = secondaryItem.mapToItem(null, secondaryItem.width / 2, secondaryItem.height / 2)
+                                panel.menuReadRequested(service + path, String(modelData.title || modelData.iconName || "Indicador KDE"), panel.leftOffset + point.x)
+                            }
+                            TapHandler {
+                                enabled: modelData.provider === "native-network" || modelData.provider === "native-bluetooth" || modelData.provider === "native-clipboard" || modelData.provider === "native-applet"
+                                acceptedButtons: Qt.LeftButton
+                                gesturePolicy: TapHandler.DragThreshold
+                                onTapped: {
+                                    if (modelData.provider === "native-applet") panel.nativeAppletRequested(String(modelData.itemId))
+                                    else if (modelData.provider === "native-clipboard") panel.nativeClipboardRequested()
+                                    else if (modelData.provider === "native-bluetooth") panel.nativeBluetoothRequested()
+                                    else panel.nativeNetworkRequested()
+                                }
+                            }
+                            TapHandler {
+                                acceptedButtons: Qt.RightButton
+                                onTapped: secondaryItem.requestMenu()
+                            }
+                            Keys.onPressed: function(event) {
+                                if (event.key === Qt.Key_Menu ||
+                                    (event.key === Qt.Key_F10 && (event.modifiers & Qt.ShiftModifier))) {
+                                    secondaryItem.requestMenu()
+                                    event.accepted = true
+                                }
+                            }
+                            SystemTrayDrag {
+                                anchors.fill: parent
+                                controller: panel.placementController
+                                entry: modelData
+                                zone: "secondary"
+                                imageSource: String(modelData.iconSource || "")
+                            }
+                            Accessible.name: String(modelData.title || modelData.iconName || "Indicador KDE")
                         }
                     }
-                    TapHandler {
-                        acceptedButtons: Qt.RightButton
-                        onTapped: secondaryItem.requestMenu()
-                    }
-                    Keys.onPressed: function(event) {
-                        if (event.key === Qt.Key_Menu ||
-                            (event.key === Qt.Key_F10 && (event.modifiers & Qt.ShiftModifier))) {
-                            secondaryItem.requestMenu()
-                            event.accepted = true
-                        }
-                    }
-                    SystemTrayDrag {
-                        anchors.fill: parent
-                        controller: panel.placementController
-                        entry: modelData
-                        zone: "secondary"
-                        imageSource: String(modelData.iconSource || "")
-                    }
-                    Accessible.name: String(modelData.title || modelData.iconName || "Indicador KDE")
                 }
             }
         }
