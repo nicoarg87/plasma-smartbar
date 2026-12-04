@@ -1,5 +1,8 @@
 # Manual maestro de diseño y funcionamiento
 
+**Bandeja — nuevos valores y anclajes ratificados:** al abrir la secundaria, conservar clics en Soledad y dentro de la secundaria; cerrarla al hacer clic fuera sin contraer la fila ni SO. Por defecto, fila expandida: audio, redes/Wi-Fi, batería cuando disponible y micrófono mientras su indicador de captura está activo; restantes en secundaria. Conservar ubicaciones explícitas, incluso anteriores. Fila contraída: ningún indicador por defecto; selección individual de anclajes persistentes mediante el menú del agarre. Anclar promueve a primaria, desanclar conserva ubicación, mover a secundaria quita el anclaje. No simular estados ni sustituir la acción propia de cada proveedor. La implementación de cierre externo por pérdida de foco en Wayland no equivale todavía a detectar todo clic global.
+
+
 **Interruptor de bandeja — precisión posterior:** clic izquierdo alterna exclusivamente la fila horizontal; clic derecho alterna exclusivamente el panel secundario, incluso con fila abierta o cerrada. No vincular el cierre de la secundaria a cualquier cambio de estado de la fila. Conservar restricciones reales de espacio, fullscreen y autocontracción expresamente habilitada.
 
 
