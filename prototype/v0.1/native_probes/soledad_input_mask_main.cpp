@@ -6,6 +6,7 @@
 #include "native_bluetooth_indicator.h"
 #include "native_clipboard_indicator.h"
 #include "native_applet_access.h"
+#include "local_file_search.h"
 #include "sni_menu_reader.h"
 #include <QQuickImageProvider>
 #include <QGuiApplication>
@@ -405,6 +406,8 @@ int main(int argc, char *argv[]) {
     engine.addImageProvider(QStringLiteral("smartbar-sni"), createStatusNotifierIconProvider());
     engine.rootContext()->setContextProperty("smartbarSni", &sni);
     engine.rootContext()->setContextProperty("smartbarNativeNetwork", &nativeNetwork);
+    LocalFileSearch localFileSearch(&app);
+    engine.rootContext()->setContextProperty("smartbarLocalFileSearch", &localFileSearch);
     engine.rootContext()->setContextProperty("smartbarNativeApplets", &nativeApplets);
     engine.rootContext()->setContextProperty("smartbarNativeClipboard", &nativeClipboard);
     engine.rootContext()->setContextProperty("smartbarNativeBluetooth", &nativeBluetooth);
