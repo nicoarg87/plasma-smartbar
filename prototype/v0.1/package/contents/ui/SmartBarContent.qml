@@ -1528,6 +1528,9 @@ Item {
     property var trayPlacementController: null
     readonly property var trayPlacement: SystemTrayPlacement.partition(
         Array.from(realSystemTrayEntries || []), trayPlacementPreferences)
+    readonly property real trayIslandWidth: systemIsland.width
+    readonly property real trayIslandHeight: systemIsland.height
+    readonly property real trayIslandLeft: x + systemIsland.x
     property bool traySecondaryEnabled: false
     property bool traySecondaryOpen: false
     readonly property real trayToggleCenterX: x + systemIsland.x + systemRow.x +
@@ -2281,6 +2284,16 @@ Item {
                 z: 2
                 controller: root.trayPlacementController
                 zone: "primary"
+                beforeKeyAt: function(px, py) {
+                    for (let i = 0; i < primaryTrayView.count; ++i) {
+                        const item = primaryTrayView.itemAt(i)
+                        if (item && px + trayToggle.x < item.x + item.width / 2) {
+                            const key = SystemTrayPlacement.identity(item.modelData)
+                            if (key && key !== root.trayPlacementController.snapshot.identity) return key
+                        }
+                    }
+                    return ""
+                }
                 x: systemRow.x + trayToggle.x
                 y: systemRow.y
                 height: systemRow.height
