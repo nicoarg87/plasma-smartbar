@@ -1,5 +1,8 @@
 # Manual maestro de diseño y funcionamiento
 
+**Desplazamiento de bandeja secundaria — decisión posterior:** flechas con movimiento suave, rueda del mouse sobre el recuadro desplaza horizontalmente; durante un arrastre sostenido cerca de los extremos, desplazar automáticamente hasta llegar al destino sin soltar. Al salir de la zona de borde o finalizar el arrastre, detener el avance; no activar indicadores, alterar dimensiones ni mostrar barra de scroll.
+
+
 **Navegación de bandeja secundaria — decisión 03/12/2026:** reemplazar la barra de desplazamiento superpuesta por flechas laterales independientes, visibles solo si existen iconos por mostrar hacia ese lado. Si todos caben, ocultar ambas. Las flechas no invaden las áreas de clic/arrastre de los indicadores ni modifican ancho o grosor de Soledad; no contraen la bandeja.
 
 
