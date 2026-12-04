@@ -1,0 +1,45 @@
+#!/usr/bin/env node
+"use strict";
+// SPDX-License-Identifier: MIT
+const assert = require("node:assert/strict");
+const fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
+const read = p => fs.readFileSync(path.join(__dirname,"..",p),"utf8");
+const ui="package/contents/ui/";
+const ctx={};
+vm.runInNewContext(read(ui+"SystemTrayPlacement.js").replace(/^\.pragma library\s*/,""),ctx);
+const bt={provider:"native-bluetooth",itemId:"bluetooth",service:"org.bluez",objectPath:"/"};
+const net={provider:"native-network",itemId:"network",service:"org.freedesktop.NetworkManager",objectPath:"/org/freedesktop/NetworkManager"};
+const sni={itemId:"bluetooth",service:":1.4",objectPath:"/"};
+const all=[sni,net,bt];
+assert.notEqual(ctx.identity(bt),ctx.identity(sni));
+assert.notEqual(ctx.identity(bt),ctx.identity(net));
+assert.equal(ctx.partition(all,{}).secondary.length,2);
+assert.equal(ctx.partition(all,{}).primary[0],sni);
+const moved=ctx.move(all,{},bt,"primary");
+assert.equal(moved.ok,true);
+assert.equal(ctx.partition([{...bt},net,sni],JSON.parse(JSON.stringify(moved.preferences))).primary.length,2);
+assert.equal(ctx.identity({...bt,objectPath:"/invalid"}),"");
+const cpp=read("native_probes/native_bluetooth_indicator.cpp");
+assert.match(cpp,/GetManagedObjects/);
+assert.match(cpp,/a\{oa\{sa\{sv\}\}\}/);
+assert.match(cpp,/org.bluez.Adapter1/);
+assert.match(cpp,/props.value\(QStringLiteral\("Powered"\)\).toBool/);
+assert.match(cpp,/props.value\(QStringLiteral\("Connected"\)\).toBool/);
+assert.match(cpp,/if \(!present\) replaceEntries\(\{\}\)/);
+assert.match(cpp,/asyncCall\(message, 3000\)/);
+assert.match(cpp,/setAutoStartService\(false\)/);
+assert.match(cpp,/generation == m_generation/);
+assert.match(cpp,/QStringLiteral\("kcm_bluetooth"\)/);
+assert.doesNotMatch(cpp,/waitForFinished|waitForStarted|QStringLiteral\("Set"\)|QStringLiteral\("Address"\)/);
+assert.match(read("native_probes/CMakeLists.txt"),/native_bluetooth_indicator.cpp/);
+const host=read("preview_soledad_input_mask.qml");
+assert.match(host,/sourceEntries: smartbarSni.entries/);
+assert.match(host,/Array.from\(smartbarNativeBluetooth.entries\)/);
+assert.match(host,/onRequestNativeBluetooth:/);
+assert.match(host,/onNativeBluetoothRequested:/);
+for (const file of ["SystemTrayRealView.qml","LayerShellTraySecondary.qml"]) {
+    assert.match(read(ui+file),/modelData.provider === "native-bluetooth"\)\) return/);
+    assert.match(read(ui+file),/nativeBluetoothRequested\(\)/);
+    assert.match(read(ui+file),/gesturePolicy: TapHandler.DragThreshold/);
+}
+console.log("OK: Bluetooth, identidad, traslado, aislamiento y consulta de estado.");
