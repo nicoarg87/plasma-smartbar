@@ -63,11 +63,11 @@ Item {
         width: Math.min(198, parent ? parent.width : 198)
         height: Math.min(150, parent ? parent.height : 150)
         onAboutToShow: thumb.updatePreviewAnchor()
-        readonly property var position: thumb.previewPosition(thumb.previewAnchor.x,
+        readonly property var previewPlacement: thumb.previewPosition(thumb.previewAnchor.x,
             thumb.previewAnchor.y, parent ? parent.width : width,
             parent ? parent.height : height, width, height)
-        x: position.x
-        y: position.y
+        x: previewPlacement.x
+        y: previewPlacement.y
         background: Rectangle { color: "#202a35"; radius: 8; border.color: "#9bbccc" }
         contentItem: Loader {
             active: zoom.visible
