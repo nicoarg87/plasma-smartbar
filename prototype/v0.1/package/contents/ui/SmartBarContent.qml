@@ -1542,6 +1542,7 @@ Item {
     signal requestNativeNetwork()
     signal requestNativeBluetooth()
     signal requestNativeClipboard()
+    signal requestNativeApplet(string pluginId)
     signal requestRealTrayMenuRead(string registeredId, string title, real centerX)
     readonly property var demoTray: SystemTrayModel.demoEntries()
     // Menú de muestra: NO representa las aplicaciones instaladas todavía.
@@ -2345,6 +2346,7 @@ Item {
                     onNativeNetworkRequested: root.requestNativeNetwork()
                     onNativeBluetoothRequested: root.requestNativeBluetooth()
                     onNativeClipboardRequested: root.requestNativeClipboard()
+                    onNativeAppletRequested: function(pluginId) { root.requestNativeApplet(pluginId) }
                     onMenuReadRequested: function(registeredId, title, centerX) {
                         root.requestRealTrayMenuRead(registeredId, title, centerX)
                     }
