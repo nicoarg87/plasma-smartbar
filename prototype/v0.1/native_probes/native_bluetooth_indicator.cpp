@@ -105,8 +105,8 @@ void NativeBluetoothIndicator::refresh() {
                 }
                 if (!present) replaceEntries({});
                 else {
-                    const auto icon = powered ? (connected ? QStringLiteral("bluetooth-active")
-                        : QStringLiteral("bluetooth")) : QStringLiteral("bluetooth-disabled");
+                    const auto icon = powered ? (connected ? QStringLiteral("smartbar-bluetooth-connected")
+                        : QStringLiteral("smartbar-bluetooth-on")) : QStringLiteral("smartbar-bluetooth-off");
                     const auto title = !powered ? QStringLiteral("Bluetooth: apagado")
                         : connected ? QStringLiteral("Bluetooth: dispositivo conectado")
                                     : QStringLiteral("Bluetooth: encendido");
