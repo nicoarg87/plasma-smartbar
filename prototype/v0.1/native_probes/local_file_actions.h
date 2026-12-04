@@ -51,6 +51,7 @@ public:
     }
     Q_INVOKABLE QString openFiles(const QVariantList &urls) {
         int failures = 0;
+        bool independentUnverified = false;
         QSet<QString> seen;
         for (const auto &value : urls) {
             const QUrl url(value.toString());
@@ -64,10 +65,17 @@ public:
                 continue;
             }
             // Open documents, never launch selected executables or desktop entries.
-            if (!FileOpenWith::safeDocument(info) ||
-                !QDesktopServices::openUrl(QUrl::fromLocalFile(path))) ++failures;
+            if (!FileOpenWith::safeDocument(info)) { ++failures; continue; }
+            if (urls.size() > 1) {
+                const auto result = FileOpenWith::launchDefaultSeparate(info);
+                if (result == FileOpenWith::SeparateLaunch::Started) continue;
+                if (result == FileOpenWith::SeparateLaunch::Failed) { ++failures; continue; }
+                independentUnverified = true;
+            }
+            if (!QDesktopServices::openUrl(QUrl::fromLocalFile(path))) ++failures;
         }
-        return failures ? QStringLiteral("No se pudo abrir %1 elemento(s).").arg(failures) : QString();
+        if (failures) return QStringLiteral("No se pudo abrir %1 elemento(s).").arg(failures);
+        return independentUnverified ? QStringLiteral("La aplicación predeterminada puede reutilizar una ventana.") : QString();
     }
     Q_INVOKABLE QString openLocations(const QVariantList &urls) {
         QSet<QString> seen;
