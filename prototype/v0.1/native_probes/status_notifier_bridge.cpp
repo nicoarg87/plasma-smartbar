@@ -4,6 +4,8 @@
 #include "status_notifier_bridge.h"
 #include <QIcon>
 #include <QPixmap>
+#include <QPainter>
+#include <QPolygonF>
 #include <QQuickImageProvider>
 #include <QRegularExpression>
 #include <QStringList>
@@ -30,6 +32,42 @@ public:
         if (size) *size = requested;
         const QString iconName = safe.match(name).hasMatch() ? name
                                                              : QStringLiteral("application-x-executable");
+        // Native Bluetooth: theme aliases first, then a local vector glyph.
+        if (iconName == QStringLiteral("smartbar-bluetooth-off") ||
+            iconName == QStringLiteral("smartbar-bluetooth-on") ||
+            iconName == QStringLiteral("smartbar-bluetooth-connected")) {
+            const bool off = iconName.endsWith(QStringLiteral("-off"));
+            const bool connected = iconName.endsWith(QStringLiteral("-connected"));
+            const QStringList candidates = off
+                ? QStringList{QStringLiteral("network-bluetooth-inactive"), QStringLiteral("bluetooth-disabled")}
+                : connected
+                    ? QStringList{QStringLiteral("network-bluetooth-activated"), QStringLiteral("bluetooth-active"), QStringLiteral("network-bluetooth")}
+                    : QStringList{QStringLiteral("network-bluetooth"), QStringLiteral("bluetooth")};
+            for (const auto &candidate : candidates) {
+                const auto themed = QIcon::fromTheme(candidate);
+                if (!themed.isNull()) {
+                    const auto pixmap = themed.pixmap(requested);
+                    if (!pixmap.isNull()) return pixmap;
+                }
+            }
+            QPixmap fallback(requested);
+            fallback.fill(Qt::transparent);
+            QPainter painter(&fallback);
+            painter.setRenderHint(QPainter::Antialiasing);
+            painter.scale(px / 24.0, px / 24.0);
+            const QColor color = off ? QColor(150, 150, 150) : QColor(220, 220, 220);
+            painter.setPen(QPen(color, 1.8, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+            painter.drawLine(QPointF(12, 3), QPointF(12, 21));
+            painter.drawPolyline(QPolygonF{QPointF(12, 3), QPointF(18, 8), QPointF(6, 17)});
+            painter.drawPolyline(QPolygonF{QPointF(12, 21), QPointF(18, 16), QPointF(6, 7)});
+            if (off) painter.drawLine(QPointF(4, 4), QPointF(20, 20));
+            if (connected) {
+                painter.setBrush(color);
+                painter.drawEllipse(QPointF(21, 12), 1.3, 1.3);
+            }
+            painter.end();
+            return fallback;
+        }
         QIcon icon = QIcon::fromTheme(iconName);
         if (icon.isNull()) icon = QIcon::fromTheme(QStringLiteral("application-x-executable"));
         return icon.pixmap(requested);
