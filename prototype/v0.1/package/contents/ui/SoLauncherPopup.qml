@@ -282,22 +282,27 @@ QQC2.Popup {
         heightOnFileSwitch = 0
         searchInput.text = ""
         lastChosenApplication = ""
+        folderActionError = ""
         fileList.folder = homeFolder
         searchInput.forceActiveFocus()
     }
     function focusInput() { searchInput.forceActiveFocus() }
     // Abrir únicamente una carpeta local mediante la asociación XDG/KDE.
     // No ejecuta archivos de la lista ni construye comandos de shell.
+    property string folderActionError: ""
     function openCurrentFolderInManager() {
+        folderActionError = ""
         if (!filesMode) return
         const folderUrl = String(fileList.folder)
         if (!folderUrl.startsWith("file:///")) {
+            folderActionError = "No se puede abrir: carpeta local inválida."
             console.warn("SmartBar: carpeta local inválida para abrir")
             return
         }
-        Qt.openUrlExternally(fileList.folder)
+        if (!Qt.openUrlExternally(fileList.folder))
+            folderActionError = "No se pudo solicitar la apertura al gestor de archivos."
     }
-    readonly property url homeFolder: "file://" + StandardPaths.writableLocation(StandardPaths.HomeLocation)
+    readonly property url homeFolder: StandardPaths.writableLocation(StandardPaths.HomeLocation)
     background: IslandPopupSurface {
         baseColor: launcher.islandColor
         endColor: launcher.islandGradientEnd
@@ -523,7 +528,10 @@ QQC2.Popup {
                 Layout.fillWidth: true
                 LauncherActionButton {
                     text: "Inicio"
-                    onClicked: fileList.folder = launcher.homeFolder
+                    onClicked: {
+                        launcher.folderActionError = ""
+                        fileList.folder = launcher.homeFolder
+                    }
                 }
                 LauncherActionButton {
                     text: "Subir carpeta"
@@ -543,7 +551,7 @@ QQC2.Popup {
             }
             QQC2.Label {
                 Layout.fillWidth: true
-                text: launcher.filesMode ? (launcher.recursiveSearch ? launcher.fileSearchStatus : "Enter: abrir carpeta en el administrador predeterminado")
+                text: launcher.filesMode ? (launcher.folderActionError.length ? launcher.folderActionError : (launcher.recursiveSearch ? launcher.fileSearchStatus : "Enter: abrir carpeta en el administrador predeterminado"))
                     : (launcher.lastChosenApplication.length > 0
                        ? (launcher.realLaunchEnabled && launcher.catalogIsReal
                           ? "Inicio solicitado: " : "Seleccionada (simulación): ") +
@@ -654,7 +662,10 @@ QQC2.Popup {
     FolderListModel {
         id: fileList
         folder: launcher.homeFolder
-        onFolderChanged: if (launcher.filesMode) launcher.scheduleFileSearch()
+        onFolderChanged: {
+            launcher.folderActionError = ""
+            if (launcher.filesMode) launcher.scheduleFileSearch()
+        }
         nameFilters: searchInput.text.trim().length
             && !launcher.recursiveSearch ? ["*" + searchInput.text.trim() + "*"] : ["*"]
         caseSensitive: false
