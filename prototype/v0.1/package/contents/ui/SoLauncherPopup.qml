@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import Qt.labs.folderlistmodel
 import QtCore
+import QtQml.Models
 
 QQC2.Popup {
     id: launcher
@@ -21,6 +22,53 @@ QQC2.Popup {
         (realLaunchEnabled ? QQC2.Popup.Window : QQC2.Popup.Item)
     property string selectedCategory: ""
     property bool filesMode: false
+    property var localFileSearch: null
+    readonly property bool recursiveSearch: filesMode && localFileSearch !== null &&
+        searchInput.text.trim().length > 0
+    ListModel { id: recursiveFiles }
+    Timer {
+        id: fileSearchDelay
+        interval: 250
+        repeat: false
+        onTriggered: {
+            if (launcher.visible && launcher.recursiveSearch)
+                launcher.localFileSearch.search(fileList.folder, searchInput.text)
+        }
+    }
+    function scheduleFileSearch() {
+        fileSearchDelay.stop()
+        recursiveFiles.clear()
+        if (localFileSearch) localFileSearch.cancel()
+        if (visible && recursiveSearch) fileSearchDelay.restart()
+    }
+    onFilesModeChanged: scheduleFileSearch()
+    onVisibleChanged: scheduleFileSearch()
+    Connections {
+        target: launcher.localFileSearch
+        function onChanged() {
+            if (!launcher.visible || !launcher.recursiveSearch) return
+            const rows = launcher.localFileSearch.results
+            // The backend only appends within one request; cancellation clears.
+            if (rows.length < recursiveFiles.count) recursiveFiles.clear()
+            for (let i = recursiveFiles.count; i < rows.length; ++i) {
+                const row = rows[i]
+                recursiveFiles.append({fileName: String(row.fileName),
+                    fileIsDir: !!row.fileIsDir, fileUrl: String(row.fileUrl)})
+            }
+        }
+    }
+    readonly property string fileSearchStatus: !recursiveSearch ? "" :
+        fileSearchDelay.running || localFileSearch.busy ? "Buscando en subcarpetas…" :
+        localFileSearch.status === "limited" ? "Búsqueda limitada: afiná el nombre para ver más resultados." :
+        localFileSearch.status === "partial" ? "Resultados parciales: no se pudieron recorrer todas las carpetas." :
+        localFileSearch.status === "unavailable" ? "Buscador local no disponible." :
+        localFileSearch.status === "invalid" ? "Carpeta o búsqueda no admitida (no se recorre la raíz del sistema)." :
+        recursiveFiles.count + " resultados"
+    function displayFilePath(url) {
+        const value = String(url).replace(/^file:\/\//, "")
+        try { return decodeURIComponent(value) }
+        catch (error) { return value }
+    }
     // Después de abrir una categoría, conservar el ancho completo al
     // pasar a Archivos. El panel de apps se retira, pero no salta el popup.
     property bool expandedCanvas: false
@@ -84,7 +132,7 @@ QQC2.Popup {
     property bool switchCustomColor: false
     property color switchColor: "#010111"
     readonly property color effectiveSwitchColor: switchCustomColor ? switchColor : islandColor
-    readonly property int visibleCount: filesMode ? fileList.count :
+    readonly property int visibleCount: filesMode ? (recursiveSearch ? recursiveFiles.count : fileList.count) :
         (searchInput.text.trim().length ? appMatches().length :
          (showCategoryPanel ? appsForCategory().length : categoryOptions().length))
     readonly property int rowsToShow: Math.min(maxVisibleSlots, Math.max(0, visibleCount))
@@ -436,7 +484,7 @@ QQC2.Popup {
                     outlineWidth: launcher.outlineWidth
                     outlineStyle: launcher.outlineStyle
                 }
-                placeholderText: launcher.filesMode ? "Buscar archivo en esta carpeta…" : "Buscar aplicación…"
+                placeholderText: launcher.filesMode ? (launcher.localFileSearch ? "Buscar archivo o carpeta (incluye subcarpetas)…" : "Buscar archivo en esta carpeta…") : "Buscar aplicación…"
                 // Enter en modo Archivos abre la carpeta mostrada con el
                 // administrador predeterminado del sistema (Dolphin en KDE
                 // si está configurado como predeterminado).
@@ -450,14 +498,14 @@ QQC2.Popup {
                     }
                 }
                 onTextChanged: {
-                    if (!launcher.filesMode && text.length > 0)
-                        launcher.selectedCategory = ""
+                    if (launcher.filesMode) launcher.scheduleFileSearch()
+                    else if (text.length > 0) launcher.selectedCategory = ""
                 }
             }
             QQC2.Label {
                 visible: launcher.filesMode
                 Layout.fillWidth: true
-                text: "Carpeta: " + decodeURIComponent(String(fileList.folder).replace("file://", ""))
+                text: "Carpeta: " + launcher.displayFilePath(fileList.folder)
                 color: "#ffffff"
                 font.pixelSize: 11
                 wrapMode: Text.WrapAnywhere
@@ -493,7 +541,7 @@ QQC2.Popup {
             }
             QQC2.Label {
                 Layout.fillWidth: true
-                text: launcher.filesMode ? "Enter: abrir carpeta en el administrador predeterminado"
+                text: launcher.filesMode ? (launcher.recursiveSearch ? launcher.fileSearchStatus : "Enter: abrir carpeta en el administrador predeterminado")
                     : (launcher.lastChosenApplication.length > 0
                        ? (launcher.realLaunchEnabled && launcher.catalogIsReal
                           ? "Inicio solicitado: " : "Seleccionada (simulación): ") +
@@ -543,27 +591,31 @@ QQC2.Popup {
                     clip: true
                     spacing: 4
                     QQC2.ScrollBar.vertical: QQC2.ScrollBar { policy: QQC2.ScrollBar.AsNeeded }
-                    model: fileList
+                    model: launcher.recursiveSearch ? recursiveFiles : fileList
+                    currentIndex: -1
                     Text {
                         anchors.centerIn: parent
-                        visible: fileList.count === 0
-                        text: "Sin archivos coincidentes en esta carpeta"
+                        visible: filesList.count === 0 && (!launcher.recursiveSearch ||
+                            (!fileSearchDelay.running && !launcher.localFileSearch.busy && launcher.localFileSearch.status === "complete"))
+                        text: launcher.recursiveSearch ? "Sin coincidencias" : "Sin archivos coincidentes en esta carpeta"
                         color: "#ffffff"
                     }
                     delegate: LauncherActionButton {
+                        required property int index
                         required property string fileName
                         required property bool fileIsDir
                         required property url fileUrl
                         width: filesList.width - 5
                         height: 66
                         readonly property string fileLabel: fileName
-                        readonly property string fullPath: decodeURIComponent(
-                            String(fileUrl).replace("file://", ""))
+                        readonly property string fullPath: launcher.displayFilePath(fileUrl)
+                        highlighted: ListView.isCurrentItem
                         text: fileLabel + (fileIsDir ? "  📁" : "")
                         contentItem: Column {
                             spacing: 3
                             Text {
                                 width: parent.width
+                                textFormat: Text.PlainText
                                 text: fileLabel + (fileIsDir ? "  📁" : "")
                                 color: "white"
                                 font.bold: true
@@ -571,6 +623,7 @@ QQC2.Popup {
                             }
                             Text {
                                 width: parent.width
+                                textFormat: Text.PlainText
                                 text: fullPath
                                 font.pixelSize: 10
                                 color: "#ececec"
@@ -586,8 +639,8 @@ QQC2.Popup {
                                 fileList.folder = fileUrl
                                 searchInput.text = ""
                             } else {
-                                // La primera prueba no abre ni ejecuta archivos.
-                                console.log("Archivo local seleccionado:", fileLabel)
+                                // Selección local: no ejecutar archivos ni registrar nombres.
+                                filesList.currentIndex = index
                             }
                         }
                     }
@@ -599,8 +652,9 @@ QQC2.Popup {
     FolderListModel {
         id: fileList
         folder: launcher.homeFolder
+        onFolderChanged: if (launcher.filesMode) launcher.scheduleFileSearch()
         nameFilters: searchInput.text.trim().length
-            ? ["*" + searchInput.text.trim() + "*"] : ["*"]
+            && !launcher.recursiveSearch ? ["*" + searchInput.text.trim() + "*"] : ["*"]
         caseSensitive: false
         showDirs: searchInput.text.trim().length === 0
         showFiles: true
