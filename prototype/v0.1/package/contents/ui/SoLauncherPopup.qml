@@ -69,6 +69,70 @@ QQC2.Popup {
         if (localFileActions && selectedFiles.length)
             folderActionError = localFileActions.openFiles(FileSelection.urls(selectedFiles))
     }
+    function chooseApplications() {
+        if (!localFileActions || !localFileActions.openWithAvailable) return
+        const groups = localFileActions.applicationGroups(FileSelection.urls(selectedFiles))
+        if (!groups.length) {
+            folderActionError = "Seleccioná archivos compatibles para abrir con otra aplicación."
+            return
+        }
+        openWithDialog.groups = groups
+        openWithDialog.urls = FileSelection.urls(selectedFiles)
+        openWithDialog.open()
+    }
+    QQC2.Dialog {
+        id: openWithDialog
+        parent: launcher.contentItem
+        popupType: QQC2.Popup.Item
+        modal: true
+        title: "Abrir con…"
+        property var groups: []
+        property var urls: []
+        width: Math.min(parent.width - 12, 460)
+        x: (parent.width - width) / 2
+        y: Math.max(0, (parent.height - height) / 2)
+        standardButtons: QQC2.Dialog.Ok | QQC2.Dialog.Cancel
+        onAccepted: {
+            const choices = {}
+            for (let i = 0; i < appChoices.count; ++i) {
+                const row = appChoices.itemAt(i)
+                if (row) choices[row.mime] = row.chosenId
+            }
+            launcher.folderActionError = launcher.localFileActions.openWith(urls, choices)
+        }
+        contentItem: QQC2.ScrollView {
+            implicitHeight: Math.min(320, chooserColumn.implicitHeight + 10)
+            ColumnLayout {
+                id: chooserColumn
+                width: openWithDialog.availableWidth
+                Repeater {
+                    id: appChoices
+                    model: openWithDialog.groups
+                    delegate: ColumnLayout {
+                        required property var modelData
+                        readonly property string mime: modelData.mime
+                        readonly property string chosenId: String(appPicker.currentValue || "")
+                        Layout.fillWidth: true
+                        QQC2.Label {
+                            text: modelData.label + " · " + modelData.count + " archivo(s)"
+                            textFormat: Text.PlainText
+                            Layout.fillWidth: true
+                            wrapMode: Text.Wrap
+                        }
+                        QQC2.ComboBox {
+                            id: appPicker
+                            Layout.fillWidth: true
+                            model: modelData.apps
+                            textRole: "label"
+                            valueRole: "id"
+                            enabled: count > 0
+                            displayText: count ? currentText : "Sin aplicaciones compatibles"
+                        }
+                    }
+                }
+            }
+        }
+    }
     function openSelectedLocations() {
         if (localFileActions && selectedFiles.length)
             folderActionError = localFileActions.openLocations(FileSelection.urls(selectedFiles))
@@ -788,10 +852,26 @@ QQC2.Popup {
                                 externalPulsePhase: launcher.selectionPhase
                             }
                         }
+                        QQC2.Menu {
+                            id: openWithMenu
+                            popupType: QQC2.Popup.Item
+                            QQC2.MenuItem {
+                                text: "Abrir con…"
+                                enabled: launcher.localFileActions !== null && launcher.localFileActions.openWithAvailable &&
+                                    launcher.selectedFiles.length > 0 && launcher.selectedFiles.every(row => !row.isDir)
+                                onTriggered: launcher.chooseApplications()
+                            }
+                        }
                         MouseArea {
                             anchors.fill: parent
+                            acceptedButtons: Qt.LeftButton | Qt.RightButton
                             onClicked: function(mouse) {
-                                launcher.selectFile(fileUrl, fileIsDir, !!(mouse.modifiers & Qt.ControlModifier))
+                                if (mouse.button === Qt.RightButton) {
+                                    if (!launcher.isSelected(fileUrl)) launcher.selectFile(fileUrl, fileIsDir, false)
+                                    openWithMenu.popup()
+                                } else {
+                                    launcher.selectFile(fileUrl, fileIsDir, !!(mouse.modifiers & Qt.ControlModifier))
+                                }
                             }
                         }
                         onClicked: launcher.selectFile(fileUrl, fileIsDir, false)
