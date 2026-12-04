@@ -1322,6 +1322,7 @@ Item {
     property bool trayExpanded: false
     // Última expansión iniciada por el usuario: gana si falta espacio.
     property string lastExpandedMode: "so"
+    property var localFileSearch: null
     property bool launcherPreview: false
     property bool previewMaximized: false  // ¡Simulación! No se consulta KWin.
     // Indica la selección manual de «Alinear a la derecha», independiente
