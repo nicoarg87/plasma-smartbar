@@ -18,6 +18,10 @@ public:
     QString status() const { return m_status; }
     Q_INVOKABLE void search(const QUrl &folder, const QString &query);
     Q_INVOKABLE void cancel();
+
+signals:
+    void changed();
+
 private:
     void consume(QProcess *process);
     void finish(QProcess *process, const QString &status);
