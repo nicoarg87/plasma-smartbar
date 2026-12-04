@@ -8,6 +8,10 @@ function identity(entry) {
     if (typeof entry.objectPath !== "string" ||
         !/^\/(?:[A-Za-z0-9_]+(?:\/[A-Za-z0-9_]+)*)?$/.test(entry.objectPath) ||
         entry.objectPath.length > 255) return ""
+    if (entry.provider === "native-network") {
+        if (entry.itemId !== "network" || entry.objectPath !== "/org/freedesktop/NetworkManager") return ""
+        return JSON.stringify(["native-network", entry.itemId])
+    }
     return JSON.stringify(["sni", entry.itemId, entry.objectPath])
 }
 function normalize(raw) {
@@ -32,7 +36,8 @@ function partition(entries, preferences) {
         const key = uniqueIdentity(entries, entry)
         // Preservar la fila existente hasta que se ratifique otra política
         // para indicadores nuevos. Una identidad ambigua no se persiste.
-        const target = key && saved[key] === "secondary" ? "secondary" : "primary"
+        const target = key && saved[key] ? saved[key] :
+            entry && entry.provider === "native-network" ? "secondary" : "primary"
         result[target].push(entry)
     }
     return result
