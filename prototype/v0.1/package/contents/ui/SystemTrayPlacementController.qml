@@ -35,7 +35,11 @@ Item {
     function setPinned(entry, value) {
         if (token) return
         const all = Array.from(entries || [])
-        const next = Placement.setPinned(all, preferences, entry, value)
+        const key = Placement.uniqueIdentity(all, entry)
+        if (!key) return
+        const current = all.find(e => Placement.identity(e) === key && e.service === entry.service)
+        if (!current) return
+        const next = Placement.setPinned(all, preferences, current, value)
         if (!next.ok) return
         storage.locations = JSON.stringify(next.preferences)
         storage.sync()
