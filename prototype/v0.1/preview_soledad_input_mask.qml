@@ -729,7 +729,7 @@ Window {
     SmartBar.SystemTrayPlacementController {
         id: trayPlacementStore
         entries: bar.realSystemTrayEntries
-        operational: (traySecondary.visible || bar.trayExpanded) && bar.useRealSystemTray && !bar.realTrackedFullscreen
+        operational: (traySecondary.visible || bar.trayExpanded || bar.trayPinnedEntries.length > 0) && bar.useRealSystemTray && !bar.realTrackedFullscreen
     }
 
     SmartBar.LayerShellTraySecondary {
@@ -779,7 +779,7 @@ Window {
         appearanceHost: bar
         sourceEntries: smartbarSni.entries
         runtimeActive: smartbarContinuousMode && probe.visible &&
-            bar.useRealSystemTray && (fromSecondary ? traySecondary.visible : bar.trayExpanded) &&
+            bar.useRealSystemTray && (fromSecondary ? traySecondary.visible : (bar.trayExpanded || bar.trayPinnedEntries.length > 0)) &&
             !bar.realTrackedFullscreen && smartbarSniMenu.available
         topOffset: fromSecondary ? traySecondary.topOffset + traySecondary.height + 4 : probe.height + 4
         onSelectionAcknowledged: {
