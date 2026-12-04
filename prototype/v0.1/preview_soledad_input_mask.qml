@@ -729,7 +729,7 @@ Window {
     SmartBar.SystemTrayPlacementController {
         id: trayPlacementStore
         entries: bar.realSystemTrayEntries
-        operational: traySecondary.visible && bar.useRealSystemTray && !bar.realTrackedFullscreen
+        operational: (traySecondary.visible || bar.trayExpanded) && bar.useRealSystemTray && !bar.realTrackedFullscreen
     }
 
     SmartBar.LayerShellTraySecondary {
