@@ -26,6 +26,18 @@ Item {
         catch (e) { preferences = ({}) }
     }
     onOperationalChanged: if (!operational) cancel()
+    function pinned(entry) {
+        return Placement.isPinned(Array.from(entries || []), preferences, entry)
+    }
+    function setPinned(entry, value) {
+        if (token) return
+        const all = Array.from(entries || [])
+        const next = Placement.setPinned(all, preferences, entry, value)
+        if (!next.ok) return
+        storage.locations = JSON.stringify(next.preferences)
+        storage.sync()
+        preferences = next.preferences
+    }
     function currentEntry(all) {
         if (!snapshot) return null
         all = all || Array.from(entries || [])
