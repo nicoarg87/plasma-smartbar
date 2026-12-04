@@ -29,7 +29,28 @@ Item {
         asynchronous: true
         cache: false
     }
-    HoverHandler { id: pointer }
+    // Capture live coordinates after layout, not during delegate construction.
+    property real scrollOffset: 0
+    property real rowOffset: 0
+    property point previewAnchor: Qt.point(0, 0)
+    function updatePreviewAnchor() {
+        if (previewParent)
+            previewAnchor = mapToItem(previewParent, 0, height / 2)
+    }
+    function previewPosition(anchorX, anchorY, parentWidth, parentHeight, popupWidth, popupHeight) {
+        return {
+            x: Math.max(0, Math.min(parentWidth - popupWidth, anchorX - popupWidth - 8)),
+            y: Math.max(0, Math.min(parentHeight - popupHeight, anchorY - popupHeight / 2))
+        }
+    }
+    onScrollOffsetChanged: if (pointer.hovered) updatePreviewAnchor()
+    onRowOffsetChanged: if (pointer.hovered) updatePreviewAnchor()
+    onXChanged: if (pointer.hovered) updatePreviewAnchor()
+    onYChanged: if (pointer.hovered) updatePreviewAnchor()
+    HoverHandler {
+        id: pointer
+        onHoveredChanged: if (hovered) thumb.updatePreviewAnchor()
+    }
     QQC2.Popup {
         id: zoom
         parent: thumb.previewParent
@@ -38,11 +59,15 @@ Item {
         modal: false
         focus: false
         closePolicy: QQC2.Popup.CloseOnPressOutside
-        padding: 4
-        width: Math.min(264, parent ? parent.width : 264)
-        height: Math.min(200, parent ? parent.height : 200)
-        x: parent ? Math.max(0, Math.min(parent.width-width, thumb.mapToItem(parent,0,0).x-width-8)) : 0
-        y: parent ? Math.max(0, Math.min(parent.height-height, thumb.mapToItem(parent,0,0).y)) : 0
+        padding: 3
+        width: Math.min(198, parent ? parent.width : 198)
+        height: Math.min(150, parent ? parent.height : 150)
+        onAboutToShow: thumb.updatePreviewAnchor()
+        readonly property var position: thumb.previewPosition(thumb.previewAnchor.x,
+            thumb.previewAnchor.y, parent ? parent.width : width,
+            parent ? parent.height : height, width, height)
+        x: position.x
+        y: position.y
         background: Rectangle { color: "#202a35"; radius: 8; border.color: "#9bbccc" }
         contentItem: Loader {
             active: zoom.visible
@@ -54,7 +79,7 @@ Item {
                 source: thumb.fileUrl
                 asynchronous: true
                 cache: false
-                sourceSize: Qt.size(256,192)
+                sourceSize: Qt.size(192,144)
                 fillMode: Image.PreserveAspectFit
             }
         }
@@ -64,7 +89,7 @@ Item {
                 source: thumb.fileUrl
                 playing: zoom.visible
                 cache: false
-                sourceSize: Qt.size(256,192)
+                sourceSize: Qt.size(192,144)
                 fillMode: Image.PreserveAspectFit
             }
         }
