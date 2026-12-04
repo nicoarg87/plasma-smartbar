@@ -28,7 +28,7 @@ Item {
     function currentEntry(all) {
         if (!snapshot) return null
         all = all || Array.from(entries || [])
-        const matches = all.filter(e => e.service === snapshot.service &&
+        const matches = all.filter(e => e && e.service === snapshot.service &&
             e.objectPath === snapshot.objectPath && Placement.identity(e) === snapshot.identity)
         return matches.length === 1 && Placement.uniqueIdentity(all, matches[0]) ? matches[0] : null
     }
@@ -36,7 +36,8 @@ Item {
         if (!operational || token || (zone !== "primary" && zone !== "secondary")) return ""
         const all = Array.from(entries || [])
         const key = Placement.identity(entry)
-        const matches = all.filter(e => e.service === entry.service &&
+        if (!key) return ""
+        const matches = all.filter(e => e && e.service === entry.service &&
             e.objectPath === entry.objectPath && Placement.identity(e) === key)
         if (!key || matches.length !== 1 || !Placement.uniqueIdentity(all, matches[0])) return ""
         const group = Placement.partition(all, preferences)[zone]
