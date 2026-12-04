@@ -17,6 +17,8 @@ find_package(Qt6 6.2 QUIET COMPONENTS DBus)
 # El observador es parte del puente de prueba, pero solo usa D-Bus
 # cuando la instalación Qt6 provee ese módulo. Sin D-Bus sigue la demo.
 target_sources(smartbar_input_mask_probe PRIVATE
+    native_clipboard_indicator.cpp
+    native_clipboard_indicator.h
     native_bluetooth_indicator.cpp
     native_bluetooth_indicator.h
     native_network_indicator.cpp
