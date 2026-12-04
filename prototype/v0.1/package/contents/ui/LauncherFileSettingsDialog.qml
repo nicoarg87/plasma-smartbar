@@ -9,7 +9,40 @@ QQC2.Dialog {
     id: settings
     required property var actions
     property color surfaceColor: "#243542"
+    property color surfaceEndColor: surfaceColor
+    property color surfaceThirdColor: surfaceEndColor
+    property int surfaceGradientCount: 2
+    property bool surfaceGradientEnabled: false
+    property string surfaceGradientDirection: "topBottom"
+    property real surfaceOpacity: 1
+    property real surfaceBreathingFactor: 1
     property color borderColor: "#91a7b2"
+    property real borderOpacity: 1
+    property real borderWidth: 1
+    property string borderStyle: "solid"
+    palette.windowText: "white"
+    palette.buttonText: "white"
+    palette.text: "white"
+    palette.highlight: borderColor
+    palette.highlightedText: "white"
+    palette.base: surfaceColor
+    palette.button: surfaceColor
+    component ThemedSurface: IslandPopupSurface {
+        baseColor: settings.surfaceColor
+        endColor: settings.surfaceEndColor
+        thirdColor: settings.surfaceThirdColor
+        gradientColorCount: settings.surfaceGradientCount
+        gradientEnabled: settings.surfaceGradientEnabled
+        gradientDirection: settings.surfaceGradientDirection
+        baseOpacity: settings.surfaceOpacity
+        breathingFactor: settings.surfaceBreathingFactor
+        opaqueAtMaximum: true
+        outlineColor: settings.borderColor
+        outlineOpacity: settings.borderOpacity
+        outlineWidth: settings.borderWidth
+        outlineStyle: settings.borderStyle
+        cornerRadius: 10
+    }
     popupType: QQC2.Popup.Item
     modal: true
     focus: true
@@ -24,11 +57,7 @@ QQC2.Dialog {
         managerPicker.currentIndex = index >= 0 ? index : 0
         previews.checked = actions ? actions.imagePreviewsEnabled : true
     }
-    background: Rectangle {
-        color: settings.surfaceColor
-        border.color: settings.borderColor
-        radius: 10
-    }
+    background: ThemedSurface {}
     header: QQC2.Label {
         padding: 14
         text: settings.title
@@ -52,6 +81,8 @@ QQC2.Dialog {
             valueRole: "id"
             Accessible.name: "Gestor de archivos"
             popup.popupType: QQC2.Popup.Item
+            background: ThemedSurface { cornerRadius: 6 }
+            popup.background: ThemedSurface { cornerRadius: 6 }
         }
         QQC2.Label {
             Layout.fillWidth: true
@@ -88,10 +119,12 @@ QQC2.Dialog {
         Item { Layout.fillWidth: true }
         QQC2.Button {
             text: "Cancelar"
+            background: ThemedSurface { cornerRadius: 6 }
             onClicked: settings.reject()
         }
         QQC2.Button {
             text: "Aplicar"
+            background: ThemedSurface { cornerRadius: 6 }
             enabled: settings.actions !== null && managerPicker.currentIndex >= 0
             onClicked: {
                 settings.actions.manager = managerPicker.currentValue
