@@ -1,5 +1,8 @@
 # Manual maestro de diseño y funcionamiento
 
+**Ratificación 04/12/2026 — audio SO (#16):** se adelanta el desarrollo experimental del indicador de reproducción, silencio/reactivación y volumen por aplicación en fichas y vistas previas; cada opción configurable independientemente y fuera de temas. No alterar volumen general ni micrófono; si varias ventanas comparten sesión, presentar control compartido. Solo exponer controles con identidad verificable y proveedor disponible. MPRIS y reproductor general conservan su fase posterior.
+
+
 **Regla vigente de aceptación operativa — 04/12/2026:** durante el desarrollo experimental, toda funcionalidad implementada se acepta por defecto para continuar, sin pedir pruebas manuales al mantenedor ni bloquear el avance por falta de validación individual. El mantenedor comunica defectos durante el uso habitual; reabrir solo el alcance afectado. La IA conserva las verificaciones propias, la evidencia real y las salvaguardas de seguridad. No confundir aprobación operativa con ejecución de pruebas ni con certificación de una versión estable. Las indicaciones históricas de pruebas manuales quedan subordinadas a esta regla. Véase [plantilla rectora vigente](PLANTILLA_INSTRUCCIONES_CHATGPT.md#7-pruebas-y-validación), commit `8327918`.
 
 
