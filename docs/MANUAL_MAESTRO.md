@@ -1,5 +1,7 @@
 # Manual maestro de diseño y funcionamiento
 
+**Audio SO — rueda del mouse, ratificación 05/12/2026 (#16):** desplazar la rueda sobre el deslizador de volumen en una miniatura individual o agrupada sube/baja el volumen de la aplicación sin pulsar botones. Conservar arrastre, silencio, identidad verificada, preferencias y límites 0–100; no alterar volumen general.
+
 **Menú del agarre — precisión 04/12/2026:** eliminar del menú de uso real la entrada informativa «SO conectado a tareas reales (solo lectura)». El grupo de simulación y su separador aparecen exclusivamente en modo de pruebas; no se altera la conexión a tareas reales ni sus funcionalidades.
 
 
