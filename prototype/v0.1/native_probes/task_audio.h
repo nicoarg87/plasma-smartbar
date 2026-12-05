@@ -5,6 +5,7 @@
 #include <QVariantMap>
 #include <QTimer>
 #include <QDebug>
+#include <QHash>
 #include <algorithm>
 #include <QtMath>
 #include <QtAlgorithms>
@@ -69,19 +70,38 @@ private:
     int lastCount=-1, lastWritable=-1, lastAncestors=-1;
     bool warnedDisconnected=false;
     quint64 generation=0;
-    struct Write { TaskAudio *self; QString key; int mute; int volume; };
+    QHash<uint32_t,QVariantMap> clients;
+    struct Write {
+        TaskAudio *self; QString key; int mute; int volume;
+        uint32_t index; uint32_t client;
+        QVariantMap clientIdentity;
+        bool clientSeen=false;
+    };
     QList<Write*> writes;
     static QString prop(pa_proplist *p, const char *name) {
         const char *s=p ? pa_proplist_gets(p,name) : nullptr;
         return s ? QString::fromUtf8(s) : QString();
     }
-    QString key(const pa_sink_input_info *i) const {
+    static QVariantMap identity(pa_proplist *p) {
+        return {{"appId",prop(p,PA_PROP_APPLICATION_ID)},
+                {"pid",prop(p,PA_PROP_APPLICATION_PROCESS_ID)},
+                {"binary",prop(p,PA_PROP_APPLICATION_PROCESS_BINARY)},
+                {"iconName",prop(p,PA_PROP_APPLICATION_ICON_NAME)},
+                {"portalAppId",prop(p,"pipewire.access.portal.app_id")}};
+    }
+    static QString identityKey(const QVariantMap &id) {
+        QString result;
+        for (const auto &name : {"appId","pid","binary","iconName","portalAppId"}) {
+            const QString value=id.value(name).toString();
+            result+=QString::number(value.size())+":"+value;
+        }
+        const QString start=TaskAudioProcessIdentity::processStart(id.value("pid").toString());
+        return result+":"+start;
+    }
+    QString key(const pa_sink_input_info *i, const QVariantMap &clientIdentity) const {
         return QString::number(generation)+":"+QString::number(i->index)+":"+
-            QString::number(i->client)+":"+prop(i->proplist,PA_PROP_APPLICATION_PROCESS_ID)+":"+
-            prop(i->proplist,PA_PROP_APPLICATION_ID)+":"+
-            prop(i->proplist,PA_PROP_APPLICATION_PROCESS_BINARY)+":"+
-            prop(i->proplist,PA_PROP_APPLICATION_ICON_NAME)+":"+
-            TaskAudioProcessIdentity::processStart(prop(i->proplist,PA_PROP_APPLICATION_PROCESS_ID));
+            QString::number(i->client)+":"+identityKey(identity(i->proplist))+":"+
+            identityKey(clientIdentity);
     }
     void publish(QVariantList next) {
         int writable=0, ancestry=0;
@@ -101,7 +121,7 @@ private:
     void start() {
         if (ctx) { pa_context_disconnect(ctx); pa_context_unref(ctx); ctx=nullptr; }
         qDeleteAll(writes); writes.clear();
-        ++generation; reading=false; dirty=true; pending.clear(); publish({});
+        ++generation; reading=false; dirty=true; clients.clear(); pending.clear(); publish({});
         ctx=pa_context_new(pa_mainloop_get_api(loop),"Plasma SmartBar");
         if (!ctx) return;
         pa_context_set_state_callback(ctx, [](pa_context *c, void *data) {
@@ -110,7 +130,7 @@ private:
                 pa_context_set_subscribe_callback(c, [](pa_context*,pa_subscription_event_type_t,uint32_t,void *d){
                     static_cast<TaskAudio*>(d)->dirty=true;
                 },s);
-                if (auto *op=pa_context_subscribe(c, PA_SUBSCRIPTION_MASK_SINK_INPUT, nullptr,nullptr))
+                if (auto *op=pa_context_subscribe(c, pa_subscription_mask_t(PA_SUBSCRIPTION_MASK_SINK_INPUT | PA_SUBSCRIPTION_MASK_CLIENT), nullptr,nullptr))
                     pa_operation_unref(op);
                 s->dirty=true;
                 s->warnedDisconnected=false;
@@ -133,21 +153,37 @@ private:
         // Recover from missed subscriptions with a low-frequency refresh.
         if (++idleTicks>=63) { idleTicks=0; dirty=true; }
         if (pa_context_get_state(ctx)!=PA_CONTEXT_READY || reading || !dirty) return;
-        dirty=false; reading=true; pending.clear();
+        dirty=false; reading=true; pending.clear(); clients.clear();
+        // Query client identity first, then the playback streams that reference it.
+        auto *op=pa_context_get_client_info_list(ctx,[](pa_context*,const pa_client_info *i,int eol,void *d) {
+            auto *s=static_cast<TaskAudio*>(d);
+            if (eol) {
+                if (eol<0) s->clients.clear();
+                s->readStreams();
+                return;
+            }
+            if (i && s->clients.size()<4096) s->clients.insert(i->index,identity(i->proplist));
+        },this);
+        if (op) pa_operation_unref(op); else readStreams();
+    }
+    void readStreams() {
         auto *op=pa_context_get_sink_input_info_list(ctx,[](pa_context*,const pa_sink_input_info *i,int eol,void *d) {
             auto *s=static_cast<TaskAudio*>(d);
             if (eol) { s->reading=false; s->publish(eol>0?s->pending:QVariantList{}); return; }
             if (!i || !i->proplist || s->pending.size()>=256) return;
-            const QString app=prop(i->proplist, PA_PROP_APPLICATION_ID);
-            const QString pid=prop(i->proplist, PA_PROP_APPLICATION_PROCESS_ID);
-            const QString binary=prop(i->proplist, PA_PROP_APPLICATION_PROCESS_BINARY);
-            const QString icon=prop(i->proplist, PA_PROP_APPLICATION_ICON_NAME);
-            if (app.isEmpty() && pid.isEmpty() && (binary.isEmpty() || icon.isEmpty())) return;
+            const auto stream=identity(i->proplist);
+            const auto client=s->clients.value(i->client);
+            const QString pid=client.value("pid").toString().isEmpty()
+                ? stream.value("pid").toString() : client.value("pid").toString();
             const auto ancestors=TaskAudioProcessIdentity::sameExecutableAncestors(pid);
+            // Keep identities separate: portal IDs take precedence in policy.
             s->pending.append(QVariantMap{
-                {"key",s->key(i)}, {"index",i->index}, {"appId",app}, {"pid",pid},
-                {"ancestorPids",ancestors},
-                {"binary",binary}, {"iconName",icon},
+                {"key",s->key(i,client)}, {"index",i->index}, {"clientIndex",i->client},
+                {"appId",stream.value("appId")}, {"pid",pid},
+                {"ancestorPids",ancestors}, {"binary",stream.value("binary")},
+                {"iconName",stream.value("iconName")},
+                {"portalAppId",stream.value("portalAppId")},
+                {"clientIdentity",client},
                 {"muted",bool(i->mute)}, {"playing",!i->corked},
                 {"writable",bool(i->has_volume && i->volume_writable)},
                 {"volume",i->has_volume ? int(qRound(100.0*pa_cvolume_max(&i->volume)/PA_VOLUME_NORM)):0}
@@ -161,29 +197,52 @@ private:
         if (success) qInfo()<<"SmartBar audio: cambio de reproducción confirmado por servidor";
         else qWarning()<<"SmartBar audio: servidor rechazó cambio de reproducción";
     }
+    void finishWrite(Write *w) {
+        writes.removeOne(w); delete w; dirty=true;
+    }
+    void validateStreamAndWrite(Write *w) {
+        auto *op=pa_context_get_sink_input_info(ctx,w->index,
+            [](pa_context *c,const pa_sink_input_info *i,int eol,void *d) {
+                auto *w=static_cast<Write*>(d); auto *s=w->self;
+                if (eol) { s->finishWrite(w); return; }
+                if (!i || s->key(i,w->clientIdentity)!=w->key) return;
+                pa_operation *action=nullptr;
+                if (w->mute>=0) action=pa_context_set_sink_input_mute(c,i->index,w->mute,&TaskAudio::writeFinished,s);
+                else if (i->has_volume && i->volume_writable && pa_cvolume_valid(&i->volume)) {
+                    pa_cvolume v=i->volume;
+                    pa_cvolume_scale(&v,pa_volume_t(PA_VOLUME_NORM*double(w->volume)/100.0));
+                    action=pa_context_set_sink_input_volume(c,i->index,&v,&TaskAudio::writeFinished,s);
+                }
+                if (action) pa_operation_unref(action);
+            },w);
+        if (op) pa_operation_unref(op); else finishWrite(w);
+    }
     void dispatch(const QVariantList &keys,int mute,int volume) {
         if (!ctx || pa_context_get_state(ctx)!=PA_CONTEXT_READY || keys.size()>256) return;
         for (const auto &entry:rows) {
             const auto row=entry.toMap();
             const auto k=row.value("key").toString();
             if (!keys.contains(QVariant(k)) || writes.size()>=256) continue;
-            auto *w=new Write{this,k,mute,volume};
+            auto *w=new Write{this,k,mute,volume,row.value("index").toUInt(),
+                row.value("clientIndex").toUInt(),{},false};
             writes.append(w);
-            auto *op=pa_context_get_sink_input_info(ctx,row.value("index").toUInt(),
-                [](pa_context *c,const pa_sink_input_info *i,int eol,void *d) {
+            if (w->client==PA_INVALID_INDEX) { validateStreamAndWrite(w); continue; }
+            // Refresh the owning client before every write; a stale UI key
+            // must not control a new client even if a stream index is reused.
+            auto *op=pa_context_get_client_info(ctx,w->client,
+                [](pa_context*,const pa_client_info *i,int eol,void *d) {
                     auto *w=static_cast<Write*>(d); auto *s=w->self;
-                    if (eol) { s->writes.removeOne(w); delete w; s->dirty=true; return; }
-                    if (!i || s->key(i)!=w->key) return;
-                    pa_operation *action=nullptr;
-                    if (w->mute>=0) action=pa_context_set_sink_input_mute(c,i->index,w->mute,&TaskAudio::writeFinished,s);
-                    else if (i->has_volume && i->volume_writable && pa_cvolume_valid(&i->volume)) {
-                        pa_cvolume v=i->volume;
-                        pa_cvolume_scale(&v,pa_volume_t(PA_VOLUME_NORM*double(w->volume)/100.0));
-                        action=pa_context_set_sink_input_volume(c,i->index,&v,&TaskAudio::writeFinished,s);
+                    if (eol) {
+                        if (eol>0 && w->clientSeen) s->validateStreamAndWrite(w);
+                        else s->finishWrite(w);
+                        return;
                     }
-                    if (action) pa_operation_unref(action);
+                    if (i && i->index==w->client) {
+                        w->clientIdentity=identity(i->proplist);
+                        w->clientSeen=true;
+                    }
                 },w);
-            if (op) pa_operation_unref(op); else { writes.removeOne(w); delete w; }
+            if (op) pa_operation_unref(op); else finishWrite(w);
         }
     }
 #endif
