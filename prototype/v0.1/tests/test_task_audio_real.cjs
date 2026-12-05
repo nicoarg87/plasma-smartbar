@@ -50,6 +50,23 @@ assert.deepEqual(state(chromium,"",0).keys,[]);
 assert.deepEqual(state([{...chromium[0],iconName:""}],"brave-browser",0).keys,[]);
 assert.deepEqual(state([{...chromium[0],appId:"org.other"}],"brave-browser",0).keys,[]);
 assert.deepEqual(state([{...chromium[0],binary:"other"}],"brave-browser",0).keys,[]);
+// A playback stream may lack identity; the owning client supplies it.
+const clients=[
+    {key:"client-brave",appId:"",pid:"0",writable:true,volume:61,clientIdentity:{appId:"brave-browser",pid:"3000"}},
+    {key:"client-pid",appId:"",pid:"0",writable:true,volume:41,clientIdentity:{pid:"3000"}},
+    {key:"client-portal",appId:"",pid:"3000",writable:true,volume:21,clientIdentity:{pid:"3000",portalAppId:"com.brave.Browser"}},
+    {key:"foreign-portal",appId:"brave-browser",pid:"3000",writable:true,clientIdentity:{pid:"3000",portalAppId:"org.other"}},
+    {key:"conflict",portalAppId:"org.other",clientIdentity:{portalAppId:"com.brave.Browser"},writable:true},
+    {key:"client-binary",appId:"",pid:"0",writable:true,clientIdentity:{binary:"brave",iconName:"brave-browser"}}
+];
+assert.deepEqual(state(clients,"brave-browser",3000).keys,["client-brave","client-pid","client-binary"]);
+assert.deepEqual(state(clients,"com.brave.Browser",0).keys,["client-portal"]);
+assert.deepEqual(state(clients,"org.other",0).keys,["foreign-portal"]);
+assert.deepEqual(state(clients,"",3000).keys,["client-brave","client-pid"]);
+assert.deepEqual(state(clients,"brave-browser-beta",0).keys,[]);
+assert.deepEqual(state(clients,"brave-browser",0).volumeKeys,["client-brave","client-binary"]);
+assert.equal(state(clients,"brave-browser",3000).volume,61);
+assert.deepEqual(state([{key:"x",appId:"brave-browser",clientIdentity:{appId:"org.other"}}],"brave-browser",0).keys,[]);
 const ancestry=read("native_probes/task_audio_process_identity.h");
 assert.match(ancestry,/ownerId\(\)!=static_cast<uint>\(getuid\(\)\)/);
 assert.match(ancestry,/executable\(parent\)!=origin/);
@@ -67,8 +84,15 @@ assert.match(native,/PA_SUBSCRIPTION_MASK_SINK_INPUT/);
 assert.match(native,/PA_CONTEXT_NOAUTOSPAWN/);
 assert.match(native,/pa_mainloop_iterate\(loop,0,nullptr\)/);
 assert.match(native,/pa_context_get_sink_input_info_list/);
-assert.match(native,/pa_context_get_sink_input_info\(ctx,row.value\("index"\).toUInt\(\)/);
-assert.match(native,/s->key\(i\)!=w->key/);
+assert.match(native,/pa_context_get_client_info_list/);
+assert.match(native,/PA_SUBSCRIPTION_MASK_CLIENT/);
+assert.match(native,/s->clients.value\(i->client\)/);
+assert.match(native,/pa_context_get_client_info\(ctx,w->client/);
+assert.match(native,/if \(eol>0 && w->clientSeen\) s->validateStreamAndWrite\(w\)/);
+assert.match(native,/identityKey\(clientIdentity\)/);
+assert.match(native,/pipewire\.access\.portal\.app_id/);
+assert.match(native,/pa_context_get_sink_input_info\(ctx,w->index/);
+assert.match(native,/s->key\(i,w->clientIdentity\)!=w->key/);
 assert.match(native,/pa_context_set_sink_input_mute/);
 assert.match(native,/pa_context_set_sink_input_volume/);
 assert.match(native,/if \(percent < 0 \|\| percent > 100\) return/);
