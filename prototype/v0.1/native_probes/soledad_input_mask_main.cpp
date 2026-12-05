@@ -8,6 +8,7 @@
 #include "native_applet_access.h"
 #include "local_file_search.h"
 #include "local_file_actions.h"
+#include "task_audio.h"
 #include "sni_menu_reader.h"
 #include <QQuickImageProvider>
 #include <QGuiApplication>
@@ -407,6 +408,9 @@ int main(int argc, char *argv[]) {
     engine.addImageProvider(QStringLiteral("smartbar-sni"), createStatusNotifierIconProvider());
     engine.rootContext()->setContextProperty("smartbarSni", &sni);
     engine.rootContext()->setContextProperty("smartbarNativeNetwork", &nativeNetwork);
+    TaskAudio taskAudio(qEnvironmentVariableIntValue("SMARTBAR_CONTINUOUS")==1 &&
+        QFileInfo(QString::fromLocal8Bit(argv[1])).fileName()=="preview_soledad_input_mask.qml", &app);
+    engine.rootContext()->setContextProperty("smartbarTaskAudio", &taskAudio);
     LocalFileActions localFileActions(&app);
     engine.rootContext()->setContextProperty("smartbarLocalFileActions", &localFileActions);
     LocalFileSearch localFileSearch(&app);
