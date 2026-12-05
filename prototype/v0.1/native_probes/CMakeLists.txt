@@ -17,6 +17,7 @@ find_package(Qt6 6.2 QUIET COMPONENTS DBus)
 # El observador es parte del puente de prueba, pero solo usa D-Bus
 # cuando la instalación Qt6 provee ese módulo. Sin D-Bus sigue la demo.
 target_sources(smartbar_input_mask_probe PRIVATE
+    task_audio.h
     local_file_actions.h
     local_file_open_with.h
     local_file_search.cpp
@@ -36,6 +37,11 @@ target_sources(smartbar_input_mask_probe PRIVATE
 # Optional: desktop MIME associations for explicit Open With; no GTK UI dependency.
 find_package(PkgConfig QUIET)
 if(PkgConfig_FOUND)
+    pkg_check_modules(SMARTBAR_PULSE QUIET IMPORTED_TARGET libpulse)
+    if(TARGET PkgConfig::SMARTBAR_PULSE)
+        target_link_libraries(smartbar_input_mask_probe PRIVATE PkgConfig::SMARTBAR_PULSE)
+        target_compile_definitions(smartbar_input_mask_probe PRIVATE SMARTBAR_HAS_PULSE=1)
+    endif()
     pkg_check_modules(SMARTBAR_GIO QUIET IMPORTED_TARGET gio-2.0)
     if(TARGET PkgConfig::SMARTBAR_GIO)
         target_link_libraries(smartbar_input_mask_probe PRIVATE PkgConfig::SMARTBAR_GIO)
