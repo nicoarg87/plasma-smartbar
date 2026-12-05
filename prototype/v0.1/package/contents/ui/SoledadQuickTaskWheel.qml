@@ -45,16 +45,11 @@ Item {
     }
     // Temporary icon, centered inside the existing logo. No new hit target,
     // no geometry changes, no write to the wallpaper or theme settings.
-    Rectangle {
+    Item {
         anchors.centerIn: parent
         width: Math.min(32, Math.max(1, parent.width - 8))
         height: Math.min(28, Math.max(1, parent.height - 4))
-        radius: Math.min(6, height / 2)
         visible: wheel.operational && wheel.selectedUuid.length > 0
-        color: Qt.rgba(wheel.host.displaySoledadColor.r, wheel.host.displaySoledadColor.g,
-                       wheel.host.displaySoledadColor.b, 0.94)
-        border.color: wheel.host.displaySoActivityGlowColor
-        border.width: 1
         TaskAppIcon {
             anchors.fill: parent
             anchors.margins: 1

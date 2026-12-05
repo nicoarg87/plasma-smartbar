@@ -49,6 +49,13 @@ assert.doesNotMatch(wheel,/WheelHandler\s*\{/);
 assert.match(wheel,/host.quickTaskCycle\(selectedUuid, step.steps\)/);
 assert.match(wheel,/onPointerInsideChanged: if \(!pointerInside\) reset\(\)/);
 assert.match(wheel,/TaskAppIcon \{/);
+const iconOverlay=wheel.slice(wheel.indexOf("    // Temporary icon"));
+assert.match(iconOverlay,/Item\s*\{\s*anchors.centerIn: parent/);
+assert.doesNotMatch(iconOverlay,/\bRectangle\s*\{|\b(?:color|radius|border\.color|border\.width)\s*:/);
+assert.match(iconOverlay,/visible: wheel.operational && wheel.selectedUuid.length > 0/);
+assert.match(iconOverlay,/TaskAppIcon\s*\{[\s\S]*?anchors.margins: 1[\s\S]*?iconSource: wheel.selectedIcon/);
+assert.match(iconOverlay,/Accessible.name: wheel.selectedName/);
+
 assert.doesNotMatch(wheel,/installedLauncherPopupVisible|targetButton.hovered/);
 assert.match(wheel,/realTrackedFullscreen/);
 assert.doesNotMatch(wheel,/requestToggleMinimized|requestClose|soExpanded\s*=/);
