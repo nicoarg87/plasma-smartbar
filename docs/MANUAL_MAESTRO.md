@@ -1,5 +1,7 @@
 # Manual maestro de diseño y funcionamiento
 
+**Audio SO — rueda del mouse, ratificación 05/12/2026 (#16):** desplazar la rueda sobre el deslizador de volumen en una miniatura individual o agrupada sube/baja el volumen de la aplicación sin pulsar botones. Conservar arrastre, silencio, identidad verificada, preferencias y límites 0–100; no alterar volumen general.
+
 **Ratificación 04/12/2026 — audio SO (#16):** se adelanta el desarrollo experimental del indicador de reproducción, silencio/reactivación y volumen por aplicación en fichas y vistas previas; cada opción configurable independientemente y fuera de temas. No alterar volumen general ni micrófono; si varias ventanas comparten sesión, presentar control compartido. Solo exponer controles con identidad verificable y proveedor disponible. MPRIS y reproductor general conservan su fase posterior.
 
 
