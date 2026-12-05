@@ -12,7 +12,8 @@ Rectangle {
     property bool allowVolume: true
     property var dragKeys: []
     property real pendingVolume: 0
-    visible: provider !== null && audioState.available && (allowMute || (allowVolume && audioState.volumeKeys.length > 0))
+    readonly property bool hasControls: provider !== null && audioState.available && (allowMute || (allowVolume && audioState.volumeKeys.length > 0))
+    visible: hasControls
     height: 34
     radius: 5
     color: "#263b4a"
