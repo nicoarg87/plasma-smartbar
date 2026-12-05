@@ -1,5 +1,7 @@
 # Hoja de ruta de Plasma SmartBar Islands
 
+**Actualización 05/12/2026 (#47/#16):** audio por aplicación y rueda de volumen confirmados en CachyOS con Brave/YouTube. Selector rápido por rueda SO no respondió; corrección `26085cf` publicada, 61 aserciones V8 positivas; evidencia nativa del gesto pendiente.
+
 **Selector rápido SO (#47) — 05/12/2026:** rueda sobre logo para cambiar entre aplicaciones abiertas sin expandir cajón; primer corte experimental publicado y 47 aserciones V8 aprobadas. Pendiente evidencia nativa; ver Estado.
 
 **Prioridad experimental 04/12/2026 — audio SO (#16):** mantenedor autoriza adelantar audio individual. Indicador, silencio y volumen por aplicación publicados; control en miniatura Brave validado por el mantenedor el 05/12/2026, incluido arrastre, volumen efectivo y muteo/desmuteo. Incidencia concreta cerrada; MPRIS y otras funciones de #16 permanecen pendientes. Ver Estado del Proyecto para evidencia y límites, sin pedir pruebas manuales.
