@@ -17,6 +17,12 @@ Window {
     property bool audioMuteEnabled: true
     property bool audioVolumeEnabled: true
     readonly property int audioFooterHeight: groupAudio.hasControls ? 38 : 0
+    readonly property bool audioInteractionActive: groupAudio.interacting
+    readonly property bool cursorInside: visible && (panelHover.hovered || audioInteractionActive)
+    onCursorInsideChanged: {
+        if (cursorInside) cursorEntered()
+        else cursorExited()
+    }
     // Preferencia vigente de Soledad: both, preview, chip.
     property string taskCloseMode: "both"
     property bool requested: false
@@ -246,10 +252,8 @@ Window {
             }
         }
         HoverHandler {
-            onHoveredChanged: {
-                if (hovered) chooser.cursorEntered()
-                else chooser.cursorExited()
-            }
+            id: panelHover
+            blocking: false
         }
     }
 }
