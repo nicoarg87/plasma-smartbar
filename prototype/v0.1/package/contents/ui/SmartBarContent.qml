@@ -594,6 +594,7 @@ Item {
     // Los modos "preview" y "chip" nunca dejan sin acceso al cierre.
     property string taskCloseMode: "both"
     property var taskAudioProvider: null
+    property var taskAudioResolver: null
     property bool taskAudioIndicatorEnabled: true
     property bool taskAudioMuteEnabled: true
     property bool taskAudioVolumeEnabled: true
