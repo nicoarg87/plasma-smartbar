@@ -1,5 +1,7 @@
 # Arquitectura modular y seguridad de Plasma SmartBar
 
+**Entrada de rueda SO (#47):** SoledadMainButton recibe onWheel en MouseArea existente, sin segundo WheelHandler ni filtro Button.hovered; delega delta al módulo SoledadQuickTaskWheel, que conserva estado temporal, política pura y callback nativo. Solo rueda física; sin modificar audio, clics ni geometría. Ver Estado.
+
 **Selección rápida SO (#47):** SoledadQuickTaskCycle.js es política pura; SoledadQuickTaskWheel.qml maneja gesto y representación temporal con TaskAppIcon. SmartBarContent ofrece callback nulo por defecto, el host experimental resuelve TasksModel agrupado y valida UUID en modelo individual antes de activar. No altera lógica de clics, geometría, audio o persistencia.
 
 **Apariencia de miniaturas SO (#16):** SoledadTaskPreviewSurface reutiliza IslandPopupSurface y proyecta colores, degradado, opacidad, respiración, contorno y acento/resplandor de SmartBarContent. Los dos popups enlazan appearanceHost al mismo bar; TaskAudioControls recibe únicamente colores y mantiene transporte/política audio independientes. Fondo único, presentación Basic de slider/mute, sin cambios de identidad/estado, geometría exterior ni preferencias. Ver Estado.
