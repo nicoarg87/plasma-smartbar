@@ -12,6 +12,11 @@ import org.kde.pipewire as KPipeWire
 Window {
     id: chooser
     property bool runtimeActive: false
+    property var audioProvider: null
+    property var audioState: ({available:false, keys:[], volumeKeys:[], volume:0, muted:false})
+    property bool audioMuteEnabled: true
+    property bool audioVolumeEnabled: true
+    readonly property int audioFooterHeight: groupAudio.visible ? 38 : 0
     // Preferencia vigente de Soledad: both, preview, chip.
     property string taskCloseMode: "both"
     property bool requested: false
@@ -49,8 +54,8 @@ Window {
         Math.max(270, 12 + groupUuids.length * cardWidth))
     height: isVertical
         ? Math.max(1, Math.min(Math.max(200, Screen.height - 70),
-                              42 + groupUuids.length * 180))
-        : 222
+                              42 + groupUuids.length * 180 + audioFooterHeight))
+        : 222 + audioFooterHeight
     color: "transparent"
     flags: Qt.Window | Qt.FramelessWindowHint
     transientParent: null
@@ -119,7 +124,7 @@ Window {
             Flickable {
                 id: scrollArea
                 width: parent.width
-                height: Math.max(1, parent.height - 30)
+                height: Math.max(1, parent.height - 30 - chooser.audioFooterHeight)
                 clip: true
                 contentWidth: chooser.isVertical ? width :
                               Math.max(width, chooser.groupUuids.length * chooser.cardWidth)
@@ -227,6 +232,14 @@ Window {
                         }
                     }
                 }
+            }
+            TaskAudioControls {
+                id: groupAudio
+                width: parent.width
+                provider: chooser.audioProvider
+                audioState: chooser.audioState
+                allowMute: chooser.audioMuteEnabled
+                allowVolume: chooser.audioVolumeEnabled
             }
         }
         HoverHandler {
