@@ -76,8 +76,12 @@ private:
         uint32_t index; uint32_t client;
         QVariantMap clientIdentity;
         bool clientSeen=false;
+        bool streamDone=false;
+        bool actionPending=false;
+        bool accepted=false;
     };
     QList<Write*> writes;
+    QHash<QString,int> queuedVolumes;
     static QString prop(pa_proplist *p, const char *name) {
         const char *s=p ? pa_proplist_gets(p,name) : nullptr;
         return s ? QString::fromUtf8(s) : QString();
@@ -121,6 +125,7 @@ private:
     void start() {
         if (ctx) { pa_context_disconnect(ctx); pa_context_unref(ctx); ctx=nullptr; }
         qDeleteAll(writes); writes.clear();
+        queuedVolumes.clear();
         ++generation; reading=false; dirty=true; clients.clear(); pending.clear(); publish({});
         ctx=pa_context_new(pa_mainloop_get_api(loop),"Plasma SmartBar");
         if (!ctx) return;
@@ -192,28 +197,49 @@ private:
         if (op) pa_operation_unref(op); else { reading=false; publish({}); }
     }
     static void writeFinished(pa_context*,int success,void *data) {
-        auto *s=static_cast<TaskAudio*>(data);
-        s->dirty=true;
-        if (success) qInfo()<<"SmartBar audio: cambio de reproducción confirmado por servidor";
+        auto *w=static_cast<Write*>(data);
+        auto *s=w->self;
+        w->actionPending=false;
+        w->accepted=success!=0;
+        if (success && w->volume>=0)
+            qInfo()<<"SmartBar audio: volumen de reproducción confirmado="<<w->volume;
+        else if (success)
+            qInfo()<<"SmartBar audio: cambio de reproducción confirmado por servidor";
         else qWarning()<<"SmartBar audio: servidor rechazó cambio de reproducción";
+        if (w->streamDone) s->finishWrite(w);
     }
     void finishWrite(Write *w) {
+        const QString key=w->key;
+        const bool accepted=w->accepted;
+        const bool isVolume=w->volume>=0;
+        const bool hasNext=isVolume && queuedVolumes.contains(key);
+        const int next=hasNext ? queuedVolumes.take(key) : -1;
         writes.removeOne(w); delete w; dirty=true;
+        if (!accepted)
+            qWarning()<<"SmartBar audio: solicitud no aplicada; identidad o flujo no disponible";
+        // Only the latest queued value survives. A write is serialized through
+        // both the stream-list terminator and the server's acknowledgement.
+        if (accepted && hasNext)
+            dispatch(QVariantList{QVariant(key)},-1,next);
     }
     void validateStreamAndWrite(Write *w) {
         auto *op=pa_context_get_sink_input_info(ctx,w->index,
             [](pa_context *c,const pa_sink_input_info *i,int eol,void *d) {
                 auto *w=static_cast<Write*>(d); auto *s=w->self;
-                if (eol) { s->finishWrite(w); return; }
+                if (eol) {
+                    w->streamDone=true;
+                    if (!w->actionPending) s->finishWrite(w);
+                    return;
+                }
                 if (!i || s->key(i,w->clientIdentity)!=w->key) return;
                 pa_operation *action=nullptr;
-                if (w->mute>=0) action=pa_context_set_sink_input_mute(c,i->index,w->mute,&TaskAudio::writeFinished,s);
+                if (w->mute>=0) action=pa_context_set_sink_input_mute(c,i->index,w->mute,&TaskAudio::writeFinished,w);
                 else if (i->has_volume && i->volume_writable && pa_cvolume_valid(&i->volume)) {
                     pa_cvolume v=i->volume;
                     pa_cvolume_scale(&v,pa_volume_t(PA_VOLUME_NORM*double(w->volume)/100.0));
-                    action=pa_context_set_sink_input_volume(c,i->index,&v,&TaskAudio::writeFinished,s);
+                    action=pa_context_set_sink_input_volume(c,i->index,&v,&TaskAudio::writeFinished,w);
                 }
-                if (action) pa_operation_unref(action);
+                if (action) { w->actionPending=true; pa_operation_unref(action); }
             },w);
         if (op) pa_operation_unref(op); else finishWrite(w);
     }
@@ -222,7 +248,12 @@ private:
         for (const auto &entry:rows) {
             const auto row=entry.toMap();
             const auto k=row.value("key").toString();
-            if (!keys.contains(QVariant(k)) || writes.size()>=256) continue;
+            if (!keys.contains(QVariant(k))) continue;
+            if (volume>=0 && std::any_of(writes.cbegin(),writes.cend(),[&k](const Write *w){ return w->key==k && w->volume>=0; })) {
+                queuedVolumes.insert(k,volume);
+                continue;
+            }
+            if (writes.size()>=256) continue;
             auto *w=new Write{this,k,mute,volume,row.value("index").toUInt(),
                 row.value("clientIndex").toUInt(),{},false};
             writes.append(w);
