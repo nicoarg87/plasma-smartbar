@@ -71,6 +71,11 @@ trap finish EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
+# Diagnostic only: no effect activation or panel changes; do not inherit the lock.
+if ! bash "$HERE/scripts/probe_kwin_highlight.sh" 9>&- >"$SESSION_DIR/kwin-highlight.log" 2>&1; then
+    printf '%s\n' 'SmartBar KWin: diagnóstico no completado' >>"$SESSION_DIR/kwin-highlight.log"
+fi
+
 printf 'Compilando puente Qt en directorio temporal...\n'
 if ! cmake -S "$HERE/native_probes" -B "$BUILD_DIR" -DCMAKE_BUILD_TYPE=Release 9>&- >"$SESSION_DIR/compilacion.log" 2>&1; then
     tail -n 60 "$SESSION_DIR/compilacion.log" >&2
