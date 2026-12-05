@@ -1,5 +1,8 @@
 # Arquitectura modular y seguridad de Plasma SmartBar
 
+**Identidad de audio Chromium:** TaskAudioProcessIdentity separa la lectura mínima de identidad y parentesco de procesos del transporte libpulse; TaskAudioPolicy aplica parentesco del mismo ejecutable y alias Brave nativo estricto. La geometría de las miniaturas depende de hasControls, no de visibilidad efectiva. Ver Estado para correcciones y pruebas.
+
+
 **Audio SO (#16) — 04/12/2026:** TaskAudio (C++/libpulse opcional) separa observación y despacho de flujos de reproducción; TaskAudioPolicy.js vincula identidad exacta y agrupa sin duplicar; host resuelve UUID actuales, SoledadRealTaskChip usa el indicador existente de ficha y TaskAudioControls.qml reutiliza silencio/volumen en miniaturas individuales y agrupadas. Preferencias independientes del tema por RuntimeAppearance; sin controlar sinks, sources ni micrófono. Ver Estado para evidencia y límites.
 
 
