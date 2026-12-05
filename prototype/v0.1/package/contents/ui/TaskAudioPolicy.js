@@ -7,7 +7,8 @@ function normalizedId(value) {
 // These aliases identify only the standard Brave installation; do not
 // conflate Beta/Nightly, Flatpak, or PWA desktop IDs with it.
 function nativeBraveId(id) {
-    return id === "brave-browser" || id === "brave"
+    const key = String(id || "").toLowerCase()
+    return key === "brave-browser" || key === "brave"
 }
 function matching(streams, appId, pid) {
     const id = normalizedId(appId)
