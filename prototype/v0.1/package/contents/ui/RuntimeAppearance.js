@@ -43,7 +43,7 @@ var visualKeys = [
     "soLogoAnimate","soLogoRotation",
     // Opciones de interfaz que el editor ya admite, pero el ensayo
     // conjunto anterior omitía: no controlan procesos ni ventanas ajenas.
-    "taskCloseMode","backgroundColor","backgroundOpacity","showBackground",
+    "taskCloseMode","taskAudioIndicatorEnabled","taskAudioMuteEnabled","taskAudioVolumeEnabled","backgroundColor","backgroundOpacity","showBackground",
     "autoCollapseSO","autoCollapseTray","autoReturnRight",
     "soLeftClickOpensLauncher"
 ]
@@ -92,7 +92,7 @@ function applyToBar(bar,values) {
         if (bar[name] === undefined) continue
         try {
             // No convertir cadenas heredadas como "false" en true por coerción QML.
-            if (name === "autoCollapseTray") {
+            if (name === "autoCollapseTray" || name.indexOf("taskAudio") === 0) {
                 bar[name] = values[key] === true
             } else bar[name] = values[key]
             changed++
@@ -139,7 +139,8 @@ function unmappedChanges(editor) {
  // la autocontracción y las posiciones guardadas NO son parte de un tema.
 var themeBehaviorKeys = [
     "autoCollapseSO", "autoCollapseTray", "autoReturnRight",
-    "soLeftClickOpensLauncher", "taskCloseMode"
+    "soLeftClickOpensLauncher", "taskCloseMode",
+    "taskAudioIndicatorEnabled", "taskAudioMuteEnabled", "taskAudioVolumeEnabled"
 ]
 // Regla aprobada exclusivamente para los temas del pack «Playa 24hs»:
 // mantener las opacidades a 60 % sin reescribir los presets originales.
