@@ -53,9 +53,9 @@ IslandButton {
                             taskWindowIds.length === 1 ? String(taskWindowIds[0]) : ""
                         // El selector configurado se aplica también a tareas REALES.
                         // La X pertenece a la ficha, no al cuerpo de la miniatura.
-                        readonly property var audioState: AudioPolicy.state(
-                            host.taskAudioProvider ? host.taskAudioProvider.streams : [],
-                            appId, model.AppPid || 0)
+                        readonly property var audioState: host.taskAudioResolver
+                            ? host.taskAudioResolver(taskWindowIds)
+                            : AudioPolicy.state([], "", 0)
                         taskAudioVisible: host.taskAudioIndicatorEnabled &&
                             (audioState.playing || audioState.muted)
                         taskAudioMuted: audioState.muted
