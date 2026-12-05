@@ -50,6 +50,8 @@ assert.match(wheel,/installedLauncherPopupVisible/);
 assert.match(wheel,/realTrackedFullscreen/);
 assert.doesNotMatch(wheel,/requestToggleMinimized|requestClose|soExpanded\s*=/);
 assert.match(button,/sourceComponent: SoledadQuickTaskWheel/);
+assert.match(button,/targetButton: button/);
+assert.match(wheel,/required property var targetButton/);
 assert.match(button,/host.triggerSOButton\(true,/);
 assert.match(button,/host.triggerSOButton\(false,/);
 assert.match(button,/host.openInstalledLauncher\("so"\)/);

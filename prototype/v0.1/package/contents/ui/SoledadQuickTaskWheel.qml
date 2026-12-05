@@ -6,7 +6,7 @@ import "SoledadQuickTaskCycle.js" as Cycle
 Item {
     id: wheel
     required property var host
-    required property var button
+    required property var targetButton
     property string selectedUuid: ""
     property string selectedName: ""
     property var selectedIcon: ""
@@ -22,8 +22,8 @@ Item {
     }
     onOperationalChanged: if (!operational) reset()
     Connections {
-        target: wheel.button
-        function onHoveredChanged() { if (!wheel.button.hovered) wheel.reset() }
+        target: wheel.targetButton
+        function onHoveredChanged() { if (!wheel.targetButton.hovered) wheel.reset() }
     }
     Connections {
         target: wheel.host.realTaskModel
@@ -34,7 +34,7 @@ Item {
         enabled: wheel.operational
         acceptedDevices: PointerDevice.Mouse
         onWheel: function(event) {
-            if (wheel.button.down || !wheel.button.hovered ||
+            if (wheel.targetButton.down || !wheel.targetButton.hovered ||
                     wheel.host.installedLauncherPopupVisible || event.angleDelta.y === 0) {
                 event.accepted = false
                 return
@@ -57,7 +57,7 @@ Item {
         width: Math.min(32, Math.max(1, parent.width - 8))
         height: Math.min(28, Math.max(1, parent.height - 4))
         radius: Math.min(6, height / 2)
-        visible: wheel.operational && wheel.button.hovered && wheel.selectedUuid.length > 0
+        visible: wheel.operational && wheel.targetButton.hovered && wheel.selectedUuid.length > 0
         color: Qt.rgba(wheel.host.displaySoledadColor.r, wheel.host.displaySoledadColor.g,
                        wheel.host.displaySoledadColor.b, 0.94)
         border.color: wheel.host.displaySoActivityGlowColor

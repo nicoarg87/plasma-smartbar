@@ -124,7 +124,7 @@ IslandButton {
                                 button.host.realTaskActivationEnabled
                         sourceComponent: SoledadQuickTaskWheel {
                             host: button.host
-                            button: button
+                            targetButton: button
                         }
                     }
                     QQC2.ToolTip.visible: false
