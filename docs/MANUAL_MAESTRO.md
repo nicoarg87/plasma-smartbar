@@ -1,5 +1,7 @@
 # Manual maestro de diseño y funcionamiento
 
+**Informes voluntarios de fallos (#26), solicitud 05/12/2026:** ante fallo o cierre inesperado ofrecer al usuario enviar un informe breve al desarrollador o rechazar el envío; autorización explícita por informe, sin envío automático. Facilitar estadísticas de errores recurrentes con informes recibidos. Diseño de transporte, interfaz exacta, campos y retención a evaluar, sin modificar política de logs locales ni panel KDE. Ver #26.
+
 **Icono del selector rápido SO (#47), ratificación 05/12/2026:** mostrar exclusivamente el icono de la aplicación sobre el logo existente, sin fondo, borde ni recuadro redondeado propio. Conservar dimensiones, posición, desaparición al retirar el cursor y comportamiento de rueda ya aprobado.
 
 **Selector rápido SO por rueda — solicitud 05/12/2026 (#47):** al girar la rueda sobre el botón SO, sea imagen/GIF o texto, recorrer las aplicaciones del cajón de ventanas abiertas y activar la seleccionada inmediatamente, sin abrir el cajón. Mostrar su icono pequeño temporalmente sobre el logo, restaurar al retirar el puntero sin modificar la imagen ni tema. Primer corte: arriba avanza desde SO hacia afuera, abajo retrocede, recorrido circular; si una aplicación agrupa ventanas, preferir activa no minimizada, luego superior por apilamiento, fallback a primera UUID vigente. No minimizar, cerrar ni lanzar programas con rueda; preservar clics, pulsación larga, perfiles y grosor.

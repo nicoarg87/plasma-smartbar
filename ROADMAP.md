@@ -1,5 +1,7 @@
 # Hoja de ruta de Plasma SmartBar Islands
 
+**05/12/2026 — respaldo para terceros (#26):** validación cotidiana ampliada de indicadores/launcher/Malvina; solicitud de informes voluntarios de fallos y estadísticas de recurrencia, diseño técnico pendiente. Propuesta de integración antes del piloto permanente, no nueva prioridad ratificada.
+
 **Validación nativa 05/12/2026 (#47):** selector SO por rueda e icono sin recuadro aprobados en CachyOS tras `8f7d107`. Observación de usabilidad: el desplazamiento de Soledad al cambiar a Steam maximizada interrumpe la continuidad bajo el puntero. Se difiere cualquier cambio por indicación del mantenedor; conservar perfiles (#4).
 
 **Actualización 05/12/2026 (#47):** selector rápido SO por rueda validado por mantenedor en CachyOS; recuadro de icono eliminado en `8f7d107`, 66 aserciones V8 positivas, sin nueva prueba visual nativa. Cierre experimental por aceptación operativa.
