@@ -1,5 +1,7 @@
 # Manual maestro de diseño y funcionamiento
 
+**Miniaturas SO — estética de las islas, ratificación 05/12/2026 (#16):** las vistas previas individuales y agrupadas heredan en vivo la temática de Soledad: colores, degradado, opacidad, respiración y contorno. El volumen y silencio integran la misma superficie sin recuadro de fondo independiente; deslizador e icono reutilizan los colores de acento y resplandor activos de SO, texto según su paleta. Conservar tamaño, selección/cierre, arrastre, rueda, muteo, preferencias independientes y audio por aplicación. No fijar un amarillo para todos los temas.
+
 **Audio SO — rueda del mouse, ratificación 05/12/2026 (#16):** desplazar la rueda sobre el deslizador de volumen en una miniatura individual o agrupada sube/baja el volumen de la aplicación sin pulsar botones. Conservar arrastre, silencio, identidad verificada, preferencias y límites 0–100; no alterar volumen general.
 
 **Menú del agarre — precisión 04/12/2026:** eliminar del menú de uso real la entrada informativa «SO conectado a tareas reales (solo lectura)». El grupo de simulación y su separador aparecen exclusivamente en modo de pruebas; no se altera la conexión a tareas reales ni sus funcionalidades.
