@@ -124,6 +124,10 @@ assert.match(controls,/sendTimer.stop\(\)\s*control.sendPending\(\)/);
 assert.match(controls,/value: control.awaitingVolume \? control.pendingVolume/);
 assert.match(controls,/when: !volume.pressed/);
 assert.match(controls,/to: 100/);
+assert.match(controls,/QQC2\.Slider \{[\s\S]*?stepSize: 1[\s\S]*?wheelEnabled: true/);
+// Wheel emits moved without pressing: same queued write and confirmed volume.
+assert.match(controls,/onMoved: control.queueVolume\(value, pressed \? control.dragKeys : control.audioState.volumeKeys\)/);
+
 assert.match(host,/if \(taskThumbnail.cursorInside\) return/);
 assert.match(host,/if \(groupPicker.cursorInside\) return/);
 assert.match(host,/onRequestHideRealTaskGroup: if \(!groupPicker.cursorInside\)/);
@@ -157,6 +161,17 @@ const controller=new Function("AudioPolicy",[
     functions,
     'return {queueVolume,sendPending,clearPending,calls,audioState,sendTimer,hide(){visible=false},pending(){return {awaitingVolume,unsentVolume,pendingVolume}}};'
 ].join("\n"))(policy);
+// Wheel input is routed through the same queue, with live stream keys.
+controller.queueVolume(51,controller.audioState.volumeKeys);
+controller.queueVolume(52,controller.audioState.volumeKeys);
+controller.queueVolume(51,controller.audioState.volumeKeys);
+assert.deepEqual(controller.calls,[]);
+assert.equal(controller.pending().pendingVolume,51);
+controller.sendTimer.stop();
+controller.sendPending();
+assert.deepEqual(controller.calls,[[["a"],51]]);
+controller.clearPending();
+controller.calls.length=0;
 controller.queueVolume(38,["a"]);
 controller.queueVolume(72,["a"]);
 assert.deepEqual(controller.calls,[]);
