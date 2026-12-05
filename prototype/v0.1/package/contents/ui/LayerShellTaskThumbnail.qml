@@ -33,7 +33,7 @@ Window {
     visible: runtimeActive && requested && windowUuid.length > 0
     // Reducción visual del 25 % aprobada: 328×222 → 246×166.
     width: 246
-    height: 166 + (audioControls.visible ? 38 : 0)
+    height: 166 + (audioControls.hasControls ? 38 : 0)
     color: "transparent"
     flags: Qt.Window | Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus
     transientParent: null
@@ -67,7 +67,7 @@ Window {
         KPipeWire.PipeWireSourceItem {
             anchors.fill: parent
             anchors.margins: 5
-            anchors.bottomMargin: audioControls.visible ? 43 : 5
+            anchors.bottomMargin: audioControls.hasControls ? 43 : 5
             nodeId: preview.visible ? request.nodeId : 0
             visible: preview.visible && request.nodeId > 0
         }
@@ -85,7 +85,7 @@ Window {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             anchors.margins: 8
-            anchors.bottomMargin: audioControls.visible ? 46 : 8
+            anchors.bottomMargin: audioControls.hasControls ? 46 : 8
             elide: Text.ElideRight
             text: preview.appLabel
             font.pixelSize: 12
@@ -171,8 +171,12 @@ Window {
             }
         }
     }
+    onAudioStateChanged: if (visible) console.log("SmartBar audio: miniatura individual; coincidencias=" + audioState.keys.length + "; ajustables=" + audioState.volumeKeys.length)
     onVisibleChanged: {
         if (!visible) cursorInside = false
-        else console.log("SmartBar SO miniatura: solicitud para", appLabel)
+        else {
+            console.log("SmartBar SO miniatura: solicitud para", appLabel)
+            console.log("SmartBar audio: miniatura individual; coincidencias=" + audioState.keys.length + "; ajustables=" + audioState.volumeKeys.length)
+        }
     }
 }
