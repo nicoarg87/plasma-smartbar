@@ -1,5 +1,8 @@
 # Arquitectura modular y seguridad de Plasma SmartBar
 
+**Interacción de volumen (#16):** TaskAudioControls coalesce cambios durante el gesto y reconcilia estado confirmado; miniaturas derivan presencia del puntero de un único HoverHandler de superficie y del gesto activo. El host protege cierre diferido y reemplazo durante interacción; TaskAudio serializa escrituras por flujo con revalidación y confirmación. No modificar audio general ni captura. Ver Estado para evidencia y límites.
+
+
 **Identidad cliente/flujo audio (#16):** TaskAudio consulta clientes libpulse antes de flujos, conserva identidades separadas y revalida ambas al escribir; política da prioridad a identidad portal exacta para no confundir PIDs de sandbox. Ver Estado para evidencia y límites.
 
 
