@@ -28,7 +28,12 @@ Window {
     signal closeWindow(string uuid)
     // Estado del puntero sobre TODA la superficie LayerShell, no solo
     // sobre el contenido capturado por PipeWire.
-    property bool cursorInside: false
+    readonly property bool audioInteractionActive: audioControls.interacting
+    readonly property bool cursorInside: visible && (panelHover.hovered || audioInteractionActive)
+    onCursorInsideChanged: {
+        if (cursorInside) cursorEntered()
+        else cursorExited()
+    }
 
     visible: runtimeActive && requested && windowUuid.length > 0
     // Reducción visual del 25 % aprobada: 328×222 → 246×166.
@@ -106,14 +111,6 @@ Window {
                 if (preview.visible && preview.windowUuid.length > 0)
                     preview.selectWindow(preview.windowUuid)
             }
-            onEntered: {
-                preview.cursorInside = true
-                preview.cursorEntered()
-            }
-            onExited: {
-                preview.cursorInside = false
-                preview.cursorExited()
-            }
         }
         TaskAudioControls {
             id: audioControls
@@ -126,13 +123,11 @@ Window {
             allowMute: preview.audioMuteEnabled
             allowVolume: preview.audioVolumeEnabled
             z: 3
-            HoverHandler {
-                onHoveredChanged: {
-                    preview.cursorInside = hovered
-                    if (hovered) preview.cursorEntered()
-                    else preview.cursorExited()
-                }
-            }
+        }
+        // Observe the entire panel, including children with exclusive grabs.
+        HoverHandler {
+            id: panelHover
+            blocking: false
         }
         // Control independiente: no propaga el clic al selector de ventana.
         Rectangle {
@@ -160,10 +155,6 @@ Window {
                 hoverEnabled: true
                 acceptedButtons: Qt.LeftButton
                 cursorShape: Qt.PointingHandCursor
-                onEntered: {
-                    preview.cursorInside = true
-                    preview.cursorEntered()
-                }
                 onClicked: {
                     if (preview.visible && preview.windowUuid.length > 0)
                         preview.closeWindow(preview.windowUuid)
@@ -174,8 +165,7 @@ Window {
     readonly property string audioSummary: "coincidencias=" + audioState.keys.length + "; ajustables=" + audioState.volumeKeys.length
     onAudioSummaryChanged: if (visible) console.log("SmartBar audio: miniatura individual; " + audioSummary)
     onVisibleChanged: {
-        if (!visible) cursorInside = false
-        else {
+        if (visible) {
             console.log("SmartBar SO miniatura: solicitud para", appLabel)
             console.log("SmartBar audio: miniatura individual; " + audioSummary)
         }
