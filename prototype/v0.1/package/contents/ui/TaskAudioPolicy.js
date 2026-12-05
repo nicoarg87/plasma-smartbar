@@ -7,12 +7,27 @@ function normalizedId(value) {
 function matching(streams, appId, pid) {
     const id = normalizedId(appId)
     const p = Number(pid)
-    return (streams || []).filter(s => s && s.key &&
+    return Array.from(streams || []).filter(s => s && s.key &&
         ((id.length > 0 && normalizedId(s.appId) === id) ||
          (Number.isSafeInteger(p) && p > 0 && Number(s.pid) === p)))
 }
 function state(streams, appId, pid) {
     const rows = matching(streams, appId, pid)
+    return summarize(rows)
+}
+function stateForIdentities(streams, identities) {
+    const keys = new Set()
+    const rows = []
+    for (const identity of identities || []) {
+        for (const row of matching(streams, identity.appId, identity.pid)) {
+            if (keys.has(row.key)) continue
+            keys.add(row.key)
+            rows.push(row)
+        }
+    }
+    return summarize(rows)
+}
+function summarize(rows) {
     const adjustable = rows.filter(s => s.writable === true)
     return {
         available: rows.length > 0,
