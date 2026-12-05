@@ -1,5 +1,8 @@
 # Arquitectura modular y seguridad de Plasma SmartBar
 
+**Audio SO (#16) — 04/12/2026:** TaskAudio (C++/libpulse opcional) separa observación y despacho de flujos de reproducción; TaskAudioPolicy.js vincula identidad exacta y agrupa sin duplicar; host resuelve UUID actuales, SoledadRealTaskChip usa el indicador existente de ficha y TaskAudioControls.qml reutiliza silencio/volumen en miniaturas individuales y agrupadas. Preferencias independientes del tema por RuntimeAppearance; sin controlar sinks, sources ni micrófono. Ver Estado para evidencia y límites.
+
+
 **Regla vigente de aceptación operativa — 04/12/2026:** durante el desarrollo experimental, toda funcionalidad implementada se acepta por defecto para continuar, sin pedir pruebas manuales al mantenedor ni bloquear el avance por falta de validación individual. El mantenedor comunica defectos durante el uso habitual; reabrir solo el alcance afectado. La IA conserva las verificaciones propias, la evidencia real y las salvaguardas de seguridad. No confundir aprobación operativa con ejecución de pruebas ni con certificación de una versión estable. Las indicaciones históricas de pruebas manuales quedan subordinadas a esta regla. Véase [plantilla rectora vigente](PLANTILLA_INSTRUCCIONES_CHATGPT.md#7-pruebas-y-validación), commit `8327918`.
 
 
