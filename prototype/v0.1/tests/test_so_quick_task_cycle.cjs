@@ -44,7 +44,7 @@ const wheel=read(ui+"SoledadQuickTaskWheel.qml"), button=read(ui+"SoledadMainBut
 const bar=read(ui+"SmartBarContent.qml");
 assert.match(wheel,/acceptedDevices: PointerDevice.Mouse/);
 assert.match(wheel,/wheel.host.quickTaskCycle\(wheel.selectedUuid, step.steps\)/);
-assert.match(wheel,/onHoveredChanged\(\) \{ if \(!wheel.button.hovered\) wheel.reset\(\)/);
+assert.match(wheel,/onHoveredChanged\(\) \{ if \(!wheel.targetButton.hovered\) wheel.reset\(\)/);
 assert.match(wheel,/TaskAppIcon \{/);
 assert.match(wheel,/installedLauncherPopupVisible/);
 assert.match(wheel,/realTrackedFullscreen/);
