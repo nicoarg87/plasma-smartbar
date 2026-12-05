@@ -593,6 +593,10 @@ Item {
     // "both" conserva el funcionamiento actual y los ajustes personales.
     // Los modos "preview" y "chip" nunca dejan sin acceso al cierre.
     property string taskCloseMode: "both"
+    property var taskAudioProvider: null
+    property bool taskAudioIndicatorEnabled: true
+    property bool taskAudioMuteEnabled: true
+    property bool taskAudioVolumeEnabled: true
     property string taskFrameShape: "rounded"
     property color taskFrameColor: "#ffffff"
     property real taskFrameOpacity: 0.12
