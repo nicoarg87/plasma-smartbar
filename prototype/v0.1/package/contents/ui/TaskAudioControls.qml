@@ -94,6 +94,8 @@ Rectangle {
             to: 100
             stepSize: 1
             live: true
+            // Qt emits moved() for wheel input too; reuse the validated volume path.
+            wheelEnabled: true
             Accessible.name: "Volumen de la aplicación (compartido entre sus ventanas)"
             Binding {
                 target: volume
