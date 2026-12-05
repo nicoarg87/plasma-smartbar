@@ -18,6 +18,7 @@ find_package(Qt6 6.2 QUIET COMPONENTS DBus)
 # cuando la instalación Qt6 provee ese módulo. Sin D-Bus sigue la demo.
 target_sources(smartbar_input_mask_probe PRIVATE
     task_audio.h
+    task_audio_process_identity.h
     local_file_actions.h
     local_file_open_with.h
     local_file_search.cpp
