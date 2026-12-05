@@ -1,5 +1,7 @@
 # Arquitectura modular y seguridad de Plasma SmartBar
 
+**Apariencia de miniaturas SO (#16):** SoledadTaskPreviewSurface reutiliza IslandPopupSurface y proyecta colores, degradado, opacidad, respiración, contorno y acento/resplandor de SmartBarContent. Los dos popups enlazan appearanceHost al mismo bar; TaskAudioControls recibe únicamente colores y mantiene transporte/política audio independientes. Fondo único, presentación Basic de slider/mute, sin cambios de identidad/estado, geometría exterior ni preferencias. Ver Estado.
+
 **Interacción de volumen (#16):** TaskAudioControls coalesce cambios durante el gesto y reconcilia estado confirmado; miniaturas derivan presencia del puntero de un único HoverHandler de superficie y del gesto activo. El host protege cierre diferido y reemplazo durante interacción; TaskAudio serializa escrituras por flujo con revalidación y confirmación. No modificar audio general ni captura. Ver Estado para evidencia y límites.
 
 
