@@ -37,6 +37,10 @@ QQC2.Button {
     // contentItem del botón de Qt Quick Controls.
     property bool taskCloseVisible: false
     signal taskCloseRequested()
+    property bool taskAudioVisible: false
+    property bool taskAudioMuted: false
+    property bool taskAudioInteractive: false
+    signal taskAudioRequested()
     // Ajuste de lectura para nombres extensos; no altera el tamaño de fuente.
     property int taskNameExtraWidth: 0
     readonly property bool taskUsesIcon: inheritIslandFill && taskDisplayMode !== "text"
@@ -543,6 +547,21 @@ QQC2.Button {
             font.weight: control.customTextMode && control.customTextBold
                 ? Font.Bold : (control.accent ? Font.DemiBold : Font.Normal)
             elide: Text.ElideRight
+        }
+        // Audio is a separate hit target; never activate or close the task.
+        QQC2.ToolButton {
+            visible: control.taskAudioVisible && control.inheritIslandFill
+            anchors.right: parent.right
+            anchors.rightMargin: control.taskCloseVisible ? 30 : 0
+            anchors.verticalCenter: parent.verticalCenter
+            width: 28
+            height: 28
+            z: 10
+            icon.name: control.taskAudioMuted ? "audio-volume-muted" : "audio-volume-high"
+            icon.color: "#eaf7ff"
+            enabled: control.taskAudioInteractive
+            Accessible.name: control.taskAudioMuted ? "Reactivar audio" : "Silenciar audio"
+            onClicked: control.taskAudioRequested()
         }
         // X SIN FONDO, siempre encima de la etiqueta y del icono.
         // No se usa ToolButton anidado: su contentItem podía ocultarlo.
