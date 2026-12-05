@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls as QQC2
+import "TaskAudioPolicy.js" as AudioPolicy
 
 // Ficha de tareas reales compartida por presentación derecha y centrada.
 // El host conserva modelo, solicitudes a KDE y configuración. No introduce acciones nuevas.
@@ -52,7 +53,18 @@ IslandButton {
                             taskWindowIds.length === 1 ? String(taskWindowIds[0]) : ""
                         // El selector configurado se aplica también a tareas REALES.
                         // La X pertenece a la ficha, no al cuerpo de la miniatura.
-                        taskTrailingControlWidth: taskCloseVisible ? 30 : 0
+                        readonly property var audioState: AudioPolicy.state(
+                            host.taskAudioProvider ? host.taskAudioProvider.streams : [],
+                            appId, model.AppPid || 0)
+                        taskAudioVisible: host.taskAudioIndicatorEnabled &&
+                            (audioState.playing || audioState.muted)
+                        taskAudioMuted: audioState.muted
+                        taskAudioInteractive: host.taskAudioMuteEnabled && host.realTaskActivationEnabled
+                        onTaskAudioRequested: {
+                            if (host.taskAudioProvider && taskAudioInteractive && audioState.available)
+                                host.taskAudioProvider.setMuted(audioState.keys, !audioState.muted)
+                        }
+                        taskTrailingControlWidth: (taskCloseVisible ? 30 : 0) + (taskAudioVisible ? 30 : 0)
                         taskNameExtraWidth: host.taskNameExtraWidth
                         taskCloseVisible: host.realTaskActivationEnabled &&
                             host.taskCloseMode !== "preview" &&
