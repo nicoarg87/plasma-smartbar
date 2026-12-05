@@ -171,12 +171,13 @@ Window {
             }
         }
     }
-    onAudioStateChanged: if (visible) console.log("SmartBar audio: miniatura individual; coincidencias=" + audioState.keys.length + "; ajustables=" + audioState.volumeKeys.length)
+    readonly property string audioSummary: "coincidencias=" + audioState.keys.length + "; ajustables=" + audioState.volumeKeys.length
+    onAudioSummaryChanged: if (visible) console.log("SmartBar audio: miniatura individual; " + audioSummary)
     onVisibleChanged: {
         if (!visible) cursorInside = false
         else {
             console.log("SmartBar SO miniatura: solicitud para", appLabel)
-            console.log("SmartBar audio: miniatura individual; coincidencias=" + audioState.keys.length + "; ajustables=" + audioState.volumeKeys.length)
+            console.log("SmartBar audio: miniatura individual; " + audioSummary)
         }
     }
 }
