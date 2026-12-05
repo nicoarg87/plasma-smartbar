@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: MIT
 import QtQuick
-import QtQuick.Controls as QQC2
+import QtQuick.Controls.Basic as Basic
 import QtQuick.Layouts
 import "TaskAudioPolicy.js" as AudioPolicy
 
-Rectangle {
+Item {
     id: control
+    property color accentColor: "#35d7ff"
+    property color glowColor: accentColor
+    property color textColor: "white"
     property var provider: null
     property var audioState: AudioPolicy.state([], "", 0)
     property bool allowMute: true
@@ -19,8 +22,6 @@ Rectangle {
     readonly property bool hasControls: provider !== null && audioState.available && (allowMute || (allowVolume && audioState.volumeKeys.length > 0))
     visible: hasControls
     height: 34
-    radius: 5
-    color: "#263b4a"
 
     function clearPending() {
         sendTimer.stop()
@@ -77,25 +78,58 @@ Rectangle {
         anchors.fill: parent
         anchors.margins: 3
         spacing: 4
-        QQC2.ToolButton {
+        Basic.ToolButton {
             id: muteButton
             visible: control.allowMute
             Layout.preferredWidth: 28
             icon.name: control.audioState.muted ? "audio-volume-muted" : "audio-volume-high"
+            icon.color: control.glowColor
+            background: Rectangle {
+                radius: height / 2
+                color: Qt.rgba(control.glowColor.r, control.glowColor.g, control.glowColor.b,
+                               muteButton.down ? 0.30 : muteButton.hovered ? 0.16 : 0)
+            }
             Accessible.name: control.audioState.muted ? "Reactivar audio de la aplicación" : "Silenciar aplicación"
             onClicked: if (control.provider && control.audioState.available)
                 control.provider.setMuted(control.audioState.keys, !control.audioState.muted)
         }
-        QQC2.Slider {
+        Basic.Slider {
             id: volume
             visible: control.allowVolume && control.audioState.volumeKeys.length > 0
             Layout.fillWidth: true
+            Layout.fillHeight: true
+            padding: 3
             from: 0
             to: 100
             stepSize: 1
             live: true
             // Qt emits moved() for wheel input too; reuse the validated volume path.
             wheelEnabled: true
+            background: Rectangle {
+                x: volume.leftPadding + volume.handle.width / 2
+                y: volume.topPadding + (volume.availableHeight - height) / 2
+                width: Math.max(0, volume.availableWidth - volume.handle.width)
+                height: 5
+                radius: height / 2
+                color: Qt.rgba(control.accentColor.r, control.accentColor.g, control.accentColor.b, 0.30)
+                Rectangle {
+                    width: parent.width * volume.position
+                    height: parent.height
+                    x: volume.mirrored ? parent.width - width : 0
+                    radius: parent.radius
+                    color: control.glowColor
+                }
+            }
+            handle: Rectangle {
+                implicitWidth: 16
+                implicitHeight: 16
+                x: volume.leftPadding + volume.visualPosition * Math.max(0, volume.availableWidth - width)
+                y: volume.topPadding + (volume.availableHeight - height) / 2
+                radius: width / 2
+                color: volume.pressed ? Qt.lighter(control.glowColor, 1.15) : control.glowColor
+                border.color: control.textColor
+                border.width: volume.activeFocus ? 2 : 1
+            }
             Accessible.name: "Volumen de la aplicación (compartido entre sus ventanas)"
             Binding {
                 target: volume
@@ -119,7 +153,7 @@ Rectangle {
         Text {
             visible: volume.visible
             text: Math.round(volume.pressed ? volume.value : control.awaitingVolume ? control.pendingVolume : control.audioState.volume) + "%"
-            color: "white"
+            color: control.textColor
             font.pixelSize: 11
             Layout.preferredWidth: 35
         }

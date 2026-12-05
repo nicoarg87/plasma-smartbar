@@ -617,6 +617,7 @@ Window {
     // la región de clic de la superficie superior ni el grosor de SO.
     SmartBar.LayerShellTaskThumbnail {
         id: taskThumbnail
+        appearanceHost: bar
         audioProvider: smartbarTaskAudio
         audioState: probe.audioForWindows([windowUuid])
         audioMuteEnabled: bar.taskAudioMuteEnabled
@@ -702,6 +703,7 @@ Window {
     // Selector interactivo solo para grupos; usa tareas individuales de KDE.
     SmartBar.LayerShellTaskGroupPicker {
         id: groupPicker
+        appearanceHost: bar
         audioProvider: smartbarTaskAudio
         audioState: probe.audioForWindows(groupUuids)
         audioMuteEnabled: bar.taskAudioMuteEnabled

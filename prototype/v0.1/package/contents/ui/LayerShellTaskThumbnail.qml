@@ -9,6 +9,7 @@ import org.kde.pipewire as KPipeWire
 
 Window {
     id: preview
+    property var appearanceHost: null
     property bool runtimeActive: false
     property var audioProvider: null
     property var audioState: ({available:false, keys:[], volumeKeys:[], volume:0, muted:false})
@@ -61,13 +62,14 @@ Window {
         uuid: preview.visible ? preview.windowUuid : ""
     }
 
-    Rectangle {
+    Item {
         anchors.fill: parent
-        radius: 10
-        color: "#172331"
-        border.color: "#5d7c90"
-        border.width: 1
         clip: true
+        SoledadTaskPreviewSurface {
+            id: theme
+            anchors.fill: parent
+            appearanceHost: preview.appearanceHost
+        }
 
         KPipeWire.PipeWireSourceItem {
             anchors.fill: parent
@@ -80,7 +82,7 @@ Window {
             anchors.centerIn: parent
             width: parent.width - 30
             text: "Cargando miniatura…"
-            color: "#eff7ff"
+            color: theme.textColor
             font.pixelSize: 12
             horizontalAlignment: Text.AlignHCenter
             visible: preview.visible && request.nodeId <= 0
@@ -94,9 +96,9 @@ Window {
             elide: Text.ElideRight
             text: preview.appLabel
             font.pixelSize: 12
-            color: "white"
+            color: theme.textColor
             style: Text.Outline
-            styleColor: "#172331"
+            styleColor: theme.textOutlineColor
         }
         // Clic izquierdo sobre la captura: activar esta ventana por UUID.
         // Los futuros controles deben ser hijos interactivos por encima de
@@ -118,6 +120,9 @@ Window {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             anchors.margins: 4
+            accentColor: theme.accentColor
+            glowColor: theme.glowColor
+            textColor: theme.textColor
             provider: preview.audioProvider
             audioState: preview.audioState
             allowMute: preview.audioMuteEnabled
@@ -139,14 +144,14 @@ Window {
             width: 28
             height: 28
             radius: 6
-            color: closeThumbnailMouse.containsMouse ? "#a12e3b" : "#263b4a"
-            border.color: "#b9d3df"
+            color: closeThumbnailMouse.containsMouse ? theme.closeHoverFill : theme.closeFill
+            border.color: theme.glowColor
             border.width: 1
             z: 2
             Text {
                 anchors.centerIn: parent
                 text: "×"
-                color: "white"
+                color: theme.textColor
                 font.pixelSize: 20
             }
             MouseArea {

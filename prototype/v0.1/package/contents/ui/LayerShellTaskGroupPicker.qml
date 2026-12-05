@@ -11,6 +11,7 @@ import org.kde.pipewire as KPipeWire
 
 Window {
     id: chooser
+    property var appearanceHost: null
     property bool runtimeActive: false
     property var audioProvider: null
     property var audioState: ({available:false, keys:[], volumeKeys:[], volume:0, muted:false})
@@ -100,13 +101,14 @@ Window {
         }
     }
 
-    Rectangle {
+    Item {
         anchors.fill: parent
-        color: "#172331"
-        radius: 10
-        border.color: "#5d7c90"
-        border.width: 1
         clip: true
+        SoledadTaskPreviewSurface {
+            id: theme
+            anchors.fill: parent
+            appearanceHost: chooser.appearanceHost
+        }
 
         Column {
             anchors.fill: parent
@@ -117,7 +119,7 @@ Window {
                 height: 30
                 Text {
                     anchors.fill: parent
-                    color: "#f0f6fc"
+                    color: theme.textColor
                     font.pixelSize: 13
                     font.bold: true
                     text: chooser.appLabel + " (" + chooser.groupUuids.length + ")"
@@ -168,9 +170,9 @@ Window {
                             }
                             Rectangle {
                                 anchors.fill: parent
-                                color: hover.containsMouse ? "#30485a" : "#20313e"
+                                color: hover.containsMouse ? theme.hoverFill : "transparent"
                                 radius: 8
-                                border.color: hover.containsMouse ? "#80bddb" : "#425968"
+                                border.color: hover.containsMouse ? theme.glowColor : Qt.rgba(theme.outlineColor.r, theme.outlineColor.g, theme.outlineColor.b, theme.outlineOpacity * 0.5)
                                 border.width: 1
                                 KPipeWire.PipeWireSourceItem {
                                     anchors.top: parent.top
@@ -184,7 +186,7 @@ Window {
                                 Text {
                                     anchors.centerIn: parent
                                     text: "Cargando miniatura…"
-                                    color: "#d9e8f2"
+                                    color: theme.textColor
                                     font.pixelSize: 12
                                     visible: option.belongs && capture.nodeId <= 0
                                 }
@@ -193,7 +195,7 @@ Window {
                                     anchors.right: parent.right
                                     anchors.bottom: parent.bottom
                                     anchors.margins: 7
-                                    color: "white"
+                                    color: theme.textColor
                                     font.pixelSize: 12
                                     elide: Text.ElideRight
                                     text: option.windowTitle
@@ -217,12 +219,12 @@ Window {
                                     height: 28
                                     radius: 6
                                     z: 2
-                                    color: closeGroupMouse.containsMouse ? "#a12e3b" : "#263b4a"
-                                    border.color: "#b9d3df"
+                                    color: closeGroupMouse.containsMouse ? theme.closeHoverFill : theme.closeFill
+                                    border.color: theme.glowColor
                                     Text {
                                         anchors.centerIn: parent
                                         text: "×"
-                                        color: "white"
+                                        color: theme.textColor
                                         font.pixelSize: 20
                                     }
                                     MouseArea {
@@ -245,6 +247,9 @@ Window {
             TaskAudioControls {
                 id: groupAudio
                 width: parent.width
+                accentColor: theme.accentColor
+                glowColor: theme.glowColor
+                textColor: theme.textColor
                 provider: chooser.audioProvider
                 audioState: chooser.audioState
                 allowMute: chooser.audioMuteEnabled

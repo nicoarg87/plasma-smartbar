@@ -124,7 +124,7 @@ assert.match(controls,/sendTimer.stop\(\)\s*control.sendPending\(\)/);
 assert.match(controls,/value: control.awaitingVolume \? control.pendingVolume/);
 assert.match(controls,/when: !volume.pressed/);
 assert.match(controls,/to: 100/);
-assert.match(controls,/QQC2\.Slider \{[\s\S]*?stepSize: 1[\s\S]*?wheelEnabled: true/);
+assert.match(controls,/Basic\.Slider \{[\s\S]*?stepSize: 1[\s\S]*?wheelEnabled: true/);
 // Wheel emits moved without pressing: same queued write and confirmed volume.
 assert.match(controls,/onMoved: control.queueVolume\(value, pressed \? control.dragKeys : control.audioState.volumeKeys\)/);
 
@@ -207,4 +207,24 @@ assert.match(read(ui+"LayerShellTaskGroupPicker.qml"),/audioFooterHeight: groupA
 assert.match(controls,/readonly property bool hasControls:/);
 assert.match(read(ui+"LayerShellTaskGroupPicker.qml"),/TaskAudioControls \{/);
 assert.match(read(ui+"IslandButton.qml"),/onClicked: control.taskAudioRequested\(\)/);
+// Theme inheritance is live; visual changes must not replace audio input or capture.
+const previewSurface=read(ui+"SoledadTaskPreviewSurface.qml");
+assert.match(previewSurface,/IslandPopupSurface\s*\{/);
+for (const key of ["displaySoledadColor","displaySoledadGradientEnd","displaySoledadGradientThird","soledadGradientColorCount","soledadGradientEnabled","soledadGradientDirection","soledadOpacity","gradientBreathingFactor","displayOutlineSoColor","displaySoActivityColor","displaySoActivityGlowColor","displaySoTextColor"]) {
+    assert.ok(previewSurface.includes("appearanceHost."+key));
+}
+for (const name of ["LayerShellTaskThumbnail.qml","LayerShellTaskGroupPicker.qml"]) {
+    const popup=read(ui+name);
+    assert.match(popup,/SoledadTaskPreviewSurface\s*\{[\s\S]*?appearanceHost: (?:preview|chooser)\.appearanceHost/);
+    assert.match(popup,/TaskAudioControls\s*\{[\s\S]*?accentColor: theme\.accentColor[\s\S]*?glowColor: theme\.glowColor[\s\S]*?textColor: theme\.textColor/);
+    assert.doesNotMatch(popup,/#172331|#263b4a|#30485a|#20313e/);
+}
+assert.match(host,/id: taskThumbnail\s+appearanceHost: bar/);
+assert.match(host,/id: groupPicker\s+appearanceHost: bar/);
+assert.match(controls,/Item\s*\{\s*id: control/);
+assert.doesNotMatch(controls,/#263b4a/);
+assert.match(controls,/icon.color: control.glowColor/);
+assert.match(controls,/width: parent.width \* volume.position/);
+assert.match(controls,/volume.visualPosition \* Math.max/);
+assert.match(controls,/wheelEnabled: true/);
 console.log("OK: playback-only provider, exact identities, grouped audio and separate preferences.");
