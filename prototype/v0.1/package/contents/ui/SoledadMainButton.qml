@@ -104,8 +104,25 @@ IslandButton {
                         }
                     }
                     MouseArea {
+                        id: soInput
                         anchors.fill: parent
+                        z: 21
                         acceptedButtons: Qt.RightButton
+                        hoverEnabled: true
+                        scrollGestureEnabled: false
+                        onExited: {
+                            host.soTooltipSuppressed = false
+                            if (quickWheel.item) quickWheel.item.reset()
+                        }
+                        onWheel: function(event) {
+                            // Hit testing is already done by this MouseArea.
+                            // Do not require Button.hovered or an extra WheelHandler.
+                            if (!quickWheel.item || pressed || button.down) {
+                                event.accepted = false
+                                return
+                            }
+                            event.accepted = quickWheel.item.handleWheel(event.angleDelta.y)
+                        }
                         onPressed: {
                             host.soTooltipSuppressed = true
                             host.soLauncherOpenOnRightPress = launcherPopup.visible &&
@@ -118,13 +135,14 @@ IslandButton {
                     }
 
                     Loader {
+                        id: quickWheel
                         anchors.fill: parent
                         z: 20
                         active: button.host.quickTaskCycle !== null &&
                                 button.host.realTaskActivationEnabled
                         sourceComponent: SoledadQuickTaskWheel {
                             host: button.host
-                            targetButton: button
+                            pointerInside: soInput.containsMouse
                         }
                     }
                     QQC2.ToolTip.visible: false

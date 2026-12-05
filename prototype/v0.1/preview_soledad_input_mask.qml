@@ -326,7 +326,10 @@ Window {
             }
         }
         const target = QuickCycle.chooseWindow(group, windows)
-        if (!target) return null
+        if (!target) {
+            console.warn("SmartBar SO rueda: grupos=", groups.length, "ventanas=", windows.length, "sin UUID elegible")
+            return null
+        }
         // Revalidate the individual row by UUID, never toggle or activate a group.
         const current = kdeWindowObservers.itemAt(target.row)
         if (!current || current.windowUuids.length !== 1 ||
@@ -335,6 +338,7 @@ Window {
             kdeWindows.requestActivate(kdeWindows.index(target.row, 0))
             probe.lastSoActivatedUuid = target.uuid
             bar.selectRealTaskApp(current.appId, current.appName)
+            console.log("SmartBar SO rueda: activación solicitada; grupos=", groups.length)
             return { uuid: target.uuid, name: group.name, icon: group.icon }
         } catch (error) {
             console.warn("SmartBar SO: no se pudo activar tarea con rueda", String(error))
