@@ -286,14 +286,18 @@ Window {
         filterByScreen: false
     }
 
-    function audioForWindow(uuid) {
-        if (!uuid || !smartbarContinuousMode) return AudioPolicy.state([], "", 0)
-        for (let i = 0; i < kdeWindowObservers.count; ++i) {
-            const row = kdeWindowObservers.itemAt(i)
-            if (row && row.windowUuids.length === 1 && String(row.windowUuids[0]) === String(uuid))
-                return AudioPolicy.state(smartbarTaskAudio.streams, row.appId, row.appPid)
+    function audioForWindows(uuids) {
+        const identities = []
+        if (smartbarContinuousMode && uuids && uuids.length) {
+            const wanted = Array.from(uuids, String)
+            for (let i = 0; i < kdeWindowObservers.count; ++i) {
+                const row = kdeWindowObservers.itemAt(i)
+                if (row && row.windowUuids.length === 1 &&
+                    wanted.indexOf(String(row.windowUuids[0])) >= 0)
+                    identities.push({appId: row.appId, pid: row.appPid})
+            }
         }
-        return AudioPolicy.state([], "", 0)
+        return AudioPolicy.stateForIdentities(smartbarTaskAudio.streams, identities)
     }
     Repeater {
         id: kdeWindowObservers
@@ -614,7 +618,7 @@ Window {
     SmartBar.LayerShellTaskThumbnail {
         id: taskThumbnail
         audioProvider: smartbarTaskAudio
-        audioState: probe.audioForWindow(windowUuid)
+        audioState: probe.audioForWindows([windowUuid])
         audioMuteEnabled: bar.taskAudioMuteEnabled
         audioVolumeEnabled: bar.taskAudioVolumeEnabled
         runtimeActive: smartbarContinuousMode
@@ -696,7 +700,7 @@ Window {
     SmartBar.LayerShellTaskGroupPicker {
         id: groupPicker
         audioProvider: smartbarTaskAudio
-        audioState: probe.audioForWindow(groupUuids.length ? groupUuids[0] : "")
+        audioState: probe.audioForWindows(groupUuids)
         audioMuteEnabled: bar.taskAudioMuteEnabled
         audioVolumeEnabled: bar.taskAudioVolumeEnabled
         runtimeActive: smartbarContinuousMode
@@ -861,6 +865,7 @@ Window {
         demoWindowControlsEnabled: true
         realTaskModel: groupedKdeWindows
         taskAudioProvider: smartbarContinuousMode ? smartbarTaskAudio : null
+        taskAudioResolver: function(ids) { return probe.audioForWindows(ids) }
         // El lector SNI se habilita solo al lanzar el ensayo con
         // SMARTBAR_ENABLE_REAL_TRAY=1 y Qt6::DBus disponible.
         // Sin ese modo, este visor conserva los tres iconos de demostración.
