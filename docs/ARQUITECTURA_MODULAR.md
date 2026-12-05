@@ -1,5 +1,8 @@
 # Arquitectura modular y seguridad de Plasma SmartBar
 
+**Identidad cliente/flujo audio (#16):** TaskAudio consulta clientes libpulse antes de flujos, conserva identidades separadas y revalida ambas al escribir; política da prioridad a identidad portal exacta para no confundir PIDs de sandbox. Ver Estado para evidencia y límites.
+
+
 **Identidad de audio Chromium:** TaskAudioProcessIdentity separa la lectura mínima de identidad y parentesco de procesos del transporte libpulse; TaskAudioPolicy aplica parentesco del mismo ejecutable y alias Brave nativo estricto. La geometría de las miniaturas depende de hasControls, no de visibilidad efectiva. Ver Estado para correcciones y pruebas.
 
 
