@@ -841,6 +841,8 @@ Item {
     signal requestRealTaskClose(var windowUuids)
     property bool realTaskPreviewEnabled: false
     property bool realTaskActivationEnabled: false
+    // Native-only activation callback for SO wheel; no click-toggle semantics.
+    property var quickTaskCycle: null
     property bool realTaskActivationDispatched: false
     function activateRealTask(taskRow, appId, appName, taskActive, windowUuid) {
         selectRealTaskApp(appId, appName)

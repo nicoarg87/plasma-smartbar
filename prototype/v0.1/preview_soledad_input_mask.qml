@@ -12,6 +12,7 @@ import "package/contents/ui/RealActiveWindow.js" as RealActiveWindow
 import "package/contents/ui/SoledadPositionProfiles.js" as SoledadPositionProfiles
 import "package/contents/ui/RuntimeAppearance.js" as RuntimeAppearance
 import "package/contents/ui/TaskAudioPolicy.js" as AudioPolicy
+import "package/contents/ui/SoledadQuickTaskCycle.js" as QuickCycle
 
 Window {
     id: probe
@@ -284,6 +285,61 @@ Window {
         filterByVirtualDesktop: false
         filterByActivity: false
         filterByScreen: false
+    }
+
+    // Observe the same grouped model as SO even when the drawer is closed.
+    Repeater {
+        id: quickTaskGroups
+        model: groupedKdeWindows
+        delegate: Item {
+            required property var model
+            width: 0
+            height: 0
+            visible: false
+            function snapshot() {
+                return { ids: Array.from(model.WinIdList || [], String).filter(id => id.length > 0),
+                    name: String(model.AppName || "(aplicación sin nombre)"),
+                    icon: model.decoration || bar.demoIconForApp(String(model.AppName || "")) }
+            }
+        }
+    }
+    function cycleQuickTask(previousUuid, steps) {
+        if (!smartbarContinuousMode || bar.realTrackedFullscreen) return null
+        const groups = []
+        for (let i = 0; i < quickTaskGroups.count; ++i) {
+            const item = quickTaskGroups.itemAt(i)
+            if (item) {
+                const group = item.snapshot()
+                if (group.ids.length) groups.push(group)
+            }
+        }
+        // Traverse from the SO button outward, mirroring the drawer layout.
+        if (bar.positionMode === "right") groups.reverse()
+        const group = QuickCycle.nextGroup(groups, previousUuid, steps)
+        const windows = []
+        for (let i = 0; i < kdeWindowObservers.count; ++i) {
+            const item = kdeWindowObservers.itemAt(i)
+            if (item && item.windowUuids.length === 1) {
+                windows.push({ uuid: String(item.windowUuids[0]), row: i,
+                    active: item.taskActive, minimized: item.taskMinimized,
+                    stacking: Number(item.taskStackingOrder) })
+            }
+        }
+        const target = QuickCycle.chooseWindow(group, windows)
+        if (!target) return null
+        // Revalidate the individual row by UUID, never toggle or activate a group.
+        const current = kdeWindowObservers.itemAt(target.row)
+        if (!current || current.windowUuids.length !== 1 ||
+                String(current.windowUuids[0]) !== target.uuid) return null
+        try {
+            kdeWindows.requestActivate(kdeWindows.index(target.row, 0))
+            probe.lastSoActivatedUuid = target.uuid
+            bar.selectRealTaskApp(current.appId, current.appName)
+            return { uuid: target.uuid, name: group.name, icon: group.icon }
+        } catch (error) {
+            console.warn("SmartBar SO: no se pudo activar tarea con rueda", String(error))
+            return null
+        }
     }
 
     function audioForWindows(uuids) {
@@ -869,6 +925,7 @@ Window {
         // sin crear botones ni controlar ventanas externas.
         demoWindowControlsEnabled: true
         realTaskModel: groupedKdeWindows
+        quickTaskCycle: smartbarContinuousMode ? function(uuid, steps) { return probe.cycleQuickTask(uuid, steps) } : null
         taskAudioProvider: smartbarContinuousMode ? smartbarTaskAudio : null
         taskAudioResolver: function(ids) { return probe.audioForWindows(ids) }
         // El lector SNI se habilita solo al lanzar el ensayo con

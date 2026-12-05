@@ -117,6 +117,16 @@ IslandButton {
                         }
                     }
 
+                    Loader {
+                        anchors.fill: parent
+                        z: 20
+                        active: button.host.quickTaskCycle !== null &&
+                                button.host.realTaskActivationEnabled
+                        sourceComponent: SoledadQuickTaskWheel {
+                            host: button.host
+                            button: button
+                        }
+                    }
                     QQC2.ToolTip.visible: false
                     QQC2.ToolTip.delay: 900
                     QQC2.ToolTip.text: host.soLeftClickOpensLauncher
