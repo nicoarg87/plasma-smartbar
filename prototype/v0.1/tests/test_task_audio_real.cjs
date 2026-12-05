@@ -44,7 +44,7 @@ assert.match(native,/pa_context_set_sink_input_volume/);
 assert.match(native,/if \(percent < 0 \|\| percent > 100\) return/);
 assert.match(native,/\+\+generation/);
 assert.match(native,/void writeFinished/);
-assert.doesNotMatch(native,/pa_context_set_(sink|source|source_output|default)_/);
+assert.doesNotMatch(native,/pa_context_set_(?:sink_(?!input_)|source_|default_)/);
 assert.doesNotMatch(native,/QProcess|system\(/);
 const cmake=read("native_probes/CMakeLists.txt");
 assert.match(cmake,/pkg_check_modules\(SMARTBAR_PULSE QUIET IMPORTED_TARGET libpulse\)/);
