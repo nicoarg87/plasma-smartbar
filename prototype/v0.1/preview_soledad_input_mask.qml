@@ -625,7 +625,7 @@ Window {
         topOffset: probe.height + 4
         taskCloseMode: bar.taskCloseMode
         onCursorEntered: thumbnailDismiss.stop()
-        onCursorExited: thumbnailDismiss.restart()
+        onCursorExited: if (taskThumbnail.requested) thumbnailDismiss.restart()
         onCloseWindow: function(uuid) {
             if (uuid !== taskThumbnail.windowUuid || !taskThumbnail.requested)
                 return
@@ -693,7 +693,10 @@ Window {
         id: groupDismiss
         interval: 650
         repeat: false
-        onTriggered: groupPicker.closePicker()
+        onTriggered: {
+            if (groupPicker.cursorInside) return
+            groupPicker.closePicker()
+        }
     }
 
     // Selector interactivo solo para grupos; usa tareas individuales de KDE.
@@ -708,7 +711,7 @@ Window {
         topOffset: probe.height + 4
         taskCloseMode: bar.taskCloseMode
         onCursorEntered: groupDismiss.stop()
-        onCursorExited: groupDismiss.restart()
+        onCursorExited: if (groupPicker.requested) groupDismiss.restart()
         onCloseWindow: function(uuid) {
             if (!groupPicker.requested ||
                 groupPicker.groupUuids.indexOf(uuid) < 0) return
@@ -911,6 +914,7 @@ Window {
             }
         }
         onRequestRealTaskPreview: function(uuid, label, left) {
+            if (taskThumbnail.audioInteractionActive || groupPicker.audioInteractionActive) return
             if (!smartbarContinuousMode || !uuid || bar.realTrackedFullscreen ||
                 bar.taskCloseMode === "chip")
                 return
@@ -921,6 +925,7 @@ Window {
             taskThumbnail.requested = true
         }
         onRequestRealTaskGroup: function(uuids, label, centerX) {
+            if (taskThumbnail.audioInteractionActive || groupPicker.audioInteractionActive) return
             if (!smartbarContinuousMode || bar.realTrackedFullscreen ||
                 !bar.soExpanded || !uuids || uuids.length <= 1 ||
                 bar.installedLauncherPopupVisible) return
@@ -949,9 +954,9 @@ Window {
             groupDismiss.stop()
             groupPicker.closePicker()
         }
-        onRequestHideRealTaskGroup: groupDismiss.restart()
+        onRequestHideRealTaskGroup: if (!groupPicker.cursorInside) groupDismiss.restart()
         onRequestHideRealTaskPreview: function(uuid) {
-            if (uuid === taskThumbnail.windowUuid)
+            if (uuid === taskThumbnail.windowUuid && !taskThumbnail.cursorInside)
                 thumbnailDismiss.restart()
         }
         onSoExpandedChanged: {
