@@ -11,6 +11,7 @@
 #include <utility>
 #ifdef SMARTBAR_HAS_PULSE
 #include <pulse/pulseaudio.h>
+#include "task_audio_process_identity.h"
 #endif
 
 // Playback only. No sinks, sources, microphone, defaults or server settings.
@@ -22,12 +23,12 @@ public:
 #ifdef SMARTBAR_HAS_PULSE
         if (!enabled) return;
         loop = pa_mainloop_new();
-        if (!loop) return;
+        if (!loop) { qWarning()<<"SmartBar audio: no se pudo crear bucle de audio"; return; }
         connect(&pump, &QTimer::timeout, this, &TaskAudio::tick);
         pump.start(80);
         start();
 #else
-        Q_UNUSED(enabled);
+        if (enabled) qWarning()<<"SmartBar audio: compilado sin libpulse; controles no disponibles";
 #endif
     }
     ~TaskAudio() override {
@@ -65,6 +66,8 @@ private:
     QVariantList pending;
     bool dirty=true, reading=false;
     int retry=0, idleTicks=0;
+    int lastCount=-1, lastWritable=-1, lastAncestors=-1;
+    bool warnedDisconnected=false;
     quint64 generation=0;
     struct Write { TaskAudio *self; QString key; int mute; int volume; };
     QList<Write*> writes;
@@ -75,9 +78,21 @@ private:
     QString key(const pa_sink_input_info *i) const {
         return QString::number(generation)+":"+QString::number(i->index)+":"+
             QString::number(i->client)+":"+prop(i->proplist,PA_PROP_APPLICATION_PROCESS_ID)+":"+
-            prop(i->proplist,PA_PROP_APPLICATION_ID);
+            prop(i->proplist,PA_PROP_APPLICATION_ID)+":"+
+            TaskAudioProcessIdentity::processStart(prop(i->proplist,PA_PROP_APPLICATION_PROCESS_ID));
     }
     void publish(QVariantList next) {
+        int writable=0, ancestry=0;
+        for (const auto &item:next) {
+            const auto row=item.toMap();
+            if (row.value("writable").toBool()) ++writable;
+            if (!row.value("ancestorPids").toStringList().isEmpty()) ++ancestry;
+        }
+        if (next.size()!=lastCount || writable!=lastWritable || ancestry!=lastAncestors) {
+            lastCount=next.size(); lastWritable=writable; lastAncestors=ancestry;
+            qInfo()<<"SmartBar audio: sesiones="<<lastCount<<"volumen ajustable="<<writable
+                   <<"con proceso padre del mismo ejecutable="<<ancestry;
+        }
         if (rows == next) return;
         rows=std::move(next); emit changed();
     }
@@ -96,6 +111,7 @@ private:
                 if (auto *op=pa_context_subscribe(c, PA_SUBSCRIPTION_MASK_SINK_INPUT, nullptr,nullptr))
                     pa_operation_unref(op);
                 s->dirty=true;
+                s->warnedDisconnected=false;
                 qInfo()<<"SmartBar audio: proveedor de reproducción conectado";
             }
         },this);
@@ -107,6 +123,7 @@ private:
         for (int i=0;i<32 && pa_mainloop_iterate(loop,0,nullptr)>0;++i) {}
         if (!ctx || !PA_CONTEXT_IS_GOOD(pa_context_get_state(ctx))) {
             publish({});
+            if (!warnedDisconnected) { qWarning()<<"SmartBar audio: servidor de reproducción no disponible"; warnedDisconnected=true; }
             if (++retry>=25) { retry=0; start(); }
             return;
         }
@@ -122,8 +139,12 @@ private:
             const QString app=prop(i->proplist, PA_PROP_APPLICATION_ID);
             const QString pid=prop(i->proplist, PA_PROP_APPLICATION_PROCESS_ID);
             if (app.isEmpty() && pid.isEmpty()) return;
+            const auto ancestors=TaskAudioProcessIdentity::sameExecutableAncestors(pid);
             s->pending.append(QVariantMap{
                 {"key",s->key(i)}, {"index",i->index}, {"appId",app}, {"pid",pid},
+                {"ancestorPids",ancestors},
+                {"binary",prop(i->proplist,PA_PROP_APPLICATION_PROCESS_BINARY)},
+                {"iconName",prop(i->proplist,PA_PROP_APPLICATION_ICON_NAME)},
                 {"muted",bool(i->mute)}, {"playing",!i->corked},
                 {"writable",bool(i->has_volume && i->volume_writable)},
                 {"volume",i->has_volume ? int(qRound(100.0*pa_cvolume_max(&i->volume)/PA_VOLUME_NORM)):0}
