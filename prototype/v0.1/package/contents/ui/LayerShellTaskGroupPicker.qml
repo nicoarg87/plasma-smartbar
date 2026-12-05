@@ -73,8 +73,9 @@ Window {
         right: 0, bottom: 0
     })
 
-    onAudioStateChanged: if (visible) console.log("SmartBar audio: miniatura grupo; coincidencias=" + audioState.keys.length + "; ajustables=" + audioState.volumeKeys.length)
-    onVisibleChanged: if (visible) console.log("SmartBar audio: miniatura grupo; coincidencias=" + audioState.keys.length + "; ajustables=" + audioState.volumeKeys.length)
+    readonly property string audioSummary: "coincidencias=" + audioState.keys.length + "; ajustables=" + audioState.volumeKeys.length
+    onAudioSummaryChanged: if (visible) console.log("SmartBar audio: miniatura grupo; " + audioSummary)
+    onVisibleChanged: if (visible) console.log("SmartBar audio: miniatura grupo; " + audioSummary)
     Keys.onEscapePressed: closePicker()
 
     QQC2.Menu {
