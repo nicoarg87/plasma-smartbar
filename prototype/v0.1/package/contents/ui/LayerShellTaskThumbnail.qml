@@ -10,6 +10,10 @@ import org.kde.pipewire as KPipeWire
 Window {
     id: preview
     property bool runtimeActive: false
+    property var audioProvider: null
+    property var audioState: ({available:false, keys:[], volumeKeys:[], volume:0, muted:false})
+    property bool audioMuteEnabled: true
+    property bool audioVolumeEnabled: true
     // Preferencia vigente de Soledad: both, preview, chip.
     property string taskCloseMode: "both"
     property bool requested: false
@@ -29,7 +33,7 @@ Window {
     visible: runtimeActive && requested && windowUuid.length > 0
     // Reducción visual del 25 % aprobada: 328×222 → 246×166.
     width: 246
-    height: 166
+    height: 166 + (audioControls.visible ? 38 : 0)
     color: "transparent"
     flags: Qt.Window | Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus
     transientParent: null
@@ -63,6 +67,7 @@ Window {
         KPipeWire.PipeWireSourceItem {
             anchors.fill: parent
             anchors.margins: 5
+            anchors.bottomMargin: audioControls.visible ? 43 : 5
             nodeId: preview.visible ? request.nodeId : 0
             visible: preview.visible && request.nodeId > 0
         }
@@ -80,6 +85,7 @@ Window {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             anchors.margins: 8
+            anchors.bottomMargin: audioControls.visible ? 46 : 8
             elide: Text.ElideRight
             text: preview.appLabel
             font.pixelSize: 12
@@ -107,6 +113,25 @@ Window {
             onExited: {
                 preview.cursorInside = false
                 preview.cursorExited()
+            }
+        }
+        TaskAudioControls {
+            id: audioControls
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.margins: 4
+            provider: preview.audioProvider
+            audioState: preview.audioState
+            allowMute: preview.audioMuteEnabled
+            allowVolume: preview.audioVolumeEnabled
+            z: 3
+            HoverHandler {
+                onHoveredChanged: {
+                    preview.cursorInside = hovered
+                    if (hovered) preview.cursorEntered()
+                    else preview.cursorExited()
+                }
             }
         }
         // Control independiente: no propaga el clic al selector de ventana.
