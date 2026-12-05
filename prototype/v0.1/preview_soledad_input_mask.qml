@@ -11,6 +11,7 @@ import "package/contents/ui" as SmartBar
 import "package/contents/ui/RealActiveWindow.js" as RealActiveWindow
 import "package/contents/ui/SoledadPositionProfiles.js" as SoledadPositionProfiles
 import "package/contents/ui/RuntimeAppearance.js" as RuntimeAppearance
+import "package/contents/ui/TaskAudioPolicy.js" as AudioPolicy
 
 Window {
     id: probe
@@ -285,6 +286,15 @@ Window {
         filterByScreen: false
     }
 
+    function audioForWindow(uuid) {
+        if (!uuid || !smartbarContinuousMode) return AudioPolicy.state([], "", 0)
+        for (let i = 0; i < kdeWindowObservers.count; ++i) {
+            const row = kdeWindowObservers.itemAt(i)
+            if (row && row.windowUuids.length === 1 && String(row.windowUuids[0]) === String(uuid))
+                return AudioPolicy.state(smartbarTaskAudio.streams, row.appId, row.appPid)
+        }
+        return AudioPolicy.state([], "", 0)
+    }
     Repeater {
         id: kdeWindowObservers
         model: kdeWindows
@@ -297,6 +307,7 @@ Window {
             visible: false
             readonly property string appId: String(model.AppId || "")
             readonly property string appName: String(model.AppName || "")
+            readonly property var appPid: model.AppPid || 0
             readonly property var windowUuids: model.WinIdList || []
             readonly property bool taskActive: model.IsActive === true
             readonly property bool taskMaximized: model.IsMaximized === true
@@ -602,6 +613,10 @@ Window {
     // la región de clic de la superficie superior ni el grosor de SO.
     SmartBar.LayerShellTaskThumbnail {
         id: taskThumbnail
+        audioProvider: smartbarTaskAudio
+        audioState: probe.audioForWindow(windowUuid)
+        audioMuteEnabled: bar.taskAudioMuteEnabled
+        audioVolumeEnabled: bar.taskAudioVolumeEnabled
         runtimeActive: smartbarContinuousMode
         topOffset: probe.height + 4
         taskCloseMode: bar.taskCloseMode
@@ -680,6 +695,10 @@ Window {
     // Selector interactivo solo para grupos; usa tareas individuales de KDE.
     SmartBar.LayerShellTaskGroupPicker {
         id: groupPicker
+        audioProvider: smartbarTaskAudio
+        audioState: probe.audioForWindow(groupUuids.length ? groupUuids[0] : "")
+        audioMuteEnabled: bar.taskAudioMuteEnabled
+        audioVolumeEnabled: bar.taskAudioVolumeEnabled
         runtimeActive: smartbarContinuousMode
         taskModel: kdeWindows
         topOffset: probe.height + 4
@@ -841,6 +860,7 @@ Window {
         // sin crear botones ni controlar ventanas externas.
         demoWindowControlsEnabled: true
         realTaskModel: groupedKdeWindows
+        taskAudioProvider: smartbarContinuousMode ? smartbarTaskAudio : null
         // El lector SNI se habilita solo al lanzar el ensayo con
         // SMARTBAR_ENABLE_REAL_TRAY=1 y Qt6::DBus disponible.
         // Sin ese modo, este visor conserva los tres iconos de demostración.
