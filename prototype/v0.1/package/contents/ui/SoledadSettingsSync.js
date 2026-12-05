@@ -78,6 +78,9 @@ function sync(host, settings) {
         settings.taskActiveDoubleBorderEnabled = host.taskActiveDoubleBorderEnabled
         settings.taskDisplayMode = host.taskDisplayMode
         settings.taskCloseMode = host.taskCloseMode
+        settings.taskAudioIndicatorEnabled = host.taskAudioIndicatorEnabled
+        settings.taskAudioMuteEnabled = host.taskAudioMuteEnabled
+        settings.taskAudioVolumeEnabled = host.taskAudioVolumeEnabled
         settings.taskFrameShape = host.taskFrameShape
         settings.taskFrameColor = host.taskFrameColor
         settings.taskFrameOpacity = host.taskFrameOpacity
