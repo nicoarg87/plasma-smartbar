@@ -64,7 +64,7 @@ private:
     QTimer pump;
     QVariantList pending;
     bool dirty=true, reading=false;
-    int retry=0;
+    int retry=0, idleTicks=0;
     quint64 generation=0;
     struct Write { TaskAudio *self; QString key; int mute; int volume; };
     QList<Write*> writes;
@@ -111,6 +111,8 @@ private:
             return;
         }
         retry=0;
+        // Recover from missed subscriptions with a low-frequency refresh.
+        if (++idleTicks>=63) { idleTicks=0; dirty=true; }
         if (pa_context_get_state(ctx)!=PA_CONTEXT_READY || reading || !dirty) return;
         dirty=false; reading=true; pending.clear();
         auto *op=pa_context_get_sink_input_info_list(ctx,[](pa_context*,const pa_sink_input_info *i,int eol,void *d) {
@@ -129,6 +131,12 @@ private:
         },this);
         if (op) pa_operation_unref(op); else { reading=false; publish({}); }
     }
+    static void writeFinished(pa_context*,int success,void *data) {
+        auto *s=static_cast<TaskAudio*>(data);
+        s->dirty=true;
+        if (success) qInfo()<<"SmartBar audio: cambio de reproducción confirmado por servidor";
+        else qWarning()<<"SmartBar audio: servidor rechazó cambio de reproducción";
+    }
     void dispatch(const QVariantList &keys,int mute,int volume) {
         if (!ctx || pa_context_get_state(ctx)!=PA_CONTEXT_READY || keys.size()>256) return;
         for (const auto &entry:rows) {
@@ -143,13 +151,13 @@ private:
                     if (eol) { s->writes.removeOne(w); delete w; s->dirty=true; return; }
                     if (!i || s->key(i)!=w->key) return;
                     pa_operation *action=nullptr;
-                    if (w->mute>=0) action=pa_context_set_sink_input_mute(c,i->index,w->mute,nullptr,nullptr);
+                    if (w->mute>=0) action=pa_context_set_sink_input_mute(c,i->index,w->mute,&TaskAudio::writeFinished,s);
                     else if (i->has_volume && i->volume_writable && pa_cvolume_valid(&i->volume)) {
                         pa_cvolume v=i->volume;
                         pa_cvolume_scale(&v,pa_volume_t(PA_VOLUME_NORM*double(w->volume)/100.0));
-                        action=pa_context_set_sink_input_volume(c,i->index,&v,nullptr,nullptr);
+                        action=pa_context_set_sink_input_volume(c,i->index,&v,&TaskAudio::writeFinished,s);
                     }
-                    if (action) { pa_operation_unref(action); qInfo()<<"SmartBar audio: solicitud de reproducción enviada"; }
+                    if (action) pa_operation_unref(action);
                 },w);
             if (op) pa_operation_unref(op); else { writes.removeOne(w); delete w; }
         }
