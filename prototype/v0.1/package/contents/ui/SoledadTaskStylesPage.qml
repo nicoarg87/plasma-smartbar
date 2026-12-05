@@ -70,6 +70,32 @@ QQC2.ScrollView {
             color: "white"
         }
         QQC2.Label {
+            text: "Audio de aplicaciones"
+            font.bold: true
+            color: "white"
+        }
+        QQC2.CheckBox {
+            text: "Mostrar indicador de reproducción de audio"
+            checked: page.settingsTarget.taskAudioIndicatorEnabled
+            onToggled: page.settingsTarget.taskAudioIndicatorEnabled = checked
+        }
+        QQC2.CheckBox {
+            text: "Permitir silenciar y reactivar desde la ficha"
+            checked: page.settingsTarget.taskAudioMuteEnabled
+            onToggled: page.settingsTarget.taskAudioMuteEnabled = checked
+        }
+        QQC2.CheckBox {
+            text: "Mostrar volumen en la vista previa"
+            checked: page.settingsTarget.taskAudioVolumeEnabled
+            onToggled: page.settingsTarget.taskAudioVolumeEnabled = checked
+        }
+        QQC2.Label {
+            text: "El audio se controla por aplicación; varias ventanas pueden compartir la misma sesión."
+            color: "#ddd6e8"
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+        }
+        QQC2.Label {
             text: "Dónde mostrar el cierre de ventanas"
             color: "white"
         }
