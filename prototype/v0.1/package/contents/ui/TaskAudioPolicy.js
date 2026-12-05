@@ -10,15 +10,32 @@ function nativeBraveId(id) {
     const key = String(id || "").toLowerCase()
     return key === "brave-browser" || key === "brave"
 }
+function matchesIdentity(s, id, p) {
+    const client = s.clientIdentity || {}
+    const clientPortal = normalizedId(client.portalAppId)
+    const streamPortal = normalizedId(s.portalAppId)
+    // A sandbox PID can collide with a host PID; prefer the portal identity.
+    if (clientPortal || streamPortal)
+        return !!id && (!clientPortal || clientPortal === id) &&
+            (!streamPortal || streamPortal === id)
+    const clientId = normalizedId(client.appId)
+    const streamId = normalizedId(s.appId)
+    const ownerId = clientId || streamId
+    if (id && ownerId === id) return true
+    const pid = Number(client.pid || s.pid)
+    if (Number.isSafeInteger(p) && p > 1 &&
+        (pid === p || Array.from(s.ancestorPids || []).some(parent => Number(parent) === p)))
+        return true
+    if (!nativeBraveId(id)) return false
+    if (ownerId) return nativeBraveId(ownerId)
+    const binary = String(client.binary || s.binary || "")
+    const icon = normalizedId(client.iconName || s.iconName)
+    return binary === "brave" && nativeBraveId(icon)
+}
 function matching(streams, appId, pid) {
     const id = normalizedId(appId)
     const p = Number(pid)
-    return Array.from(streams || []).filter(s => s && s.key &&
-        ((id.length > 0 && normalizedId(s.appId) === id) ||
-         (Number.isSafeInteger(p) && p > 1 &&
-            (Number(s.pid) === p || Array.from(s.ancestorPids || []).some(parent => Number(parent) === p))) ||
-         (nativeBraveId(id) && (!normalizedId(s.appId) || nativeBraveId(normalizedId(s.appId))) &&
-            String(s.binary || "") === "brave" && nativeBraveId(normalizedId(s.iconName)))))
+    return Array.from(streams || []).filter(s => s && s.key && matchesIdentity(s,id,p))
 }
 function state(streams, appId, pid) {
     const rows = matching(streams, appId, pid)
