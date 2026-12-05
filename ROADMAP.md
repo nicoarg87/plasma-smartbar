@@ -1,5 +1,7 @@
 # Hoja de ruta de Plasma SmartBar Islands
 
+**Actualización 05/12/2026 (#47):** selector rápido SO por rueda validado por mantenedor en CachyOS; recuadro de icono eliminado en `8f7d107`, 66 aserciones V8 positivas, sin nueva prueba visual nativa. Cierre experimental por aceptación operativa.
+
 **Actualización 05/12/2026 (#47/#16):** audio por aplicación y rueda de volumen confirmados en CachyOS con Brave/YouTube. Selector rápido por rueda SO no respondió; corrección `26085cf` publicada, 61 aserciones V8 positivas; evidencia nativa del gesto pendiente.
 
 **Selector rápido SO (#47) — 05/12/2026:** rueda sobre logo para cambiar entre aplicaciones abiertas sin expandir cajón; primer corte experimental publicado y 47 aserciones V8 aprobadas. Pendiente evidencia nativa; ver Estado.
