@@ -79,6 +79,8 @@ private:
         return QString::number(generation)+":"+QString::number(i->index)+":"+
             QString::number(i->client)+":"+prop(i->proplist,PA_PROP_APPLICATION_PROCESS_ID)+":"+
             prop(i->proplist,PA_PROP_APPLICATION_ID)+":"+
+            prop(i->proplist,PA_PROP_APPLICATION_PROCESS_BINARY)+":"+
+            prop(i->proplist,PA_PROP_APPLICATION_ICON_NAME)+":"+
             TaskAudioProcessIdentity::processStart(prop(i->proplist,PA_PROP_APPLICATION_PROCESS_ID));
     }
     void publish(QVariantList next) {
@@ -138,13 +140,14 @@ private:
             if (!i || !i->proplist || s->pending.size()>=256) return;
             const QString app=prop(i->proplist, PA_PROP_APPLICATION_ID);
             const QString pid=prop(i->proplist, PA_PROP_APPLICATION_PROCESS_ID);
-            if (app.isEmpty() && pid.isEmpty()) return;
+            const QString binary=prop(i->proplist, PA_PROP_APPLICATION_PROCESS_BINARY);
+            const QString icon=prop(i->proplist, PA_PROP_APPLICATION_ICON_NAME);
+            if (app.isEmpty() && pid.isEmpty() && (binary.isEmpty() || icon.isEmpty())) return;
             const auto ancestors=TaskAudioProcessIdentity::sameExecutableAncestors(pid);
             s->pending.append(QVariantMap{
                 {"key",s->key(i)}, {"index",i->index}, {"appId",app}, {"pid",pid},
                 {"ancestorPids",ancestors},
-                {"binary",prop(i->proplist,PA_PROP_APPLICATION_PROCESS_BINARY)},
-                {"iconName",prop(i->proplist,PA_PROP_APPLICATION_ICON_NAME)},
+                {"binary",binary}, {"iconName",icon},
                 {"muted",bool(i->mute)}, {"playing",!i->corked},
                 {"writable",bool(i->has_volume && i->volume_writable)},
                 {"volume",i->has_volume ? int(qRound(100.0*pa_cvolume_max(&i->volume)/PA_VOLUME_NORM)):0}
