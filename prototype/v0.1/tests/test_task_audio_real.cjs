@@ -114,9 +114,69 @@ assert.match(chip,/host.taskAudioResolver\(taskWindowIds\)/);
 assert.match(chip,/onTaskAudioRequested:[\s\S]*?setMuted\(audioState.keys, !audioState.muted\)/);
 assert.match(chip,/taskTrailingControlWidth: \(taskCloseVisible \? 30 : 0\) \+ \(taskAudioVisible \? 30 : 0\)/);
 const controls=read(ui+"TaskAudioControls.qml");
-assert.match(controls,/AudioPolicy.sameKeys\(control.dragKeys, control.audioState.volumeKeys\)/);
-assert.match(controls,/setVolume\(control.dragKeys, Math.round\(control.pendingVolume\)\)/);
+assert.match(controls,/AudioPolicy.sameKeys\(pendingKeys, audioState.volumeKeys\)/);
+assert.match(controls,/provider.setVolume\(pendingKeys, Math.round\(pendingVolume\)\)/);
+assert.match(controls,/readonly property bool interacting: volume.pressed \|\| muteButton.pressed/);
+assert.match(controls,/onMoved: control.queueVolume\(value, pressed \? control.dragKeys : control.audioState.volumeKeys\)/);
+assert.match(controls,/if \(!sendTimer.running\) sendTimer.start\(\)/);
+assert.match(controls,/interval: 100/);
+assert.match(controls,/sendTimer.stop\(\)\s*control.sendPending\(\)/);
+assert.match(controls,/value: control.awaitingVolume \? control.pendingVolume/);
+assert.match(controls,/when: !volume.pressed/);
 assert.match(controls,/to: 100/);
+assert.match(host,/if \(taskThumbnail.cursorInside\) return/);
+assert.match(host,/if \(groupPicker.cursorInside\) return/);
+assert.match(host,/onRequestHideRealTaskGroup: if \(!groupPicker.cursorInside\)/);
+assert.match(host,/uuid === taskThumbnail.windowUuid && !taskThumbnail.cursorInside/);
+assert.match(host,/onRequestRealTaskPreview: function\(uuid, label, left\) \{\s*if \(taskThumbnail.audioInteractionActive \|\| groupPicker.audioInteractionActive\) return/);
+assert.match(host,/onRequestRealTaskGroup: function\(uuids, label, centerX\) \{\s*if \(taskThumbnail.audioInteractionActive \|\| groupPicker.audioInteractionActive\) return/);
+for (const name of ["LayerShellTaskThumbnail.qml","LayerShellTaskGroupPicker.qml"]) {
+    const popup=read(ui+name);
+    assert.match(popup,/readonly property bool cursorInside: visible && \(panelHover.hovered \|\| audioInteractionActive\)/);
+    assert.match(popup,/readonly property bool audioInteractionActive: \w+.interacting/);
+    assert.match(popup,/HoverHandler \{\s*id: panelHover\s*blocking: false/);
+    assert.doesNotMatch(popup,/cursorInside = (true|false|hovered)/);
+}
+assert.match(native,/queuedVolumes.insert\(k,volume\)/);
+assert.match(native,/if \(accepted && hasNext\)\s*dispatch\(QVariantList\{QVariant\(key\)\},-1,next\)/);
+assert.match(native,/if \(w->streamDone\) s->finishWrite\(w\)/);
+assert.match(native,/if \(!w->actionPending\) s->finishWrite\(w\)/);
+assert.match(native,/volumen de reproducción confirmado=/);
+assert.match(native,/solicitud no aplicada; identidad o flujo no disponible/);
+
+// Exercise actual QML controller functions with mocked timers/provider.
+const functions=controls.slice(controls.indexOf("    function clearPending()"),controls.indexOf("    onAudioStateChanged:"));
+const controller=new Function("AudioPolicy",[
+    'let awaitingVolume=false, unsentVolume=false, pendingKeys=[], pendingVolume=0;',
+    'let visible=true;',
+    'const audioState={volumeKeys:["a"],volume:50};',
+    'const calls=[];',
+    'const provider={setVolume:(keys,v)=>calls.push([keys.slice(),v])};',
+    'const sendTimer={running:false,start(){this.running=true},stop(){this.running=false}};',
+    'const reconcileTimer={restart(){},stop(){}};',
+    functions,
+    'return {queueVolume,sendPending,clearPending,calls,audioState,sendTimer,hide(){visible=false},pending(){return {awaitingVolume,unsentVolume,pendingVolume}}};'
+].join("\n"))(policy);
+controller.queueVolume(38,["a"]);
+controller.queueVolume(72,["a"]);
+assert.deepEqual(controller.calls,[]);
+assert.equal(controller.sendTimer.running,true);
+controller.sendTimer.stop();
+controller.sendPending();
+assert.deepEqual(controller.calls,[[["a"],72]]);
+assert.deepEqual(controller.pending(),{awaitingVolume:true,unsentVolume:false,pendingVolume:72});
+controller.queueVolume(90,["a"]);
+controller.sendPending();
+assert.deepEqual(controller.calls,[[["a"],72],[["a"],90]]);
+controller.queueVolume(10,["a"]);
+controller.audioState.volumeKeys=["b"];
+controller.sendPending();
+assert.equal(controller.calls.length,2);
+assert.equal(controller.pending().awaitingVolume,false);
+controller.queueVolume(20,["b"]);
+controller.hide();
+controller.sendPending();
+assert.equal(controller.calls.length,2);
 const settings=read(ui+"SoledadSettings.qml"),sync=read(ui+"SoledadSettingsSync.js");
 const runtime=read(ui+"RuntimeAppearance.js"),page=read(ui+"SoledadTaskStylesPage.qml");
 const behavior=runtime.slice(runtime.indexOf("var themeBehaviorKeys"),runtime.indexOf("var persistentThemeOpacityKeys"));
