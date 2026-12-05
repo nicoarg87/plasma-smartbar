@@ -16,7 +16,7 @@ Window {
     property var audioState: ({available:false, keys:[], volumeKeys:[], volume:0, muted:false})
     property bool audioMuteEnabled: true
     property bool audioVolumeEnabled: true
-    readonly property int audioFooterHeight: groupAudio.visible ? 38 : 0
+    readonly property int audioFooterHeight: groupAudio.hasControls ? 38 : 0
     // Preferencia vigente de Soledad: both, preview, chip.
     property string taskCloseMode: "both"
     property bool requested: false
@@ -73,6 +73,8 @@ Window {
         right: 0, bottom: 0
     })
 
+    onAudioStateChanged: if (visible) console.log("SmartBar audio: miniatura grupo; coincidencias=" + audioState.keys.length + "; ajustables=" + audioState.volumeKeys.length)
+    onVisibleChanged: if (visible) console.log("SmartBar audio: miniatura grupo; coincidencias=" + audioState.keys.length + "; ajustables=" + audioState.volumeKeys.length)
     Keys.onEscapePressed: closePicker()
 
     QQC2.Menu {
