@@ -11,10 +11,12 @@ Rectangle {
     property bool allowMute: true
     property bool allowVolume: true
     property var dragKeys: []
+    property real pendingVolume: 0
     visible: provider !== null && audioState.available && (allowMute || (allowVolume && audioState.volumeKeys.length > 0))
     height: 34
     radius: 5
     color: "#263b4a"
+    MouseArea { anchors.fill: parent }
     RowLayout {
         anchors.fill: parent
         anchors.margins: 3
@@ -40,15 +42,24 @@ Rectangle {
                 property: "value"
                 value: Math.min(100, control.audioState.volume)
                 when: !volume.pressed
+                restoreMode: Binding.RestoreNone
             }
             onPressedChanged: {
-                if (pressed) control.dragKeys = control.audioState.volumeKeys.slice()
-                else if (control.provider && control.dragKeys.length &&
-                    AudioPolicy.sameKeys(control.dragKeys, control.audioState.volumeKeys))
-                    control.provider.setVolume(control.dragKeys, Math.round(value))
+                if (pressed) {
+                    control.dragKeys = control.audioState.volumeKeys.slice()
+                    control.pendingVolume = value
+                } else {
+                    if (control.provider && control.dragKeys.length &&
+                        AudioPolicy.sameKeys(control.dragKeys, control.audioState.volumeKeys))
+                        control.provider.setVolume(control.dragKeys, Math.round(control.pendingVolume))
+                    control.dragKeys = []
+                }
             }
-            onMoved: if (!pressed && control.provider)
-                control.provider.setVolume(control.audioState.volumeKeys, Math.round(value))
+            onMoved: {
+                if (pressed) control.pendingVolume = value
+                else if (control.provider)
+                    control.provider.setVolume(control.audioState.volumeKeys, Math.round(value))
+            }
         }
         Text {
             visible: volume.visible
