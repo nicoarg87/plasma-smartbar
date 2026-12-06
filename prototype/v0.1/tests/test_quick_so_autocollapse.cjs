@@ -92,10 +92,18 @@ assert(shell.includes("ownerBar.installedLauncherPopupVisible"));
 assert(launcherHost.includes("onRequestDismiss: host.closeInstalledLauncher()"));
 
 // Archivos: navegar/abrir carpeta no equivale a elegir una aplicación.
-assert(popup.includes("if (fileIsDir) {"));
-assert(popup.includes("function openCurrentFolderInManager()"));
-assert(popup.includes("Qt.openUrlExternally(fileList.folder)"));
-assert(popup.includes("if (!filesMode) return"));
+const openSelected = popup.split("function openSelected() {")[1].split("function chooseApplications()")[0];
+assert(openSelected.includes("selectedFiles.length === 1 && selectedFiles[0].isDir"));
+assert(openSelected.includes("navigateFolder(selectedFiles[0].url)"));
+assert(openSelected.includes("localFileActions.openFiles(FileSelection.urls(selectedFiles))"));
+assert(!/close\(|selectApplication\(|appSelected\(/.test(openSelected));
+const openFolder = popup.split("function openCurrentFolderInManager() {")[1].split("readonly property url homeFolder")[0];
+assert(openFolder.includes("if (!filesMode) return"));
+assert(openFolder.includes('folderUrl.startsWith("file:///")'));
+assert(openFolder.includes("localFileActions.openFolder(launcher.currentFolder)"));
+assert(openFolder.includes("Qt.openUrlExternally(launcher.currentFolder)"));
+assert(!/close\(|selectApplication\(|appSelected\(/.test(openFolder));
+assert(/if \(launcher\.filesMode\) \{\s*if \(launcher\.selectedFiles.length\) launcher\.openSelected\(\)\s*else if \(launcher\.fileResultsRequested\) launcher\.openCurrentFolderInManager\(\)\s*\}\s*else if/.test(popup));
 
 
 // Separación real de las rutas al pulsar SO.
