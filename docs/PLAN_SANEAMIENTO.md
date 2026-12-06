@@ -1,5 +1,8 @@
 # Plan obligatorio de saneamiento — 01/12/2026
 
+**Verificación CI 06/12/2026 — T04-A/#4:** `a2eb5d2` corrige test_real_position_profiles_ui.cjs para distinguir guardado explícito por ID válido y aplicación automática, verificar menú y ficha modular, conservar pruebas del selector histórico y añadir casos de ID inválido, excepciones, restauración, fullscreen, arrastre y retorno. 65 aserciones V8 con FS/assert/vm simulados; Node real aprobado en [47683563141](https://github.com/nicoarg87/plasma-smartbar/actions/runs/47683563141), job 146189933472. Total 82/119, 37 fallidas. Sin modificaciones funcionales ni nueva prueba nativa. Caso de prueba cerrado; siguiente test_real_soledad_layershell.cjs. Plantilla main `cebb01955f73e401b9418f47fd3e905c89fc5ddb`.
+
+
 **Verificación CI 06/12/2026 — T04-A:** `1f54d5b` actualiza test_quick_so_autocollapse.cjs a las rutas actuales de Archivos (selección, navegación, gestor configurable y separación del launcher); 97 aserciones V8 con FS/assert simulados y Node real aprobado en [47669711380](https://github.com/nicoarg87/plasma-smartbar/actions/runs/47669711380), job 146145736906. También aprobado test_grip_menu_grouping.cjs tras retirada del atajo #4. Total 81/119, 38 fallidas; no equivalen a defectos funcionales demostrados. Sin cambios funcionales ni prueba nativa. Siguiente test_real_position_profiles_ui.cjs: contrato antiguo de elegibilidad y composición de menú; revisar decisiones vigentes antes de modificar. Plantilla main `cebb01955f73e401b9418f47fd3e905c89fc5ddb`.
 
 
