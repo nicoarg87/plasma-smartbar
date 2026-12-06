@@ -14,12 +14,22 @@ for (const marker of [
     'function deleteDemoPositionProfile()',
     'requestDemoPositionProfilesChange(updated)',
     'if (previewMaximized) applyDemoPositionProfile()',
-    'text: "Recordar esta posición para " + root.lastDemoSelection',
-    'text: "Olvidar posición de " + root.lastDemoSelection',
-    'visible: root.demoProfileContextReady',
-    'visible: root.demoProfileExists',
     'demoWindowControlsEnabled && !usingRealTasks && previewMaximized'
 ]) assert(qml.includes(marker), "Falta integración: " + marker);
+const grip = fs.readFileSync(path.join(base, "package/contents/ui/SoledadGripControl.qml"), "utf8");
+const menu = fs.readFileSync(path.join(base, "package/contents/ui/SoledadGripMenu.qml"), "utf8");
+assert(/SoledadGripControl\s*\{[\s\S]{0,180}host: root/.test(qml));
+assert(/SoledadGripMenu\s*\{[\s\S]{0,180}host: grip.host/.test(grip));
+const menuItem = menu.match(/QQC2\.MenuItem\s*\{\s*visible: host.demoProfileContextReady[\s\S]*?\n    \}/);
+assert(menuItem, "Falta acción única de perfil ficticio");
+assert.equal((menu.match(/visible: host\.demoProfileContextReady/g)||[]).length,1);
+assert(/text: host\.demoProfileExists\s*\? "Olvidar posición de " \+ host\.lastDemoSelection\s*: "Fijar esta posición para " \+ host\.lastDemoSelection/.test(menuItem[0]));
+assert(/if \(host\.demoProfileExists\)\s*host\.deleteDemoPositionProfile\(\)\s*else\s*host\.saveDemoPositionProfile\(\)/.test(menuItem[0]));
+assert(qml.includes('demoOpenedApps.indexOf(lastDemoSelection) >= 0'));
+assert(qml.includes('readonly property bool demoProfileExists: demoProfileContextReady &&'));
+assert(qml.includes('if (!demoProfileContextReady) return'));
+assert(qml.includes('if (!demoProfileExists) return'));
+assert(qml.includes('if (!demoWindowControlsEnabled || usingRealTasks ||'));
 for (const marker of [
     'soledadDemoPositionProfilesV1',
     'demoPositionProfilesJson: previewWindow.demoPositionProfilesJson',
@@ -44,4 +54,18 @@ const closeEnd = qml.indexOf('    // Cierre individual', closeStart);
 assert(closeStart >= 0 && closeEnd > closeStart);
 assert(!qml.slice(closeStart, closeEnd).includes('applyDemoPositionProfile('),
     "Cerrar una ficha debe mantener la lógica ficticia independiente de perfiles");
+assert(preview.includes('localPreviewSettings.setValue("soledadDemoPositionProfilesV1", json)'));
+assert(!main.includes("soledadDemoPositionProfilesV1"));
+const policy = fs.readFileSync(path.join(base, "package/contents/ui/SoledadPositionProfiles.js"), "utf8").replace(/^\.pragma library\s*/, "");
+const api = new Function(policy + "\nreturn {saveProfile,removeProfile,resolveOffset};")();
+const original = '{"Dolphin":25}';
+const saved = api.saveProfile(original,"Brave",127,200);
+assert.equal(JSON.parse(saved).Brave,127);
+assert.equal(JSON.parse(saved).Dolphin,25);
+assert.equal(api.resolveOffset(saved,"Brave",true,true,0,200),127);
+assert.equal(api.resolveOffset(saved,"Brave",false,true,0,200),0);
+assert.equal(api.resolveOffset(saved,"Brave",true,false,0,200),0);
+assert.equal(api.resolveOffset(saved,"Brave",true,true,0,100),100);
+assert.equal(api.removeProfile(saved,"Brave"),original);
+assert.equal(api.saveProfile(original,"__proto__",30,200),null);
 console.log("OK: memoria por aplicación conectada al visor y agarre, sin alterar panel KDE.");
