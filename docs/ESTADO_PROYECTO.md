@@ -208,7 +208,7 @@
 > **Saneamiento:** [PLAN_SANEAMIENTO.md](PLAN_SANEAMIENTO.md). T01–T03 resueltas; T04-A/B diferidas; prioridad funcional bandeja #24; 3/51 cerradas.
 
 
-**Autonomía operativa ratificada el 01/12/2026:** ejecutar automáticamente las acciones autorizadas de diagnóstico, corrección, pruebas, verificación, documentación y cierre, sin pedir confirmaciones redundantes. Resolver impedimentos con herramientas disponibles antes de requerir intervención. No sustituir decisiones funcionales del mantenedor, no inventar permisos ni evidencias y no avanzar con tareas pendientes sin excepción expresa. Si una operación exige acceso no disponible, registrar el impedimento concreto y limitar la intervención del mantenedor a lo indispensable. El orden ratificado el 06/12/2026 prevalece; la excepción de prioridad del 02/12/2026 es histórica y no permite declarar cerrado un pendiente.
+**Autonomía operativa ratificada el 01/12/2026:** aplicar íntegramente el [protocolo rector consolidado de ocho reglas](PLANTILLA_INSTRUCCIONES_CHATGPT.md#criterios-obligatorios-de-evaluación-resolución-y-cierre--ratificados-02122026). La consolidación del 06/12/2026 conserva todas las obligaciones y excepciones ratificadas vigentes.
 
 > **Revisión documental:** 01/12/2026. Esta fecha identifica la revisión de encabezados y trazabilidad, no una nueva versión del software ni una nueva validación funcional. Las fechas de decisiones y pruebas se conservan; consultar [evidencia vigente](ESTADO_PROYECTO.md#evidencia-vigente--01122026).
 
