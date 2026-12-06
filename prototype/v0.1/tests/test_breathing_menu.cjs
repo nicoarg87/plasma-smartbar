@@ -120,7 +120,23 @@ assert(ui.includes("id: themeOptionsPopup") && uiRoot.includes("SoledadThemesPag
 assert(ui.includes("contentHeight: themeOptionsColumn.implicitHeight") &&
        ui.includes("policy: QQC2.ScrollBar.AsNeeded"),
        "La lista de temas debe desplazarse cuando hay más opciones que espacio");
-assert(!ui.includes('QQC2.ScrollBar.vertical.policy: QQC2.ScrollBar.AsNeeded'));
+// Las nueve zonas con margen de 32 px mantienen scroll estable.
+const providerPage = file("package/contents/ui/MalvinaProvidersPage.qml");
+const stableScrollUi = uiRoot + "\n" + settingsPages.filter(name => name !== "MalvinaProvidersPage.qml")
+    .map(name => file("package/contents/ui/" + name)).join("\n");
+assert(!stableScrollUi.includes('QQC2.ScrollBar.vertical.policy: QQC2.ScrollBar.AsNeeded'));
+for (const name of settingsPages.filter(name => name !== "MalvinaProvidersPage.qml")) {
+    const page = file("package/contents/ui/" + name);
+    assert(page.includes("contentWidth: Math.max(0, availableWidth - 32)"), name);
+    assert(page.includes("QQC2.ScrollBar.vertical.width: 16"), name);
+    assert(page.includes("QQC2.ScrollBar.vertical.policy: QQC2.ScrollBar.AlwaysOn"), name);
+}
+// El proveedor Web/IA es una página independiente con desplazamiento propio.
+assert(/MalvinaProvidersPage\s*\{\s*settingsTarget: settings/.test(uiRoot));
+assert(providerPage.includes("QQC2.ScrollView {"));
+assert(providerPage.includes("QQC2.ScrollBar.vertical.policy: QQC2.ScrollBar.AsNeeded"));
+assert(providerPage.includes("contentWidth: Math.max(0, availableWidth - 8)"));
+assert.equal((ui.match(/QQC2\.ScrollBar\.vertical\.policy: QQC2\.ScrollBar\.AsNeeded/g)||[]).length,1);
 assert(ui.includes('text: "RESPIRACIÓN DEL FONDO Y LOS MENÚS"'));
 assert(ui.includes('text: "Activar respiración del degradado"'));
 assert(ui.includes('text: "Sincronizar velocidad y ritmo con la línea SO"'));
@@ -313,6 +329,19 @@ const state = {
     appliedLabel: {text:""}, previewRefreshes:0,
     refreshOutlinePreview: function(){state.previewRefreshes++}
 };
+// Ejecutar el helper real importado por QML, no reemplazarlo por un stub.
+const baselineJs = file("package/contents/ui/SoledadSettingsBaseline.js").replace(/^\.pragma library\s*/, "");
+assert(uiRoot.includes('import "SoledadSettingsBaseline.js" as SoledadSettingsBaseline'));
+assert(qmlFunction("preferenceCopy").includes("SoledadSettingsBaseline.preferenceCopy(key, value, editableColorKeys)"));
+state.SoledadSettingsBaseline = new Function(baselineJs + "\nreturn {preferenceCopy};")();
+const copy = state.SoledadSettingsBaseline.preferenceCopy;
+const original = {nested:{value:1}};
+const cloned = copy("outlineConfig", original, []);
+cloned.nested.value = 9;
+assert.equal(original.nested.value,1,"La copia no debe compartir referencias");
+assert.equal(copy("soledadColor", {toString:()=>"#112233"}, ["soledadColor"]), "#112233");
+assert.equal(copy("unset", undefined, []),undefined);
+assert.equal(copy("unset", null, []),null);
 state.settings = state;
 vm.runInNewContext([
     qmlFunction("preferenceCopy"),
