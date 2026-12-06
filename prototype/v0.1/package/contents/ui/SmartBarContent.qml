@@ -1103,7 +1103,7 @@ Item {
     // aunque el usuario cambie a una ventana normal o al propio menú.
     property bool realAnyVisibleMaximized: false
     property string realPositionProfilesJson: "{}"
-    // La referencia general tiene prioridad por debajo de los perfiles por app.
+    // La referencia general admite solo las excepciones guardadas después de fijarla.
     // En el visor histórico no se escribe ni se habilita por sí sola.
     property real generalSoledadOffset: 0
     signal requestGeneralSoledadOffsetChange(real offset)
