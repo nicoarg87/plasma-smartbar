@@ -8,6 +8,7 @@ const root = path.resolve(__dirname,"..");
 const read = p => fs.readFileSync(path.join(root,p),"utf8");
 const viewer = read("preview_redimensionable.qml");
 const settings = read("package/contents/ui/SoledadSettings.qml");
+const page = read("package/contents/ui/SoledadThemesPage.qml");
 const bar = read("package/contents/ui/SmartBarContent.qml");
 const cfg = read("package/contents/config/main.xml");
 const raw = read("package/contents/ui/WallpaperFadeDuration.js")
@@ -20,10 +21,15 @@ assert.equal(duration.durationMs(1,"hours"),3600000);
 assert.equal(duration.durationMs(24,"hours"),86400000);
 for(const [count,unit] of [[0,"seconds"],[25,"hours"],[241,"minutes"],[3601,"seconds"],[1.5,"seconds"],[-1,"hours"]])
   assert.equal(duration.valid(count,unit),false,count+" "+unit);
-assert(settings.includes('text: "Fundido del wallpaper"'));
-assert(settings.includes('model: ["Segundos", "Minutos", "Horas"]'));
-assert(settings.includes('settings.setWallpaperFade(amount,settings.wallpaperFadeUnit)'));
+assert(page.includes('text: "Fundido del wallpaper"'));
+assert(page.includes('model: ["Segundos", "Minutos", "Horas"]'));
+assert(page.includes('settings.setWallpaperFade(amount,settings.wallpaperFadeUnit)'));
 assert(settings.includes('saveWallpaperFadeRequested(amount,unit)'));
+assert.match(settings, /SoledadThemesPage\s*\{\s*id: themesPage\s*settingsTarget: settings/);
+assert(page.includes("readonly property var settings: settingsTarget"));
+assert(page.includes("settings.setWallpaperFade(amount, unit)"));
+assert(page.includes('import "WallpaperFadeDuration.js" as WallpaperFadeDuration'));
+assert.equal((page.match(/text: "Fundido del wallpaper"/g) || []).length,1);
 assert(bar.includes("onSaveWallpaperFadeRequested: function(amount, unit)"));
 assert(viewer.includes('onRequestWallpaperFadeChange: function(amount, unit)'));
 assert(viewer.includes('localPreviewSettings.setValue("wallpaperFadeAmount",amount)'));
@@ -68,6 +74,15 @@ for(const f of funcs)vm.runInContext(extract(f),scope);
 for(const next of ["sunset","night","day"]) {
   ctx.previewNextWallpaper(); // exactamente UN cambio
   assert.equal(ctx.wallpaperDemoPendingTheme,next);
+  const target=ctx.wallpaperIncomingLayer==="primary" ? ctx.simulatedDesktopWallpaper : ctx.incomingWallpaper;
+  target.status=0; // PNG todavía no disponible
+  const previewsBefore=colorPreviewCalls.length;
+  ctx.startWallpaperFadeIfReady();
+  assert.equal(colorPreviewCalls.length,previewsBefore);
+  assert.equal(ctx.wallpaperDemoPendingTheme,next);
+  ctx.previewNextWallpaper(); // otro clic durante el fundido no encadena cambios
+  assert.equal(ctx.wallpaperQueuedTheme,"");
+  target.status=1;
   ctx.startWallpaperFadeIfReady(); // dispara ambas animaciones al cargar el PNG
   assert.equal(ctx.wallpaperDemoPendingTheme,"");
   assert.equal(ctx.wallpaperIncomingTheme,next);
@@ -102,7 +117,7 @@ assert.deepEqual(colorPreviewCalls,["sunset","night","day","sunset"],
   "El evento real no debe disparar una vista previa del siguiente color");
 assert(!writes.some(([key])=>/themeLibrary|themeDay|themeNight|appearanceV1|Schedule|Factory/.test(key)));
 assert(settings.includes("readonly property var factoryDayPreset"));
-assert(settings.includes('slot.length && settings.activateTheme(slot)'));
+assert(page.includes('slot.length && settings.activateTheme(slot)'));
 assert(viewer.includes('id: wallpaperDemoButton'));
 assert(viewer.includes('duration: previewWindow.wallpaperFadeDurationMs'));
 assert(viewer.includes('fillMode: Image.Stretch'));
