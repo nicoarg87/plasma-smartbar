@@ -1,0 +1,40 @@
+{
+  "task": "P08",
+  "policyBlob": "079ffbf5da84d4456c4f1c5852314cf47ff07ab2",
+  "status": "verified",
+  "scope": "Validador estructural y su integración documental",
+  "acceptance": "12 casos Node aprobados, integración publicada y releída",
+  "outcome": "corrected",
+  "commits": [
+    "2283788e2f50dd3f799db54e26db05d73e24ccaf",
+    "38bb4b7ded9d1c550bda11507f5d17083e3dd8e5",
+    "f6ee81d37e59be5372ddbfe51f38ea4a47c89fe5"
+  ],
+  "checks": [
+    {
+      "kind": "ci",
+      "result": "pass",
+      "evidence": "https://github.com/nicoarg87/plasma-smartbar/actions/runs/47688354289; job 146204949880, 12 casos"
+    },
+    {
+      "kind": "document",
+      "result": "pass",
+      "evidence": "Relectura exacta de los tres documentos y plantilla"
+    }
+  ],
+  "documentation": [
+    {
+      "path": "docs/ESTADO_PROYECTO.md",
+      "blob": "98cacead4b7268d659d3e0a942308f8d4dfbdc6b"
+    },
+    {
+      "path": "docs/CONTINUIDAD_CHATGPT.md",
+      "blob": "b8bc04a3368ca998eadfe39017d6e6893d6883a5"
+    },
+    {
+      "path": "docs/PLAN_SANEAMIENTO.md",
+      "blob": "211a18cd18c0cd26d489185daf6e3ae13244b894"
+    }
+  ],
+  "next": "Separación residual de antecedentes; campo activo requiere mantenedor; retomar T04-A"
+}
