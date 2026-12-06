@@ -84,13 +84,17 @@ assert.equal(bad.offset, 20);
 
 // Integración EXCLUSIVA del ensayo LayerShellQt. Prohibido cambiar
 // involuntariamente el comportamiento del visor tradicional.
-assert(bar.includes('import "LayerShellDragCompensation.js" as LayerShellDragCompensation'));
+const grip = fs.readFileSync(path.join(base, "package/contents/ui/SoledadGripControl.qml"), "utf8");
+assert(grip.includes('import "LayerShellDragCompensation.js" as LayerShellDragCompensation'));
 assert(bar.includes("property bool layerShellDragCompensation: false"));
 assert(bar.includes("property real layerShellDragSceneStartX: 0"));
-assert(bar.includes("gripDrag.centroid.scenePosition.x"));
-assert(bar.includes("LayerShellDragCompensation.nextWithEdgeRebase("));
-assert(bar.includes("root.offsetAtDragStart - activeTranslation.x"),
+assert(grip.includes("gripDrag.centroid.scenePosition.x"));
+assert(grip.includes("LayerShellDragCompensation.nextWithEdgeRebase("));
+assert(grip.includes("host.offsetAtDragStart - activeTranslation.x"),
     "Conservar arrastre original si no está habilitado el modo aislado");
+assert(/SoledadGripControl\s*\{\s*id: moveGrip\s*host: root/.test(bar));
+assert(bar.includes("moveGrip.dragTarget.active"));
+assert(grip.includes("host.layerShellDragCompensation"));
 assert(shellWindow.includes("layerShellDragCompensation: true"));
 assert(shellWindow.includes("right: 12 + Math.round(bar.islandOffset)"));
 assert(shellWindow.includes("Math.abs(Math.round(islandOffset) -"),
