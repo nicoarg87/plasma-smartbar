@@ -31,18 +31,35 @@ assert.equal(single.length, 1, "No inventar tonos si la imagen solo tiene uno");
 const noColor = extract([0,0,0,255, 255,255,255,255], 3);
 assert.equal(noColor.length, 0, "Evitar crear un color inexistente");
 const qml = fs.readFileSync(path.join(root, "package/contents/ui/SoledadSettings.qml"), "utf8");
-assert(qml.includes("PaletteExtractor.extractDominantColors(raw, 3)"));
+const appearance = fs.readFileSync(path.join(root, "package/contents/ui/SoledadAppearancePage.qml"), "utf8");
+const sampler = fs.readFileSync(path.join(root, "package/contents/ui/SoledadPaletteSampler.qml"), "utf8");
+assert(sampler.includes("PaletteExtractor.extractDominantColors(raw, 3)"));
+assert(sampler.includes("if (!pending || !isImageLoaded(requestedUrl)) return"));
+assert(sampler.includes("requestTargetIsland = appearanceTargetIndex"));
+assert(sampler.includes("if (requestTargetIsland === 1)"));
+for (const island of ["soledad", "malvina"]) {
+    assert(sampler.includes("settings."+island+"Color = first"));
+    assert(sampler.includes("settings."+island+"GradientEnd = second"));
+    assert(sampler.includes("settings."+island+"GradientThird = third"));
+    assert(sampler.includes("settings."+island+"GradientColorCount = 2"));
+    assert(sampler.includes("settings."+island+"GradientEnabled = true"));
+}
+assert(/SoledadPaletteSampler\s*\{\s*id: paletteSampler\s*settingsTarget: settings\s*appearanceTargetIndex: appearancePage.currentTargetIndex/.test(qml));
+assert(/SoledadAppearancePage\s*\{\s*id: appearancePage\s*settingsTarget: settings\s*paletteSamplerTarget: paletteSampler/.test(qml));
+assert(appearance.includes("required property var paletteSamplerTarget"));
+assert.equal((appearance.match(/paletteSamplerTarget\.suggestFromImage\("island"\)/g)||[]).length,2);
+assert(!appearance.includes('paletteSampler.suggestFromImage("island")'));
 assert(qml.includes("function chooseSampledColor(index, slot)"));
 assert(qml.includes("function setIslandHex(slot, raw)"));
-assert(qml.includes("activeHexField.copy()"));
-assert(qml.includes("sampleHexField.copy()"));
-assert(qml.includes('model: ["2 colores (predeterminado)", "3 colores"]'));
-assert(qml.includes('settings.chooseSampledColor(i - 1, slotName)'));
-assert(qml.includes('index === 0 ? "base" : index === 1 ? "end" : "third"'));
-assert(qml.includes('text: "Dirección del degradado"'));
-assert(qml.includes('text: "Activar degradado de la isla seleccionada"'));
+assert(appearance.includes("activeHexField.copy()"));
+assert(appearance.includes("sampleHexField.copy()"));
+assert(appearance.includes('model: ["2 colores (predeterminado)", "3 colores"]'));
+assert(appearance.includes('settings.chooseSampledColor(i - 1, slotName)'));
+assert(appearance.includes('index === 0 ? "base" : index === 1 ? "end" : "third"'));
+assert(appearance.includes('text: "Dirección del degradado"'));
+assert(appearance.includes('text: "Activar degradado de la isla seleccionada"'));
 for (const old of ["putSuggestedPaletteOnSoledad", "suggestedIslandBase",
                   "suggestIslandFromCurrentOutline"]) {
-    assert(!qml.includes(old), "Se encontró código anterior: " + old);
+    assert(![qml, appearance, sampler].some(code => code.includes(old)), "Se encontró código anterior: " + old);
 }
 console.log("OK: colores dominantes, selección independiente, HEX y degradado.");
