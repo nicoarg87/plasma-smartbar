@@ -147,7 +147,7 @@ QQC2.Menu {
         text: !host.realProfileContextReady
             ? host.realProfileTarget.appName + ": KDE no informa su ID"
             : host.realProfileExists
-                ? "Olvidar posición de " + host.realProfileTarget.appName
+                ? "Restablecer " + host.realProfileTarget.appName + " a predeterminada"
                 : "Fijar esta posición para " + host.realProfileTarget.appName
         onTriggered: {
             if (host.realProfileExists)
