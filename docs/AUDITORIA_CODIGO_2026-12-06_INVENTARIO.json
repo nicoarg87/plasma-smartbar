@@ -1,0 +1,525 @@
+{
+  "auditDate": "2026-12-06",
+  "policyBlob": "e2dfa220f98c99e754de994f346323bbb5de7f40",
+  "baselineExperimental": "b5c4f0bda91bb26d9792e4a6671698aec2d0ba0b",
+  "scannedCommit": "ea9d2ae8f7ca581e8a668e11d534d2e514c65700",
+  "auditRun": 47692498123,
+  "auditJob": 146217939386,
+  "nodeRun": 47692498056,
+  "nodeJob": 146217939331,
+  "node": {
+    "total": 119,
+    "passed": 85,
+    "failed": 34,
+    "firstFailures": [
+      {
+        "test": "test_apariencia_compartida.cjs",
+        "firstError": "AssertionError [ERR_ASSERTION]: Falta clave de apariencia guardada: demoTaskAudioIndicatorEnabled",
+        "location": "at Object.<anonymous> (/home/runner/work/plasma-smartbar/plasma-smartbar/prototype/v0.1/tests/test_apariencia_compartida.cjs:29:5)"
+      },
+      {
+        "test": "test_bar_theme_transition.cjs",
+        "firstError": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:",
+        "location": "at Object.<anonymous> (/home/runner/work/plasma-smartbar/plasma-smartbar/prototype/v0.1/tests/test_bar_theme_transition.cjs:16:1)"
+      },
+      {
+        "test": "test_breathing_menu.cjs",
+        "firstError": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:",
+        "location": "at Object.<anonymous> (/home/runner/work/plasma-smartbar/plasma-smartbar/prototype/v0.1/tests/test_breathing_menu.cjs:123:1)"
+      },
+      {
+        "test": "test_demo_position_profiles_ui.cjs",
+        "firstError": "AssertionError [ERR_ASSERTION]: Falta integración: text: \"Recordar esta posición para \" + root.lastDemoSelection",
+        "location": "at Object.<anonymous> (/home/runner/work/plasma-smartbar/plasma-smartbar/prototype/v0.1/tests/test_demo_position_profiles_ui.cjs:22:4)"
+      },
+      {
+        "test": "test_demo_window_instances.cjs",
+        "firstError": "AssertionError [ERR_ASSERTION]: El + debe habilitarse a izquierda y centro si se cierra una sola Dolphin",
+        "location": "at Object.<anonymous> (/home/runner/work/plasma-smartbar/plasma-smartbar/prototype/v0.1/tests/test_demo_window_instances.cjs:58:8)"
+      },
+      {
+        "test": "test_demo_windows.cjs",
+        "firstError": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+        "location": "at Object.<anonymous> (/home/runner/work/plasma-smartbar/plasma-smartbar/prototype/v0.1/tests/test_demo_windows.cjs:54:8)"
+      },
+      {
+        "test": "test_factory_night.cjs",
+        "firstError": "AssertionError [ERR_ASSERTION]: Falta selector de temas vigente",
+        "location": "at Object.<anonymous> (/home/runner/work/plasma-smartbar/plasma-smartbar/prototype/v0.1/tests/test_factory_night.cjs:28:1)"
+      },
+      {
+        "test": "test_factory_sunset.cjs",
+        "firstError": "AssertionError [ERR_ASSERTION]: Falta desplegable de temas",
+        "location": "at Object.<anonymous> (/home/runner/work/plasma-smartbar/plasma-smartbar/prototype/v0.1/tests/test_factory_sunset.cjs:41:1)"
+      },
+      {
+        "test": "test_fixed_input_region.cjs",
+        "firstError": "AssertionError [ERR_ASSERTION]: Falta condición ventana fija: onActualIslandWidthChanged: probe.refreshInputRegion()",
+        "location": "at Object.<anonymous> (/home/runner/work/plasma-smartbar/plasma-smartbar/prototype/v0.1/tests/test_fixed_input_region.cjs:60:4)"
+      },
+      {
+        "test": "test_gradient_palette.cjs",
+        "firstError": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /requestTargetIsland = appearanceTarget\\.currentIndex/. Input:",
+        "location": "at Object.<anonymous> (/home/runner/work/plasma-smartbar/plasma-smartbar/prototype/v0.1/tests/test_gradient_palette.cjs:32:8)"
+      },
+      {
+        "test": "test_immutable_themes.cjs",
+        "firstError": "AssertionError [ERR_ASSERTION]: Atardecer primero",
+        "location": "at Object.<anonymous> (/home/runner/work/plasma-smartbar/plasma-smartbar/prototype/v0.1/tests/test_immutable_themes.cjs:16:1)"
+      },
+      {
+        "test": "test_lanzador_flotante.cjs",
+        "firstError": "AssertionError [ERR_ASSERTION]: Adaptar anchura sin cortar bordes ni dejar espacio innecesario",
+        "location": "at Object.<anonymous> (/home/runner/work/plasma-smartbar/plasma-smartbar/prototype/v0.1/tests/test_lanzador_flotante.cjs:52:1)"
+      },
+      {
+        "test": "test_launcher_categorias_proporciones.cjs",
+        "firstError": "AssertionError [ERR_ASSERTION]: El visor antiguo conserva su expansión manual",
+        "location": "at Object.<anonymous> (/home/runner/work/plasma-smartbar/plasma-smartbar/prototype/v0.1/tests/test_launcher_categorias_proporciones.cjs:26:8)"
+      },
+      {
+        "test": "test_layershell_drag_compensation.cjs",
+        "firstError": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:",
+        "location": "at Object.<anonymous> (/home/runner/work/plasma-smartbar/plasma-smartbar/prototype/v0.1/tests/test_layershell_drag_compensation.cjs:90:1)"
+      },
+      {
+        "test": "test_malvina_consent_probe.cjs",
+        "firstError": "AssertionError [ERR_ASSERTION]: Primera ejecución/revocación predeterminada en false: ChatGpt",
+        "location": "at Object.<anonymous> (/home/runner/work/plasma-smartbar/plasma-smartbar/prototype/v0.1/tests/test_malvina_consent_probe.cjs:26:5)"
+      },
+      {
+        "test": "test_malvina_dismiss_on_search.cjs",
+        "firstError": "AssertionError [ERR_ASSERTION]: El ensayo sigue sin alterar preferencias del usuario",
+        "location": "at Object.<anonymous> (/home/runner/work/plasma-smartbar/plasma-smartbar/prototype/v0.1/tests/test_malvina_dismiss_on_search.cjs:51:1)"
+      },
+      {
+        "test": "test_malvina_ia_menu.cjs",
+        "firstError": "AssertionError [ERR_ASSERTION]: Orden inicial ChatGPT/Claude/Gemini en preview_malvina_input_mask.qml",
+        "location": "at Object.<anonymous> (/home/runner/work/plasma-smartbar/plasma-smartbar/prototype/v0.1/tests/test_malvina_ia_menu.cjs:19:12)"
+      },
+      {
+        "test": "test_malvina_superposicion.cjs",
+        "firstError": "AssertionError [ERR_ASSERTION]: Falta protección en ensayo: autoHideMalvina: false",
+        "location": "at Object.<anonymous> (/home/runner/work/plasma-smartbar/plasma-smartbar/prototype/v0.1/tests/test_malvina_superposicion.cjs:87:4)"
+      },
+      {
+        "test": "test_modulo_sincronizacion_preferencias.cjs",
+        "firstError": "AssertionError [ERR_ASSERTION]: No descartar ni duplicar preferencias",
+        "location": "at Object.<anonymous> (/home/runner/work/plasma-smartbar/plasma-smartbar/prototype/v0.1/tests/test_modulo_sincronizacion_preferencias.cjs:12:8)"
+      },
+      {
+        "test": "test_modulos_superficie_boton_menu_soledad.cjs",
+        "firstError": "AssertionError [ERR_ASSERTION]: Menú: host.returnToConfiguredPosition()",
+        "location": "at Object.<anonymous> (/home/runner/work/plasma-smartbar/plasma-smartbar/prototype/v0.1/tests/test_modulos_superficie_boton_menu_soledad.cjs:42:11)"
+      },
+      {
+        "test": "test_modulos_superficies_triangulares.cjs",
+        "firstError": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /MalvinaTipSurface\\s*\\{\\s*host:\\s*root\\s*anchors\\.fill:\\s*parent\\s*\\}/. Input:",
+        "location": "at Object.<anonymous> (/home/runner/work/plasma-smartbar/plasma-smartbar/prototype/v0.1/tests/test_modulos_superficies_triangulares.cjs:12:10)"
+      },
+      {
+        "test": "test_sin_barra_continua.cjs",
+        "firstError": "AssertionError [ERR_ASSERTION]: El menú compartido puede volver al índice de fondo discontinuado",
+        "location": "at Object.<anonymous> (/home/runner/work/plasma-smartbar/plasma-smartbar/prototype/v0.1/tests/test_sin_barra_continua.cjs:18:1)"
+      },
+      {
+        "test": "test_sni_actions_security_contract.cjs",
+        "firstError": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /enabled: realTray\\.menuReadEnabled/. Input:",
+        "location": "at Object.<anonymous> (/home/runner/work/plasma-smartbar/plasma-smartbar/prototype/v0.1/tests/test_sni_actions_security_contract.cjs:17:8)"
+      },
+      {
+        "test": "test_sni_dbusmenu_contract.cjs",
+        "firstError": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /enabled: realTray\\.menuReadEnabled/. Input:",
+        "location": "at Object.<anonymous> (/home/runner/work/plasma-smartbar/plasma-smartbar/prototype/v0.1/tests/test_sni_dbusmenu_contract.cjs:20:8)"
+      },
+      {
+        "test": "test_so_logo_schedule.cjs",
+        "firstError": "AssertionError [ERR_ASSERTION]: Pausar GIF original cuando está tapado por la previsualización",
+        "location": "at Object.<anonymous> (/home/runner/work/plasma-smartbar/plasma-smartbar/prototype/v0.1/tests/test_so_logo_schedule.cjs:38:1)"
+      },
+      {
+        "test": "test_soledad_layout_modules.cjs",
+        "firstError": "AssertionError [ERR_ASSERTION]: un solo algoritmo para la posición del launcher real y de visor",
+        "location": "at Object.<anonymous> (/home/runner/work/plasma-smartbar/plasma-smartbar/prototype/v0.1/tests/test_soledad_layout_modules.cjs:130:8)"
+      },
+      {
+        "test": "test_theme_library_lookup.cjs",
+        "firstError": "AssertionError [ERR_ASSERTION]: Conservar selector único desplegable",
+        "location": "at Object.<anonymous> (/home/runner/work/plasma-smartbar/plasma-smartbar/prototype/v0.1/tests/test_theme_library_lookup.cjs:79:1)"
+      },
+      {
+        "test": "test_theme_packs.cjs",
+        "firstError": "AssertionError [ERR_ASSERTION]: Ocultar todos los controles horarios antes de elegir pack",
+        "location": "at Object.<anonymous> (/home/runner/work/plasma-smartbar/plasma-smartbar/prototype/v0.1/tests/test_theme_packs.cjs:138:1)"
+      },
+      {
+        "test": "test_theme_persistence.cjs",
+        "firstError": "AssertionError [ERR_ASSERTION]: Desplegable de temas ausente",
+        "location": "at Object.<anonymous> (/home/runner/work/plasma-smartbar/plasma-smartbar/prototype/v0.1/tests/test_theme_persistence.cjs:74:1)"
+      },
+      {
+        "test": "test_theme_schedule.cjs",
+        "firstError": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:",
+        "location": "at Object.<anonymous> (/home/runner/work/plasma-smartbar/plasma-smartbar/prototype/v0.1/tests/test_theme_schedule.cjs:53:1)"
+      },
+      {
+        "test": "test_theme_selector.cjs",
+        "firstError": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:",
+        "location": "at Object.<anonymous> (/home/runner/work/plasma-smartbar/plasma-smartbar/prototype/v0.1/tests/test_theme_selector.cjs:25:1)"
+      },
+      {
+        "test": "test_tray_scroll.cjs",
+        "firstError": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+        "location": "at Object.<anonymous> (/home/runner/work/plasma-smartbar/plasma-smartbar/prototype/v0.1/tests/test_tray_scroll.cjs:38:8)"
+      },
+      {
+        "test": "test_wallpaper_transition_isolation.cjs",
+        "firstError": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:",
+        "location": "at Object.<anonymous> (/home/runner/work/plasma-smartbar/plasma-smartbar/prototype/v0.1/tests/test_wallpaper_transition_isolation.cjs:23:1)"
+      },
+      {
+        "test": "test_wallpapers_por_tema.cjs",
+        "firstError": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:",
+        "location": "at Object.<anonymous> (/home/runner/work/plasma-smartbar/plasma-smartbar/prototype/v0.1/tests/test_wallpapers_por_tema.cjs:16:1)"
+      }
+    ]
+  },
+  "inventory": {
+    "tracked": 365,
+    "sourceFiles": 331,
+    "extensions": {
+      ".md": 25,
+      ".yml": 3,
+      "(sin extensión)": 2,
+      ".qml": 84,
+      ".py": 6,
+      ".sh": 25,
+      ".txt": 2,
+      ".h": 11,
+      ".cpp": 10,
+      ".xml": 1,
+      ".js": 42,
+      ".gif": 1,
+      ".png": 4,
+      ".json": 2,
+      ".cjs": 147
+    },
+    "findings": {
+      "missingImports": [],
+      "assetCandidates": [],
+      "syntaxErrors": [],
+      "assetIntegrity": [
+        {
+          "file": "prototype/v0.1/package/contents/ui/assets/wallpapers/day.png",
+          "present": true,
+          "license": "CC0-1.0",
+          "bytesMatch": true,
+          "sha256Match": true
+        },
+        {
+          "file": "prototype/v0.1/package/contents/ui/assets/wallpapers/sunset.png",
+          "present": true,
+          "license": "CC0-1.0",
+          "bytesMatch": true,
+          "sha256Match": true
+        },
+        {
+          "file": "prototype/v0.1/package/contents/ui/assets/wallpapers/night.png",
+          "present": true,
+          "license": "CC0-1.0",
+          "bytesMatch": true,
+          "sha256Match": true
+        }
+      ],
+      "defaults": [
+        {
+          "file": "prototype/v0.1/package/contents/ui/SmartBarContent.qml",
+          "key": "autoReturnRight",
+          "value": "true"
+        },
+        {
+          "file": "prototype/v0.1/package/contents/ui/SmartBarContent.qml",
+          "key": "autoCollapseSO",
+          "value": "false"
+        },
+        {
+          "file": "prototype/v0.1/package/contents/ui/SmartBarContent.qml",
+          "key": "soLeftClickOpensLauncher",
+          "value": "true"
+        },
+        {
+          "file": "prototype/v0.1/package/contents/ui/SmartBarContent.qml",
+          "key": "autoCollapseTray",
+          "value": "false"
+        },
+        {
+          "file": "prototype/v0.1/package/contents/ui/SoledadSettings.qml",
+          "key": "autoCollapseSO",
+          "value": "false"
+        },
+        {
+          "file": "prototype/v0.1/package/contents/ui/SoledadSettings.qml",
+          "key": "soLeftClickOpensLauncher",
+          "value": "true"
+        },
+        {
+          "file": "prototype/v0.1/package/contents/ui/SoledadSettings.qml",
+          "key": "autoCollapseTray",
+          "value": "false"
+        },
+        {
+          "file": "prototype/v0.1/package/contents/ui/SoledadSettings.qml",
+          "key": "autoReturnRight",
+          "value": "true"
+        },
+        {
+          "file": "prototype/v0.1/preview_redimensionable.qml",
+          "key": "demoAutoReturnRight",
+          "value": "true"
+        },
+        {
+          "file": "prototype/v0.1/preview_redimensionable.qml",
+          "key": "demoAutoCollapseSO",
+          "value": "false"
+        },
+        {
+          "file": "prototype/v0.1/preview_redimensionable.qml",
+          "key": "demoSoLeftClickOpensLauncher",
+          "value": "true"
+        },
+        {
+          "file": "prototype/v0.1/preview_redimensionable.qml",
+          "key": "demoAutoCollapseTray",
+          "value": "false"
+        }
+      ],
+      "factoryPresets": [
+        {
+          "file": "prototype/v0.1/package/contents/ui/assets/FactoryDayTheme.js",
+          "nullPreset": true
+        },
+        {
+          "file": "prototype/v0.1/package/contents/ui/assets/FactoryNightTheme.js",
+          "nullPreset": true
+        },
+        {
+          "file": "prototype/v0.1/package/contents/ui/assets/FactorySunsetTheme.js",
+          "nullPreset": true
+        }
+      ],
+      "duplicateConfigKeys": [],
+      "directSystemOperationCandidates": [
+        {
+          "file": "prototype/v0.1/inspeccionar_wallpaper_kde.sh",
+          "count": 4,
+          "lines": [
+            14,
+            21,
+            55,
+            58
+          ]
+        },
+        {
+          "file": "prototype/v0.1/native_probes/local_file_actions.h",
+          "count": 3,
+          "lines": [
+            87,
+            122,
+            124
+          ]
+        },
+        {
+          "file": "prototype/v0.1/native_probes/local_file_open_with.h",
+          "count": 1,
+          "lines": [
+            87
+          ]
+        },
+        {
+          "file": "prototype/v0.1/native_probes/native_applet_access.cpp",
+          "count": 1,
+          "lines": [
+            114
+          ]
+        },
+        {
+          "file": "prototype/v0.1/native_probes/native_bluetooth_indicator.cpp",
+          "count": 1,
+          "lines": [
+            133
+          ]
+        },
+        {
+          "file": "prototype/v0.1/native_probes/native_network_indicator.cpp",
+          "count": 1,
+          "lines": [
+            113
+          ]
+        },
+        {
+          "file": "prototype/v0.1/native_probes/soledad_input_mask_main.cpp",
+          "count": 4,
+          "lines": [
+            103,
+            206,
+            212,
+            224
+          ]
+        },
+        {
+          "file": "prototype/v0.1/package/contents/ui/MalvinaRuntimeIsland.qml",
+          "count": 1,
+          "lines": [
+            218
+          ]
+        },
+        {
+          "file": "prototype/v0.1/package/contents/ui/SoLauncherPopup.qml",
+          "count": 1,
+          "lines": [
+            491
+          ]
+        },
+        {
+          "file": "prototype/v0.1/package/contents/ui/SoledadAboutPage.qml",
+          "count": 5,
+          "lines": [
+            35,
+            50,
+            60,
+            77,
+            87
+          ]
+        },
+        {
+          "file": "prototype/v0.1/probar.sh",
+          "count": 1,
+          "lines": [
+            10
+          ]
+        },
+        {
+          "file": "prototype/v0.1/probar_islas_juntas.sh",
+          "count": 2,
+          "lines": [
+            30,
+            56
+          ]
+        },
+        {
+          "file": "prototype/v0.1/probar_malvina_superposicion.sh",
+          "count": 1,
+          "lines": [
+            19
+          ]
+        },
+        {
+          "file": "prototype/v0.1/probar_soledad_entrada_fija.sh",
+          "count": 1,
+          "lines": [
+            20
+          ]
+        },
+        {
+          "file": "prototype/v0.1/scripts/inspeccionar_bandeja_sni_detalle.cjs",
+          "count": 1,
+          "lines": [
+            22
+          ]
+        },
+        {
+          "file": "prototype/v0.1/scripts/inspeccionar_menu_sni_aislado.cjs",
+          "count": 1,
+          "lines": [
+            28
+          ]
+        },
+        {
+          "file": "prototype/v0.1/scripts/inventario_indicadores_plasma.cjs",
+          "count": 1,
+          "lines": [
+            15
+          ]
+        },
+        {
+          "file": "prototype/v0.1/scripts/sellar_tres_temas_fabrica.cjs",
+          "count": 2,
+          "lines": [
+            32,
+            94
+          ]
+        },
+        {
+          "file": "prototype/v0.1/scripts/wallpaper_playa_kde.cjs",
+          "count": 3,
+          "lines": [
+            41,
+            56,
+            57
+          ]
+        }
+      ],
+      "tests": {
+        "total": 119,
+        "sourceReads": 113,
+        "vm": 44,
+        "childProcess": 6
+      },
+      "qml": {
+        "files": 84,
+        "withAccessibleMarker": 13
+      },
+      "largestSources": [
+        {
+          "file": "prototype/v0.1/package/contents/ui/SmartBarContent.qml",
+          "lines": 2482
+        },
+        {
+          "file": "prototype/v0.1/package/contents/ui/SoledadSettings.qml",
+          "lines": 2097
+        },
+        {
+          "file": "prototype/v0.1/preview_redimensionable.qml",
+          "lines": 1770
+        },
+        {
+          "file": "prototype/v0.1/preview_soledad_input_mask.qml",
+          "lines": 1271
+        },
+        {
+          "file": "prototype/v0.1/package/contents/ui/SoledadLogoPage.qml",
+          "lines": 1076
+        },
+        {
+          "file": "prototype/v0.1/package/contents/ui/SoLauncherPopup.qml",
+          "lines": 1010
+        },
+        {
+          "file": "prototype/v0.1/package/contents/ui/MalvinaSearch.qml",
+          "lines": 803
+        },
+        {
+          "file": "prototype/v0.1/package/contents/ui/SoledadAppearancePage.qml",
+          "lines": 768
+        },
+        {
+          "file": "prototype/v0.1/tests/test_fixed_input_region.cjs",
+          "lines": 761
+        },
+        {
+          "file": "prototype/v0.1/package/contents/ui/SoledadThemesPage.qml",
+          "lines": 631
+        },
+        {
+          "file": "prototype/v0.1/package/contents/ui/IslandButton.qml",
+          "lines": 594
+        },
+        {
+          "file": "prototype/v0.1/package/contents/ui/MalvinaProvidersPage.qml",
+          "lines": 536
+        }
+      ]
+    }
+  },
+  "limits": "Inventario y sintaxis de scripts; inspección estática heurística. Los candidatos no demuestran defectos. No se ejecutó QML/Qt/KWin ni se midió rendimiento. Los 34 fallos requieren clasificación individual."
+}
