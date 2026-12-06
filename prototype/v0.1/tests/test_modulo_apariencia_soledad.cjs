@@ -7,6 +7,8 @@ const main = fs.readFileSync(path.join(ui, "SoledadSettings.qml"), "utf8");
 const view = fs.readFileSync(path.join(ui, "SoledadAppearancePage.qml"), "utf8");
 const required = [
   "required property var settingsTarget",
+  "required property var paletteSamplerTarget",
+  "paletteSamplerTarget.suggestFromImage(\"island\")",
   "required property var baseColorDialog",
   "required property var sampleColorDialog",
   "required property var gradientColorDialog",
@@ -23,7 +25,7 @@ const required = [
   "gradientColorDialog.open()"
 ];
 for (const token of required) assert.ok(view.includes(token), "Falta: " + token);
-assert.match(main, /SoledadAppearancePage\s*\{\s*id:\s*appearancePage\s*settingsTarget:\s*settings\s*baseColorDialog:\s*islandColorDialog\s*sampleColorDialog:\s*samplePaletteColorDialog\s*gradientColorDialog:\s*activeGradientColorDialog\s*\}/);
+assert.match(main, /SoledadAppearancePage\s*\{\s*id:\s*appearancePage\s*settingsTarget:\s*settings\s*paletteSamplerTarget:\s*paletteSampler\s*baseColorDialog:\s*islandColorDialog\s*sampleColorDialog:\s*samplePaletteColorDialog\s*gradientColorDialog:\s*activeGradientColorDialog\s*\}/);
 assert.ok(main.includes("appearancePage.resetScroll()"));
 assert.ok(main.includes("appearancePage.scrollToBreathing()"));
 assert.ok(main.includes("appearancePage.currentTargetIndex"));
