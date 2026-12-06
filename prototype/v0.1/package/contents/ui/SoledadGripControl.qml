@@ -220,6 +220,9 @@ QQC2.Button {
                             host.setIslandOffset(offset)
                             host.alignRightSelected = offset === 0
                         }
+                        onGeneralSaveRequested: function(offset) {
+                            host.storeDefaultSoledadPosition(offset)
+                        }
                         onSaveRequested: function(appId, offset) {
                             host.storeRealPositionFor(appId, offset)
                         }
