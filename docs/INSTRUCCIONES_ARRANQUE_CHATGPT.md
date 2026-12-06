@@ -15,4 +15,4 @@ Salvaguardas: MIT para originales no gráficos; CC0 1.0 para imágenes originale
 
 Las reglas completas y su evolución están en la plantilla íntegra de GitHub; esta instrucción de arranque no las reemplaza.
 
-Última actualización: 2 de diciembre de 2026.
+Última actualización: 6 de diciembre de 2026.
