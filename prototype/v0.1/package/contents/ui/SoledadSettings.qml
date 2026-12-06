@@ -2026,6 +2026,7 @@ Window {
             SoledadAppearancePage {
                 id: appearancePage
                 settingsTarget: settings
+                paletteSamplerTarget: paletteSampler
                 baseColorDialog: islandColorDialog
                 sampleColorDialog: samplePaletteColorDialog
                 gradientColorDialog: activeGradientColorDialog
