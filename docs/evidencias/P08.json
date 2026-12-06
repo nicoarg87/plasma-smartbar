@@ -36,5 +36,9 @@
       "blob": "211a18cd18c0cd26d489185daf6e3ae13244b894"
     }
   ],
-  "next": "Separación residual de antecedentes; campo activo requiere mantenedor; retomar T04-A"
+  "next": "Separación residual de antecedentes; campo activo requiere mantenedor; retomar T04-A",
+  "requiredChecks": [
+    "ci",
+    "document"
+  ]
 }
