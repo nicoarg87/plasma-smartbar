@@ -1,16 +1,40 @@
 {
   "task": "P05",
   "policyBlob": "a8d2e38188eb0bb19735a910e39dc23d229e64f5",
-  "scope": "Sincronizar instrucciones activas del Proyecto ChatGPT con el bloque rector vigente",
-  "acceptance": "Instalación del bloque de arranque por el mantenedor y confirmación de guardado",
-  "status": "blocked",
-  "stage": "Instalación en el campo activo",
-  "evidence": "Bloque de arranque publicado y releído: ddd5f6801c9440363de1b403317f967a89f6469c; blob 8c6a6827dcbd80f387b60e604fb39ff51895d676",
-  "operation": "Buscar una herramienta disponible para editar instrucciones del Proyecto ChatGPT",
-  "error": "La búsqueda de acciones disponibles no identificó una operación de edición de las instrucciones del Proyecto; no se realizó una escritura en ese campo",
-  "alternatives": [
-    "Consultar capacidades de edición de páginas: no editan configuración del Proyecto",
-    "Actualizar el bloque de arranque en el repositorio y proporcionar el texto para pegar"
+  "scope": "Sincronización del campo activo del Proyecto ChatGPT",
+  "acceptance": "Bloque actualizado publicado y releído; confirmación expresa del mantenedor de su instalación",
+  "status": "verified",
+  "outcome": "corrected",
+  "commits": [
+    "ddd5f6801c9440363de1b403317f967a89f6469c",
+    "a74e2b6163dbb5866b9e05f068d767e94de46695",
+    "9b2a365ad7f374f8a9313018262da5f21d9a8726",
+    "11df511bd54e9dcf96f89b9f93a7b05f00d3172e"
   ],
-  "next": "El mantenedor reemplaza el campo activo por el bloque de arranque y confirma guardado; después registrar cierre P05"
+  "checks": [
+    {
+      "kind": "document",
+      "result": "pass",
+      "evidence": "Bloque de arranque publicado y releído; el mantenedor confirma el 06/12/2026 que lo cargó y actualizó en configuración. Sin inspección directa del campo."
+    }
+  ],
+  "documentation": [
+    {
+      "path": "docs/INSTRUCCIONES_ARRANQUE_CHATGPT.md",
+      "blob": "8c6a6827dcbd80f387b60e604fb39ff51895d676"
+    },
+    {
+      "path": "docs/ESTADO_PROYECTO.md",
+      "blob": "1ad220a451405ec50aafb59c236ebef1f04e9965"
+    },
+    {
+      "path": "docs/CONTINUIDAD_CHATGPT.md",
+      "blob": "f6a94dcd25c16e31e2ec0e2beb73f5d4f48e7584"
+    },
+    {
+      "path": "docs/PLAN_SANEAMIENTO.md",
+      "blob": "cf32a0595ef0d60cd58d8991bd4e7819108d570a"
+    }
+  ],
+  "next": "Retomar T04-A: test_settings_window_controls.cjs"
 }
