@@ -1,5 +1,8 @@
 # Plan obligatorio de saneamiento — 01/12/2026
 
+**Verificación CI 06/12/2026 — T04-A:** `ba0e585` corrige test_real_soledad_layershell.cjs tras modularización del agarre: verifica conexión host, arrastre horizontal, compensación LayerShell y límites sin eliminar salvaguardas del ensayo aislado. 62 aserciones V8 con FS/assert simulados; Node real aprobado en [47683792671](https://github.com/nicoarg87/plasma-smartbar/actions/runs/47683792671), job 146190646240. Total 83/119, 36 fallidas. Solo cambia la prueba, no código funcional ni panel KDE. Sin nueva prueba nativa Qt/KWin. Caso cerrado; siguiente test_real_task_click_toggle.cjs. Plantilla main `cebb01955f73e401b9418f47fd3e905c89fc5ddb`.
+
+
 **Verificación CI 06/12/2026 — T04-A/#4:** `a2eb5d2` corrige test_real_position_profiles_ui.cjs para distinguir guardado explícito por ID válido y aplicación automática, verificar menú y ficha modular, conservar pruebas del selector histórico y añadir casos de ID inválido, excepciones, restauración, fullscreen, arrastre y retorno. 65 aserciones V8 con FS/assert/vm simulados; Node real aprobado en [47683563141](https://github.com/nicoarg87/plasma-smartbar/actions/runs/47683563141), job 146189933472. Total 82/119, 37 fallidas. Sin modificaciones funcionales ni nueva prueba nativa. Caso de prueba cerrado; siguiente test_real_soledad_layershell.cjs. Plantilla main `cebb01955f73e401b9418f47fd3e905c89fc5ddb`.
 
 
