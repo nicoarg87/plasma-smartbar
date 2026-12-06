@@ -1,5 +1,7 @@
 # Hoja de ruta de Plasma SmartBar Islands
 
+**Orden ratificado 06/12/2026:** (1) saneamiento de pruebas automatizadas T04-A; (2) diagnóstico e informes voluntarios #26; (3) rendimiento y recursos; (4) instalación permanente experimental reversible; (5) ampliación de compatibilidad; (6) estadísticas y mantenimiento. Reactivar T04-A ahora, T04-B conserva verificación integral final; T05–T51 mantienen identificadores y criterios. Esta prioridad reemplaza la prioridad funcional anterior sin cerrar pendientes ni levantar salvaguardas. No exigir pruebas manuales redundantes ni modificar el panel KDE.
+
 **05/12/2026 — respaldo para terceros (#26):** validación cotidiana ampliada de indicadores/launcher/Malvina; solicitud de informes voluntarios de fallos y estadísticas de recurrencia, diseño técnico pendiente. Propuesta de integración antes del piloto permanente, no nueva prioridad ratificada.
 
 **Validación nativa 05/12/2026 (#47):** selector SO por rueda e icono sin recuadro aprobados en CachyOS tras `8f7d107`. Observación de usabilidad: el desplazamiento de Soledad al cambiar a Steam maximizada interrumpe la continuidad bajo el puntero. Se difiere cualquier cambio por indicación del mantenedor; conservar perfiles (#4).
