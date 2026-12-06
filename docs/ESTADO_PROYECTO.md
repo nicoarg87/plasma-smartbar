@@ -205,7 +205,7 @@
 
 **Antecedente histórico: división T04 — 02/12/2026 (orden de ejecución sustituido por la decisión vigente posterior):** T04-A activa: sanear las pruebas existentes, corregir comprobaciones obsoletas sin reducir cobertura, ejecutar la suite completa y clasificar individualmente cada fallo residual. Solo se difieren defectos funcionales demostrados, vinculados a tareas posteriores con evidencia y criterio de aceptación; los fallos no clasificados bloquean T04-A. T04-B diferida expresamente hasta T50: ejecutar y verificar toda la suite corregida tras las demás tareas, sin fallos pendientes. T05 puede activarse únicamente al cierre verificado de T04-A; T04 sigue abierta hasta T04-B. Se conserva el total de 51 tareas. Baseline CI `ca40574` 58/100; tras `f22ed5d` y `864003e`, [CI 46921291188](https://github.com/nicoarg87/plasma-smartbar/actions/runs/46921291188) confirma `test_system_tray_modules.cjs` aprobado y 59/100, 41 fallos pendientes de clasificación/corrección. Plantilla consultada `d742d61f430feee3ac29789d3198cffc323e1861`. Sin cambios funcionales.
 
-> **Saneamiento:** [PLAN_SANEAMIENTO.md](PLAN_SANEAMIENTO.md). T01–T03 resueltas; T04-A/B diferidas; prioridad funcional bandeja #24; 3/51 cerradas.
+> **Saneamiento:** [PLAN_SANEAMIENTO.md](PLAN_SANEAMIENTO.md). T01–T03 resueltas; T04-A activa, T04-B diferida; orden vigente ratificado el 06/12/2026; 3/51 cerradas.
 
 
 **Autonomía operativa ratificada el 01/12/2026:** aplicar íntegramente el [protocolo rector consolidado de ocho reglas](PLANTILLA_INSTRUCCIONES_CHATGPT.md#criterios-obligatorios-de-evaluación-resolución-y-cierre--ratificados-02122026). La consolidación del 06/12/2026 conserva todas las obligaciones y excepciones ratificadas vigentes.
