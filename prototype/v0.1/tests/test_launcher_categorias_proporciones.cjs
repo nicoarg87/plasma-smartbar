@@ -25,15 +25,15 @@ assert.deepEqual(
     categoryNames,"La sesión KDE debe mostrar siempre las 11 categorías");
 assert.deepEqual(
     categoryOptions(categoryNames.slice(0,5),categoryNames.slice(5),false,false),
-    [...categoryNames.slice(0,5),"+"],
-    "El visor antiguo conserva su expansión manual");
+    categoryNames,
+    "El visor también presenta todas las categorías sin botón adicional");
 assert.deepEqual(
     categoryOptions(categoryNames.slice(0,5),categoryNames.slice(5),false,true),
-    categoryNames,"El visor antiguo conserva la expansión completa");
+    categoryNames,"La preferencia histórica no oculta categorías");
 
 for(const fragment of [
     "readonly property int sharedColumnWidth:",
-    "Math.ceil(maxInstalledTextWidth() + 62)",
+    "Math.ceil(maxInstalledTextWidth() + (iconsWithNames ? 58 : 30))",
     "FontMetrics {",
     "installedNameMetrics.advanceWidth",
     "availableScreenWidth",
@@ -41,16 +41,31 @@ for(const fragment of [
     "property int categoryWidth: realLaunchEnabled ? sharedColumnWidth : 280",
     "Layout.preferredWidth: launcher.categoryWidth - 13",
     "launcher.primaryWidth) - (launcher.realLaunchEnabled ? 13 : 18)",
-    "Math.floor((Math.max(480, availableScreenWidth) - 42) / 2)",
+    "Math.floor((Math.max(320, availableScreenWidth) - 42) / 2)",
     "spacing: launcher.realLaunchEnabled ? 2 : 5",
     "spacing: launcher.realLaunchEnabled ? 2 : 4",
     "height: launcher.realLaunchEnabled ? 30 : 32",
     "height: launcher.realLaunchEnabled ? 30 : 31",
     "QQC2.ToolTip.text: text"
 ]) assert(popup.includes(fragment),"Falta ajuste de tamaños: "+fragment);
+const widthMatch=popup.match(/readonly property int sharedColumnWidth: ([\s\S]*?)\n    property int primaryWidth:/);
+assert(widthMatch);
+const columnWidth=new Function("maxInstalledTextWidth","iconsWithNames","availableScreenWidth","return "+widthMatch[1]);
+for(const screen of [342,480,800,1920]) {
+    for(const measured of [0,50,300,1000]) {
+        for(const withIcon of [true,false]) {
+            const w=columnWidth(()=>measured,withIcon,screen);
+            assert(w>=150 && w<=450);
+            assert(2*w+42<=screen);
+        }
+    }
+}
+assert(columnWidth(()=>200,true,1920)>columnWidth(()=>200,false,1920));
 assert(!popup.includes('text: "Activar Malvina (isla 2)"'),
        "Malvina se administra en Configuración, no desde botones redundantes");
-assert(bar.includes("availableScreenWidth: root.width"),
+const host=fs.readFileSync(path.join(base,"package/contents/ui/SoledadLauncherHost.qml"),"utf8");
+assert(/SoledadLauncherHost\s*\{[\s\S]*?host: root/.test(bar));
+assert(host.includes("availableScreenWidth: host.width"),
        "El launcher debe caber en el escritorio real");
 assert(popup.includes("model: launcher.appsForCategory()"),
        "No reemplazar el catálogo de apps reales");
