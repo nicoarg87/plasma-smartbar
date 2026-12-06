@@ -1,0 +1,52 @@
+{
+  "task": "P09",
+  "policyBlob": "a8d2e38188eb0bb19735a910e39dc23d229e64f5",
+  "status": "verified",
+  "scope": "Separación de los cortes históricos y estados vigentes identificados en la auditoría",
+  "acceptance": "Rótulos históricos corregidos, cola T04-A inequívoca, referencias actualizadas y relectura idéntica",
+  "outcome": "corrected",
+  "commits": [
+    "ed2b3ff4ea836ddc975f802d0d2a846f6f0fe812",
+    "56edb1cb36c0a31f1850df3a7654d7cccee9cd33",
+    "4c68a90fd7b68c05a52dfd79bdb9b78d5efe0d88",
+    "df43e3a53472c63ae411ffb04cdb95d9465e83c9",
+    "8023aee31e3ed789916f50d9e364cbef025c7427",
+    "957e7125ca30a26e231b4e4c2d4929f6a7d41fdf",
+    "c18924d31aaffabf17ad11d6a4bddbe3088eb64b",
+    "2e72fb9c7ab7adb58709391f5ead7937e558f881"
+  ],
+  "checks": [
+    {
+      "kind": "document",
+      "result": "pass",
+      "evidence": "Relectura exacta de cambios publicados y comprobación de ausencia de rótulos obsoletos identificados"
+    }
+  ],
+  "documentation": [
+    {
+      "path": "docs/ESTADO_PROYECTO.md",
+      "blob": "92b54dee87376d8a124407f61fae9def3d40e2f0"
+    },
+    {
+      "path": "docs/CONTINUIDAD_CHATGPT.md",
+      "blob": "7ab8887149d8a70342a184e46d71953b14ee29ac"
+    },
+    {
+      "path": "docs/PLAN_SANEAMIENTO.md",
+      "blob": "1dea499e13fc320fbac4c0577e1b93fad102e075"
+    },
+    {
+      "path": "docs/PLANTILLA_INSTRUCCIONES_CHATGPT.md",
+      "blob": "a8d2e38188eb0bb19735a910e39dc23d229e64f5"
+    },
+    {
+      "path": "ROADMAP.md",
+      "blob": "620d73d3510597a811a25d667f4da49d1f702dd0"
+    },
+    {
+      "path": "docs/INSTRUCCIONES_ARRANQUE_CHATGPT.md",
+      "blob": "f043eda407e7833803fdaf989edf479bba8a4601"
+    }
+  ],
+  "next": "P05: actualizar el campo activo de ChatGPT con el bloque de arranque vigente; luego T04-A"
+}
