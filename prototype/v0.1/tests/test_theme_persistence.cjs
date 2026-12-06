@@ -7,6 +7,8 @@ const path = require("node:path");
 const assert = require("node:assert/strict");
 const base = path.join(__dirname, "..");
 const settings = fs.readFileSync(path.join(base, "package/contents/ui/SoledadSettings.qml"), "utf8");
+const page = fs.readFileSync(path.join(base, "package/contents/ui/SoledadThemesPage.qml"), "utf8");
+const vm = require("node:vm");
 const preview = fs.readFileSync(path.join(base, "preview_redimensionable.qml"), "utf8");
 const root = fs.readFileSync(path.join(base, "package/contents/ui/SmartBarContent.qml"), "utf8");
 const plasmoid = fs.readFileSync(path.join(base, "package/contents/ui/main.qml"), "utf8");
@@ -69,17 +71,40 @@ assert.match(block(settings, "discardPendingEdits"),
 assert.match(block(settings, "captureSettingsBaseline"),
              /pendingThemeChanges = \(\{\}\)/);
 // Contrato del selector único vigente, sin tarjetas de restauración.
-const popupStart = settings.indexOf("id: themeOptionsPopup");
-const popupEnd = settings.indexOf('text: "Crear tema nuevo"', popupStart);
+assert.match(settings, /SoledadThemesPage\s*\{\s*id: themesPage\s*settingsTarget: settings/);
+assert(page.includes("readonly property var settings: settingsTarget"));
+const popupStart = page.indexOf("id: themeOptionsPopup");
+const popupEnd = page.indexOf('text: "Crear tema nuevo"', popupStart);
 assert(popupStart >= 0 && popupEnd > popupStart, "Desplegable de temas ausente");
-const popup = settings.slice(popupStart, popupEnd);
+const popup = page.slice(popupStart, popupEnd);
 assert.match(popup, /index === 0 \? "Atardecer"/);
-assert.match(popup, /settings\.themeDayJson\.length \? "day"/);
-assert.match(popup, /settings\.factorySunsetAvailable \? "sunset" : ""/);
+assert.match(popup, /if \(selectedIndex === 0\) \{\s*slot = settings\.resolvePackPreset\("sunset"\)/);
+const resolver = block(settings, "resolvePackPreset");
+// Probar la función real sin Qt: fábrica auténtica > provisional autorizado >
+// tema personal exacto > ranura histórica; sin escribir ninguna preferencia.
+const ctx = {factorySunsetAvailable: false, provisionalSunsetJson: "",
+             themeDayJson: "", namedThemeIndex: () => -1};
+vm.runInNewContext("function resolvePackPreset(theme) " + resolver, ctx);
+assert.equal(ctx.resolvePackPreset("sunset"), "");
+ctx.themeDayJson = "legacy";
+assert.equal(ctx.resolvePackPreset("sunset"), "day");
+ctx.namedThemeIndex = () => 4;
+assert.equal(ctx.resolvePackPreset("sunset"), "library:4");
+ctx.provisionalSunsetJson = "provisional";
+assert.equal(ctx.resolvePackPreset("sunset"), "sunsetProvisional");
+ctx.factorySunsetAvailable = true;
+assert.equal(ctx.resolvePackPreset("sunset"), "sunset");
+assert.equal(ctx.themeDayJson, "legacy");
+assert.equal(ctx.provisionalSunsetJson, "provisional");
+assert.doesNotMatch(resolver, /stageThemeSlot|saveThemeSlotRequested|setValue|storeTheme/);
 assert.match(popup, /settings\.activateTheme\(slot\)/);
 assert.doesNotMatch(popup, /text: "Restaurar"/);
-assert(!settings.includes('text: "Fijar Atardecer"'));
-assert(!settings.includes('text: "Actualizar Atardecer con estética actual…"'));
+for (const source of [settings, page]) {
+    assert(!source.includes('text: "Fijar Atardecer"'));
+    assert(!source.includes('text: "Actualizar Atardecer con estética actual…"'));
+    assert(!source.includes('id: updateSunsetConfirmation'));
+    assert(!source.includes('id: restoreSunsetConfirmation'));
+}
 assert(settings.includes("themeDayJson"), "Conservar legado sin borrar preferencias");
 for (const s of [settings, preview, root, plasmoid, kcfg]) {
     assert(s.includes("themeDayPreviousJson"), "Falta conexión de respaldo");
