@@ -13,11 +13,25 @@ const orderFiles = [
     ["package/contents/ui/SoledadSettings.qml", /property string malvinaAiOrder: "chatgpt,claude,gemini"/],
     ["package/contents/config/main.xml", /<entry name="malvinaAiOrder" type="String"><default>chatgpt,claude,gemini<\/default><\/entry>/],
     ["preview_redimensionable.qml", /property string demoMalvinaAiOrder: "chatgpt,claude,gemini"/],
-    ["preview_malvina_input_mask.qml", /property string testAiOrder: "chatgpt,claude,gemini"/]
+    ["preview_malvina_input_mask.qml", /property string testAiOrder:\s*\{[\s\S]*?malvinaOrderSettings\.value\("aiOrderV1", "chatgpt,claude,gemini"\)[\s\S]*?return validOrder\(value, \["chatgpt","claude","gemini"\]\) \? value : "chatgpt,claude,gemini"/]
 ];
 for (const [file, pattern] of orderFiles)
     assert.match(load(file), pattern, "Orden inicial ChatGPT/Claude/Gemini en " + file);
 
+const probe = load("preview_malvina_input_mask.qml");
+const binding = probe.match(/property string testAiOrder:\s*\{([\s\S]*?)\n    \}/);
+const validator = probe.match(/function validOrder\([^)]*\)\s*\{[\s\S]*?\n    \}/);
+assert(binding && validator);
+const readOrder = new Function("smartbarContinuousMode","malvinaOrderSettings",validator[0]+"\n"+binding[1]);
+const defaultOrder="chatgpt,claude,gemini";
+for (const [continuous, saved, expected] of [
+    [false,"gemini,claude,chatgpt",defaultOrder],
+    [true,undefined,defaultOrder],
+    [true,"gemini,claude,chatgpt","gemini,claude,chatgpt"],
+    [true,"chatgpt,chatgpt,gemini",defaultOrder],
+    [true,"unknown,claude,gemini",defaultOrder],
+    [true,"chatgpt,claude",defaultOrder]
+]) assert.equal(readOrder(continuous,{value(key,fallback){assert.equal(key,"aiOrderV1");return saved===undefined?fallback:saved;}}),expected);
 const start = ui.indexOf("visible: panel.sectionIndex === 2");
 const end = ui.indexOf("visible: panel.sectionIndex === 3", start);
 assert(start >= 0 && end > start);
