@@ -1134,10 +1134,30 @@ Window {
         realPositionProfilesJson: probe.positionProfilesJson
         generalSoledadOffset: probe.generalOffset
         onRequestGeneralSoledadOffsetChange: function(offset) {
-            probe.generalOffset = SoledadPositionProfiles.clampOffset(offset, bar.maxIslandOffset)
+            const next = SoledadPositionProfiles.resetToGeneral(offset, bar.maxIslandOffset)
+            if (next === null) return
+            // Guardar la última copia no vacía antes de retirar excepciones.
+            if (Object.keys(SoledadPositionProfiles.readProfiles(probe.positionProfilesJson)).length > 0) {
+                profileSettings.setValue("soledadProfilesBeforeGlobalResetV1", probe.positionProfilesJson)
+                profileSettings.sync()
+            }
+            // Invalidar cualquier transición diferida calculada con perfiles antiguos.
+            probe.positionTransitionRevision++
+            probe.generalOffset = next.offset
+            probe.positionProfilesJson = next.profilesJson
             profileSettings.setValue("generalSoledadOffsetV1", probe.generalOffset)
+            profileSettings.setValue("soledadRealPositionProfilesV1", next.profilesJson)
             profileSettings.sync()
-            console.log("SmartBar: anclaje general guardado", probe.generalOffset)
+            // Los handlers de bindings pueden haber aplicado la posición anterior.
+            // Esta acción explícita debe terminar en la posición elegida.
+            bar.setIslandOffset(next.offset)
+            bar.alignRightSelected = next.offset === 0
+            bar.ensureExpansionFits()
+            probe.refreshInputRegion()
+            probe.lastVisibleIslandOffset = bar.islandOffset
+            probe.lastVisibleIslandKnown = true
+            probe.lastTopMaximizedSignature = ""
+            console.log("SmartBar: anclaje general guardado; excepciones anteriores desactivadas", probe.generalOffset)
         }
         onRequestRealPositionProfilesChange: function(json) {
             // Persistencia SOLO por clic explícito sobre menú existente.
