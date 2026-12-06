@@ -9,6 +9,10 @@ const source = fs.readFileSync(path.join(base,"package/contents/ui/RealActiveWin
 const bar = fs.readFileSync(path.join(base,"package/contents/ui/SmartBarContent.qml"),"utf8");
 const preview = fs.readFileSync(path.join(base,"preview_redimensionable.qml"),"utf8");
 const main = fs.readFileSync(path.join(base,"package/contents/ui/main.qml"),"utf8");
+const menu = fs.readFileSync(path.join(base,"package/contents/ui/SoledadGripMenu.qml"),"utf8");
+const chip = fs.readFileSync(path.join(base,"package/contents/ui/SoledadRealTaskChip.qml"),"utf8");
+const profilesSource = fs.readFileSync(path.join(base,"package/contents/ui/SoledadPositionProfiles.js"),"utf8");
+const nativeHost = fs.readFileSync(path.join(base,"preview_soledad_input_mask.qml"),"utf8");
 assert(source.startsWith(".pragma library\n"));
 const api = {};
 vm.runInNewContext(source.replace(/^\.pragma library\s*/, ""),api);
@@ -55,19 +59,46 @@ for(const expected of [
     'function saveDemoPositionProfile()',
     'function deleteDemoPositionProfile()',
     'demoWindowControlsEnabled && usingRealTasks &&',
-    'positionMode === "right" && realProfileTarget.eligible',
+    'SoledadPositionProfiles.validAppId(realProfileTarget.appId).length > 0',
     'function selectRealTaskApp(appId, appName)',
     'readonly property var realProfileTarget: RealActiveWindow.profileTarget(',
-    'realPositionProfilesJson, realProfileTarget.appId,',
-    'text: "Olvidar posición de " + root.realProfileTarget.appName',
-    'enabled: root.realProfileContextReady',
-    'root.realProfileTarget.appName +',
-    'visible: !root.usingRealTasks'
+    'storeRealPositionFor(realProfileTarget.appId, islandOffset)',
+    'forgetRealPositionFor(realProfileTarget.appId)'
 ]) assert(bar.includes(expected),"Falta integración SO: "+expected);
-// Ambas filas (derecha/centro) deben seleccionar el mismo AppId real
-// sin llamar acciones sobre KDE/Steam.
-assert.equal((bar.match(/onClicked: root\.selectRealTaskApp\(appId, appName\)/g)||[]).length,2);
-assert.equal((bar.match(/readonly property string appId: String\(model\.AppId \|\| ""\)/g)||[]).length,2);
+// Ambas filas reutilizan la misma ficha modular y conservan identidad.
+assert.equal((bar.match(/delegate: SoledadRealTaskChip\s*\{/g)||[]).length,2);
+assert(chip.includes('readonly property string appId: String(model.AppId || "")'));
+assert(chip.includes("host.activateRealTask(index, appId, appName,"));
+assert(bar.includes("function activateRealTask(taskRow, appId, appName, taskActive, windowUuid)"));
+assert(bar.includes("selectRealTaskApp(appId, appName)"));
+for(const expected of [
+    'enabled: host.realProfileContextReady',
+    'host.realProfileTarget.appName +',
+    '"Restablecer " + host.realProfileTarget.appName',
+    'host.saveRealPositionProfile()',
+    'host.deleteRealPositionProfile()',
+    'visible: !host.usingRealTasks'
+]) assert(menu.includes(expected),"Falta integración menú: "+expected);
+// Guardar explícitamente por ID válido y aplicar automáticamente son contratos distintos.
+const profiles = {};
+vm.runInNewContext(profilesSource.replace(/^\.pragma library\s*/, ""),profiles);
+assert.equal(profiles.validAppId(wrongTarget.appId),steam.appId);
+for(const invalid of ["","__proto__","constructor","prototype","bad\u0000id"])
+    assert.equal(profiles.validAppId(invalid),"");
+const saved = profiles.saveProfile('{"com.brave.Browser":127}',wrongTarget.appId,210,900);
+assert.deepEqual(JSON.parse(saved),{"com.brave.Browser":127,"com.valvesoftware.Steam":210});
+const restore = profiles.removeProfile(saved,steam.appId);
+assert.deepEqual(JSON.parse(restore),{"com.brave.Browser":127});
+const apply = bar.split("function applyRealPositionProfile() {")[1].split("function saveRealPositionProfile()")[0];
+assert(apply.includes("if (realTrackedFullscreen) return"));
+assert(apply.includes("if (!realAnyVisibleMaximized)"));
+assert(apply.includes("if (autoReturnRight)"));
+assert(apply.includes("if (!realTrackedKnown || !realTrackedMaximized) return"));
+assert(apply.includes("moveGrip.dragTarget.active"));
+assert(!/requestRealPositionProfilesChange|storeRealPositionFor/.test(apply));
+assert(nativeHost.includes("RealActiveWindow.topmostMaximizedProfile("));
+assert(nativeHost.includes('if (currentTop.kind === "hold")'));
+assert(nativeHost.includes("if (bar.autoReturnRight && !bar.draggingIslandGrip)"));
 assert(!bar.includes('onClicked: console.log("SO solo lectura: "'));
 const from = bar.indexOf('    // Última aplicación EXTERNA,');
 const to = bar.indexOf('    property var realTaskModel:',from);
@@ -78,4 +109,4 @@ assert(!/requestActivate\s*\(|requestClose\s*\(|requestToggle\w+\s*\(/.test(isol
 assert(!main.includes("soledadRealPositionProfilesV1") &&
        !main.includes("realTrackedAppId"),
        "El panel KDE no debe adoptar aún la integración experimental");
-console.log("OK: Steam elegida ≠ Brave con último foco, guardado condicionado a maximización real, KDE aislado.");
+console.log("OK: Steam elegida ≠ Brave con último foco, guardado explícito por ID y aplicación automática condicionada, KDE aislado.");
