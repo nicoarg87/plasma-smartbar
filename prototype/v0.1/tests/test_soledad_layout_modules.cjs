@@ -120,6 +120,7 @@ for(const available of [120, 700]) {
     sizingCases++;
 }
 const bar = read("SmartBarContent.qml");
+const launcher = read("SoledadLauncherHost.qml");
 for(const name of ["SoledadExpansionPolicy", "SoledadLauncherPlacement", "SoledadTaskSizing"])
     assert(bar.includes('import "' + name + '.js" as ' + name), "importación " + name);
 assert(bar.includes("const next = SoledadExpansionPolicy.fit({"));
@@ -127,9 +128,17 @@ assert(bar.includes("if (next.soExpanded !== soExpanded) soExpanded = next.soExp
 assert.match(bar, /if \(next.trayExpanded !== trayExpanded\) \{[\s\S]*?trayExpanded = next.trayExpanded/);
 assert.match(bar, /Qt.callLater\(root.applyExpansionFit\)/);
 assert(bar.includes("if (next.centeredOverflow)"));
-assert.equal((bar.match(/SoledadLauncherPlacement\.screenLeft\(\{/g) || []).length, 2,
-             "un solo algoritmo para la posición del launcher real y de visor");
-assert(bar.includes("return left - anchor.mapToItem(root, 0, 0).x"),
+assert.equal((bar.match(/SoledadLauncherPlacement\.screenLeft\(\{/g) || []).length, 1);
+assert.equal((launcher.match(/SoledadLauncherPlacement\.screenLeft\(\{/g) || []).length, 1,
+             "un solo algoritmo compartido por ambos hosts");
+assert(launcher.includes('import "SoledadLauncherPlacement.js" as SoledadLauncherPlacement'));
+assert.match(bar, /SoledadLauncherHost\s*\{\s*id: installedAppsPopup\s*host: root\s*soButtonTarget: soButton\s*malvinaButtonTarget: malvinaHotspot\.launcherTarget\s*islandTarget: systemIsland/);
+assert.match(bar, /function calculateInstalledLauncherScreenLeft\(\)[\s\S]*?return SoledadLauncherPlacement\.screenLeft\(\{[\s\S]*?requirePositiveScreenWidth: true/);
+assert.match(launcher, /if \(host\.layerShellLauncherHost\) return 0/);
+assert.match(launcher, /const left = SoledadLauncherPlacement\.screenLeft\(\{[\s\S]*?requirePositiveScreenWidth: false/);
+assert.match(launcher, /if \(!host\.realAppLaunchEnabled\) return left\s*const anchor = fromSo \? soButtonTarget : malvinaButtonTarget/);
+assert.match(launcher, /parent: host\.layerShellLauncherHost\s*\? host\.layerShellLauncherHost\.contentItem/);
+assert(launcher.includes("return left - anchor.mapToItem(host, 0, 0).x"),
        "anclaje de Popup.Window permanece local a QML");
 assert(bar.includes("taskNameExtraWidth = SoledadTaskSizing.resizedExtraWidth("));
 assert(bar.includes('taskWidthSettings.setValue("extraWidth", taskNameExtraWidth)'),
