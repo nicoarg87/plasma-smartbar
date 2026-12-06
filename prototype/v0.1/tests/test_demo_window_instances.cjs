@@ -55,8 +55,27 @@ assert(bar.includes("property var demoClosedHistory: []") &&
        bar.includes("DemoWindowInstances.restore(demoWindowInstances, record)") &&
        bar.includes("demoClosedHistory = demoClosedHistory.slice(0, -1)"),
        "Guardar historial y deshacer cierre individual en SO simulada");
-assert.equal((bar.match(/root.demoClosedHistory.length > 0 \|\|/g)||[]).length,2,
-             "El + debe habilitarse a izquierda y centro si se cierra una sola Dolphin");
+const reopenButton=fs.readFileSync(path.join(ui,"SoledadDemoReopenButton.qml"),"utf8");
+const demoPolicy=fs.readFileSync(path.join(ui,"DemoWindows.js"),"utf8");
+for (const mode of ["right","center"]) {
+    assert(new RegExp('SoledadDemoReopenButton\\s*\\{\\s*host: root\\s*presentationMode: "'+mode+'"').test(bar),
+           "Falta conexión del botón de recuperación en "+mode);
+}
+assert.equal((bar.match(/SoledadDemoReopenButton\s*\{/g)||[]).length,2);
+assert(reopenButton.includes("host.positionMode === presentationMode && host.soExpanded"));
+assert(reopenButton.includes("host.demoWindowControlsEnabled && !host.usingRealTasks"));
+assert(reopenButton.includes("onClicked: host.reopenNextDemoWindow()"));
+const enabledExpr=reopenButton.match(/enabled: ([\s\S]*?)\n\s*Accessible.name:/);
+assert(enabledExpr);
+const demoApi=new Function(demoPolicy.replace(/^\s*\.pragma library\s*/,"")+"\nreturn {firstClosed};")();
+const enabled=new Function("host","DemoWindows","return "+enabledExpr[1]);
+const host={demoHasRunningWindows:true,demoClosedHistory:[],demoOpenedApps:["Dolphin","Konsole","Brave"],demoApps:["Dolphin","Konsole","Brave"]};
+assert.equal(enabled(host,demoApi),false);
+assert.equal(enabled({...host,demoClosedHistory:[savedDolphin1]},demoApi),true,
+             "El + debe habilitarse aunque la ficha Dolphin siga abierta");
+assert.equal(enabled({...host,demoOpenedApps:["Dolphin","Konsole"]},demoApi),true);
+assert.equal(enabled({...host,demoHasRunningWindows:false},demoApi),true);
+assert(!/requestClose\s*\(|requestActivate\s*\(|Qt\.openUrlExternally/.test(reopenButton));
 
 assert(bar.includes("function closeDemoWindowInstance(appName, windowId)"));
 assert(bar.includes("if (current.length === 1) return closeDemoWindow(appName)"));
