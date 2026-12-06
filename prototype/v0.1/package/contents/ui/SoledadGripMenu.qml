@@ -170,18 +170,6 @@ QQC2.Menu {
                                      host.realTrackedAppName)
         }
     }
-    // Atajo contextual del agarre: respeta la preferencia
-    // elegida en Islas y posición, sin cambiar de modo.
-    QQC2.MenuItem {
-        // MISMA acción existente, con etiqueta contextual:
-        // no prometer «derecha» si hay perfil de Brave/Steam.
-        text: host.positionMode === "center"
-            ? "Centrar isla 1 ahora"
-            : (host.activeRealAppHasSavedPosition
-                ? "Volver a posición de " + host.realTrackedAppName
-                : "Alinear isla 1 a la derecha ahora")
-        onTriggered: host.returnToConfiguredPosition()
-    }
     QQC2.MenuSeparator {
         visible: !host.usingRealTasks
     }
