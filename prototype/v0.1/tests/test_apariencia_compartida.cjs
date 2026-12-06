@@ -8,7 +8,7 @@ const root=path.resolve(__dirname,"..");
 const read=p=>fs.readFileSync(path.join(root,p),"utf8");
 const js=read("package/contents/ui/RuntimeAppearance.js")
     .split("\n").slice(1).join("\n");
-const api=new Function(js+"\nreturn {visualKeys,editorNames,savedKey,parse,applyToBar,captureChanges};")();
+const api=new Function(js+"\nreturn {visualKeys,editorNames,savedKey,parse,applyToBar,captureChanges,themeToPatch};")();
 const source=read("package/contents/ui/SmartBarContent.qml");
 const bridge=read("package/contents/ui/RuntimeAppearanceBridge.qml");
 const native=read("native_probes/soledad_input_mask_main.cpp");
@@ -20,13 +20,26 @@ const probes=["preview_soledad_input_mask.qml","preview_malvina_input_mask.qml"]
 assert(api.visualKeys.length>60,"Recuperar colores, degradados, geometrías y cajón");
 const editorQml=read("package/contents/ui/SoledadSettings.qml");
 const viewerQml=read("preview_redimensionable.qml");
+// Preferencias funcionales nuevas del ensayo, no del visor histórico.
+const runtimeAudioKeys = ["taskAudioIndicatorEnabled","taskAudioMuteEnabled","taskAudioVolumeEnabled"];
 for(const key of api.visualKeys) {
     const editorKey=api.editorNames[key] || key;
     const matches=(code,property)=>code.split("\n").some(line=>
         line.includes("property ") && line.includes(" "+property+":"));
     assert(matches(source,key),"Falta propiedad destino SmartBar: "+key);
     assert(matches(editorQml,editorKey),"Falta propiedad del editor: "+editorKey);
-    assert(matches(viewerQml,api.savedKey(key)),
+    if (runtimeAudioKeys.includes(key)) {
+        assert(!matches(viewerQml,api.savedKey(key)), "No atribuir audio al visor histórico");
+        const bar = {[key]:true};
+        assert.equal(api.applyToBar(bar,{[api.savedKey(key)]:false}),1);
+        assert.equal(bar[key],false);
+        assert.equal(api.applyToBar(bar,{[api.savedKey(key)]:"true"}),1);
+        assert.equal(bar[key],false,"Sin coerción de cadenas");
+        assert.equal(api.applyToBar(bar,{[api.savedKey(key)]:true}),1);
+        assert.equal(bar[key],true);
+        const editor={baselineLoaded:true,lastAppliedSettings:{[key]:true},[key]:false,preferenceCopy:(k,v)=>v};
+        assert.deepEqual(api.captureChanges(editor),{[api.savedKey(key)]:false});
+    } else assert(matches(viewerQml,api.savedKey(key)),
            "Falta clave de apariencia guardada: "+api.savedKey(key));
 }
 for(const p of ["malvinaShape","soledadOpacity","malvinaOpacity",
@@ -45,6 +58,11 @@ const appearance={
     demoLauncherIslandVisible:false, demoAutoReturnRight:false,
     demoMalvinaAllowChatGpt:true
 };
+const completeTheme = {version:1};
+for (const key of api.visualKeys) completeTheme[api.editorNames[key] || key] = true;
+const themePatch = api.themeToPatch(completeTheme);
+assert(themePatch);
+for (const key of runtimeAudioKeys) assert(!Object.hasOwn(themePatch,api.savedKey(key)),"El tema no modifica audio");
 const fakeBar={malvinaShape:"rounded",malvinaOpacity:0.9,
     malvinaGradientEnabled:false,launcherIconsWithNames:false,
     taskDisplayMode:"icon",outlineConfig:{},launcherIslandVisible:true,
@@ -157,32 +175,39 @@ assert(runner.includes('SMARTBAR_SHARED_APPEARANCE_PATH="$APPEARANCE_FILE"'));
 // SO: el clic en ficha real NO puede quedar limitado a seleccionar perfiles.
 const soProbe=probes[0];
 const launcherQml=read("package/contents/ui/SoLauncherPopup.qml");
-assert(source.includes("signal requestRealTaskActivation(int taskRow)"));
-assert.equal(source.split("root.activateRealTask(index, appId, appName)").length - 1, 2,
+const chip=read("package/contents/ui/SoledadRealTaskChip.qml");
+const launcherHost=read("package/contents/ui/SoledadLauncherHost.qml");
+const demoChip=read("package/contents/ui/DemoTaskChip.qml");
+assert(source.includes("signal requestRealTaskActivation(int taskRow, bool taskActive, string windowUuid)"));
+assert.equal((source.match(/delegate: SoledadRealTaskChip\s*\{\s*host: root/g)||[]).length,2);
+for (const mode of ["right","center"]) assert(new RegExp('model: root.positionMode === "'+mode+'"[^;]{0,180}delegate: SoledadRealTaskChip').test(source),"Falta delegado real en "+mode);
+assert(source.includes("requestRealTaskActivation(taskRow, taskActive === true, String(windowUuid"));
+assert(source.includes("SoledadLauncherHost {") && launcherHost.includes("SoLauncherPopup {"));
+assert.equal(chip.split("host.activateRealTask(index, appId, appName, model.IsActive === true && model.IsMinimized !== true, previewUuid)").length - 1, 1,
        "Ambos delegados SO deben activar la ventana KDE desde su clic");
-assert.equal(source.split("root.requestHideRealTaskPreview(previewUuid)").length - 1, 4,
+assert.equal(chip.split("host.requestHideRealTaskPreview(previewUuid)").length - 1, 2,
        "Ambos delegados deben cerrar la miniatura en hover-out y clic");
 assert(source.includes("if (realTaskActivationDispatched && autoCollapseSO)"));
 assert(soProbe.includes("realTaskActivationEnabled: smartbarContinuousMode"));
 assert(soProbe.includes("groupedKdeWindows.requestActivate("));
-assert(soProbe.includes("groupedKdeWindows.index(taskRow, 0)"));
+assert(soProbe.includes("groupedKdeWindows.index(taskRow, 0)") && soProbe.includes("groupedKdeWindows.requestActivate(target)"));
 assert(!probes[1].includes("onRequestRealTaskActivation:"),
        "Malvina no debe controlar fichas SO");
 assert(launcherQml.includes("lastChosenApplication = entry.name"),
        "La selección simulada debe producir respuesta visual");
 assert(launcherQml.includes("Seleccionada (simulación): "));
-assert(source.includes("root.selectDemoApp(name)"),
+assert(launcherHost.includes("host.selectDemoApp(name)") && demoChip.includes("chip.host.selectDemoApp(chip.appName)"),
        "La maqueta conserva la selección de ventanas ficticias");
-assert(source.includes("root.requestLaunchDesktopEntry(desktopId)"),
+assert(launcherHost.includes("host.requestLaunchDesktopEntry(desktopId)"),
        "El launcher KDE conserva el lanzamiento real autorizado");
 // Miniaturas: UUID efímero de una ventana real; ningún audio ni captura al arrancar.
 const thumbnailHost=read("package/contents/ui/LayerShellTaskThumbnail.qml");
 assert(source.includes("signal requestRealTaskPreview(string windowUuid, string appLabel, real left)"));
 assert(source.includes("signal requestHideRealTaskPreview(string windowUuid)"));
-assert(source.includes("taskWindowIds.length === 1 ? String(taskWindowIds[0]) : \"\""),
+assert(chip.includes("taskWindowIds.length === 1 ? String(taskWindowIds[0]) : \"\""),
        "Un grupo de ventanas NO permite escoger UUID arbitrario");
-assert(source.includes("interval: 420"), "El screencast no comienza sin demora hover");
-assert(source.includes("root.realTrackedFullscreen ||"),
+assert(chip.includes("interval: 420"), "El screencast no comienza sin demora hover");
+assert(chip.includes("host.realTrackedFullscreen ||"),
        "El hover de miniaturas debe bloquearse en fullscreen");
 assert(soProbe.includes("if (bar.realTrackedFullscreen) {") &&
        soProbe.includes("groupPicker.closePicker()"),
@@ -203,11 +228,11 @@ assert(thumbnailHost.includes("LayerShell.Window.exclusionZone: -1"));
 assert(thumbnailHost.includes("width: 246") &&
        thumbnailHost.includes("height: 166"),
        "Miniatura SO debe medir 246×166 tras reducción del 25%");
-assert.equal(source.split("const maxLeft = Math.max(0, root.width - 246)").length - 1, 2,
+assert.equal(chip.split("const maxLeft = Math.max(0, host.width - 246)").length - 1, 1,
        "Centrado y límites del hover en ambos modos SO");
-assert.equal(source.split("local + realTaskChip.width / 2 - 123").length - 1, 2,
+assert.equal(chip.split("local + realTaskChip.width / 2 - 123").length - 1, 1,
        "Ambos modos SO deben centrar la miniatura reducida");
-assert(!source.includes("root.width - 328") && !thumbnailHost.includes("width: 328"),
+assert(!source.includes("root.width - 328") && !chip.includes("host.width - 328") && !thumbnailHost.includes("width: 328"),
        "No dejar posiciones o tamaños antiguos");
 assert(thumbnailHost.includes("uuid: preview.visible ? preview.windowUuid : \"\""),
        "No pedir captura mientras esté oculta");
@@ -216,28 +241,29 @@ assert(thumbnailHost.includes("signal cursorEntered()") &&
        thumbnailHost.includes("signal cursorExited()"),
        "La miniatura individual debe avisar entrada y salida de cursor");
 assert(thumbnailHost.includes("HoverHandler") &&
-       thumbnailHost.includes("preview.cursorEntered()") &&
-       thumbnailHost.includes("preview.cursorExited()"),
+       thumbnailHost.includes("if (cursorInside) cursorEntered()") &&
+       thumbnailHost.includes("else cursorExited()") &&
+       thumbnailHost.includes("visible && (panelHover.hovered || audioInteractionActive)"),
        "No ocultar la miniatura mientras el cursor se encuentra en ella");
 assert(soProbe.includes("onCursorEntered: thumbnailDismiss.stop()"));
-assert(soProbe.includes("onCursorExited: thumbnailDismiss.restart()"));
+assert(soProbe.includes("onCursorExited: if (taskThumbnail.requested) thumbnailDismiss.restart()"));
 assert(soProbe.includes("id: thumbnailDismiss") &&
        soProbe.includes("interval: 650"),
        "Tiempo de transición entre ficha y miniatura individual");
 // Selector visual de grupos: una ventana individual se busca por UUID actual.
 const groupPicker = read("package/contents/ui/LayerShellTaskGroupPicker.qml");
-assert.equal(source.split("root.requestRealTaskGroup(").length - 1, 2,
+assert.equal(chip.split("host.requestRealTaskGroup(").length - 1, 1,
        "Las dos disposiciones SO deben abrir selector de ventanas agrupadas");
-assert.equal(source.split("root.activateRealTask(index, appId, appName)").length - 1, 2,
+assert.equal(chip.split("host.activateRealTask(index, appId, appName, model.IsActive === true && model.IsMinimized !== true, previewUuid)").length - 1, 1,
        "Las tareas no agrupadas conservan su activación directa");
-assert(source.includes("if (isGrouped && taskWindowIds.length > 1"));
+assert(chip.includes("if (isGrouped && taskWindowIds.length > 1"));
 assert(soProbe.includes("SmartBar.LayerShellTaskGroupPicker"));
 assert(soProbe.includes("taskModel: kdeWindows"),
        "El selector utiliza TasksModel sin agrupación");
 assert(soProbe.includes("String(row.windowUuids[0]) === uuid"),
        "Activación de una ventana individual por UUID actual");
 assert(soProbe.includes("kdeWindows.requestActivate(kdeWindows.index(found, 0))"));
-assert(soProbe.includes("if (bar.autoCollapseSO) bar.soExpanded = false"));
+assert(/if \(bar\.autoCollapseSO\) \{[\s\S]{0,200}bar\.soExpanded = false/.test(soProbe));
 assert.equal(soProbe.split("onSoExpandedChanged:").length - 1, 1,
        "El selector no debe duplicar handlers QML existentes");
 assert(soProbe.includes("onRealTrackedFullscreenChanged:"));
@@ -249,16 +275,16 @@ assert(groupPicker.includes("chooser.groupUuids.indexOf(uuid) >= 0"),
        "No capturar ventanas ajenas al grupo");
 assert(groupPicker.includes("onClicked: {"));
 assert(groupPicker.includes("chooser.selectWindow(option.uuid)"));
-assert.equal(source.split("root.requestHideRealTaskGroup()").length - 1, 6,
+assert.equal(chip.split("host.requestHideRealTaskGroup()").length - 1, 3,
        "Los dos chips deben mantener y soltar panel con hover y clic individual");
-assert.equal(source.split("root.requestRealTaskGroup(").length - 1, 2);
-assert(source.includes("if (isGrouped && taskWindowIds.length > 1) return"),
+assert.equal(chip.split("host.requestRealTaskGroup(").length - 1, 1);
+assert(chip.includes("if (isGrouped && taskWindowIds.length > 1) return"),
        "Clic grupal no debe activar ventana arbitraria ni abrir selector");
-assert(source.includes("realTaskChip.isGrouped && realTaskChip.taskWindowIds.length > 1"),
+assert(chip.includes("realTaskChip.isGrouped && realTaskChip.taskWindowIds.length > 1"),
        "El hover de grupo, no el clic, abre las miniaturas");
-assert(soProbe.includes("onRequestHideRealTaskGroup: groupDismiss.restart()"));
+assert(soProbe.includes("onRequestHideRealTaskGroup: if (!groupPicker.cursorInside) groupDismiss.restart()"));
 assert(soProbe.includes("onCursorEntered: groupDismiss.stop()"));
-assert(soProbe.includes("onCursorExited: groupDismiss.restart()"));
+assert(soProbe.includes("onCursorExited: if (groupPicker.requested) groupDismiss.restart()"));
 assert(soProbe.includes("interval: 650"), "Tiempo para pasar de SO al panel");
 assert(groupPicker.includes('layoutMode: String(layoutSettings.value("orientation", "horizontal"))'),
        "Horizontal predeterminado sin modificar preferencias anteriores");
