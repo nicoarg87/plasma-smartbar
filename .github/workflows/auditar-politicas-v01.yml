@@ -1,0 +1,21 @@
+name: Auditoría estática de políticas v0.1
+on:
+  push:
+    branches: [prototype/v0.1-islas-so]
+    paths:
+      - 'prototype/v0.1/scripts/auditar_codigo_politicas.cjs'
+      - '.github/workflows/auditar-politicas-v01.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Inventario y comprobaciones estáticas de solo lectura
+        run: node prototype/v0.1/scripts/auditar_codigo_politicas.cjs
