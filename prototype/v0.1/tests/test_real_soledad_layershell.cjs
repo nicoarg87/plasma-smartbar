@@ -49,7 +49,16 @@ assert(!qml.includes("QtCore.Settings") && !qml.includes("Settings {"),
        "No leer ni escribir configuración personal en el ensayo.");
 assert(bar.includes('readonly property url defaultSoLogo: Qt.resolvedUrl("assets/so-tropical.gif")'));
 assert(bar.includes("id: moveGrip") && grip.includes("id: gripDrag"));
-assert(bar.includes("root.setIslandOffset("));
+assert(/SoledadGripControl\s*\{\s*id: moveGrip\s*host: root/.test(bar));
+assert(grip.includes("property alias dragTarget: gripDrag"));
+assert(grip.includes("host.setIslandOffset(result.offset)"));
+assert(/host\.setIslandOffset\(\s*host\.offsetAtDragStart - activeTranslation\.x\)/.test(grip));
+assert(grip.includes("LayerShellDragCompensation.nextWithEdgeRebase("));
+assert(grip.includes("host.layerShellDragSceneStartX ="));
+assert(grip.includes("acceptedButtons: Qt.LeftButton"));
+assert(grip.includes("yAxis.enabled: false"));
+assert(/function setIslandOffset\(offset\)\s*\{\s*islandOffset = Math\.max\(0, Math\.min\(maxIslandOffset, offset\)\)/.test(bar));
+assert(qml.includes("layerShellDragCompensation: true"));
 assert(bar.includes("readonly property real actualIslandWidth: systemIsland.width"));
 assert(bar.includes("id: systemIsland"));
 assert(bar.includes("id: soButton"));
