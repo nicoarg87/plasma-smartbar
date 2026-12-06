@@ -6,6 +6,7 @@ import QtQuick.Controls as QQC2
 QQC2.ScrollView {
     id: page
     required property var settingsTarget
+    required property var paletteSamplerTarget
     required property var baseColorDialog
     required property var sampleColorDialog
     required property var gradientColorDialog
@@ -265,7 +266,7 @@ QQC2.ScrollView {
                         text: "Abrir paleta del GIF…"
                         onClicked: {
                             settings.showSoledadGradient()
-                            paletteSampler.suggestFromImage("island")
+                            paletteSamplerTarget.suggestFromImage("island")
                         }
                         QQC2.ToolTip.visible: hovered
                         QQC2.ToolTip.text: "Detecta tonos del GIF, selecciona los dos principales en esta isla y activa su degradado. No cambia la luz SO ni otra isla."
@@ -343,7 +344,7 @@ QQC2.ScrollView {
                         visible: appearanceTarget.currentIndex <= 1
                         Layout.fillWidth: true
                         text: "Analizar GIF y elegir colores"
-                        onClicked: paletteSampler.suggestFromImage("island")
+                        onClicked: paletteSamplerTarget.suggestFromImage("island")
                     }
                     QQC2.Label {
                         visible: appearanceTarget.currentIndex <= 1
