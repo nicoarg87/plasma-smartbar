@@ -219,6 +219,8 @@
 
 ## Evidencia vigente — 01/12/2026
 
+> **Corte histórico del 01/12/2026:** se conserva el encabezado para no romper enlaces existentes. Los resultados de este apartado corresponden a esa fecha; no reemplazan las actualizaciones posteriores al comienzo de este documento.
+
 | Componente | Evidencia disponible | Límites pendientes |
 | --- | --- | --- |
 | SO: tareas y agrupación | Pruebas manuales del mantenedor del 23/11 con Brave, Dolphin y Discover: apertura, cierre y conteo de ventanas | Compatibilidad integral entre aplicaciones y KWin/Wayland |
