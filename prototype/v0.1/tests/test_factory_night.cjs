@@ -7,6 +7,10 @@ const fs = require("node:fs");
 const path = require("node:path");
 const root = path.resolve(__dirname, "..");
 const ui = fs.readFileSync(path.join(root, "package/contents/ui/SoledadSettings.qml"), "utf8");
+const themePage = fs.readFileSync(path.join(root, "package/contents/ui/SoledadThemesPage.qml"), "utf8");
+const exportDialog = fs.readFileSync(path.join(root, "package/contents/ui/SoledadFactoryExportDialog.qml"), "utf8");
+assert(/SoledadThemesPage\s*\{[\s\S]{0,150}settingsTarget: settings/.test(ui));
+assert(/SoledadFactoryExportDialog\s*\{\s*id: factoryNightExportDialog\s*settingsTarget: settings/.test(ui));
 const generator = fs.readFileSync(path.join(root, "scripts/fijar_noche_fabrica.cjs"), "utf8");
 const presetPath = path.join(root, "package/contents/ui/assets/FactoryNightTheme.js");
 const moduleText = fs.readFileSync(presetPath, "utf8");
@@ -19,14 +23,14 @@ assert(ui.includes("factoryNightTextProbe.status === Image.Ready"));
 assert(ui.includes('slot === "night" ? factoryNightJson'),
        "Noche debe usar el preset empaquetado, jamás themeNightJson");
 assert(ui.includes('if (slot === "night") {\n            themeStatus = "Noche de fábrica está protegida; usá Personalizado."'));
-assert(!ui.includes('onClicked: settings.storeTheme("night")'));
-assert(!ui.includes('text: "Fijar tema Noche"'));
+assert(![ui,themePage].some(source=>source.includes('onClicked: settings.storeTheme("night")')));
+assert(![ui,themePage].some(source=>source.includes('text: "Fijar tema Noche"')));
 // El selector actual es un único desplegable, sin tarjetas ni botones
 // individuales de restauración. Noche histórica tiene prioridad cuando existe.
-const popupStart = ui.indexOf("id: themeOptionsPopup");
-const popupEnd = ui.indexOf("// Fin del selector de temas y packs.", popupStart);
+const popupStart = themePage.indexOf("id: themeOptionsPopup");
+const popupEnd = themePage.indexOf("// Fin del selector de temas y packs.", popupStart);
 assert(popupStart > 0 && popupEnd > popupStart, "Falta selector de temas vigente");
-const popup = ui.slice(popupStart, popupEnd);
+const popup = themePage.slice(popupStart, popupEnd);
 assert(popup.includes('index === 1 ? "Noche"'), "Noche debe figurar en la lista");
 assert(popup.includes('settings.factoryNightImage'), "Falta imagen original en opción Noche");
 assert(popup.includes('settings.themeNightJson.length ? "nightLegacy"'),
@@ -42,8 +46,8 @@ assert(ui.includes('function showFactoryCapture(target)'),
 assert(ui.includes('factoryExportTarget = target === "sunset" ? "sunset" : "night"'),
        "La captura de Noche no debe mezclarse con Atardecer");
 assert(ui.includes('factoryNightExportDialog.open()'));
-assert(ui.includes("factoryNightExportText.copy()"));
-assert(ui.includes("settings.factoryNightCandidateJson()"));
+assert(exportDialog.includes("factoryNightExportText.copy()"));
+assert(exportDialog.includes("settings.factoryNightCandidateJson()"));
 assert(ui.includes("originalImageUrl = logoMode === \"text\" ? \"\" : selectedImage.toString()"));
 assert(ui.includes('slot === "sunset"') &&
        ui.includes('factorySunsetImage.toString()') &&
