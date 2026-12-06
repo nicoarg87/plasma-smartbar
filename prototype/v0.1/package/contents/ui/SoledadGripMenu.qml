@@ -159,7 +159,7 @@ QQC2.Menu {
     QQC2.MenuItem {
         visible: host.usingRealTasks
         enabled: host.positionMode === "right"
-        text: "Fijar esta posición para todas las aplicaciones"
+        text: "Fijar posición para todas las apps"
         onTriggered: host.saveGeneralSoledadPosition()
     }
     QQC2.MenuItem {
