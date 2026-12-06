@@ -55,7 +55,7 @@ for (const marker of [
     "width: probe.width", "height: probe.height", "x: 0", "y: 0",
     "layerShellDragCompensation: false",
     "onIslandOffsetChanged: {",
-    "onActualIslandWidthChanged: probe.refreshInputRegion()",
+    "onActualIslandWidthChanged: {",
     "interval: 90000", "probe.close()"
 ]) assert(qml.includes(marker), "Falta condición ventana fija: " + marker);
 assert.equal((qml.match(/SmartBar\.SmartBarContent\s*\{/g) || []).length, 1);
@@ -86,7 +86,7 @@ for (const marker of [
     "model.IsFullScreen === true",
     "RealActiveWindow.resolve(rows)",
     "onTaskMaximizedChanged: probe.scheduleWindowRecheck(\"maximizada\")",
-    "onTaskActiveChanged: probe.scheduleWindowRecheck(\"foco\")",
+    "onTaskActiveChanged: {",
     "onTaskMinimizedChanged: probe.scheduleWindowRecheck(\"minimizada\")",
     "kdeWindowObservers.itemAt(i)",
     "realTaskModel: groupedKdeWindows",
@@ -98,19 +98,43 @@ for (const marker of [
     'profileSettings.setValue("soledadRealPositionProfilesV1", json)',
     "profileSettings.sync()",
     "externalWindowControlsReserve: 0",
-    "onControlsReservationChanged: probe.refreshInputRegion()",
+    "onControlsReservationChanged: {",
     "else if (!bar.draggingIslandGrip) {"
 ]) assert(qml.includes(marker), "Falta memoria real / diseño de prueba: " + marker);
 assert(!qml.includes("trialControlsReservePx") &&
        !qml.includes("externalActiveMaximized"),
        "No conservar reserva artificial de 176 px");
-assert(!qml.includes("Qt.WindowTransparentForInput") &&
-       !/requestActivate\s*\(|requestClose\s*\(|requestToggleMaximized\s*\(/.test(qml),
-       "Nunca modificar ventanas externas ni pasar clics bajo Soledad");
+assert(!qml.includes("Qt.WindowTransparentForInput"));
+for (const signal of ["onActualIslandWidthChanged", "onControlsReservationChanged"]) {
+    assert(new RegExp(signal + ":\\s*\\{\\s*trayMenu.closeMenu\\(\\)\\s*probe.refreshInputRegion\\(\\)").test(qml));
+}
+assert(/onTaskActiveChanged:\s*\{[\s\S]*?probe.scheduleWindowRecheck\("foco"\)\s*\}/.test(qml));
+// El modo continuo autorizado tiene acciones explícitas; el ensayo limitado
+// conserva el aislamiento. Comprobar las guardas y los emisores.
+const picker = read("package/contents/ui/LayerShellTaskGroupPicker.qml");
+assert(qml.includes("realTaskActivationEnabled: smartbarContinuousMode"));
+assert(qml.includes("realTaskPreviewEnabled: smartbarContinuousMode"));
+assert(/function cycleQuickTask\([^)]*\)\s*\{\s*if \(!smartbarContinuousMode \|\| bar.realTrackedFullscreen\) return null/.test(qml));
+assert(/function closeRealWindowUuid\([^)]*\)\s*\{\s*if \(!smartbarContinuousMode \|\| bar.realTrackedFullscreen/.test(qml));
+assert(/onRequestRealTaskActivation:[\s\S]*?if \(!smartbarContinuousMode \|\| bar.realTrackedFullscreen/.test(qml));
+assert(qml.includes("if (!smartbarContinuousMode || !taskThumbnail.requested ||"));
+assert(qml.includes("runtimeActive: smartbarContinuousMode"));
+assert(picker.includes("visible: runtimeActive && requested && groupUuids.length > 1"));
+assert(picker.includes("if (option.belongs) chooser.selectWindow(option.uuid)"));
+const explicitStart = qml.indexOf("onRequestDefaultSoledadOffsetChange:");
+const explicitEnd = qml.indexOf("externalWindowControlsReserve:", explicitStart);
+assert(explicitStart > 0 && explicitEnd > explicitStart);
+const explicitWrites = qml.slice(explicitStart, explicitEnd);
+const outsideWrites = qml.slice(0,explicitStart)+qml.slice(explicitEnd);
+assert(!outsideWrites.includes("profileSettings.setValue("), "Solo las acciones explícitas escriben perfiles");
+assert.equal((explicitWrites.match(/profileSettings\.setValue\(/g)||[]).length,5);
+assert(explicitWrites.includes('profileSettings.setValue("soledadProfilesBeforeGlobalResetV1", probe.positionProfilesJson)'));
+assert(explicitWrites.includes('profileSettings.setValue("soledadRealPositionProfilesV1", next.profilesJson)'));
+assert(explicitWrites.indexOf('profileSettings.setValue("soledadProfilesBeforeGlobalResetV1"') < explicitWrites.indexOf('profileSettings.setValue("soledadRealPositionProfilesV1", next.profilesJson)'));
 assert(!qml.includes("themeDayJson") && !qml.includes("themeNightJson") &&
        !qml.includes("kwriteconfig") && !qml.includes("KConfig"),
        "No modificar temas ni KConfig del usuario");
-assert((qml.match(/profileSettings\.setValue\(/g) || []).length === 2,
+assert(!outsideWrites.includes("profileSettings.setValue("),
        "Solo persistir perfiles por app y la posición general explícitos");
 assert(qml.includes('profileSettings.setValue("generalSoledadOffsetV1", probe.generalOffset)') &&
        qml.includes('profileSettings.setValue("soledadRealPositionProfilesV1", json)'),
@@ -123,7 +147,7 @@ assert(qml.includes("LayerShell.Window.margins: ({ left: 0, top: 0, right: 0, bo
 const malvinaStart = malvinaRuntime.indexOf("id: malvinaHotspot");
 const malvinaEnd = malvinaRuntime.indexOf("id: launcherIsland", malvinaStart);
 const soledadStart = real.indexOf("id: systemIsland");
-const soledadEnd = real.indexOf("SoledadIslandSurface {", soledadStart);
+const soledadEnd = real.indexOf("SoledadTipBackground {", soledadStart);
 assert(malvinaStart >= 0 && malvinaEnd > malvinaStart &&
        soledadStart >= 0 && soledadEnd > soledadStart,
        "Deben existir las dos islas originales sin recrearlas");
@@ -152,9 +176,12 @@ assert(real.includes("property real externalWindowControlsReserve: 0") &&
        "No alterar producción, exponer únicamente estado del agarre");
 assert(real.includes("onRequestRealPositionProfilesChange") === false,
        "El contenido base solo emite la solicitud de guardado, no debe persistir");
-assert(real.includes("Recordar esta posición para ") &&
-       real.includes("root.saveRealPositionProfile()") &&
-       real.includes("root.deleteRealPositionProfile()"),
+assert(gripMenu.includes("Fijar esta posición para ") &&
+       gripMenu.includes("host.saveRealPositionProfile()") &&
+       gripMenu.includes("host.deleteRealPositionProfile()") &&
+       gripMenu.includes("host.realProfileContextReady") &&
+       gripMenu.includes("a predeterminada") &&
+       gripMenu.includes("host.saveGeneralSoledadPosition()"),
        "Conservar el menú de perfiles existente y la opción de olvido");
 assert(viewer.includes('setValue("soledadRealPositionProfilesV1", json)') &&
        viewer.includes('category: "plasma-smartbar-v01-preview-appearance"'),
@@ -172,7 +199,7 @@ for (const marker of [
     "SoledadOffset=",
     'probe.reportKdeState("auditoria sin clic", false)',
     'onTaskFullScreenChanged: probe.scheduleWindowRecheck("fullscreen")',
-    'onTaskActiveChanged: probe.scheduleWindowRecheck("foco")',
+    "onTaskActiveChanged: {",
     'onItemRemoved: probe.scheduleWindowRecheck("ventana retirada")',
     'probe.scheduleWindowRecheck("inicio")'
 ]) assert(qml.includes(marker), "Falta traza de roles KDE: " + marker);
@@ -205,7 +232,7 @@ for (const marker of [
     'probe.logPositionStorage("inicio del ensayo")',
     'logPositionStorage("cambio de ventana/estado")'
 ]) assert(qml.includes(marker), "Falta diagnóstico de memoria Steam: " + marker);
-assert((qml.match(/profileSettings\.setValue\(/g) || []).length === 2,
+assert(!outsideWrites.includes("profileSettings.setValue("),
        "El diagnóstico jamás debe agregar escrituras a las preferencias");
 assert(!qml.includes("profileSettings.remove(") &&
        !qml.includes("profileSettings.clear("),
@@ -258,13 +285,15 @@ const simulation = {
     heldNormalFocusAppId: "",
     positionTransitionRevision: 0,
     lastTopMaximizedSignature: "",
-    SoledadPositionProfiles: {readProfiles(json) {return JSON.parse(json);}},
+    SoledadPositionProfiles: new Function(profiles.replace(/^\s*\.pragma library\s*/,"")+"\nreturn {readProfiles,withGeneralBaseline};")(),
+    generalOffset: 0,
+    anyVisibleMaximized: false,
     rows: [],
     kdeWindows: {count: 3},
     bar: {
         islandOffset: 320, maxIslandOffset: 1000,
         width: 1920, actualIslandWidth: 180,
-        draggingIslandGrip: false, activeRealAppHasSavedPosition: true,
+        draggingIslandGrip: false, activeRealAppHasSavedPosition: true, autoReturnRight: true,
         alignRightSelected: false, mockProfileOffset: 115,
         setIslandOffset(value) { this.islandOffset = Math.max(0, Math.min(1000, value)); },
         ensureExpansionFits() {},
@@ -282,6 +311,7 @@ const simulation = {
 simulation.probe = simulation;
 simulation.snapshotRealWindows = () => simulation.rows;
 vm.runInNewContext([
+    qmlFunction("allPositionProfiles"),
     qmlFunction("recoverInitialMaximizedAnchor"),
     qmlFunction("rememberVisibleIslandOffset"),
     qmlFunction("restoreLastFullscreenPosition"),
@@ -509,7 +539,7 @@ assert(qml.includes('property string heldNormalFocusAppId: ""') &&
        qml.includes("RealActiveWindow.shouldKeepNormalFocusPosition(") &&
        qml.includes('console.log("SmartBar foco restaurado: conserva posicion"'),
        "La política de foco normal debe estar conectada al ensayo aislado");
-assert.equal((qml.match(/profileSettings\.setValue\(/g) || []).length, 2,
+assert.equal((outsideWrites.match(/profileSettings\.setValue\(/g) || []).length, 0,
     "Conservar retención de foco no debe escribir perfiles");
 
 // REGRESIÓN DE ARRANQUE 23/11 (nueva captura): la terminal mantiene
@@ -651,7 +681,7 @@ assert(qml.includes("function recoverInitialMaximizedAnchor(rows)") &&
        qml.includes("RealActiveWindow.topmostMaximizedProfile(") &&
        qml.includes('console.log("SmartBar inicio anclaje: maximizada superior"'),
        "El ensayo incluye la reconciliación inicial sin nuevos botones");
-assert.equal((qml.match(/profileSettings\.setValue\(/g) || []).length, 2,
+assert.equal((outsideWrites.match(/profileSettings\.setValue\(/g) || []).length, 0,
        "La reconciliación inicial no debe escribir perfiles");
 
 for (const marker of [
@@ -677,7 +707,7 @@ assert(!qml.includes("fullscreenExitCandidate(") &&
        "No volver a inferir un perfil de aplicación a partir del fullscreen");
 assert(!qml.includes("steam-chat") && !qml.includes("steamwebhelper"),
        "No introducir excepciones rígidas por ventana auxiliar de Steam");
-assert((qml.match(/profileSettings\.setValue\(/g) || []).length === 2,
+assert(!outsideWrites.includes("profileSettings.setValue("),
        "La memoria de fullscreen NO debe escribir preferencias locales");
 
 // Inicio y regreso de fullscreen: reevaluación corta de roles KDE.
@@ -715,8 +745,8 @@ for (const expected of [
     "soExpanded = false",
     "trayExpanded = false",
     "applyRealPositionProfile()",
-    '"Volver a posición de " + host.realTrackedAppName',
-    "host.activeRealAppHasSavedPosition"
+    "host.saveGeneralSoledadPosition()",
+    "host.realProfileContextReady"
 ]) assert(realWithModules.includes(expected), "Falta retorno contextual por perfil: " + expected);
 const returnStart = real.indexOf("    function returnToConfiguredPosition() {");
 const returnEnd = real.indexOf("    function setPreviewMaximized(", returnStart);
@@ -724,9 +754,13 @@ assert(returnStart >= 0 && returnEnd > returnStart);
 const returnAction = real.slice(returnStart, returnEnd);
 assert(returnAction.indexOf("activeRealAppHasSavedPosition") <
        returnAction.indexOf("applyRealPositionProfile()"),
-       "La opción contextual debe comprobar perfil real antes de usarlo");
+       "La función interna debe comprobar perfil real antes de usarlo");
+assert(!gripMenu.includes('Volver a posición de ') &&
+       !gripMenu.includes('Alinear isla 1 a la derecha ahora') &&
+       !gripMenu.includes('Centrar isla 1 ahora'), "No reintroducir atajos retirados por el mantenedor");
 assert(returnAction.includes("else {\n            alignRightNow()"),
-       "Sin perfil activo, mantener la derecha general");
+       "Conservar el retorno del visor no real");
+assert(returnAction.includes("setIslandOffset(generalSoledadOffset)"), "Sin perfil real, usar referencia general");
 assert(!qml.includes("trialControlsReservePx"),
        "No reintroducir margen horizontal arbitrario");
 
