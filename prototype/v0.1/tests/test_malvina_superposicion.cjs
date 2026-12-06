@@ -72,9 +72,9 @@ for (const expected of [
     "onTaskFullScreenChanged: probe.scheduleCheck()",
     "onTaskMinimizedChanged: probe.scheduleCheck()",
     "launcherIslandVisible: true",
-    "autoHideMalvina: false",
-    'property string testWebOrder: "duck,yahoo,google"',
-    'property string testAiOrder: "chatgpt,claude,gemini"',
+    "autoHideMalvina: smartbarContinuousMode",
+    'property string testWebOrder: {',
+    'property string testAiOrder: {',
     "malvinaWebFirst: probe.testWebFirst",
     "malvinaWebOrder: probe.testWebOrder",
     "malvinaAiOrder: probe.testAiOrder",
@@ -126,7 +126,37 @@ assert(malvinaRuntime.includes("optionsViewportWidthOverride: host.malvinaOption
 // pero este experimento temporal antes dejaba la señal sin receptor.
 // Verificar el enlace sin escribir KConfig o preferencias de Qt.
 const orderIndex = qml.indexOf("onRequestMalvinaOrderChange: function(");
-const orderWindow = qml.slice(orderIndex, orderIndex + 420);
+const orderEnd = qml.indexOf("// Aplicar y sólo Aplicar",orderIndex);
+assert(orderEnd > orderIndex);
+const orderWindow = qml.slice(orderIndex,orderEnd);
+const valid = qml.match(/function validOrder\([^)]*\)\s*\{[\s\S]*?\n    \}/);
+assert(valid);
+const validOrder = new Function(valid[0]+"\nreturn validOrder;")();
+const bodyStart = orderWindow.indexOf("{");
+const bodyEnd = orderWindow.lastIndexOf("}");
+assert(bodyEnd>bodyStart);
+const apply = new Function("probe","smartbarContinuousMode","malvinaOrderSettings","firstWeb","webOrder","aiOrder","console",orderWindow.slice(bodyStart+1,bodyEnd));
+for(const continuous of [false,true]) {
+    const probe={validOrder,testWebFirst:true,testWebOrder:"duck,yahoo,google",testAiOrder:"chatgpt,claude,gemini"};
+    const writes=[];
+    let sync=0;
+    const storage={setValue(k,v){writes.push([k,v]);},sync(){sync++;}};
+    const logs={log(){},warn(){}};
+    apply(probe,continuous,storage,false,"google,duck,yahoo","claude,chatgpt,gemini",logs);
+    assert.equal(probe.testWebFirst,false);
+    assert.equal(probe.testWebOrder,"google,duck,yahoo");
+    assert.equal(probe.testAiOrder,"claude,chatgpt,gemini");
+    assert.equal(writes.length,continuous?3:0);
+    assert.equal(sync,continuous?1:0);
+    apply(probe,continuous,storage,true,"google,google,yahoo","gemini,claude,chatgpt",logs);
+    assert.equal(probe.testWebFirst,false);
+    assert.equal(probe.testWebOrder,"google,duck,yahoo");
+    assert.equal(probe.testAiOrder,"claude,chatgpt,gemini");
+    assert.equal(writes.length,continuous?3:0);
+    assert.equal(sync,continuous?1:0);
+}
+assert(qml.includes('malvinaOrderSettings.value("webOrderV1", "duck,yahoo,google")'));
+assert(qml.includes('malvinaOrderSettings.value("aiOrderV1", "chatgpt,claude,gemini")'));
 assert(orderIndex >= 0 &&
        orderWindow.includes("probe.testWebFirst = firstWeb") &&
        orderWindow.includes("probe.testWebOrder = webOrder") &&
@@ -139,7 +169,7 @@ assert(qml.includes("malvinaWebFirst: probe.testWebFirst") &&
 assert(!qml.includes("Plasmoid.configuration") &&
        !qml.includes("localPreviewSettings.") &&
        !qml.includes("profileSettings."),
-       "Arrastrar proveedores en el ensayo no puede persistir preferencias");
+       "No escribir KConfig ni preferencias de otros visores");
 assert(script.includes("180 segundos") &&
        !script.includes("90 segundos"),
        "El lanzador informa el plazo de 3 minutos del ensayo reversible");
