@@ -10,8 +10,8 @@ QQC2.Dialog {
     id: editor
     title: "Posición de Soledad por aplicación"
     popupType: QQC2.Popup.Window
-    width: 660
-    height: Math.min(720, Screen.desktopAvailableHeight - 48)
+    width: Math.min(660, Screen.desktopAvailableWidth - 48)
+    height: Math.min(760, Screen.desktopAvailableHeight - 48)
     padding: 12
     modal: false
     focus: true
@@ -95,6 +95,10 @@ QQC2.Dialog {
                 editor.close()
             }
         }
+        QQC2.ToolSeparator {
+            orientation: Qt.Horizontal
+            Layout.fillWidth: true
+        }
         QQC2.Label {
             text: "Posiciones por aplicación"
             font.bold: true
@@ -126,7 +130,7 @@ QQC2.Dialog {
                     text: String(model.AppName || appId) + " — " + Math.round(PositionProfiles.resolveForApp(editor.profilesJson, appId, true, editor.generalOffset, editor.maxOffset)) + " px"
                     enabled: PositionProfiles.validAppId(appId).length > 0
                     highlighted: editor.selectedId === appId
-                    onClicked: editor.choose(appId, text)
+                    onClicked: editor.choose(appId, String(model.AppName || appId))
                 }
             }
         }
@@ -154,11 +158,12 @@ QQC2.Dialog {
             onTextEdited: {
                 editor.selectedId = PositionProfiles.validAppId(text)
                 editor.selectedName = editor.selectedId
+                positionSlider.value = PositionProfiles.resolveForApp(editor.profilesJson, editor.selectedId, true, editor.generalOffset, editor.maxOffset)
             }
         }
         QQC2.Label {
             Layout.fillWidth: true
-            text: "Posición horizontal: " + Math.round(positionSlider.value) +
+            text: (Object.prototype.hasOwnProperty.call(editor.savedProfiles, editor.selectedId) ? "Personalizada · " : "Predeterminada · ") + "Posición horizontal: " + Math.round(positionSlider.value) +
                   " px desde el borde derecho"
             wrapMode: Text.WordWrap
         }
