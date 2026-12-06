@@ -71,6 +71,20 @@ assert.notEqual(buildReport({event:{code:"detection_failed",module:"bluetooth"}}
 assert.equal(buildReport({event:{code:"technical_error",module:"qml",scope:"both"}}).incident.signature,
     buildReport({event:{code:"technical_error",module:"qml",scope:"shared"}}).incident.signature);
 
+// La falta de un código/señal preciso no se agrupa como una causa conocida.
+for (const event of [{code:"process_signal",module:"process",signal:"invalida"},
+    {code:"process_exit_nonzero",module:"process",exitCode:0}]) {
+    const r=buildReport({event});
+    assert.equal(r.incident.structuredDetailAvailable,false);
+    assert.equal(r.incident.signature,null);
+}
+const absent=buildReport({event:{scope:"soledad",module:"bluetooth",code:"hardware_absent"}});
+assert.equal(absent.incident.severity,"info");
+assert.equal(absent.incident.kind,"capability");
+assert.equal(absent.incident.signature,null);
+assert.equal(absent.incident.structuredDetailAvailable,true);
+assert.equal(buildReport({event:{module:"bluetooth",code:"detection_failed"}}).incident.severity,"warning");
+assert.equal(buildReport({environment:{plasmaVersion:"6.5.2\n",revision:"a".repeat(40)+"\n"}}).environment.plasmaVersion,null);
 // CLI real: tampoco persiste, abre navegador ni reproduce entrada inválida.
 const tool=path.resolve(__dirname,"../scripts/generar_informe_smartbar.cjs");
 const run=(input,args=[])=>spawnSync(process.execPath,[tool,...args],{

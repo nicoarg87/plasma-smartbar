@@ -24,6 +24,7 @@ const kinds = Object.freeze({
     process_signal: ["unexpected_exit","error","Se observó la terminación por una señal."],
     service_lost: ["service_loss","warning","Se perdió un servicio requerido por el módulo."],
     dependency_missing: ["dependency","warning","Se confirmó la ausencia de una dependencia."],
+    hardware_absent: ["capability","info","Se confirmó que el hardware no está presente; no constituye por sí solo un fallo."],
     detection_failed: ["detection","warning","No se pudo determinar la capacidad solicitada."],
     technical_warning: ["technical_event","warning","Se registró una advertencia técnica."],
     technical_error: ["technical_event","error","Se registró un error técnico."]
@@ -58,7 +59,10 @@ function buildReport(input) {
     const signal = code === "process_signal" ? known(own(event,"signal"),signals) : null;
     // No convertir códigos >=128 en señales: el productor debe acreditarlo.
     // No agrupar incidentes desconocidos como si tuvieran la misma causa.
-    const signature = code !== "unknown" && moduleName !== "unknown"
+    const completeDetail = code !== "unknown" &&
+        (code !== "process_exit_nonzero" || exitCode !== null) &&
+        (code !== "process_signal" || signal !== null);
+    const signature = completeDetail && code !== "hardware_absent" && moduleName !== "unknown"
         ? [moduleName,code,kind,exitCode===null?"":String(exitCode),signal||""].join(":")
         : null;
     return {
@@ -74,7 +78,7 @@ function buildReport(input) {
             revision:revision(own(info,"revision"))
         },
         incident:{scope,module:moduleName,kind,code,severity,exitCode,signal,
-            signature,structuredDetailAvailable:code!=="unknown",description},
+            signature,structuredDetailAvailable:completeDetail,description},
         limitations:{
             rawLogsIncluded:false,
             missingValues:"Los valores nulos o desconocidos no fueron acreditados o no se admiten en el informe.",
