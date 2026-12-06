@@ -5,6 +5,7 @@ on:
     paths:
       - 'tools/validate_execution_evidence.cjs'
       - '.github/workflows/operational-evidence.yml'
+      - 'docs/evidencias/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,3 +18,9 @@ jobs:
         with:
           node-version: '22'
       - run: node tools/validate_execution_evidence.cjs --self-test
+      - name: Validate published evidence records
+        shell: bash
+        run: |
+          for file in docs/evidencias/*.json; do
+            node tools/validate_execution_evidence.cjs "$file" || exit 1
+          done
