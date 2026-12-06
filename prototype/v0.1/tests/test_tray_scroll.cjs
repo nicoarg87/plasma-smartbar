@@ -35,7 +35,11 @@ assert.equal(api.wheelDistance(0,0,0,120,44),-44);
 assert.equal(api.wheelDistance(0,0,0,-240,44),88);
 assert.equal(api.wheelDistance(0,15,0,120,44),-15);
 assert.equal(api.wheelDistance(-12,0,0,0,44),12);
-assert.equal(api.wheelDistance(0,0,0,0,44),0);
+// Sin entrada, -0 y +0 representan exactamente el mismo desplazamiento.
+// Conservar la comparación estricta del resto de las magnitudes y direcciones.
+assert.equal(Math.abs(api.wheelDistance(0,0,0,0,44)),0);
+assert.equal(Math.abs(api.wheelDistance(-0,-0,-0,-0,44)),0);
+assert.equal(api.clamp(88+api.wheelDistance(0,0,0,0,44),220),88);
 assert.equal(api.edgeVelocity(100,200,28),0);
 assert.equal(api.edgeVelocity(0,200,28),-7);
 assert.equal(api.edgeVelocity(200,200,28),7);
