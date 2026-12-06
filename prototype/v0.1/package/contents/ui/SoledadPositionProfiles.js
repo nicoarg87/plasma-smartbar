@@ -92,3 +92,10 @@ function resolveForApp(json, appId, known, defaultOffset, maxOffset) {
     return Object.prototype.hasOwnProperty.call(profiles, id)
         ? clampOffset(profiles[id], maxOffset) : baseline;
 }
+
+// Una orden explícita para TODAS las apps reinicia las excepciones activas.
+// El host conserva una copia local de las anteriores antes de persistir.
+function resetToGeneral(offset, maxOffset) {
+    if (!Number.isFinite(offset) || !Number.isFinite(maxOffset) || maxOffset < 0) return null;
+    return {offset: clampOffset(offset, maxOffset), profilesJson: "{}"};
+}
