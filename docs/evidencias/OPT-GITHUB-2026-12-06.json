@@ -1,0 +1,40 @@
+{
+  "task": "OPT-GITHUB-2026-12-06",
+  "policyBlob": "70813e43d19e0a40a781e6d1aaf619cca45c4936",
+  "scope": "Mitigación operativa de limitaciones del entorno; publicación atómica de cambios documentales relacionados y consulta CI por SHA. No reparación de DNS ni eliminación de límites de plataforma.",
+  "acceptance": "Publicar cuatro documentos en un único commit no forzado sobre base conocida, comprobar delta y relectura exacta de los cuatro; recuperar CI por SHA con herramienta específica.",
+  "status": "verified",
+  "outcome": "corrected",
+  "requiredChecks": [
+    "document"
+  ],
+  "commits": [
+    "ccd0ae19c56589ee9e1202088d3b7592dc0a38f0"
+  ],
+  "checks": [
+    {
+      "kind": "document",
+      "result": "pass",
+      "evidence": "Comparación fec31d5a..ccd0ae1: exactamente cuatro documentos, un commit; actualización de main con force=false y expected_sha; head confirmado y cuatro contenidos idénticos a los cambios previstos. Plantilla íntegra releída. Consulta específica por SHA 1709c5e53f888d6d59ff9fb351de40c3ddea3b31, evento push, recuperó CI 47691578342 satisfactoria. No se ejecutó nueva prueba funcional ni se midió tasa futura de fallos."
+    }
+  ],
+  "documentation": [
+    {
+      "path": "docs/PLANTILLA_INSTRUCCIONES_CHATGPT.md",
+      "blob": "70813e43d19e0a40a781e6d1aaf619cca45c4936"
+    },
+    {
+      "path": "docs/ESTADO_PROYECTO.md",
+      "blob": "d88c229f9c201361e0e6060970040e7ef2c0d555"
+    },
+    {
+      "path": "docs/CONTINUIDAD_CHATGPT.md",
+      "blob": "8cd144bcecdc8c13a0267eaa30945fa51a0b61dc"
+    },
+    {
+      "path": "docs/PLAN_SANEAMIENTO.md",
+      "blob": "f7e5dd9961c7663f456a12de7a720645e76585fe"
+    }
+  ],
+  "next": "Aplicar procedimiento en T04-A: test_sin_barra_continua.cjs. DNS y límites del entorno permanecen fuera del control del proyecto."
+}
