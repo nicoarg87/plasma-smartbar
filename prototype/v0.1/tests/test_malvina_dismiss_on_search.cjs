@@ -48,8 +48,9 @@ assert(malvina.includes('onExpandedChanged: {'),
        "Reabrir explícitamente debe recuperar Malvina");
 assert(search.includes("requestOpenUrl(result.url)"));
 assert(search.includes('Keyboard.enterAction(navigationSection) === "confirm"'));
-assert(probe.includes("autoHideMalvina: false"),
-       "El ensayo sigue sin alterar preferencias del usuario");
+assert(probe.includes("autoHideMalvina: smartbarContinuousMode"),
+       "Ensayo limitado visible; modo continuo autooculto");
+assert(!dismissBody.includes("autoHideMalvina ="), "El cierre puntual no modifica la preferencia");
 
 let closed=0, stopped=0;
 const state = {
@@ -89,4 +90,13 @@ assert.equal(state.malvinaDismissRearmed,true,
 pointer.hovered=true;
 reveal(state,{hoverTarget:pointer});
 assert.equal(state.malvinaDismissedAfterSearch,false);
+state.autoHideMalvina=true;
+dismiss(state,{searchTarget:{closeSearch(){closed++;}},hoverTarget:pointer},timers,timers);
+reveal(state,{hoverTarget:pointer});
+assert.equal(state.malvinaDismissedAfterSearch,true);
+state.malvinaDismissRearmed=true;
+reveal(state,{hoverTarget:pointer});
+assert.equal(state.malvinaDismissedAfterSearch,false);
+assert.equal(state.autoHideMalvina,true);
+assert.equal(state.malvinaHoverRevealed,true);
 console.log("OK: Enter de Web/IA oculta Malvina y recupera por hover, sin cambiar preferencias.");
