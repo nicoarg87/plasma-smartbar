@@ -49,12 +49,31 @@ assert(popup.includes("primaryWidth: realLaunchEnabled ? sharedColumnWidth : 285
        popup.includes("categoryWidth: realLaunchEnabled ? sharedColumnWidth : 280") &&
        popup.includes("realLaunchEnabled ? 540 : 170"),
        "Aumentar alto y mantener ambas columnas con la misma proporción");
-assert(popup.includes("Math.ceil(maxInstalledTextWidth() + 62)") &&
-       popup.includes("Math.floor((Math.max(480, availableScreenWidth) - 42) / 2)"),
+assert(popup.includes("Math.ceil(maxInstalledTextWidth() + (iconsWithNames ? 58 : 30))") &&
+       popup.includes("Math.floor((Math.max(320, availableScreenWidth) - 42) / 2)"),
        "Adaptar anchura sin cortar bordes ni dejar espacio innecesario");
 assert(bar.includes("calculateInstalledLauncherScreenLeft()") &&
-       bar.includes("Math.max(0, screenWidth - popupWidth)"),
+       bar.includes("SoledadLauncherPlacement.screenLeft({") &&
+       launcherBlock.includes("SoledadLauncherPlacement.screenLeft({"),
        "El ancho completo debe permanecer dentro de pantalla");
+const placement=source("package/contents/ui/SoledadLauncherPlacement.js");
+const screenLeft=new Function(placement.replace(/^\.pragma library\s*/,"")+"\nreturn screenLeft;")();
+for(const screenWidth of [320,480,800,1920]) {
+    for(const popupWidth of [150,300,screenWidth,screenWidth+20]) {
+        for(const fromSo of [true,false]) {
+            for(const categoryLayout of [0,1]) {
+                for(const launcherCenter of [-30,screenWidth/2,screenWidth+20]) {
+                    const g={screenWidth,popupWidth,fromSo,categoryLayout,launcherCenter,
+                        systemIslandX:screenWidth-190,systemIslandWidth:180,
+                        primaryWidth:150,showCategoryPanel:true};
+                    const x=screenLeft(g);
+                    assert(x>=0 && x<=Math.max(0,screenWidth-popupWidth));
+                    if(fromSo) assert.equal(x,Math.max(0,screenWidth-10-popupWidth));
+                }
+            }
+        }
+    }
+}
 for(const expected of [
     "LayerShell.Window.AnchorTop", "LayerShell.Window.AnchorLeft",
     "LayerShell.Window.layer: LayerShell.Window.LayerTop",
