@@ -1,5 +1,8 @@
 # Manual maestro de diseño y funcionamiento
 
+**Ratificación 06/12/2026 — retirada del atajo de alineación (#4):** eliminar del menú del agarre la acción contextual de retorno inmediato («Alinear isla 1 a la derecha ahora», «Centrar isla 1 ahora» y «Volver a posición de [app]»). El arrastre no guardado es temporal; al cambiar la aplicación/maximizada superior se recupera el perfil aplicable o la referencia general, respetando apilamiento, fullscreen y retorno automático configurable sin maximizadas. Esta decisión sustituye las especificaciones históricas del atajo inmediato; no elimina el modo centrado ni el retorno automático.
+
+
 **Ratificación 06/12/2026 — editor de posiciones (#4):** perfil predeterminado permanente separado, editable numéricamente en px desde la derecha y aplicable sin modificar excepciones; perfiles individuales muestran desplazamiento, permiten edición exacta y restablecimiento exclusivamente de la aplicación elegida. Se conserva la acción explícita «Fijar posición para todas las apps» que retira excepciones con respaldo. Editor con secciones separadas, tamaño adaptado al área disponible y desplazamiento si es necesario; preservar apilamiento, fullscreen y retorno configurable. La confirmación nativa del mantenedor valida la corrección global anterior `d39746b`.
 
 **Aclaración del mantenedor 06/12/2026 (#4):** «Fijar posición para todas las apps» establece una referencia común para todas las aplicaciones maximizadas y deja sin efecto las excepciones anteriores, conservando una copia local de las anteriores. Solo una nueva acción individual explícita crea una excepción posterior. Mantener retorno configurable a derecha sin maximizadas, fullscreen y reglas de apilamiento. No sobrescribir perfiles por arrastre.
