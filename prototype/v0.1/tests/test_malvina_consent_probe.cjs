@@ -11,6 +11,10 @@ const bar = fs.readFileSync(path.join(base, "package/contents/ui/SmartBarContent
 const policy = fs.readFileSync(path.join(base, "package/contents/ui/MalvinaUrlPolicy.js"), "utf8")
     .replace(/^\.pragma library\s*$/m, "");
 
+const runtime = fs.readFileSync(path.join(base, "package/contents/ui/MalvinaRuntimeIsland.qml"), "utf8");
+const config = fs.readFileSync(path.join(base, "package/contents/config/main.xml"), "utf8");
+const plasma = fs.readFileSync(path.join(base, "package/contents/ui/main.qml"), "utf8");
+assert(/MalvinaRuntimeIsland\s*\{\s*id: malvinaHotspot\s*host: root/.test(bar));
 const providers = [
     {name: "ChatGpt", key: "chatGptConsentV1", variable: "chatGpt"},
     {name: "Gemini", key: "geminiConsentV1", variable: "gemini"},
@@ -23,15 +27,20 @@ assert(qml.includes('category: "plasma-smartbar-v01-malvina-layer-probe-consents
 for (const provider of providers) {
     assert(qml.includes("property bool testAllow" + provider.name + ":"),
         "El permiso del ensayo se carga desde almacenamiento: " + provider.name);
-    assert(qml.includes('malvinaConsentSettings.value("' + provider.key + '", false)'),
-        "Primera ejecución/revocación predeterminada en false: " + provider.name);
+    assert(qml.includes('malvinaConsentSettings.value("' + provider.key + '", true)'),
+        "Primera ejecución experimental según ratificación del 02/12: " + provider.name);
     assert(qml.includes("malvinaAllow" + provider.name + ": probe.testAllow" + provider.name),
         "El permiso debe llegar a SmartBarContent: " + provider.name);
     assert(qml.includes('malvinaConsentSettings.setValue("' + provider.key +
                         '", ' + provider.variable + ')'),
         "Aplicar persiste el permiso específico: " + provider.name);
-    assert(bar.includes("allow" + provider.name + "Prefill: root.malvinaAllow" + provider.name),
+    assert(runtime.includes("allow" + provider.name + "Prefill: host.malvinaAllow" + provider.name),
         "El buscador recibe el permiso de SmartBarContent: " + provider.name);
+}
+for (const provider of providers) {
+    assert(bar.includes("property bool malvinaAllow"+provider.name+": false"));
+    assert(config.includes('<entry name="malvinaAllow'+provider.name+'" type="Bool"><default>false</default>'));
+    assert(plasma.includes("malvinaAllow"+provider.name+": Plasmoid.configuration.malvinaAllow"+provider.name));
 }
 assert(qml.includes("malvinaConsentSettings.sync()"),
        "Aplicar debe sincronizar las tres autorizaciones al disco");
@@ -65,14 +74,14 @@ const storage = {
 };
 function reload() {
     return {
-        testAllowChatGpt: String(storage.value("chatGptConsentV1", false)).toLowerCase() === "true",
-        testAllowGemini: String(storage.value("geminiConsentV1", false)).toLowerCase() === "true",
-        testAllowClaude: String(storage.value("claudeConsentV1", false)).toLowerCase() === "true"
+        testAllowChatGpt: String(storage.value("chatGptConsentV1", true)).toLowerCase() === "true",
+        testAllowGemini: String(storage.value("geminiConsentV1", true)).toLowerCase() === "true",
+        testAllowClaude: String(storage.value("claudeConsentV1", true)).toLowerCase() === "true"
     };
 }
 assert.deepEqual(reload(), {
-    testAllowChatGpt: false, testAllowGemini: false, testAllowClaude: false
-}, "Primera ejecución sin permisos");
+    testAllowChatGpt: true, testAllowGemini: true, testAllowClaude: true
+}, "Primera ejecución experimental con permisos habilitados");
 const memory = reload();
 const apply = new Function("probe", "malvinaConsentSettings", "chatGpt", "gemini",
                            "claude", "console", handler("RequestMalvinaConsentsChange"));
@@ -104,4 +113,4 @@ for (const [index, url, query, expected] of cases) {
 }
 assert.equal(sandbox.resolveAiPrefill(1, "https://gemini.google.com/app", "cerveza", true).url,
              "https://gemini.google.com/app", "Gemini no tiene enlace verificado");
-console.log("OK: permisos IA persistentes del ensayo, desactivados inicialmente y revocables; URLs diferenciadas.");
+console.log("OK: permisos IA persistentes del ensayo, habilitados inicialmente solo en ensayo, distribución desactivada y revocables; URLs diferenciadas.");
