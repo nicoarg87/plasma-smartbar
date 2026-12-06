@@ -6,11 +6,16 @@ const path = require("node:path");
 const base = path.resolve(__dirname, "..");
 const read = file => fs.readFileSync(path.join(base, file), "utf8");
 const ui = read("package/contents/ui/SmartBarContent.qml");
+const chip = read("package/contents/ui/SoledadRealTaskChip.qml");
 const host = read("preview_soledad_input_mask.qml");
 assert(ui.includes("signal requestRealTaskActivation(int taskRow, bool taskActive, string windowUuid)"));
 assert(ui.includes('requestRealTaskActivation(taskRow, taskActive === true, String(windowUuid || ""))'));
-assert.equal((ui.match(/root\.activateRealTask\(index, appId, appName, model\.IsActive === true && model\.IsMinimized !== true, previewUuid\)/g)||[]).length, 2);
-assert.equal((ui.match(/if \(isGrouped && taskWindowIds\.length > 1\) return/g)||[]).length, 2);
+assert.equal((ui.match(/delegate: SoledadRealTaskChip\s*\{\s*host: root/g)||[]).length, 2);
+assert.equal((chip.match(/host\.activateRealTask\(index, appId, appName, model\.IsActive === true && model\.IsMinimized !== true, previewUuid\)/g)||[]).length, 1);
+assert.equal((chip.match(/if \(isGrouped && taskWindowIds\.length > 1\) return/g)||[]).length, 1);
+assert(chip.indexOf("if (isGrouped && taskWindowIds.length > 1) return") < chip.indexOf("host.activateRealTask("));
+assert(chip.includes('readonly property string appId: String(model.AppId || "")'));
+assert(ui.includes("if (realTaskActivationDispatched && autoCollapseSO)"));
 for (const marker of [
     "onRequestRealTaskActivation: function(taskRow, taskActive, windowUuid)",
     "row.windowUuids.length === 1",
