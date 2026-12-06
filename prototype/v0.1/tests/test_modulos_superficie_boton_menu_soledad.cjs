@@ -37,9 +37,17 @@ for (const token of [
   "popupType: QQC2.Popup.Window", "parent: gripTarget",
   "x: gripTarget.width - width", "clockRevealTimer.stop()",
   "host.requestAutoCollapseSOChange(", "host.passToNextPackTheme()",
-  "host.returnToConfiguredPosition()", "positionEditor.openFor(",
+  "host.saveGeneralSoledadPosition()", "host.realProfileContextReady",
+  "host.saveRealPositionProfile()", "host.deleteRealPositionProfile()", "positionEditor.openFor(",
   "DemoWindowInstances.initial()"
 ]) assert.ok(menu.includes(token), "Menú: " + token);
+// Ratificación 06/12: no restaurar mediante atajos contextuales retirados.
+for (const forbidden of ["host.returnToConfiguredPosition()", "Volver a posición de ",
+    "Alinear isla 1 a la derecha ahora", "Centrar isla 1 ahora"])
+  assert.ok(!menu.includes(forbidden), "Atajo retirado: "+forbidden);
+assert.ok(menu.includes("if (host.realProfileExists)") &&
+    menu.includes("host.deleteRealPositionProfile()") &&
+    menu.includes("host.saveRealPositionProfile()"));
 assert.equal((main.match(/SoledadIslandSurface\s*\{/g) || []).length,1);
 assert.equal((main.match(/SoledadMainButton\s*\{/g) || []).length,1);
 assert.equal((grip.match(/SoledadGripMenu\s*\{/g) || []).length,1);
