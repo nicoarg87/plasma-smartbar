@@ -9,7 +9,7 @@ const read = p => fs.readFileSync(path.join(base,p), "utf8");
 const js = read("package/contents/ui/SoledadPositionProfiles.js")
     .replace(/^\.pragma library\s*/, "");
 const profiles = new Function(js + "\nreturn {defaultFromBrave,baselineFromSettings,"+
-    "withGeneralBaseline,resolveForApp,saveProfile,removeProfile};")();
+    "withGeneralBaseline,resolveForApp,saveProfile,removeProfile,resetToGeneral};")();
 const source = JSON.stringify({"brave-browser": 270, "steam": 390});
 assert.equal(profiles.defaultFromBrave(source), 270,
              "La ubicación existente de Brave debe ser la referencia general");
@@ -37,17 +37,20 @@ assert.equal(removed.steam,390);
 
 const bar=read("package/contents/ui/SmartBarContent.qml");
 const editor=read("package/contents/ui/SoledadPositionEditor.qml");
+const menu=read("package/contents/ui/SoledadGripMenu.qml");
+const grip=read("package/contents/ui/SoledadGripControl.qml");
 const preview=read("preview_soledad_input_mask.qml");
 for (const snippet of [
-    "Fijar esta posición para todas las aplicaciones",
-    "Personalizar posición por aplicación…",
-    "SoledadPositionEditor {",
     "signal requestGeneralSoledadOffsetChange(real offset)",
     "function storeRealPositionFor(appId, offset)",
     "function forgetRealPositionFor(appId)",
     "function saveGeneralSoledadPosition()",
     "property bool soLeftClickOpensLauncher: true"
 ]) assert(bar.includes(snippet),"Falta en SmartBarContent: "+snippet);
+assert(menu.includes('text: "Fijar posición para todas las apps"'));
+assert(menu.includes("onTriggered: host.saveGeneralSoledadPosition()"));
+assert(menu.includes("Personalizar posición por aplicación…"));
+assert(grip.includes("SoledadPositionEditor {"));
 assert(!bar.includes("id: gripMalvinaVisibility"),
        "No volver a añadir el control duplicado de Malvina");
 assert(editor.includes("model: editor.realTasksModel"));
@@ -105,4 +108,22 @@ const secondTop = topmost(behind,
 assert.equal(secondTop.kind,"profile");
 assert.equal(secondTop.offset,390,
              "Si Steam sigue maximizada, no se debe regresar a la derecha");
-console.log("OK: anclajes Brave, excepciones y retorno sin maximizadas");
+// Reproducir Brave → fijar general → Dolphin con posición antigua.
+const old = JSON.stringify({"brave-browser":270,"org.kde.dolphin":40,"steam":390});
+const global = profiles.resetToGeneral(270,900);
+assert.equal(global.offset,270);
+assert.equal(global.profilesJson,"{}");
+for (const id of ["brave-browser","org.kde.dolphin","steam","nueva-app"])
+    assert.equal(profiles.resolveForApp(global.profilesJson,id,true,global.offset,900),270);
+const newException = profiles.saveProfile(global.profilesJson,"steam",390,900);
+assert.equal(profiles.resolveForApp(newException,"steam",true,270,900),390);
+assert.equal(profiles.resolveForApp(newException,"org.kde.dolphin",true,270,900),270);
+assert.equal(JSON.parse(old)["org.kde.dolphin"],40);
+assert.equal(profiles.resetToGeneral(1000,900).offset,900);
+assert.equal(profiles.resetToGeneral(NaN,900),null);
+assert(preview.includes('profileSettings.setValue("soledadProfilesBeforeGlobalResetV1", probe.positionProfilesJson)'));
+assert(preview.includes("probe.positionTransitionRevision++"));
+assert(preview.includes("probe.positionProfilesJson = next.profilesJson"));
+assert(preview.includes('profileSettings.setValue("soledadRealPositionProfilesV1", next.profilesJson)'));
+assert(preview.includes("bar.setIslandOffset(next.offset)"));
+console.log("OK: anclaje general explícito, excepciones posteriores y retorno sin maximizadas");
