@@ -1,5 +1,8 @@
 # Estado actual de Plasma SmartBar Islands
 
+**Auditoría adversarial Crocky — 06/12/2026:** [informe reproducible de casos](AUDITORIA_POLITICAS_CROCKY_2026-12-06.md). 17 escenarios normativos evaluados de escritorio; 4 defectos estructurales reproducidos y corregidos en validador `c7957be`; 2 ambigüedades de reglas aclaradas en `276ddd3` y documentos pertinentes; estado SNI de Roadmap corregido `1335c49`; CI valida registros reales tras `d857129`. Node 22 [47691374852](https://github.com/nicoarg87/plasma-smartbar/actions/runs/47691374852), job 146214394283: 21/21 autopruebas y 3/3 registros P05/P08/P09 aprobados. Informe `c4f70f9`; revisión rectora final `e2dfa220f98c99e754de994f346323bbb5de7f40`. Alcance de hallazgos corregido; no certifica obediencia universal, autenticidad remota de hashes ni suficiencia automática del criterio. Sin cambios funcionales ni nueva prueba nativa; no requiere reconfigurar arranque. T04-A permanece 84/119, siguiente test_settings_window_controls.cjs.
+
+
 **P05 — cierre 06/12/2026:** el mantenedor confirma expresamente haber cargado y actualizado las instrucciones del Proyecto ChatGPT en su configuración. Bloque de arranque `ddd5f6801c9440363de1b403317f967a89f6469c`, blob `8c6a6827dcbd80f387b60e604fb39ff51895d676`, publicado y releído; instalación confirmada por el mantenedor, no inspeccionada directamente por la IA. Se cierra P05 y la auditoría P01–P10 en su alcance identificado (P08 estructural, sin control directo del motor). Retomar T04-A: último resultado 84/119; próximo `test_settings_window_controls.cjs`. Aplicar las ocho reglas y control de evidencia sin repetir diagnósticos ni pedir confirmaciones redundantes.
 
 
