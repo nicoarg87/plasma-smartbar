@@ -48,5 +48,8 @@
       "blob": "f043eda407e7833803fdaf989edf479bba8a4601"
     }
   ],
-  "next": "P05: actualizar el campo activo de ChatGPT con el bloque de arranque vigente; luego T04-A"
+  "next": "P05: actualizar el campo activo de ChatGPT con el bloque de arranque vigente; luego T04-A",
+  "requiredChecks": [
+    "document"
+  ]
 }
