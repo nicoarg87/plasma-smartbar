@@ -1106,6 +1106,11 @@ Item {
     // La referencia general admite solo las excepciones guardadas después de fijarla.
     // En el visor histórico no se escribe ni se habilita por sí sola.
     property real generalSoledadOffset: 0
+    signal requestDefaultSoledadOffsetChange(real offset)
+    function storeDefaultSoledadPosition(offset) {
+        if (!usingRealTasks || !demoWindowControlsEnabled || positionMode !== "right" || draggingIslandGrip) return
+        requestDefaultSoledadOffsetChange(offset)
+    }
     signal requestGeneralSoledadOffsetChange(real offset)
     signal requestRealPositionProfilesChange(string json)
     function saveGeneralSoledadPosition() {
