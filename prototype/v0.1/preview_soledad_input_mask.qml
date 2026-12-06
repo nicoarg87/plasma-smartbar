@@ -1133,6 +1133,15 @@ Window {
         realAnyVisibleMaximized: probe.anyVisibleMaximized
         realPositionProfilesJson: probe.positionProfilesJson
         generalSoledadOffset: probe.generalOffset
+        onRequestDefaultSoledadOffsetChange: function(offset) {
+            if (!Number.isFinite(offset)) return
+            probe.positionTransitionRevision++
+            probe.generalOffset = SoledadPositionProfiles.clampOffset(offset, bar.maxIslandOffset)
+            profileSettings.setValue("generalSoledadOffsetV1", probe.generalOffset)
+            profileSettings.sync()
+            probe.lastTopMaximizedSignature = ""
+            probe.scheduleWindowRecheck("posición predeterminada")
+        }
         onRequestGeneralSoledadOffsetChange: function(offset) {
             const next = SoledadPositionProfiles.resetToGeneral(offset, bar.maxIslandOffset)
             if (next === null) return
@@ -1161,7 +1170,10 @@ Window {
         }
         onRequestRealPositionProfilesChange: function(json) {
             // Persistencia SOLO por clic explícito sobre menú existente.
+            probe.positionTransitionRevision++
             probe.positionProfilesJson = json
+            probe.lastTopMaximizedSignature = ""
+            probe.scheduleWindowRecheck("perfil individual")
             profileSettings.setValue("soledadRealPositionProfilesV1", json)
             profileSettings.sync()
             console.log("SmartBar: posición guardada por aplicación real")
