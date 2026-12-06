@@ -10,6 +10,7 @@ const read=p=>fs.readFileSync(path.join(base,p),"utf8");
 const settings=read("package/contents/ui/SoledadSettings.qml");
 const bar=read("package/contents/ui/SmartBarContent.qml");
 const btn=read("package/contents/ui/IslandButton.qml");
+const mainButton=read("package/contents/ui/SoledadMainButton.qml");
 const preview=read("preview_redimensionable.qml");
 // Esta prueba ejecuta funciones QML aisladas: cargar también sus imports JS.
 const themeLibrarySource=read("package/contents/ui/ThemeLibrary.js");
@@ -35,7 +36,9 @@ assert(btn.includes("renderedPreviewOpacityA + renderedPreviewOpacityB"));
 assert(btn.includes("model: 2"),"Un GIF saliente y otro entrante");
 assert(btn.includes("animateGif: !!artworkLayer.art.animated"));
 assert(btn.includes("artworkLayer.opacity > 0.001"),"No reproducir GIF transparente");
-assert(bar.includes("root.soLogoAnimate && !root.barColorPreviewActive"),
+assert.match(bar,/SoledadMainButton\s*\{\s*id: soButton\s*host: root/);
+assert.match(mainButton,/IslandButton\s*\{/);
+assert(mainButton.includes("iconAnimationEnabled: host.soLogoAnimate && !host.barColorPreviewActive"),
        "Pausar GIF original cuando está tapado por la previsualización");
 assert(btn.includes("cropShape: artworkLayer.art.shape"));
 assert(btn.includes("artworkLayer.art.textBackgroundImage"));
@@ -62,16 +65,27 @@ assert.equal(named.namedThemeIndex("sunset"),-1,"No inventar coincidencias");
 const schedule=vm.createContext({soledadSettings:{
  factoryDayAvailable:false,factorySunsetAvailable:false,factoryNightAvailable:false,
  namedThemeIndex:t=>({day:0,sunset:1,night:2}[t]??-1),
- themeDayJson:"",themeNightJson:""
+ provisionalSunsetJson:"",themeDayJson:"",themeNightJson:""
 }});
 vm.runInContext(extract(bar,"scheduledThemeSlot"),schedule);
 assert.equal(schedule.scheduledThemeSlot("day"),"library:0");
 assert.equal(schedule.scheduledThemeSlot("sunset"),"library:1");
 assert.equal(schedule.scheduledThemeSlot("night"),"library:2");
+schedule.soledadSettings.provisionalSunsetJson="authorized";
+assert.equal(schedule.scheduledThemeSlot("sunset"),"sunsetProvisional");
+schedule.soledadSettings.factorySunsetAvailable=true;
+assert.equal(schedule.scheduledThemeSlot("sunset"),"sunset");
+schedule.soledadSettings.factorySunsetAvailable=false;
+schedule.soledadSettings.provisionalSunsetJson="";
 schedule.soledadSettings.factoryNightAvailable=true;
 assert.equal(schedule.scheduledThemeSlot("night"),"night","Fábrica tiene prioridad");
 schedule.soledadSettings.factoryNightAvailable=false;
 schedule.soledadSettings.namedThemeIndex=()=>-1;
+assert.equal(schedule.scheduledThemeSlot("day"),"");
+assert.equal(schedule.scheduledThemeSlot("sunset"),"");
+assert.equal(schedule.scheduledThemeSlot("unknown"),"");
+schedule.soledadSettings.themeDayJson="legacy";
+assert.equal(schedule.scheduledThemeSlot("sunset"),"day");
 schedule.soledadSettings.themeNightJson="legacy";
 assert.equal(schedule.scheduledThemeSlot("night"),"nightLegacy","Conservar respaldos");
 
@@ -89,6 +103,8 @@ const gif=art.previewArtworkFromTheme({
  cropZoom:1.25,cropPanX:0.2,soTextLabel:"SO"});
 assert.equal(gif.image,"file:///home/test/tarde.gif");
 assert.equal(gif.animated,true);
+assert.equal(gif.animationAllowed,true);
+assert.equal(art.previewArtworkFromTheme({logoMode:"custom",filePath:"file:///test.gif",enableGif:false}).animationAllowed,false);
 assert.equal(gif.fit,"stretch");
 assert.equal(gif.zoom,1.25);
 assert.equal(gif.panX,0.2);
