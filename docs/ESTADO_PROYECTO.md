@@ -1,5 +1,8 @@
 # Estado actual de Plasma SmartBar Islands
 
+**Verificación CI 06/12/2026 — T04-A/#19/#25:** `b5c4f0b` corrige test_real_task_click_toggle.cjs: verifica ambas conexiones de SoledadRealTaskChip y su único controlador de clic; conserva protecciones de grupos, UUID, fullscreen, activación/minimización y añade comprobación de autocontracción. 23 aserciones V8 con FS/assert simulados; Node real aprobado en [47684634884](https://github.com/nicoarg87/plasma-smartbar/actions/runs/47684634884), job 146193290668. Total 84/119, 35 fallidas. Solo cambia prueba, sin nueva validación Qt/KWin. Caso de prueba cerrado, no cierre integral de #19. Los turnos anteriores se detuvieron prematuramente en preparación/diagnóstico sin impedimento técnico demostrado; corregido el procedimiento en este turno con publicación y verificación efectiva. Siguiente test_settings_window_controls.cjs. Plantilla main `cebb01955f73e401b9418f47fd3e905c89fc5ddb`.
+
+
 **Verificación CI 06/12/2026 — T04-A:** `ba0e585` corrige test_real_soledad_layershell.cjs tras modularización del agarre: verifica conexión host, arrastre horizontal, compensación LayerShell y límites sin eliminar salvaguardas del ensayo aislado. 62 aserciones V8 con FS/assert simulados; Node real aprobado en [47683792671](https://github.com/nicoarg87/plasma-smartbar/actions/runs/47683792671), job 146190646240. Total 83/119, 36 fallidas. Solo cambia la prueba, no código funcional ni panel KDE. Sin nueva prueba nativa Qt/KWin. Caso cerrado; siguiente test_real_task_click_toggle.cjs. Plantilla main `cebb01955f73e401b9418f47fd3e905c89fc5ddb`.
 
 
