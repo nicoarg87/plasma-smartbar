@@ -1,6 +1,7 @@
 // Editor de anclajes de Soledad. Configura SOLO posiciones; no mueve ventanas KDE.
 // Aparece a petición del usuario mediante el menú existente del agarre (seis puntos).
 import QtQuick
+import QtQuick.Window
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import "SoledadPositionProfiles.js" as PositionProfiles
@@ -9,8 +10,8 @@ QQC2.Dialog {
     id: editor
     title: "Posición de Soledad por aplicación"
     popupType: QQC2.Popup.Window
-    width: 480
-    height: 560
+    width: 660
+    height: Math.min(720, Screen.desktopAvailableHeight - 48)
     padding: 12
     modal: false
     focus: true
@@ -28,6 +29,7 @@ QQC2.Dialog {
     readonly property var savedProfiles: PositionProfiles.readProfiles(profilesJson)
     readonly property var savedIds: Object.keys(savedProfiles).sort()
 
+    signal generalSaveRequested(real offset)
     signal previewRequested(real offset)
     signal saveRequested(string appId, real offset)
     signal removeRequested(string appId)
@@ -43,6 +45,7 @@ QQC2.Dialog {
             : PositionProfiles.clampOffset(generalOffset, maxOffset)
     }
     function openFor(id, name) {
+        defaultPosition.value = PositionProfiles.clampOffset(generalOffset, maxOffset)
         previousOffset = currentOffset
         changesSaved = false
         selectedId = ""
@@ -57,8 +60,46 @@ QQC2.Dialog {
         if (!changesSaved) previewRequested(previousOffset)
     }
 
-    contentItem: ColumnLayout {
-        spacing: 9
+    contentItem: QQC2.ScrollView {
+        id: editorScroll
+        clip: true
+        contentWidth: availableWidth
+        QQC2.ScrollBar.horizontal.policy: QQC2.ScrollBar.AlwaysOff
+        ColumnLayout {
+        width: editorScroll.availableWidth
+        spacing: 10
+        QQC2.Label {
+            text: "Posición predeterminada"
+            font.bold: true
+            Layout.fillWidth: true
+        }
+        QQC2.Label {
+            text: "Referencia general: " + Math.round(editor.generalOffset) + " px desde la derecha. Los perfiles particulares se conservan."
+            wrapMode: Text.WordWrap
+            Layout.fillWidth: true
+        }
+        QQC2.SpinBox {
+            id: defaultPosition
+            Layout.fillWidth: true
+            from: 0
+            to: Math.max(0, Math.floor(editor.maxOffset))
+            editable: true
+        }
+        QQC2.Button {
+            text: "Aplicar posición predeterminada"
+            Layout.fillWidth: true
+            onClicked: {
+                editor.previewRequested(editor.previousOffset)
+                editor.generalSaveRequested(defaultPosition.value)
+                editor.changesSaved = true
+                editor.close()
+            }
+        }
+        QQC2.Label {
+            text: "Posiciones por aplicación"
+            font.bold: true
+            Layout.fillWidth: true
+        }
         QQC2.Label {
             Layout.fillWidth: true
             text: "Elegí una aplicación abierta o un perfil guardado."
@@ -82,7 +123,7 @@ QQC2.Dialog {
                     required property var model
                     width: runningApps.width - 6
                     readonly property string appId: String(model.AppId || "")
-                    text: String(model.AppName || appId)
+                    text: String(model.AppName || appId) + " — " + Math.round(PositionProfiles.resolveForApp(editor.profilesJson, appId, true, editor.generalOffset, editor.maxOffset)) + " px"
                     enabled: PositionProfiles.validAppId(appId).length > 0
                     highlighted: editor.selectedId === appId
                     onClicked: editor.choose(appId, text)
@@ -94,7 +135,7 @@ QQC2.Dialog {
             QQC2.Label { text: "Perfiles guardados" }
             QQC2.ComboBox {
                 Layout.fillWidth: true
-                model: editor.savedIds
+                model: editor.savedIds.map(function(id) { return id + " — " + Math.round(editor.savedProfiles[id]) + " px" })
                 enabled: editor.savedIds.length > 0
                 onActivated: function(index) {
                     editor.choose(editor.savedIds[index], editor.savedIds[index])
@@ -121,11 +162,22 @@ QQC2.Dialog {
                   " px desde el borde derecho"
             wrapMode: Text.WordWrap
         }
+        QQC2.SpinBox {
+            Layout.fillWidth: true
+            from: 0
+            to: Math.max(0, Math.floor(editor.maxOffset))
+            editable: true
+            value: Math.round(positionSlider.value)
+            onValueModified: {
+                positionSlider.value = value
+                editor.previewRequested(value)
+            }
+        }
         QQC2.Slider {
             id: positionSlider
             Layout.fillWidth: true
             from: 0
-            to: Math.max(1, editor.maxOffset)
+            to: Math.max(0, editor.maxOffset)
             stepSize: 1
             onMoved: editor.previewRequested(value)
         }
@@ -152,7 +204,7 @@ QQC2.Dialog {
                 }
             }
             QQC2.Button {
-                text: "Quitar excepción"
+                text: "Restablecer predeterminada"
                 enabled: editor.selectedId.length > 0 &&
                     Object.prototype.hasOwnProperty.call(editor.savedProfiles, editor.selectedId)
                 onClicked: {
@@ -166,6 +218,7 @@ QQC2.Dialog {
                 text: "Cancelar"
                 onClicked: editor.close()
             }
+        }
         }
     }
 }
