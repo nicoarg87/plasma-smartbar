@@ -1,0 +1,63 @@
+{
+  "task": "AUD-CODIGO-2026-12-06",
+  "policyBlob": "e2dfa220f98c99e754de994f346323bbb5de7f40",
+  "scope": "Inventario integral automatizado, revisión focalizada de código y aplicación de políticas, registro de hallazgos AC01–AC19 y corrección AC01; no cierre de todos los hallazgos ni revisión semántica exhaustiva",
+  "acceptance": "Inventario versionado de todo el árbol, evidencia CI real, diagnóstico de hallazgos con criterio y tarea, corrección de prueba settings verificada, registro sincronizado en ambas ramas",
+  "status": "verified",
+  "outcome": "corrected",
+  "requiredChecks": [
+    "ci",
+    "document"
+  ],
+  "commits": [
+    "fd952fc2ca6d66d8d7bac3738592db6bf13962a9",
+    "7e26e6636d70a7d3be56482dc710cf0b16965571",
+    "ea9d2ae8f7ca581e8a668e11d534d2e514c65700",
+    "c0b59af29034330f424e810d20cc9f0ee45bee35",
+    "99ebaf61129125b94256ccc786e544a0e79e6bd9",
+    "60dcfc7aa2de25d5078ffce29661c28e127f5c23",
+    "c43f0ad61e90937444e0375ec83f11b5ed1c81e9",
+    "4b07aa1134235a3e2a5f06d694b2728dbbd66f5f",
+    "b4619efcc144f7d03e75c2c78cc02bed3182ece2",
+    "277b888387296ed9f66100a719e3b53017e67d29",
+    "8961683866a7c3b7a5066265caf5f4b6db1de149",
+    "5878ea40f9ff84b06b997f689fd9cb61fe1414f3",
+    "b528e1ba1b0a4ea08c621593bf90045f2004efd1",
+    "60b04b90f4faa96e1a295fba44140c6babfe4b5e"
+  ],
+  "checks": [
+    {
+      "kind": "ci",
+      "result": "pass",
+      "evidence": "https://github.com/nicoarg87/plasma-smartbar/actions/runs/47692498123, job 146217939386: auditoría estática de solo lectura exitosa; test_settings_window_controls.cjs aprobado en run 47692144616, job 146216821447; suite completa continúa fallida 85/119, no se declara aprobada."
+    },
+    {
+      "kind": "document",
+      "result": "pass",
+      "evidence": "Relectura exacta del informe, inventario y actualizaciones en main y experimental; issues #1 comentario 7463660164, #25 7463660672, #26 7463661143."
+    }
+  ],
+  "documentation": [
+    {
+      "path": "docs/ESTADO_PROYECTO.md",
+      "blob": "6549528d0c2801ba67312b1ba807ed1bbf6c127f"
+    },
+    {
+      "path": "docs/CONTINUIDAD_CHATGPT.md",
+      "blob": "0c98d256559096e5768f1f686312fc4e9d79287f"
+    },
+    {
+      "path": "docs/PLAN_SANEAMIENTO.md",
+      "blob": "1df4a3e713cf25dd5e99539a0e8df7039f2e805a"
+    },
+    {
+      "path": "docs/AUDITORIA_INTEGRAL_CODIGO_2026-12-06.md",
+      "blob": "cf7ee4179bb842569a54655ea0c53af3dcc4f4d3"
+    },
+    {
+      "path": "docs/AUDITORIA_CODIGO_2026-12-06_INVENTARIO.json",
+      "blob": "0717b41c8d3d7c0c627dc19f3b49e09a61cafbdb"
+    }
+  ],
+  "next": "T04-A: test_sin_barra_continua.cjs; resolver individualmente 34 pruebas restantes y hallazgos en sus tareas, conservar prioridades"
+}
