@@ -1,5 +1,8 @@
 # Plan obligatorio de saneamiento — 01/12/2026
 
+**Verificación CI 06/12/2026 — T04-A:** `4d0956534a4fd43a094de4064858916f14541634` corrige exclusivamente `test_sin_barra_continua.cjs` tras modularización del selector de apariencia: conserva la ausencia de fondo continuo y MouseArea general, almacenamiento histórico, islas y wallpaper simulado; verifica conexión de SoledadAppearancePage, alias, selector oculto y mapeo de bandeja/agarre. 17 aserciones V8 con FS/assert simulados; Node real [47696060359](https://github.com/nicoarg87/plasma-smartbar/actions/runs/47696060359), job 146229182251, caso aprobado; total **86/119, 33 fallidas**. No cambia código funcional ni aporta nueva validación Qt/KWin. Plantilla main `70813e43d19e0a40a781e6d1aaf619cca45c4936`. Siguiente caso `test_sni_actions_security_contract.cjs`.
+
+
 **Optimización de operaciones GitHub — 06/12/2026:** el mantenedor autoriza reducir fallos operativos sin levantar salvaguardas. Usar conector para lecturas/escrituras, CI por SHA para pruebas reales y ejecución local sin depender de acceso directo a Internet. Agrupar escrituras relacionadas por rama en un commit atómico cuando la herramienta y el alcance lo permitan; usar base conocida y avance no forzado, comprobar el resultado y reconciliar cambios concurrentes antes de reintentar. Mantener las lecturas obligatorias, relecturas de verificación y P08. No repetir Git directo ante el fallo DNS conocido sin evidencia de cambio; distinguir HTTP 400, restricciones de herramientas y fallos del servicio. No modificar red ni permisos del mantenedor. T04-A conserva 85/119, siguiente `test_sin_barra_continua.cjs`.
 
 
