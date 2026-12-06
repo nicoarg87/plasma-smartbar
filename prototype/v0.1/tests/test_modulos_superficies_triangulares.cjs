@@ -8,10 +8,15 @@ const dir = path.resolve(__dirname, "../package/contents/ui");
 const main = fs.readFileSync(path.join(dir, "SmartBarContent.qml"), "utf8");
 const so = fs.readFileSync(path.join(dir, "SoledadTipBackground.qml"), "utf8");
 const mal = fs.readFileSync(path.join(dir, "MalvinaTipSurface.qml"), "utf8");
-for (const name of ["SoledadTipBackground", "MalvinaTipSurface"]) {
-  assert.match(main, new RegExp(name + "\\s*\\{\\s*host:\\s*root\\s*anchors\\.fill:\\s*parent\\s*\\}"));
-  assert.equal((main.match(new RegExp(name + "\\s*\\{", "g")) || []).length, 1);
-}
+const runtime = fs.readFileSync(path.join(dir, "MalvinaRuntimeIsland.qml"), "utf8");
+assert.match(main, /SoledadTipBackground\s*\{\s*host:\s*root\s*anchors\.fill:\s*parent\s*\}/);
+assert.match(main, /MalvinaRuntimeIsland\s*\{\s*id:\s*malvinaHotspot\s*host:\s*root/);
+assert.match(runtime, /MalvinaTipSurface\s*\{\s*host:\s*malvinaHotspot\.host\s*anchors\.fill:\s*parent\s*\}/);
+assert.equal((main.match(/SoledadTipBackground\s*\{/g)||[]).length,1);
+assert.equal((main.match(/MalvinaRuntimeIsland\s*\{/g)||[]).length,1);
+assert.equal((runtime.match(/MalvinaTipSurface\s*\{/g)||[]).length,1);
+assert.doesNotMatch(main, /MalvinaTipSurface\s*\{/);
+assert.doesNotMatch(runtime, /SoledadTipBackground\s*\{/);
 for (const [label, view, tokens] of [
  ["Soledad", so, [
    'visible: host.soledadShape === "leftTip"',
@@ -42,6 +47,12 @@ for (const [label, view, tokens] of [
   assert.ok(view.includes("canvas.requestPaint()"), label + ": falta repintado");
   assert.doesNotMatch(view, /\broot\.|\bQtCore\.Settings\b/, label + ": dependencia indebida");
   for (const token of tokens) assert.ok(view.includes(token), label + ": falta " + token);
+}
+for (const [view, prefix] of [[so,"Soledad"],[mal,"Malvina"]]) {
+    assert.ok(view.includes("onDisplay"+prefix+"GradientThirdChanged()"));
+    assert.ok(view.includes("on"+prefix+"GradientColorCountChanged()"));
+    assert.ok(view.includes("addColorStop(0.5, Qt.rgba(host.display"+prefix+"GradientEnd.r"));
+    assert.ok(view.includes("addColorStop(1, Qt.rgba(host.display"+prefix+"GradientThird.r"));
 }
 assert.doesNotMatch(main, /id:\s*(soTipBackground|malvinaTipSurface)\b/);
 console.log("OK: superficies triangulares modulares con apariencia y repintado originales.");
