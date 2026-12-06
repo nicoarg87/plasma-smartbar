@@ -33,7 +33,7 @@
 
 > **Corte histórico del 29/11/2026 (no representa el estado actual; consultar los avances posteriores):** en la rama experimental `prototype/v0.1-islas-so` se desarrolló y probó parcialmente un prototipo con ventanas/tareas KDE reales y con bandeja SNI visual. **Los clics SNI siguen inactivos** tras una falla de QtDBus; el inspector separado leyó dos menús reales con 21 entradas y se probaron módulos de política/revalidación con Node en CachyOS. Sigue sin existir una versión estable lista para instalar en el panel. El modo inferior y la convivencia integral con pestañas/decoraciones/fullscreen KWin/Wayland **no están certificados**. Regla ratificada: **MIT para todo lo original excepto imágenes**, que conservan su licencia propia; **materiales de terceros mantienen sus licencias y avisos**. La terminal interactiva del mantenedor es **Fish**: ejemplos de terminal compatibles con Fish, usando `and`, no `&&`.
 
-> **Corte histórico (17/11/2026; no prevalece sobre la síntesis vigente):** prototipo visual QML en rama experimental y diagnóstico independiente de **ventanas reales KDE probado en CachyOS**, con actualización dinámica de la lista. **SO todavía usa fichas simuladas; no hay versión instalable validada para uso diario.**
+> **Corte histórico (17/11/2026; no prevalece sobre las actualizaciones vigentes al comienzo del documento):** prototipo visual QML en rama experimental y diagnóstico independiente de **ventanas reales KDE probado en CachyOS**, con actualización dinámica de la lista. **SO todavía usa fichas simuladas; no hay versión instalable validada para uso diario.**
 > Las etapas se subordinan a la [Constitución técnica](docs/CONSTITUCION_TECNICA.md).
 
 ## Fase 0 — Fundamentos y organización
