@@ -7,6 +7,8 @@ const vm = require("node:vm");
 const base = path.resolve(__dirname, "..");
 const uiPath = path.join(base, "package/contents/ui");
 const qml = fs.readFileSync(path.join(uiPath, "SoledadSettings.qml"), "utf8");
+const page = fs.readFileSync(path.join(uiPath, "SoledadThemesPage.qml"), "utf8");
+const sync = fs.readFileSync(path.join(uiPath, "SoledadSettingsSync.js"), "utf8");
 const bar = fs.readFileSync(path.join(uiPath, "SmartBarContent.qml"), "utf8");
 const preview = fs.readFileSync(path.join(base, "preview_redimensionable.qml"), "utf8");
 const main = fs.readFileSync(path.join(uiPath, "main.qml"), "utf8");
@@ -135,12 +137,12 @@ assert(qml.includes("packOptionsVisible = false; scheduleMenuExpanded = false; f
     "Reingresar en Temas no reabre ajustes horarios");
 assert(qml.includes("selectedThemePackId = id\n        packOptionsVisible = true\n        scheduleMenuExpanded = false"),
     "Elegir pack muestra solo el submenú, nunca las franjas desplegadas");
-assert(qml.includes("visible: settings.packOptionsVisible"),
+assert(page.includes("visible: settings.packOptionsVisible"),
     "Ocultar todos los controles horarios antes de elegir pack");
-assert(qml.includes("visible: settings.scheduleMenuExpanded && settings.packOptionsVisible"),
+assert(page.includes("visible: settings.scheduleMenuExpanded && settings.packOptionsVisible"),
     "Ni siquiera un estado previo del horario puede abrir el bloque sin elegir pack");
-assert(qml.indexOf("id: themeSelectorButton") < qml.indexOf("id: scheduleMenuButton") &&
-       qml.indexOf("id: scheduleMenuButton") < qml.indexOf("id: themeScheduleMenu"),
+assert(page.indexOf("id: themeSelectorButton") < page.indexOf("id: scheduleMenuButton") &&
+       page.indexOf("id: scheduleMenuButton") < page.indexOf("id: themeScheduleMenu"),
     "Primero debe aparecer el pack, luego su submenú y recién después las franjas");
 assert(bar.includes('property string selectedThemePackId: ThemePack.DEFAULT_ID'));
 assert(bar.includes('property string themePackLibraryJson: "[]"'));
@@ -163,21 +165,21 @@ assert(bar.includes("readonly property bool activeThemeScheduleEnabled:"),
        "El reloj resuelve el modo del pack activo");
 assert(bar.includes("readonly property int activeThemeScheduleSlotCount:"),
        "El reloj resuelve 3/4 franjas del pack activo");
-assert(bar.includes("soledadSettings.playaScheduleEnabled = root.themeScheduleEnabled"),
+assert(sync.includes("settings.playaScheduleEnabled = host.themeScheduleEnabled"),
        "El editor conserva el modo antiguo de Playa");
-assert(bar.includes("soledadSettings.themeScheduleEnabled = root.activeThemeScheduleEnabled"),
+assert(sync.includes("settings.themeScheduleEnabled = host.activeThemeScheduleEnabled"),
        "El editor abre con modo propio del pack activo");
-assert(bar.includes("soledadSettings.themeScheduleSlotCount = root.activeThemeScheduleSlotCount"),
+assert(sync.includes("settings.themeScheduleSlotCount = host.activeThemeScheduleSlotCount"),
        "El editor abre con cantidad de franjas del pack activo");
-assert(qml.includes('text: "Crear pack personalizado"'));
-assert(qml.includes('text: "Guardar pack"'));
-assert(qml.includes("ThemePack.labels(settings.selectedThemePack)"));
-assert(qml.includes('text: "Activar cambio automático de tema"'));
-assert(qml.includes("scheduleMenuExpanded = true"));
-assert(qml.includes("settings.setScheduleEnabled(false)"));
+assert(page.includes('text: "Crear pack personalizado"'));
+assert(page.includes('text: "Guardar pack"'));
+assert(page.includes("ThemePack.labels(settings.selectedThemePack)"));
+assert(page.includes('text: "Activar cambio automático de tema"'));
+assert(page.includes("scheduleMenuExpanded = true"));
+assert(page.includes("settings.setScheduleEnabled(false)"));
 assert(qml.includes("return member.jsonData"));
 assert(qml.includes("savedThemeLibrary.map("));
-assert(qml.includes("settings.saveNamedTheme()"),"Seguir creando temas personales");
+assert(page.includes("settings.saveNamedTheme()"),"Seguir creando temas personales");
 assert(bar.includes("ThemePack.active(customPack, activeThemeScheduleSlotCount, now)"));
 assert(bar.includes('slot = customPack ?') || bar.includes("const slot = customPack ?"));
 assert(bar.includes('root.requestSelectedThemePackChange(id)'));
@@ -191,6 +193,19 @@ assert(config.includes('<entry name="selectedThemePackId" type="String"><default
 assert(preview.includes("themeScheduleRuntimeEnabled: previewWindow.appearanceRestored && !previewWindow.captureDayOnce"));
 assert(main.includes("themeScheduleRuntimeEnabled: false"),"No activar reloj en panel KDE real");
 assert(!qml.includes('text: "Guardar cambios actuales en Día"'));
+assert(!page.includes('text: "Guardar cambios actuales en Día"'));
+assert.match(qml, /SoledadThemesPage\s*\{\s*id: themesPage\s*settingsTarget: settings/);
+assert(page.includes("readonly property var settings: settingsTarget"));
+assert(page.includes('import "ThemePack.js" as ThemePack'));
+assert.match(bar, /function syncSettingsFromRoot\(\)\s*\{\s*SoledadSettingsSync\.sync\(root, soledadSettings\)/);
+assert(bar.includes('import "SoledadSettingsSync.js" as SoledadSettingsSync'));
+assert(sync.includes("settings.playaScheduleSlotCount = host.themeScheduleSlotCount"));
+assert(sync.includes("settings.themePackLibraryJson = host.themePackLibraryJson"));
+assert(sync.includes("settings.selectedThemePackId = host.selectedThemePackId"));
+assert.match(page, /id: scheduleMenuButton[\s\S]*?onClicked: settings\.scheduleMenuExpanded = !settings\.scheduleMenuExpanded/);
+assert.match(page, /text: "Guardar pack"[\s\S]*?onClicked: settings\.createPersonalPack\(\)/);
+for (const id of ["themeSelectorButton", "scheduleMenuButton", "themeScheduleMenu"])
+    assert.equal(page.indexOf("id: " + id) >= 0, true, "Existe " + id);
 // Inventario previo al empaquetado de Día/Atardecer/Noche: solo lectura,
 // nunca reescribir la biblioteca Qt ni ejecutar fijar_*_fabrica.
 const auditQml = fs.readFileSync(path.join(base,"scripts/leer_candidatos_playa.qml"),"utf8");
