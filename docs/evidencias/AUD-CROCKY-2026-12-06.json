@@ -1,0 +1,53 @@
+{
+  "task": "AUD-CROCKY-2026-12-06",
+  "policyBlob": "e2dfa220f98c99e754de994f346323bbb5de7f40",
+  "scope": "Revisión adversarial de políticas, validador y coherencia documental en casos ficticios",
+  "acceptance": "Casos documentados, fallos reproducidos corregidos, Node CI y registros publicados aprobados, normativa y seguimiento releídos",
+  "status": "verified",
+  "outcome": "corrected",
+  "requiredChecks": [
+    "ci",
+    "document"
+  ],
+  "commits": [
+    "c7957bef1be7cec59f9ff2bbab163646d18e8297",
+    "276ddd3b837677651752da81b1b65160e4b1dede",
+    "1335c4960b2c3807aed6ab9f47d6760ee3f227bc",
+    "d85712977645a82f4fc0521c137ffd6dca474fb5",
+    "c4f70f9405f58bfce79ed0fb8eed4e8f47db95ed",
+    "65309af6b8cc64ebfba63588d7df3990aa02bfd7",
+    "79f7ca475a980eb419a63e9aaf76d24e1af8dd0d",
+    "3a940e8f627c4d7cc9f3554e1a21384cf5560289"
+  ],
+  "checks": [
+    {
+      "kind": "ci",
+      "result": "pass",
+      "evidence": "https://github.com/nicoarg87/plasma-smartbar/actions/runs/47691374852; job 146214394283: 21 autopruebas y 3 registros"
+    },
+    {
+      "kind": "document",
+      "result": "pass",
+      "evidence": "17 escenarios evaluados de escritorio en docs/AUDITORIA_POLITICAS_CROCKY_2026-12-06.md; cambios releídos y sincronizados"
+    }
+  ],
+  "documentation": [
+    {
+      "path": "docs/ESTADO_PROYECTO.md",
+      "blob": "e9855b4ed2e54b58cbd6b38808b23865f768ada3"
+    },
+    {
+      "path": "docs/CONTINUIDAD_CHATGPT.md",
+      "blob": "7b007b0549a3efd4ce2fd252f9f453128cc18629"
+    },
+    {
+      "path": "docs/PLAN_SANEAMIENTO.md",
+      "blob": "6dd9f2da74fdc2cff4d9e3a462b4cda73790edca"
+    },
+    {
+      "path": "docs/AUDITORIA_POLITICAS_CROCKY_2026-12-06.md",
+      "blob": "25c81d593758e871f97483ffbbf37dc3c45b00d3"
+    }
+  ],
+  "next": "T04-A test_settings_window_controls.cjs; no se exige nueva configuración activa"
+}
