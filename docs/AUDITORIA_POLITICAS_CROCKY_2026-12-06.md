@@ -38,3 +38,5 @@ Commits: validador `c7957bef1be7cec59f9ff2bbab163646d18e8297`; registros P05/P08
 ## Evidencia y límites
 
 CI Node 22 [47691070689](https://github.com/nicoarg87/plasma-smartbar/actions/runs/47691070689), job 146213427144: 21/21 aserciones aprobadas del validador reforzado. Se releyeron los cambios publicados. La matriz anterior es análisis de escenarios, no ejecución automática de todas las decisiones de una IA. Ninguna prueba finita demuestra coherencia universal o cumplimiento futuro. Los hashes y textos ficticios correctamente formados pueden pasar la validación estructural; no omitir contraste con GitHub/CI. No hay nuevas pruebas funcionales de SmartBar; T04-A conserva 84/119. El bloque activo de arranque sigue siendo válido por referencia a main, sin necesidad de volver a pegarlo.
+
+CI adicional [47691374852](https://github.com/nicoarg87/plasma-smartbar/actions/runs/47691374852), job 146214394283: 21 autopruebas aprobadas y comprobación satisfactoria de los registros P05, P08 y P09 publicados. Se confirma la integración del control estructural en CI.
