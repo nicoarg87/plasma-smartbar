@@ -6,6 +6,7 @@ const path = require("node:path");
 const root = path.resolve(__dirname, "..");
 const read = p => fs.readFileSync(path.join(root, p), "utf8");
 const ui = read("package/contents/ui/SoledadSettings.qml");
+const page = read("package/contents/ui/SoledadThemesPage.qml");
 const bar = read("package/contents/ui/SmartBarContent.qml");
 const viewer = read("preview_redimensionable.qml");
 const wrapper = read("package/contents/ui/main.qml");
@@ -13,14 +14,18 @@ const config = read("package/contents/config/main.xml");
 const launcher = read("probar_ancho.sh");
 const manifest = JSON.parse(read("package/contents/ui/assets/wallpapers/manifest.json"));
 
-assert(ui.includes('text: "Activar wallpaper temático"'));
-assert(ui.includes("thematicWallpaperVisibilityRequested(checked)"));
+assert(page.includes('text: "Activar wallpaper temático"'));
+assert(page.includes("thematicWallpaperVisibilityRequested(checked)"));
 assert(ui.includes("signal wallpaperThemeSelected(string themeName)"));
-assert(ui.includes('settings.wallpaperThemeSelected("day")'));
-assert(ui.includes('settings.wallpaperThemeSelected("sunset")'));
-assert(ui.includes('settings.wallpaperThemeSelected("night")'));
-assert(ui.includes("slot.length && settings.activateTheme(slot)"),
+assert(page.includes('settings.wallpaperThemeSelected("day")'));
+assert(page.includes('settings.wallpaperThemeSelected("sunset")'));
+assert(page.includes('settings.wallpaperThemeSelected("night")'));
+assert(page.includes("slot.length && settings.activateTheme(slot)"),
        "No cambiar wallpaper si la carga del tema falla");
+assert.match(ui, /SoledadThemesPage\s*\{\s*id: themesPage\s*settingsTarget: settings/);
+assert(page.includes("readonly property var settings: settingsTarget"));
+assert.equal((page.match(/text: "Activar wallpaper temático"/g)||[]).length,1);
+assert.match(page, /if \(slot.length && settings.activateTheme\(slot\)\) \{[\s\S]*?settings.wallpaperThemeSelected\("sunset"\)[\s\S]*?settings.wallpaperThemeSelected\("night"\)[\s\S]*?settings.wallpaperThemeSelected\("day"\)/);
 assert(bar.includes("onThematicWallpaperVisibilityRequested: function(enabled)"));
 assert(bar.includes("requestThematicWallpaperVisibilityChange(bool enabled)"));
 assert(viewer.includes('id: simulatedDesktopWallpaper'));
