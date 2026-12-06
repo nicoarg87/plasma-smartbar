@@ -13,9 +13,11 @@ const config=read("package/contents/config/main.xml");
 const main=read("package/contents/ui/main.qml");
 const duration=read("package/contents/ui/WallpaperFadeDuration.js");
 const button=read("package/contents/ui/IslandButton.qml");
-assert(ui.includes('text: "Transición suave de las islas"'));
-assert(ui.includes('checked: settings.barThemeTransitionEnabled'));
-assert(ui.includes('saveBarThemeTransitionRequested(checked)'));
+const themePage=read("package/contents/ui/SoledadThemesPage.qml");
+assert(ui.includes("SoledadThemesPage {") && ui.includes("settingsTarget: settings"));
+assert(themePage.includes('text: "Transición suave de las islas"'));
+assert(themePage.includes('checked: settings.barThemeTransitionEnabled'));
+assert(themePage.includes('saveBarThemeTransitionRequested(checked)'));
 assert(ui.includes('signal themeVisualTransitionRequested()'));
 assert(ui.includes('themeVisualTransitionRequested()\n            const fields = ['));
 assert(bar.includes('property bool barThemeTransitionEnabled: true'));
@@ -58,18 +60,33 @@ const visual=["SoledadColor","MalvinaColor",
  "LauncherSwitchColor","SoTextBackground","SoTextColor",
  "SoClockTextColor","OutlineSoColor","OutlineMalvinaColor",
  "OutlineTrayColor","OutlineGripColor"];
+const bindings = {
+  SoledadColor:"SoledadIslandSurface", MalvinaColor:"MalvinaRuntimeIsland",
+  SoledadGradientEnd:"SoledadIslandSurface", SoledadGradientThird:"SoledadIslandSurface",
+  MalvinaGradientEnd:"MalvinaRuntimeIsland", MalvinaGradientThird:"MalvinaRuntimeIsland",
+  SoActivityColor:"SoledadMainButton", SoActivityGlowColor:"SoledadMainButton",
+  TaskFrameColor:"SoledadRealTaskChip", LauncherSwitchColor:"SoledadLauncherHost",
+  SoTextBackground:"SoledadMainButton", SoTextColor:"SoledadMainButton",
+  SoClockTextColor:"SoledadMainButton", OutlineMalvinaColor:"MalvinaRuntimeIsland",
+  OutlineGripColor:"SoledadGripControl"
+};
+for(const moduleName of new Set(Object.values(bindings))) {
+  assert(new RegExp(moduleName+"\\s*\\{[\\s\\S]{0,250}host: root").test(bar),"Host no conectado: "+moduleName);
+}
 for(const name of visual){
   assert(bar.includes('property color display'+name+':'),"Falta color visual "+name);
   assert(bar.includes('Behavior on display'+name+' {'),"Falta interpolación "+name);
-  assert(bar.includes('root.display'+name) ||
+  assert((bindings[name] && read('package/contents/ui/'+bindings[name]+'.qml').includes('host.display'+name)) || bar.includes('root.display'+name) ||
          (name==="TrayButtonColor" && bar.includes('? displayTrayButtonColor : displaySoledadColor')) ||
          (name==="GripButtonColor" && bar.includes('? displayGripButtonColor : displaySoledadColor')),
          "El color no está conectado a la vista "+name);
 }
 assert.equal((bar.match(/Behavior on display\w+ \{/g)||[]).length,19);
-assert(bar.includes('onDisplaySoledadColorChanged() { islandSurface.requestPaint() }'));
-assert(bar.includes('onDisplayMalvinaColorChanged() { malvinaTipSurface.requestPaint() }'));
-assert(bar.includes('onDisplaySoledadColorChanged() { soTipBackground.requestPaint() }'));
+for (const [moduleName,colors] of [["SoledadIslandSurface",["SoledadColor","SoledadGradientEnd","SoledadGradientThird"]],["MalvinaTipSurface",["MalvinaColor","MalvinaGradientEnd","MalvinaGradientThird","OutlineMalvinaColor"]],["SoledadTipBackground",["SoledadColor","SoledadGradientEnd","SoledadGradientThird"]]]) {
+  const surface=read('package/contents/ui/'+moduleName+'.qml');
+  assert(surface.includes('target: host'));
+  for (const color of colors) assert(surface.includes('onDisplay'+color+'Changed() { canvas.requestPaint() }'),moduleName+': '+color);
+}
 assert(!bar.includes('root.displayTrayButtonColorOverride'));
 assert(!bar.includes('root.displayGripButtonColorOverride'));
 assert(!bar.includes('root.displaySoTextBackgroundOpacity'));
