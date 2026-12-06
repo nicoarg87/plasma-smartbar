@@ -46,37 +46,38 @@ assert.deepEqual(JSON.parse(JSON.stringify(context.read("garbage",4))),four);
 assert.deepEqual(JSON.parse(JSON.stringify(context.read("garbage",3))),three);
 
 const settings = read("package/contents/ui/SoledadSettings.qml");
+const page = read("package/contents/ui/SoledadThemesPage.qml");
 const bar = read("package/contents/ui/SmartBarContent.qml");
 const preview = read("preview_redimensionable.qml");
 const main = read("package/contents/ui/main.qml");
 const config = read("package/contents/config/main.xml");
-assert(settings.includes('id: themeScheduleMenu'));
-assert(settings.includes('model: settings.scheduleSlots'),
+assert(page.includes('id: themeScheduleMenu'));
+assert(page.includes('model: settings.scheduleSlots'),
        "Al cambiar de pack, reconstruir filas con las franjas de ese pack");
-assert(settings.includes('readonly property int savedThemeIndex:'),
+assert(page.includes('readonly property int savedThemeIndex:'),
        "Las opciones horarias deben leer su índice real guardado");
-assert(settings.includes('displayText: savedThemeIndex >= 0 &&'),
+assert(page.includes('displayText: savedThemeIndex >= 0 &&'),
        "No mostrar Día por defecto al volver de un pack personal");
-assert(settings.includes('themeChoices[savedThemeIndex] : "Tema no disponible"'),
+assert(page.includes('themeChoices[savedThemeIndex] : "Tema no disponible"'),
        "Mostrar explícitamente el tema persistido, incluso si ComboBox reinicia currentIndex");
-assert(settings.includes('visible: settings.scheduleMenuExpanded'));
-assert(settings.includes('id: scheduleMenuButton'));
-assert(settings.includes('text: "Con horarios "'));
-assert(settings.includes('onClicked: settings.scheduleMenuExpanded = !settings.scheduleMenuExpanded'));
-assert(settings.includes('checked: settings.thematicWallpaperEnabled'));
-assert(settings.includes('onToggled: settings.setScheduleEnabled(checked)'));
+assert(page.includes('visible: settings.scheduleMenuExpanded && settings.packOptionsVisible'));
+assert(page.includes('id: scheduleMenuButton'));
+assert(page.includes('text: "Con horarios "'));
+assert(page.includes('onClicked: settings.scheduleMenuExpanded = !settings.scheduleMenuExpanded'));
+assert(page.includes('checked: settings.thematicWallpaperEnabled'));
+assert(page.includes('onToggled: settings.setScheduleEnabled(checked)'));
 assert(settings.includes('scheduleMenuExpanded = false; factoryToolsExpanded = false'));
-assert(settings.indexOf('id: scheduleMenuButton') < settings.indexOf('id: themeScheduleMenu'));
-assert(settings.indexOf('id: themeScheduleMenu') < settings.indexOf('text: "Activar cambio automático de tema"'));
-assert(settings.includes('text: "Activar cambio automático de tema"'));
-assert(settings.includes('model: ["3 franjas", "4 franjas"]'));
-assert(settings.includes('settings.updateScheduleBoundary(index, "start", text)'));
-assert(settings.includes('settings.updateScheduleBoundary(index, "end", text)'));
-assert(settings.includes("settings.updateScheduleTheme(index,"),
+assert(page.indexOf('id: scheduleMenuButton') < page.indexOf('id: themeScheduleMenu'));
+assert(page.indexOf('id: themeScheduleMenu') < page.indexOf('text: "Activar cambio automático de tema"'));
+assert(page.includes('text: "Activar cambio automático de tema"'));
+assert(page.includes('model: ["3 franjas", "4 franjas"]'));
+assert(page.includes('settings.updateScheduleBoundary(index, "start", text)'));
+assert(page.includes('settings.updateScheduleBoundary(index, "end", text)'));
+assert(page.includes("settings.updateScheduleTheme(index,"),
        "La edición de franja usa la misma función pública");
-assert(settings.includes("settings.selectedThemePack ? i :"),
+assert(page.includes("settings.selectedThemePack ? i :"),
        "El pack personal usa su propio índice de tema");
-assert(settings.includes('["day", "sunset", "night"][i])'),
+assert(page.includes('["day", "sunset", "night"][i])'),
        "Playa 24hs conserva los tres identificadores históricos");
 assert(settings.includes("saveThemeScheduleRequested(bool enabled"));
 assert(bar.includes("themeScheduleRuntimeEnabled: false"));
@@ -95,5 +96,14 @@ assert(main.includes("themeScheduleRuntimeEnabled: false"));
 assert(config.includes('<entry name="themeScheduleEnabled" type="Bool"><default>true</default></entry>'));
 assert(config.includes('<entry name="themeScheduleSlotCount" type="Int"><default>4</default></entry>'));
 assert(!settings.includes('text: "Guardar cambios actuales en Día"'));
+assert(!page.includes('text: "Guardar cambios actuales en Día"'));
+assert.match(settings, /SoledadThemesPage\s*\{\s*id: themesPage\s*settingsTarget: settings/);
+assert(page.includes("readonly property var settings: settingsTarget"));
+for (const id of ["scheduleMenuButton", "themeScheduleMenu"])
+    assert.equal((page.match(new RegExp("\\bid: " + id + "\\b", "g")) || []).length, 1);
+assert.match(page, /readonly property int savedThemeIndex: settings\.selectedThemePack[\s\S]*?currentIndex: savedThemeIndex/);
+assert(page.includes("visible: settings.packOptionsVisible"));
+assert.equal(JSON.stringify(four), JSON.stringify(context.defaults(4)), "Editar franjas no muta los valores originales");
+assert.equal(JSON.stringify(three), JSON.stringify(context.defaults(3)));
 assert(!preview.includes("plasma-apply-wallpaperimage"));
 console.log("OK: ciclo diario de 3/4 franjas, medianoche, validación y persistencia sin modificar KDE.");
