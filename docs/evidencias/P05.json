@@ -36,5 +36,8 @@
       "blob": "cf32a0595ef0d60cd58d8991bd4e7819108d570a"
     }
   ],
-  "next": "Retomar T04-A: test_settings_window_controls.cjs"
+  "next": "Retomar T04-A: test_settings_window_controls.cjs",
+  "requiredChecks": [
+    "document"
+  ]
 }
