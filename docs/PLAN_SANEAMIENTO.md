@@ -1,5 +1,7 @@
 # Plan obligatorio de saneamiento — 01/12/2026
 
+**Orden ratificado 06/12/2026:** (1) saneamiento de pruebas automatizadas T04-A; (2) diagnóstico e informes voluntarios #26; (3) rendimiento y recursos; (4) instalación permanente experimental reversible; (5) ampliación de compatibilidad; (6) estadísticas y mantenimiento. Reactivar T04-A ahora, T04-B conserva verificación integral final; T05–T51 mantienen identificadores y criterios. Esta prioridad reemplaza la prioridad funcional anterior sin cerrar pendientes ni levantar salvaguardas. No exigir pruebas manuales redundantes ni modificar el panel KDE.
+
 **Consulta obligatoria por turno (ratificación 01/12/2026):** antes de toda respuesta sustantiva o acción del proyecto, leer íntegramente la [plantilla rectora vigente de main](https://github.com/nicoarg87/plasma-smartbar/blob/main/docs/PLANTILLA_INSTRUCCIONES_CHATGPT.md). Aplicar sus reglas, registrar revisión consultada en actuaciones técnicas y releer tras cambios normativos. GitHub main prevalece sobre copias antiguas y resúmenes, sin desplazar decisiones posteriores expresas del mantenedor. El [bloque de arranque](INSTRUCCIONES_ARRANQUE_CHATGPT.md) debe instalarse en el campo activo; la plantilla completa no se recorta. No afirmar instalación ni cumplimiento automático sin evidencia.
 
 
@@ -29,7 +31,7 @@ Una sola tarea activa dentro del desarrollo o auditoría autorizada. Estados: pe
 
 **Decisión vigente del mantenedor — 02/12/2026 (posterior a la división T04):** prioridad al desarrollo funcional autorizado, comenzando por la bandeja real (#24), con mantenimiento continuo y corrección secuencial de problemas concretos. Se suspende la obligación de completar todo el saneamiento antes de desarrollar: T04-A y T04-B quedan diferidas, no resueltas. T05–T51 permanecen pendientes, ordenables por dependencia/riesgo, con auditoría integral antes de estabilizar una versión; T21–T27 se vinculan a la bandeja sin cierre anticipado. Las auditorías expresamente ordenadas mantienen su secuencia. Registrar todos los problemas solicitados, resolver uno por uno, verificar y continuar sin órdenes redundantes; no confundir falta de validación con defecto ni repetir pruebas aprobadas sin causa. Mantener seguridad, arquitectura modular y criterios de aceptación. No habilitar acciones SNI inseguras sin evidencia. Último CI [46923551768](https://github.com/nicoarg87/plasma-smartbar/actions/runs/46923551768): 61/100, 39 fallidas sin clasificación completa; correcciones `ff7af40` y `47cbb1c` verificadas. Plantilla vigente `4be9fabf1a3e9aa5e31145bdbc929c63995b8b57`.
 
-Activa funcional: bandeja real (#24). T01–T03 resueltas; T04-A/B diferidas; T05–T51 pendientes según dependencia/riesgo. 3/51 cerradas.
+Activa: T04-A, saneamiento de pruebas. T01–T03 resueltas; T04-B diferida; T05–T51 pendientes según dependencia/riesgo. 3/51 cerradas.
 
 **Cierre T01 — 01/12/2026:** el mantenedor confirma que actualizó el campo activo de instrucciones y ordena continuar. Lectura íntegra de main realizada en este turno, blob `f8f4f6d1f8f4302be7765296ede945b9cf022a07`; plantilla y arranque sincronizados por PR #41 (`cef17c2`). La confirmación humana acredita la instalación, no una inspección directa del campo ni una garantía técnica de cumplimiento futuro. Se conserva la obligación de consulta por turno. Issue #36: Node aprobado hasta `f69be75`, autocontracción SO false ratificada; discrepancia externa resuelta por confirmación del mantenedor. No se repiten pruebas funcionales. T02 pasa a activa tras verificar el cierre.
 
@@ -39,7 +41,7 @@ Activa funcional: bandeja real (#24). T01–T03 resueltas; T04-A/B diferidas; T0
 | T01 | Reglas rectoras y sincronización de instrucciones | Reglas y cola publicadas en ambas ramas; bloque de arranque activo reconciliado, incluido #36; comprobación de lectura íntegra por turno de la plantilla extensa de main. | Resuelta |
 | T02 | Contradicciones documentales residuales | Contrastar documentos e issues y corregir estados vigentes, incluido A10. | Resuelta |
 | T03 | Inventario completo de problemas y dependencias | Inventario reproducible de fuentes, dependencias, hallazgos y límites; ampliar cola con hallazgos nuevos. | Resuelta |
-| T04 | Suite Node y CI existente (A/B) | T04-A: pruebas saneadas y fallos clasificados con evidencia; T04-B: suite final íntegra aprobada en T50. | A y B diferidas |
+| T04 | Suite Node y CI existente (A/B) | T04-A: pruebas saneadas y fallos clasificados con evidencia; T04-B: suite final íntegra aprobada en T50. | A en ejecución; B diferida |
 | T05 | Límites de ejecución por prueba | Timeout individual y prueba de proceso bloqueado (A08). | Pendiente |
 | T06 | qmllint | Análisis reproducible con imports Qt/KDE correctos y errores resueltos. | Pendiente |
 | T07 | Compilación C++/Qt automatizada | Build reproducible y evidencia de CI. | Pendiente |
