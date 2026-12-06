@@ -1,5 +1,8 @@
 # Protocolo de continuidad entre conversaciones de ChatGPT
 
+**P05 — cierre 06/12/2026:** el mantenedor confirma expresamente haber cargado y actualizado las instrucciones del Proyecto ChatGPT en su configuración. Bloque de arranque `ddd5f6801c9440363de1b403317f967a89f6469c`, blob `8c6a6827dcbd80f387b60e604fb39ff51895d676`, publicado y releído; instalación confirmada por el mantenedor, no inspeccionada directamente por la IA. Se cierra P05 y la auditoría P01–P10 en su alcance identificado (P08 estructural, sin control directo del motor). Retomar T04-A: último resultado 84/119; próximo `test_settings_window_controls.cjs`. Aplicar las ocho reglas y control de evidencia sin repetir diagnósticos ni pedir confirmaciones redundantes.
+
+
 **P09 — cierre documental 06/12/2026:** separados los cortes históricos del 29/11 y 01/12, avances previos al cierre T02 y antigua cola de saneamiento; fecha de arranque y referencia de evidencia de plantilla corregidas. Cambios publicados y releídos: `ed2b3ff`, `56edb1c`, `4c68a90`, `df43e3a`, `8023aee`, `957e712`, `c18924d`, `2e72fb9`. No se eliminaron antecedentes, obligaciones ni criterios de aceptación. P09 cerrado para las inconsistencias identificadas; no certifica ausencia universal de errores documentales. P08 estructural verificado. Único pendiente de esta auditoría identificado: P05, sincronización del campo activo ChatGPT por el mantenedor mediante [instrucciones de arranque](INSTRUCCIONES_ARRANQUE_CHATGPT.md), sin acceso de escritura desde este chat. T04-A conserva 84/119, próximo `test_settings_window_controls.cjs`.
 
 
