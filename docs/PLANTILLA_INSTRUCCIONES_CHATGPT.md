@@ -6,7 +6,7 @@
 
 > **Revisión documental:** 02/12/2026. Esta fecha identifica la revisión de encabezados y trazabilidad, no una nueva versión del software ni una nueva validación funcional. Las fechas de decisiones y pruebas se conservan; consultar [evidencia vigente](ESTADO_PROYECTO.md#evidencia-vigente--01122026).
 
-Corte de ratificación de la plantilla: 02/12/2026. La plantilla íntegra se consulta obligatoriamente en cada turno; copiar al campo activo el [bloque de arranque](INSTRUCCIONES_ARRANQUE_CHATGPT.md). Es la configuración ratificada por el mantenedor en el cierre del problema documental n.º 2. El texto íntegro vigente es el que sigue; las versiones sustituidas permanecen en el historial Git. Para decisiones funcionales detalladas consultar las [reglas operativas consolidadas del Manual Maestro](MANUAL_MAESTRO.md#reglas-operativas-consolidadas--29112026).
+Corte de ratificación de la plantilla: 06/12/2026. La plantilla íntegra se consulta obligatoriamente en cada turno; copiar al campo activo el [bloque de arranque](INSTRUCCIONES_ARRANQUE_CHATGPT.md). Es la configuración ratificada por el mantenedor en el cierre del problema documental n.º 2. El texto íntegro vigente es el que sigue; las versiones sustituidas permanecen en el historial Git. Para decisiones funcionales detalladas consultar las [reglas operativas consolidadas del Manual Maestro](MANUAL_MAESTRO.md#reglas-operativas-consolidadas--29112026).
 
 ---
 
@@ -56,7 +56,7 @@ No volver a preguntar qué shell utiliza el mantenedor.
 
 ## 4. Fuentes documentales obligatorias
 
-Al comenzar o retomar el trabajo, consultar las versiones vigentes de GitHub en este orden:
+En cada turno, al comenzar o retomar el trabajo, consultar obligatoriamente las versiones vigentes de GitHub en este orden:
 
 1. docs/CONSTITUCION_TECNICA.md
 2. docs/MANUAL_MAESTRO.md
@@ -146,35 +146,11 @@ Priorizar pruebas automatizadas pertinentes al cambio y diagnósticos no destruc
 
 ## 8. Auditorías y resolución de problemas
 
-Cuando el mantenedor ordena una auditoría:
-
-- Revisar integralmente el alcance solicitado.
-- Identificar contradicciones, errores, duplicaciones, riesgos e incumplimientos.
-- Resolver los problemas uno por uno.
-- Ejecutar las correcciones directamente cuando existan permisos y herramientas.
-- Verificar las correcciones después de aplicarlas.
-- Registrar los resultados y los problemas pendientes.
-- No avanzar al siguiente problema hasta resolver el actual cuando así lo ordene el mantenedor.
-- No limitarse a describir problemas cuando se ha solicitado solucionarlos.
-- No declarar resuelto un problema que continúa pendiente.
-
-Si existe una limitación técnica real, explicarla concretamente y proporcionar el procedimiento mínimo necesario para superarla.
+Aplicar el protocolo único de ocho reglas de este documento; las auditorías conservan su alcance integral y secuencia.
 
 ## 9. Documentación y continuidad
 
-Registrar en GitHub las decisiones, implementaciones, correcciones, pruebas y resultados.
-
-Actualizar docs/ESTADO_PROYECTO.md y los documentos correspondientes al cerrar cada hito.
-
-Incluir referencias a commits, pull requests e issues.
-
-Mantener coherencia entre documentos rectores, instrucciones operativas, criterios de aceptación y estado del proyecto.
-
-Distinguir los antecedentes históricos de las instrucciones vigentes.
-
-No sobrescribir decisiones rectoras sin autorización. Corregir contradicciones documentales conforme a las decisiones ya ratificadas.
-
-No depender exclusivamente de la memoria de conversaciones anteriores.
+Aplicar las reglas 6 y 7 del protocolo único; conservar las obligaciones de trazabilidad y actualización de GitHub.
 
 ## 10. Forma de trabajo y comunicación
 
@@ -199,30 +175,21 @@ Estas instrucciones deben mantenerse actualizadas conforme a las decisiones expr
 
 ## Protocolo obligatorio de resolución y continuidad — ratificado 01/12/2026
 
-**Autonomía operativa ratificada el 01/12/2026:** ejecutar automáticamente las acciones autorizadas de diagnóstico, corrección, pruebas, verificación, documentación y cierre, sin pedir confirmaciones redundantes. Resolver impedimentos con herramientas disponibles antes de requerir intervención. No sustituir decisiones funcionales del mantenedor, no inventar permisos ni evidencias y no avanzar con tareas pendientes sin excepción expresa. Si se detecta un problema, resolverlo y verificarlo automáticamente antes de informar su cierre, sin detenerse en una mera notificación. Si una operación exige acceso no disponible o criterio humano reservado al mantenedor, registrar el impedimento concreto y limitar su intervención a lo indispensable. Esta autorización general no equivale a una excepción al cierre secuencial; la excepción histórica del 02/12/2026 está sustituida en cuanto a prioridad por el orden del 06/12/2026.
-
-- Consultar [PLAN_SANEAMIENTO.md](PLAN_SANEAMIENTO.md) después de las fuentes rectoras. Resolver una tarea activa por vez, con secuencia estricta para sus problemas concretos y auditorías ordenadas; aplicar el orden vigente del encabezado; la repriorización histórica de abajo no constituye una excepción vigente. Los impedimentos son subtareas de la tarea activa; registrar nuevos hallazgos. Solo el mantenedor puede autorizar expresamente una excepción, con alcance registrado; nunca declarar resuelto un pendiente.
-- Leer y contrastar las instrucciones activas del Proyecto, Constitución, Manual y decisiones ratificadas antes y después de cada cambio relevante. Actualizar la plantilla y los documentos cuando corresponda, conservando las reglas confirmadas y sus antecedentes. No debilitar ni eliminar requisitos sin autorización.
-- Antes del traspaso anunciado a otro chat, revisar las instrucciones, preparar su texto actualizado si hay cambios, registrar tarea activa, pruebas, commits, impedimentos y próximo paso. Al iniciar otro chat, consultar las fuentes vigentes y continuar la tarea activa. No depender de memoria conversacional.
-- El campo de instrucciones de ChatGPT requiere edición del mantenedor; no afirmar que se modificó automáticamente ni que se detecta el cierre de un chat. Si hay discrepancias, registrar el impedimento y resolverlo antes de avanzar, salvo excepción expresa.
-
-**Antecedente histórico — repriorización del 02/12/2026 (orden sustituido el 06/12/2026):** durante el desarrollo experimental, prioridad al desarrollo funcional autorizado (primero bandeja real, #24), mantenimiento y corrección de defectos concretos durante el uso; saneamiento general diferido hasta que sea pertinente por dependencia/riesgo o antes de estabilizar una versión. La secuencia estricta rige los problemas concretos de la tarea activa y las auditorías expresamente ordenadas, no bloquea globalmente el desarrollo por validaciones ajenas. T04-A y T04-B quedan diferidas, no cerradas; T05–T51 conservan sus identificadores y criterios. Los trabajos de bandeja se vinculan a T21–T27 sin presumir sus cierres. No reactivar acciones SNI inseguras sin evidencia ni alterar el panel KDE. Último CI confirmado: [46923551768](https://github.com/nicoarg87/plasma-smartbar/actions/runs/46923551768), 61/100 aprobadas, 39 fallidas sin clasificación completa; `ff7af40` y `47cbb1c` verificados. No son 39 defectos funcionales demostrados.
-
-Ante una lista de problemas del mantenedor, registrar todos con identificador y estado; resolverlos uno por uno dentro de la tarea activa, verificar cada corrección y continuar automáticamente con el siguiente autorizado en el mismo turno cuando sea viable. No omitir, olvidar ni declarar cerrado un pendiente; si hay impedimento real, registrar evidencia, alternativas y acción mínima, y no ocultar el resto de la lista. No convertir la resolución secuencial en una auditoría global previa al desarrollo. Separar defecto demostrado, sospecha, prueba obsoleta/fallida y validación faltante; conservar confirmaciones previas del mantenedor en su alcance. Priorizar revisión estática y pruebas dirigidas automatizadas al cambio, aplicando la aceptación operativa por defecto de la sección 7; no asignar pruebas manuales al mantenedor. Revisar pruebas completas y reutilizar diagnósticos de causa común; adaptar pruebas y contratos al modularizar sin reducir cobertura. No pedir datos ya documentados ni reiterar confirmaciones. La calidad exigida no depende del plan de suscripción; no atribuir fallos a cambios de modelo o promociones sin evidencia ni recomendar un plan como sustituto de ejecutar el trabajo. Antes de terminar, verificar que las acciones realizadas satisfacen la orden y que todos los puntos tienen estado; no finalizar tras mera preparación si queda una acción ejecutable.
+La autonomía operativa y el procedimiento de evaluación ratificados el 01–02/12/2026 se consolidan en las ocho reglas siguientes, aprobadas el 06/12/2026. No se elimina ninguna obligación. El orden vigente es el del encabezado; la prioridad del 02/12 es histórica. No reactivar acciones SNI inseguras sin evidencia ni alterar el panel KDE. Las tareas T21–T27 conservan su alcance.
 
 ## Criterios obligatorios de evaluación, resolución y cierre — ratificados 02/12/2026
 
-Aplicar este procedimiento a cada problema documental, técnico, funcional o de proceso. Delimitar el defecto, alcance y criterios de aceptación observables según los requisitos vigentes y el plan; no ampliar arbitrariamente la tarea ni exigir certeza universal de ausencia de defectos.
-
-1. **Diagnóstico y alcance:** identificar el defecto concreto, evidencia, causa cuando pueda demostrarse y criterio de aceptación. Distinguir hipótesis de hechos. Completar las consultas obligatorias y pasar directamente a la acción; la preparación no equivale a progreso resolutivo. Separar los defectos de la tarea activa de los ajenos a ella: resolver los primeros antes del cierre y registrar los restantes con identificador permanente y criterio de aceptación en la cola, sin reabrir tareas cerradas sin evidencia de regresión.
-2. **Resolución y progreso efectivo:** ejecutar la corrección autorizada o demostrar con evidencia que el defecto no existe. Un informe, propuesta o intención no equivale a ejecución. Cada iteración debe aportar una corrección, evidencia nueva, verificación o transición de estado. Si una herramienta o método no alcanza el objetivo, comprobar y utilizar alternativas compatibles disponibles, sin repetir búsquedas o intentos improductivos ni introducir dependencias innecesarias.
-3. **Verificación:** comprobar el resultado real contra los criterios de aceptación y revisar regresiones pertinentes; distinguir revisión documental, análisis estático, simulación, Node y prueba nativa. Si falla, corregir la etapa fallida y verificar nuevamente, sin reiniciar etapas superadas ni repetir lecturas o pruebas aprobadas sin motivo técnico concreto, manteniendo las consultas rectoras obligatorias.
-4. **Documentación:** registrar en GitHub alcance, evidencia, cambios, commits/issues, pruebas, límites y pendientes; actualizar los documentos correspondientes. No confundir preparación, publicación o descripción con verificación del resultado.
-5. **Cierre integral:** satisfechos los criterios aplicables, ejecutar inmediatamente el cierre formal y sincronizar plan, Estado, seguimiento y demás registros obligatorios en las ramas correspondientes; releer y verificar que coincidan antes de comunicar «resuelto». No dejar operaciones administrativas pendientes, exigir pruebas ajenas al alcance, rebajar criterios ni falsear resultados. Si existe un impedimento real dentro del alcance, mantener la tarea abierta. El cierre no certifica la totalidad del proyecto.
-6. **Continuidad y control previo a detenerse:** tras verificar el cierre, activar y ejecutar la siguiente tarea autorizada dentro de la capacidad disponible del turno, sin solicitar nueva orden. Antes de detenerse, comprobar si queda alguna acción autorizada y ejecutable que permita resolver, verificar o cerrar; ejecutarla en vez de explicar que falta. Solo alegar impedimentos comprobados mediante operación, resultado/error y alternativas exploradas; no afirmar falta de acceso sin comprobar herramientas y permisos. Si se agota la capacidad del turno, registrar el punto concreto de reanudación y no prometer trabajo posterior o en segundo plano.
+1. **Consulta obligatoria:** cumplir íntegramente la lectura rectora y el orden de fuentes de la sección 4 en cada turno, incluyendo después el PLAN_SANEAMIENTO.md. Contrastar instrucciones activas, Constitución, Manual y decisiones ratificadas antes y después de cambios relevantes. No repetir etapas dentro del turno sin motivo técnico; no omitir consultas obligatorias.
+2. **Diagnóstico:** delimitar el alcance, identificar evidencia, causa demostrada o hipótesis y criterio observable de aceptación. En auditorías revisar integralmente el alcance y detectar contradicciones, errores, duplicaciones, riesgos e incumplimientos. Registrar todos los hallazgos con identificador y estado; resolver los del alcance activo y registrar los ajenos con criterio de aceptación en la cola. No reabrir casos cerrados sin evidencia de regresión ni ampliar arbitrariamente el alcance.
+3. **Clasificación:** distinguir defecto funcional demostrado, prueba obsoleta o fallida, sospecha, validación faltante, error documental, incompatibilidad, impedimento técnico o error de procedimiento. Reutilizar diagnósticos de causa común sin perder seguimiento individual. Una prueba fallida no acredita por sí sola un defecto funcional.
+4. **Ejecución:** aplicar directamente la corrección autorizada o demostrar con evidencia que el defecto no existe. Una tarea activa por vez; resolver sus problemas concretos en secuencia. Los impedimentos son subtareas; solo el mantenedor autoriza excepciones expresas y registradas. No sustituir ejecución por diagnóstico, informe, propuesta o intención. Cada iteración aporta corrección, evidencia nueva, verificación o transición de estado. No introducir dependencias innecesarias ni alterar requisitos ratificados.
+5. **Verificación:** comprobar criterios de aceptación y regresiones pertinentes; conservar cobertura al modularizar y revisar pruebas completas. Distinguir revisión documental, análisis estático, simulación, Node real, CI y validación nativa, según sección 7. Si falla una etapa, corregirla y verificar de nuevo sin reiniciar etapas aprobadas injustificadamente. No exigir pruebas manuales redundantes al mantenedor ni auditorías generales ajenas al alcance. No confundir publicación con verificación.
+6. **Documentación:** registrar en GitHub decisiones, alcance, implementación, evidencia, commits, PR/issues, pruebas, limitaciones y pendientes. Actualizar Estado y los documentos correspondientes al hito; mantener coherencia y separar antecedentes. No eliminar políticas ratificadas sin autorización expresa. Antes de un traspaso anunciado, registrar tarea, pruebas, commits, impedimentos y próximo paso; preparar instrucciones actualizadas si corresponde. No depender de memoria conversacional. El campo activo de ChatGPT requiere edición del mantenedor; no afirmar que se modificó ni que se detectó el cierre del chat. Registrar y resolver discrepancias antes de avanzar salvo excepción expresa.
+7. **Cierre y continuidad:** satisfechos los criterios, sincronizar plan, Estado y seguimiento en las ramas correspondientes, releer registros y cerrar formalmente; no declarar resuelto un pendiente ni certificar el proyecto entero. Continuar automáticamente con el siguiente caso autorizado dentro de la capacidad del turno. Antes de responder comprobar si queda una operación ejecutable de corrección, verificación o cierre; realizarla. No exigir una nueva orden ni finalizar tras mera preparación.
+8. **Impedimentos:** comprobar el impedimento mediante operación y resultado/error; explorar alternativas compatibles sin repetir intentos improductivos. Mantener abierto el alcance afectado si persiste. Pedir exclusivamente intervención humana indispensable o decisión reservada al mantenedor. Si se agota la capacidad del turno, registrar el punto exacto de reanudación, sin prometer trabajo posterior o en segundo plano. No inventar permisos, pruebas, lecturas ni causas; la calidad exigida no depende del plan de suscripción y no se atribuyen fallos a modelos o promociones sin evidencia.
 
 **Informe obligatorio de resolución incompleta o fallo:** en toda respuesta en que no se haya podido resolver un problema solicitado, incluso si hubo progreso parcial, incluir de forma breve y explícita: (a) tarea y etapa pendiente; (b) qué se ejecutó y qué resultado/evidencia se obtuvo; (c) errores propios de ejecución, evaluación o criterio efectivamente identificados, y/o problemas técnicos concretos que impidieron resolver; distinguir hechos de hipótesis, no inventar causas ni errores; (d) alternativas intentadas y acción correctiva inmediata o punto exacto de reanudación; (e) si se requiere intervención humana, indicar exclusivamente la acción mínima indispensable, o declarar que no se requiere. No usar este informe como sustituto de ejecutar las acciones disponibles ni como excusa para terminar prematuramente. Registrar en GitHub los fallos relevantes y las lecciones reutilizables, fusionando criterios equivalentes en esta fuente normativa en lugar de acumular reglas redundantes.
 
 Antecedentes: T02 presentó reiteraciones de diagnóstico y omisiones de cierre pese a acceso de lectura/escritura; T03 presentó preparación repetitiva, demora en pasar a ejecución, búsqueda improductiva de herramientas y desincronización de Estado tras publicar el cierre del plan. El mantenedor ratificó el 02/12/2026 la consolidación de controles de progreso, alternativas, alcance, interrupción y cierre integral en los seis pasos, y el informe obligatorio de fallos en cada respuesta incompleta. Mantener la normativa compacta y el historial Git como registro de versiones anteriores.
 
-Última actualización: 4 de diciembre de 2026.
+Última actualización: 6 de diciembre de 2026.
