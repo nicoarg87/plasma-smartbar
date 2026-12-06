@@ -51,29 +51,20 @@ assert(!/appName:\s*modelData/.test(bar),
        "Prohibir modelData contextual fuera del delegate con required");
 assert.equal((bar.match(/delegate: DemoTaskChip \{\s*\/\/[\s\S]*?host: root\s*\}/g)||[]).length,2,
        "Derecha y centro deben pasar el host y dejar que Qt inyecte modelData");
-assert.equal((bar.match(/onClicked: root.reopenNextDemoWindow\(\)/g)||[]).length,2);
-// Bug observado por el mantenedor: el botón "+" ocupaba lugar pero su
-// glifo no era visible. El mismo ToolButton se dibuja con dos trazos.
-for (const pos of ["Right", "Center"]) {
-    const start=bar.indexOf("id: reopenDemo" + pos);
-    assert(start !== -1, "Falta el botón + de SO " + pos);
-    const end=bar.indexOf("onClicked: root.reopenNextDemoWindow()", start);
-    assert(end > start, "La reapertura debe conservar el mismo clic");
-    const snippet=bar.slice(start, end);
-    assert(snippet.includes("contentItem: Item {"),
-           "La ficha + debe dibujar su contenido sin tipografía Qt");
-    assert(snippet.includes("width: 14") && snippet.includes("height: 2") &&
-           snippet.includes("width: 2") && snippet.includes("height: 14"),
-           "Deben existir trazos horizontal y vertical del +");
-    assert(snippet.includes('text: "+"') && snippet.includes("!root.usingRealTasks"),
-           "Debe seguir siendo solo un control ficticio, no KDE real");
-    assert(snippet.includes("enabled: !root.demoHasRunningWindows || root.demoClosedHistory.length > 0 ||"),
-           "El + debe habilitarse incluso si Dolphin aún conserva otra ventana");
-    assert(snippet.includes("Deshacer último cierre de ventana simulada"),
-           "El tooltip debe explicar que + no relanza programas reales");
-    assert(snippet.includes('"#ffffff" : "#a1b1c0"'),
-           "Diferenciar visualmente el botón habilitado y deshabilitado");
+const reopenButton=fs.readFileSync(path.join(uiDir,"SoledadDemoReopenButton.qml"),"utf8");
+assert.equal((bar.match(/SoledadDemoReopenButton\s*\{/g)||[]).length,2);
+for (const mode of ["right","center"]) {
+    assert(new RegExp('SoledadDemoReopenButton\\s*\\{\\s*host: root\\s*presentationMode: "'+mode+'"').test(bar),
+           "Falta conexión del botón de recuperación en "+mode);
 }
+assert(reopenButton.includes("onClicked: host.reopenNextDemoWindow()"));
+assert(reopenButton.includes("contentItem: Item {"));
+assert(/width: 14\s+height: 2/.test(reopenButton) && /width: 2\s+height: 14/.test(reopenButton),
+       "Deben existir trazos horizontal y vertical del +");
+assert(reopenButton.includes('text: "+"') && reopenButton.includes("!host.usingRealTasks"));
+assert(reopenButton.includes("enabled: !host.demoHasRunningWindows || host.demoClosedHistory.length > 0 ||"));
+assert(reopenButton.includes("Deshacer último cierre de ventana simulada"));
+assert(reopenButton.includes('"#ffffff" : "#a1b1c0"'));
 assert(chip.includes("chip.closePreview()\n            chip.host.closeDemoWindow(chip.appName)"));
 assert(chip.includes("chip.host.demoWindowControlsEnabled && !chip.host.usingRealTasks"));
 // La X de ficha primero cierra el popup para evitar que quede flotando y
@@ -121,7 +112,10 @@ assert.deepEqual(JSON.parse(JSON.stringify(state.demoOpenedApps)),["Konsole"],
 const emptyState={
     demoWindowControlsEnabled:true,usingRealTasks:false,
     soWindowCount:0,soExpanded:false,lastExpandedMode:"tray",
+    launcherRequestedOpen:false,
     installedAppsPopup:{visible:false,close(){}},
+    console:{log(){}},
+    closeInstalledLauncher(){emptyState.launcherRequestedOpen=false;emptyState.installedAppsPopup.visible=false;},
     ensureExpansionFits(){}
 };
 vm.runInNewContext([
@@ -130,6 +124,10 @@ vm.runInNewContext([
 ].join("\n"),emptyState);
 assert.equal(emptyState.soExpanded,true);
 assert.equal(emptyState.lastExpandedMode,"so");
+emptyState.launcherRequestedOpen=true;
+vm.runInNewContext([extract("toggleOpenWindowsFromSO"),"toggleOpenWindowsFromSO()"].join("\n"),emptyState);
+assert.equal(emptyState.launcherRequestedOpen,false);
+assert.equal(emptyState.soExpanded,true,"Cerrar el launcher no altera el cajón");
 // Si se desactiva el visor ficticio, conservar el contrato anterior de 0 ventanas.
 emptyState.demoWindowControlsEnabled=false;
 emptyState.soExpanded=false;
@@ -148,8 +146,10 @@ assert(!viewer.includes("previewShowTaskIdentity"), "El visor debe usar el modo 
 assert(viewer.includes('property string demoTaskDisplayMode: "both"'),
        "Un perfil nuevo debe identificar la aplicación con ícono y nombre");
 assert(chip.includes("taskDisplayMode: chip.host.taskDisplayMode"));
-assert.equal((bar.match(/taskDisplayMode: root.taskDisplayMode/g)||[]).length,2,
-             "Fichas reales y simuladas deben respetar la preferencia");
+const realChip=fs.readFileSync(path.join(uiDir,"SoledadRealTaskChip.qml"),"utf8");
+assert(realChip.includes("taskDisplayMode: host.taskDisplayMode"));
+assert.equal((bar.match(/delegate: SoledadRealTaskChip\s*\{\s*host: root/g)||[]).length,2,
+             "Ambas disposiciones reales deben respetar la preferencia");
 assert(viewer.includes("previewWindow.demoTaskDisplayMode = mode"),
        "Aplicar debe enviar los cambios al visor");
 assert(viewer.includes('bar.taskDisplayMode === "both"'),
@@ -176,9 +176,13 @@ assert(taskIcon.includes("visible: !appIcon.visible") &&
        taskIcon.includes('fallback: ""') &&
        taskIcon.includes('font.pixelSize: 20'),
        "Usar inicial blanca legible si KDE no ofrece ícono");
-assert(islandButton.includes('height: 28') &&
-       islandButton.includes('width: control.taskDisplayMode === "icon" ? parent.width : 28'),
-       "Reservar un tamaño visible para los iconos");
+const iconWidth=islandButton.match(/width: (control\.taskDisplayMode === "icon"\s*\? Math\.max\(28, parent\.width - control\.taskTrailingControlWidth\) : 28)\s*height: 28/);
+assert(iconWidth,"Reservar tamaño visible para icono y controles adicionales");
+const widthFor=new Function("control","parent","return "+iconWidth[1]);
+for (const [mode,width,trailing,expected] of [["icon",68,30,38],["icon",40,30,28],["both",120,30,28],["text",120,0,28]]) {
+    assert.equal(widthFor({taskDisplayMode:mode,taskTrailingControlWidth:trailing},{width}),expected);
+}
+assert(islandButton.includes("width: taskIconLoader.width") && islandButton.includes("height: taskIconLoader.height"));
 assert(chip.includes("contentItem: Item {") &&
        chip.includes("id: closeDemoChip") &&
        chip.includes("rotation: 45") &&
