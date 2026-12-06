@@ -1,0 +1,44 @@
+{
+  "task": "T04-A-test_sin_barra_continua",
+  "policyBlob": "70813e43d19e0a40a781e6d1aaf619cca45c4936",
+  "scope": "Actualizar prueba obsoleta tras modularización del selector, sin cambios funcionales",
+  "acceptance": "Conservar todas las comprobaciones de ausencia de barra continua, zonas de clic, almacenamiento histórico, islas y wallpaper; verificar conexión del selector modular; Node real aprobado y suite sin regresión",
+  "status": "verified",
+  "outcome": "corrected",
+  "requiredChecks": [
+    "ci",
+    "document"
+  ],
+  "commits": [
+    "4d0956534a4fd43a094de4064858916f14541634",
+    "c6d2ed240d72707c6c503b274d4f74e0b8838082",
+    "cee32d4894e8bb02bc6d69406adfca925e325257"
+  ],
+  "checks": [
+    {
+      "kind": "ci",
+      "result": "pass",
+      "evidence": "https://github.com/nicoarg87/plasma-smartbar/actions/runs/47696060359, job 146229182251: caso aprobado; 86/119 total, 33 fallidas; suite sigue fallida."
+    },
+    {
+      "kind": "document",
+      "result": "pass",
+      "evidence": "Relectura exacta de prueba y tres documentos en ambas ramas; publicación atómica por rama."
+    }
+  ],
+  "documentation": [
+    {
+      "path": "docs/ESTADO_PROYECTO.md",
+      "blob": "7103e935ea12e592dcde6271d7c8e86dd3843042"
+    },
+    {
+      "path": "docs/CONTINUIDAD_CHATGPT.md",
+      "blob": "56deba91a628f69ed42006322baf65d9590cdf5d"
+    },
+    {
+      "path": "docs/PLAN_SANEAMIENTO.md",
+      "blob": "7691f9b183572102f5da7d1ae9e375522a601989"
+    }
+  ],
+  "next": "test_sni_actions_security_contract.cjs; clasificar fallo de contrato de seguridad antes de modificar prueba o código"
+}
