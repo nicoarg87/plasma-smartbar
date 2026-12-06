@@ -1,0 +1,551 @@
+{
+  "date": "2026-12-06",
+  "policyBlob": "279a61aa5d4ccb43ee722764234056bf8b93aae1",
+  "mainReviewed": "2689e08b477dd662e18b5eaa70fcfe258cf6c26e",
+  "experimentalReviewed": "6d57f25fe2e6d52f2bee107ee96a2ba81c50dd28",
+  "previousAudit": "ea9d2ae8f7ca581e8a668e11d534d2e514c65700",
+  "preExtraction": "f3c321ef2ef10a8374ecc0902e0a7ba42cf03d4b",
+  "method": "Comparación íntegra de árboles Git no truncados; reutilización de inventario previo en blobs idénticos; análisis de cambios y revisión focalizada de fuentes, historial y CI. No ejecución nueva Qt/KWin ni profiling.",
+  "tree": {
+    "before": 365,
+    "after": 368,
+    "unchanged": 326,
+    "changed": 42,
+    "removed": 0,
+    "technicalBefore": 331,
+    "technicalAfter": 334,
+    "extensions": {
+      "md": 25,
+      "yml": 3,
+      "qml": 84,
+      "py": 6,
+      "sh": 25,
+      "h": 11,
+      "cpp": 10,
+      "xml": 1,
+      "js": 42,
+      "gif": 1,
+      "png": 4,
+      "json": 2,
+      "cjs": 150,
+      "txt": 2,
+      "gitignore": 1,
+      "noExtension": 1
+    }
+  },
+  "architecture": {
+    "before": {
+      "files": 219,
+      "qml": 50,
+      "uiQmlJs": 52,
+      "uiBytes": 833621,
+      "nodeTests": 65,
+      "smartbarLines": 4000,
+      "settingsLines": 5538,
+      "smartbarFunctions": 106,
+      "settingsFunctions": 84,
+      "smartbarPropertyMarkers": 335,
+      "settingsPropertyMarkers": 251
+    },
+    "after": {
+      "files": 368,
+      "qml": 84,
+      "uiQmlJs": 97,
+      "uiBytes": 947754,
+      "nodeTests": 120,
+      "smartbarLines": 2482,
+      "settingsLines": 2097,
+      "smartbarFunctions": 64,
+      "settingsFunctions": 83,
+      "smartbarPropertyMarkers": 340,
+      "settingsPropertyMarkers": 236
+    }
+  },
+  "comparison": {
+    "ahead": 54,
+    "behind": 0,
+    "files": [
+      {
+        "path": "docs/CONTINUIDAD_CHATGPT.md",
+        "status": "modified",
+        "additions": 30,
+        "deletions": 0
+      },
+      {
+        "path": "docs/ESTADO_PROYECTO.md",
+        "status": "modified",
+        "additions": 30,
+        "deletions": 0
+      },
+      {
+        "path": "docs/LICENCIAS_RECURSOS_GRAFICOS.md",
+        "status": "modified",
+        "additions": 3,
+        "deletions": 0
+      },
+      {
+        "path": "docs/PLANTILLA_INSTRUCCIONES_CHATGPT.md",
+        "status": "modified",
+        "additions": 3,
+        "deletions": 0
+      },
+      {
+        "path": "docs/PLAN_SANEAMIENTO.md",
+        "status": "modified",
+        "additions": 30,
+        "deletions": 0
+      },
+      {
+        "path": "prototype/v0.1/scripts/diagnostico_informe.cjs",
+        "status": "added",
+        "additions": 90,
+        "deletions": 0
+      },
+      {
+        "path": "prototype/v0.1/scripts/generar_informe_smartbar.cjs",
+        "status": "added",
+        "additions": 42,
+        "deletions": 0
+      },
+      {
+        "path": "prototype/v0.1/tests/test_apariencia_compartida.cjs",
+        "status": "modified",
+        "additions": 53,
+        "deletions": 27
+      },
+      {
+        "path": "prototype/v0.1/tests/test_bar_theme_transition.cjs",
+        "status": "modified",
+        "additions": 24,
+        "deletions": 7
+      },
+      {
+        "path": "prototype/v0.1/tests/test_breathing_menu.cjs",
+        "status": "modified",
+        "additions": 30,
+        "deletions": 1
+      },
+      {
+        "path": "prototype/v0.1/tests/test_demo_position_profiles_ui.cjs",
+        "status": "modified",
+        "additions": 28,
+        "deletions": 4
+      },
+      {
+        "path": "prototype/v0.1/tests/test_demo_window_instances.cjs",
+        "status": "modified",
+        "additions": 21,
+        "deletions": 2
+      },
+      {
+        "path": "prototype/v0.1/tests/test_demo_windows.cjs",
+        "status": "modified",
+        "additions": 31,
+        "deletions": 27
+      },
+      {
+        "path": "prototype/v0.1/tests/test_diagnostico_informe.cjs",
+        "status": "added",
+        "additions": 102,
+        "deletions": 0
+      },
+      {
+        "path": "prototype/v0.1/tests/test_factory_night.cjs",
+        "status": "modified",
+        "additions": 11,
+        "deletions": 7
+      },
+      {
+        "path": "prototype/v0.1/tests/test_factory_sunset.cjs",
+        "status": "modified",
+        "additions": 35,
+        "deletions": 19
+      },
+      {
+        "path": "prototype/v0.1/tests/test_fixed_input_region.cjs",
+        "status": "modified",
+        "additions": 56,
+        "deletions": 22
+      },
+      {
+        "path": "prototype/v0.1/tests/test_gradient_palette.cjs",
+        "status": "modified",
+        "additions": 100,
+        "deletions": 17
+      },
+      {
+        "path": "prototype/v0.1/tests/test_immutable_themes.cjs",
+        "status": "modified",
+        "additions": 49,
+        "deletions": 8
+      },
+      {
+        "path": "prototype/v0.1/tests/test_lanzador_flotante.cjs",
+        "status": "modified",
+        "additions": 22,
+        "deletions": 3
+      },
+      {
+        "path": "prototype/v0.1/tests/test_launcher_categorias_proporciones.cjs",
+        "status": "modified",
+        "additions": 21,
+        "deletions": 6
+      },
+      {
+        "path": "prototype/v0.1/tests/test_layershell_drag_compensation.cjs",
+        "status": "modified",
+        "additions": 8,
+        "deletions": 4
+      },
+      {
+        "path": "prototype/v0.1/tests/test_malvina_consent_probe.cjs",
+        "status": "modified",
+        "additions": 18,
+        "deletions": 9
+      },
+      {
+        "path": "prototype/v0.1/tests/test_malvina_dismiss_on_search.cjs",
+        "status": "modified",
+        "additions": 12,
+        "deletions": 2
+      },
+      {
+        "path": "prototype/v0.1/tests/test_malvina_ia_menu.cjs",
+        "status": "modified",
+        "additions": 15,
+        "deletions": 1
+      },
+      {
+        "path": "prototype/v0.1/tests/test_malvina_superposicion.cjs",
+        "status": "modified",
+        "additions": 35,
+        "deletions": 5
+      },
+      {
+        "path": "prototype/v0.1/tests/test_modulo_sincronizacion_preferencias.cjs",
+        "status": "modified",
+        "additions": 16,
+        "deletions": 3
+      },
+      {
+        "path": "prototype/v0.1/tests/test_modulos_superficie_boton_menu_soledad.cjs",
+        "status": "modified",
+        "additions": 9,
+        "deletions": 1
+      },
+      {
+        "path": "prototype/v0.1/tests/test_modulos_superficies_triangulares.cjs",
+        "status": "modified",
+        "additions": 15,
+        "deletions": 4
+      },
+      {
+        "path": "prototype/v0.1/tests/test_sin_barra_continua.cjs",
+        "status": "modified",
+        "additions": 9,
+        "deletions": 4
+      },
+      {
+        "path": "prototype/v0.1/tests/test_sni_actions_security_contract.cjs",
+        "status": "modified",
+        "additions": 25,
+        "deletions": 8
+      },
+      {
+        "path": "prototype/v0.1/tests/test_sni_dbusmenu_contract.cjs",
+        "status": "modified",
+        "additions": 13,
+        "deletions": 1
+      },
+      {
+        "path": "prototype/v0.1/tests/test_so_logo_schedule.cjs",
+        "status": "modified",
+        "additions": 18,
+        "deletions": 2
+      },
+      {
+        "path": "prototype/v0.1/tests/test_soledad_layout_modules.cjs",
+        "status": "modified",
+        "additions": 12,
+        "deletions": 3
+      },
+      {
+        "path": "prototype/v0.1/tests/test_theme_library_lookup.cjs",
+        "status": "modified",
+        "additions": 16,
+        "deletions": 3
+      },
+      {
+        "path": "prototype/v0.1/tests/test_theme_packs.cjs",
+        "status": "modified",
+        "additions": 29,
+        "deletions": 14
+      },
+      {
+        "path": "prototype/v0.1/tests/test_theme_persistence.cjs",
+        "status": "modified",
+        "additions": 32,
+        "deletions": 7
+      },
+      {
+        "path": "prototype/v0.1/tests/test_theme_schedule.cjs",
+        "status": "modified",
+        "additions": 30,
+        "deletions": 20
+      },
+      {
+        "path": "prototype/v0.1/tests/test_theme_selector.cjs",
+        "status": "modified",
+        "additions": 43,
+        "deletions": 14
+      },
+      {
+        "path": "prototype/v0.1/tests/test_tray_scroll.cjs",
+        "status": "modified",
+        "additions": 5,
+        "deletions": 1
+      },
+      {
+        "path": "prototype/v0.1/tests/test_wallpaper_transition_isolation.cjs",
+        "status": "modified",
+        "additions": 19,
+        "deletions": 4
+      },
+      {
+        "path": "prototype/v0.1/tests/test_wallpapers_por_tema.cjs",
+        "status": "modified",
+        "additions": 11,
+        "deletions": 6
+      }
+    ],
+    "failedBefore": [
+      "test_apariencia_compartida.cjs",
+      "test_bar_theme_transition.cjs",
+      "test_breathing_menu.cjs",
+      "test_demo_position_profiles_ui.cjs",
+      "test_demo_window_instances.cjs",
+      "test_demo_windows.cjs",
+      "test_factory_night.cjs",
+      "test_factory_sunset.cjs",
+      "test_fixed_input_region.cjs",
+      "test_gradient_palette.cjs",
+      "test_immutable_themes.cjs",
+      "test_lanzador_flotante.cjs",
+      "test_launcher_categorias_proporciones.cjs",
+      "test_layershell_drag_compensation.cjs",
+      "test_malvina_consent_probe.cjs",
+      "test_malvina_dismiss_on_search.cjs",
+      "test_malvina_ia_menu.cjs",
+      "test_malvina_superposicion.cjs",
+      "test_modulo_sincronizacion_preferencias.cjs",
+      "test_modulos_superficie_boton_menu_soledad.cjs",
+      "test_modulos_superficies_triangulares.cjs",
+      "test_sin_barra_continua.cjs",
+      "test_sni_actions_security_contract.cjs",
+      "test_sni_dbusmenu_contract.cjs",
+      "test_so_logo_schedule.cjs",
+      "test_soledad_layout_modules.cjs",
+      "test_theme_library_lookup.cjs",
+      "test_theme_packs.cjs",
+      "test_theme_persistence.cjs",
+      "test_theme_schedule.cjs",
+      "test_theme_selector.cjs",
+      "test_tray_scroll.cjs",
+      "test_wallpaper_transition_isolation.cjs",
+      "test_wallpapers_por_tema.cjs"
+    ],
+    "all34Updated": true
+  },
+  "ci": {
+    "baseline": {
+      "run": 47692498056,
+      "job": 146217939331,
+      "passed": 85,
+      "total": 119
+    },
+    "t04a": {
+      "run": 47716196080,
+      "job": 146292893642,
+      "passed": 119,
+      "total": 119
+    },
+    "current": {
+      "run": 47716938471,
+      "job": 146295323239,
+      "head": "6d57f25fe2e6d52f2bee107ee96a2ba81c50dd28",
+      "conclusion": "success",
+      "passed": 120,
+      "total": 120,
+      "firstTest": "2026-12-06T23:33:48.3022519Z",
+      "summary": "2026-12-06T23:33:54.0510634Z",
+      "tests": [
+        "test_apariencia_compartida.cjs",
+        "test_bar_theme_transition.cjs",
+        "test_breathing_menu.cjs",
+        "test_cierre_launcher_fuera.cjs",
+        "test_context_theme_wallpaper.cjs",
+        "test_day_entry_cleanup.cjs",
+        "test_demo_audio.cjs",
+        "test_demo_audio_state.cjs",
+        "test_demo_position_profiles_ui.cjs",
+        "test_demo_window_instances.cjs",
+        "test_demo_windows.cjs",
+        "test_diagnostico_informe.cjs",
+        "test_factory_night.cjs",
+        "test_factory_sunset.cjs",
+        "test_fixed_input_region.cjs",
+        "test_gradient_palette.cjs",
+        "test_grip_menu_grouping.cjs",
+        "test_immutable_themes.cjs",
+        "test_inventario_indicadores_plasma.cjs",
+        "test_islas_juntas.cjs",
+        "test_kwin_top_edge_probe.cjs",
+        "test_lanzador_flotante.cjs",
+        "test_launcher_categorias_proporciones.cjs",
+        "test_launcher_file_actions.cjs",
+        "test_launcher_local_file_search.cjs",
+        "test_layershell_drag_compensation.cjs",
+        "test_layershell_probe.cjs",
+        "test_license_policy.cjs",
+        "test_malvina_browser_choice.cjs",
+        "test_malvina_consent_probe.cjs",
+        "test_malvina_default_web_order.cjs",
+        "test_malvina_dismiss_on_search.cjs",
+        "test_malvina_enter.cjs",
+        "test_malvina_ia_menu.cjs",
+        "test_malvina_layershell_scope.cjs",
+        "test_malvina_slots.cjs",
+        "test_malvina_superposicion.cjs",
+        "test_malvina_url_policy.cjs",
+        "test_mixed_layershell_probe.cjs",
+        "test_modulo_apariencia_soledad.cjs",
+        "test_modulo_comportamiento_soledad.cjs",
+        "test_modulo_contornos_compartidos.cjs",
+        "test_modulo_controles_demo_soledad.cjs",
+        "test_modulo_ficha_real_soledad.cjs",
+        "test_modulo_geometria_soledad.cjs",
+        "test_modulo_host_launcher_soledad.cjs",
+        "test_modulo_interruptor_bandeja_soledad.cjs",
+        "test_modulo_logo_soledad.cjs",
+        "test_modulo_reapertura_demo_soledad.cjs",
+        "test_modulo_respiracion_soledad.cjs",
+        "test_modulo_separador_ancho_soledad.cjs",
+        "test_modulo_sincronizacion_preferencias.cjs",
+        "test_modulo_temas_soledad.cjs",
+        "test_modulos_configuracion_soledad.cjs",
+        "test_modulos_exportacion_y_paleta.cjs",
+        "test_modulos_isla_malvina_y_agarre.cjs",
+        "test_modulos_superficie_boton_menu_soledad.cjs",
+        "test_modulos_superficies_triangulares.cjs",
+        "test_native_applet_access.cjs",
+        "test_native_bluetooth_indicator.cjs",
+        "test_native_clipboard_indicator.cjs",
+        "test_native_network_indicator.cjs",
+        "test_no_floating_so_tooltips.cjs",
+        "test_opacidad_dia90.cjs",
+        "test_opacidad_uniforme_temas.cjs",
+        "test_overlay_probe.cjs",
+        "test_palette_extractor.cjs",
+        "test_posiciones_globales_y_por_app.cjs",
+        "test_qml_extracted_page_root_ids.cjs",
+        "test_quick_so_autocollapse.cjs",
+        "test_real_active_window_bridge.cjs",
+        "test_real_position_profiles_ui.cjs",
+        "test_real_soledad_layershell.cjs",
+        "test_real_task_click_toggle.cjs",
+        "test_real_task_close_placement.cjs",
+        "test_real_task_preview_close.cjs",
+        "test_real_task_status.cjs",
+        "test_resumen_logs_smartbar.cjs",
+        "test_settings_baseline_module.cjs",
+        "test_settings_window_controls.cjs",
+        "test_sin_barra_continua.cjs",
+        "test_single_layershell_input.cjs",
+        "test_single_task_thumbnail_hover.cjs",
+        "test_sni_actions_security_contract.cjs",
+        "test_sni_dbusmenu_action_policy.cjs",
+        "test_sni_dbusmenu_aislado_mock.cjs",
+        "test_sni_dbusmenu_contract.cjs",
+        "test_sni_dbusmenu_dispatch.cjs",
+        "test_sni_dbusmenu_layout.cjs",
+        "test_sni_dbusmenu_reader.cjs",
+        "test_sni_dbusmenu_reader_process.cjs",
+        "test_sni_dbusmenu_revalidation.cjs",
+        "test_sni_detalle_readonly.cjs",
+        "test_sni_live_view_contract.cjs",
+        "test_sni_menu_icons_and_expansion.cjs",
+        "test_sni_menu_surface.cjs",
+        "test_sni_native_snapshot_contract.cjs",
+        "test_sni_preflight_readonly.cjs",
+        "test_so_click_mapping_defaults.cjs",
+        "test_so_logo_schedule.cjs",
+        "test_so_quick_task_cycle.cjs",
+        "test_soledad_layout_modules.cjs",
+        "test_soledad_position_profiles.cjs",
+        "test_status_notifier_ids.cjs",
+        "test_system_tray_drag_session.cjs",
+        "test_system_tray_modules.cjs",
+        "test_system_tray_placement.cjs",
+        "test_task_audio_real.cjs",
+        "test_task_close_mode.cjs",
+        "test_task_separator_resize.cjs",
+        "test_theme_library_lookup.cjs",
+        "test_theme_library_module.cjs",
+        "test_theme_packs.cjs",
+        "test_theme_persistence.cjs",
+        "test_theme_schedule.cjs",
+        "test_theme_selector.cjs",
+        "test_tray_pins_and_defaults.cjs",
+        "test_tray_scroll.cjs",
+        "test_wallpaper_transition_isolation.cjs",
+        "test_wallpapers_por_tema.cjs"
+      ]
+    },
+    "previousStatic": {
+      "run": 47692498123,
+      "job": 146217939386,
+      "sourceReads": 113,
+      "vm": 44,
+      "childProcess": 6,
+      "syntaxErrors": 0,
+      "missingLiteralImports": 0,
+      "duplicateKConfigKeys": 0,
+      "accessibleMarkerQml": 13
+    }
+  },
+  "documentation": {
+    "templateConsolidatedChars": 19020,
+    "templateCurrentChars": 20954,
+    "sevenDocumentsChars": 784539,
+    "exactDuplicateLongLines": 108,
+    "duplicateInThreePlus": 73,
+    "repeatedExtraChars": 156330,
+    "metric": "Caracteres del contenido recuperado; líneas idénticas >=200 caracteres, únicas por documento; no mide todas las redundancias semánticas."
+  },
+  "configuration": {
+    "kconfigEntries": 150,
+    "literalDefaultsWithSameName": 141,
+    "hostLiteralProperties": 231,
+    "editorLiteralProperties": 192,
+    "hostEditorDifferences": 0,
+    "syncAssignments": 162,
+    "differentValues": [
+      "malvinaWebGoogleEnabled",
+      "malvinaWebDuckEnabled",
+      "malvinaWebYahooEnabled",
+      "taskDisplayMode",
+      "gripShape"
+    ],
+    "numericFormattingOnly": [
+      "soLogoZoom",
+      "soLogoPanX",
+      "soLogoPanY"
+    ]
+  },
+  "limits": [
+    "No perfil de CPU/RAM/GPU, latencia, consumo energético ni build completo Qt/KDE nuevo.",
+    "No revisión semántica línea por línea de las 334 fuentes; la cobertura integral es inventario y comparación de blobs.",
+    "No atribución causal estadística de mejoras a políticas ni estimación de errores humanos no registrados.",
+    "No cambia código funcional, prioridades, permisos, preferencias ni panel."
+  ]
+}
