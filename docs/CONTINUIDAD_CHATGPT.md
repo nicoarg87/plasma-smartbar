@@ -1,8 +1,8 @@
 # Protocolo de continuidad entre conversaciones de ChatGPT
 
-**Prioridad vigente:** [plantilla rectora](PLANTILLA_INSTRUCCIONES_CHATGPT.md) y [hito alfa](HITO_ESTABILIZACION_ALFA_2026-12-06.md).
+**Continuidad (07/12/2026):** retomar #26, supervisor local; [depuración documental cerrada](PLAN_SANEAMIENTO.md). Consultar plantilla rectora antes de actuar.
 
-**Evidencia consolidada del 06/12/2026::** [registro íntegro](ESTADO_PROYECTO.md).
+**Evidencia consolidada del 06/12/2026:** [registro íntegro](ESTADO_PROYECTO.md).
 
 
 
@@ -33,7 +33,7 @@ Detalle de los diez casos finales de T04-A: [tabla de pruebas y evidencia CI en 
 
 
 
-**Antecedentes de auditorías y políticas (06/12/2026)::** [registro íntegro](ESTADO_PROYECTO.md).
+**Antecedentes de auditorías y políticas (06/12/2026):** [registro íntegro](ESTADO_PROYECTO.md).
 
 
 
@@ -160,7 +160,7 @@ Detalle de los diez casos finales de T04-A: [tabla de pruebas y evidencia CI en 
 
 ## Protocolo obligatorio de resolución y continuidad — ratificado 01/12/2026
 
-**Autonomía operativa ratificada el 01/12/2026::** [registro íntegro](PLAN_SANEAMIENTO.md).
+**Autonomía operativa ratificada el 01/12/2026:** [registro íntegro](PLAN_SANEAMIENTO.md).
 
 
 
