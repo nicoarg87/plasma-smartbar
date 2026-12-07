@@ -497,5 +497,12 @@
       "document"
     ],
     "next": "implementar herramienta optativa de solo lectura de /proc con identidad estable, intervalo monotónico, escenarios etiquetados y métricas CPU/RSS; probar con proceso sintético propio y publicar evidencia; sin medir aún KDE real"
+  },
+  {
+    "operation": "2026-12-07-t39-baseline-01",
+    "type": "checkpoint",
+    "commit": "b04829d69035c4d3c0a6c1279fda16d8cfa5ee30",
+    "evidence": "Instrumento Linux optativo CPU/RSS de /proc, reloj monotónico, CLK_TCK/PAGE_SIZE reales, identidad por inicio, rechazo de proceso terminado, sin PID ni datos privados en salida. Test de cálculo y proceso hijo sintético publicado y releído. CI [{\"id\":47926859783,\"status\":\"in_progress\",\"conclusion\":null}]",
+    "next": "comprobar CI y resultado de muestreo real sintético; cerrar instrumento, no T39 completo; continuar baseline de latencia y medición SmartBar real cuando disponible"
   }
 ]
