@@ -38,6 +38,12 @@ if command -v flock >/dev/null 2>&1; then
     fi
 fi
 
+# Ofrecer acceso al fallo anterior sin abrir ventanas ni bloquear el inicio.
+if command -v node >/dev/null 2>&1; then
+    node "$HERE/scripts/revisar_informe_local.cjs" --aviso-fallo-previo 9>&- ||
+        printf 'AVISO: no se pudo consultar el diagnóstico de la sesión anterior.\n' >&2
+fi
+
 SESSION_DIR="$(mktemp -d "$LOG_ROOT/sesion-$(date +%Y%m%d-%H%M%S)-XXXXXXXX")"
 printf '%s\n' "$SESSION_DIR" > "$LOG_ROOT/ultima_sesion.txt"
 BUILD_DIR="$(mktemp -d "${TMPDIR:-/tmp}/smartbar-juntas.XXXXXXXX")"
@@ -94,6 +100,10 @@ finish() {
             ;;
     esac
     if (( status != 0 )) && [[ "$SESSION_END_REASON" != interrupted && "$SESSION_END_REASON" != terminated ]]; then
+        # Marca mínima de fallo para recuperar acceso incluso si el informe no se generó.
+        # Sin consentimiento, datos personales ni nueva política de retención.
+        printf 'failure\n' > "$SESSION_DIR/fallo-local.txt" ||
+            printf 'AVISO: no se pudo registrar la marca local de fallo.\n' >&2
         # Ofrecer acceso explícito a la sesión afectada, incluso sin informe.
         # Nunca ejecutar el visor en EXIT: no bloquear limpieza, salida ni reinicio.
         printf 'Visor gráfico local (opcional, desde la raíz del repositorio): node prototype/v0.1/scripts/ver_diagnostico_local.cjs %s\n' "${SESSION_DIR##*/}"

@@ -41,9 +41,8 @@ function scenario(mode,exit,reason,reportExpected,generatorFailure=false) {
             'fi',
             'exec sleep 3'
         ].join("\n"));
-        const result=spawnSync("bash",[path.join(temp,"probar.sh")],{
-            env:{...process.env,PATH:bin+":"+process.env.PATH,XDG_SESSION_TYPE:"wayland",WAYLAND_DISPLAY:"synthetic",XDG_STATE_HOME:state,TMPDIR:temp,FAKE_MODE:mode,FAKE_ISLAND:island,SMARTBAR_ENABLE_REAL_TRAY:"0"},
-            encoding:"utf8",timeout:10000});
+        const launchEnv={...process.env,PATH:bin+":"+process.env.PATH,XDG_SESSION_TYPE:"wayland",WAYLAND_DISPLAY:"synthetic",XDG_STATE_HOME:state,TMPDIR:temp,FAKE_MODE:mode,FAKE_ISLAND:island,SMARTBAR_ENABLE_REAL_TRAY:"0"};
+        const result=spawnSync("bash",[path.join(temp,"probar.sh")],{env:launchEnv,encoding:"utf8",timeout:10000});
         assert.equal(result.status,exit,JSON.stringify(result));
         assert.ok(result.stdout.includes("finalizacion="+reason),result.stdout);
         const session=fs.readFileSync(path.join(logs,"ultima_sesion.txt"),"utf8").trim();
@@ -94,6 +93,24 @@ function scenario(mode,exit,reason,reportExpected,generatorFailure=false) {
             assert.ok(!result.stdout.includes("revisar_informe_local.cjs"));
             assert.ok(!result.stdout.includes("ver_diagnostico_local.cjs"));
         }
+        const marker=path.join(session,"fallo-local.txt");
+        assert.equal(fs.existsSync(marker),reportExpected||generatorFailure);
+        if(fs.existsSync(marker)) {
+            assert.equal(fs.readFileSync(marker,"utf8"),"failure\n");
+            assert.equal(fs.statSync(marker).mode&0o777,0o600);
+        }
+        const oldFiles=new Map(fs.readdirSync(session).map(name=>[name,fs.readFileSync(path.join(session,name))]));
+        const second=spawnSync("bash",[path.join(temp,"probar.sh")],{
+            env:{...launchEnv,FAKE_MODE:"normal"},encoding:"utf8",timeout:10000});
+        assert.equal(second.status,0,JSON.stringify(second));
+        assert.equal(second.stdout.includes("diagnóstico de la sesión anterior disponible"),reportExpected||generatorFailure);
+        assert.equal(second.stdout.includes("revisar_informe_local.cjs "+path.basename(session)),reportExpected||generatorFailure);
+        assert.equal(second.stdout.includes("decidir_informe_local.cjs "+path.basename(session)),reportExpected);
+        assert.equal(second.stdout.includes("Informe estructurado no disponible"),generatorFailure);
+        assert.ok(!second.stdout.includes("log-sintetico"));
+        assert.notEqual(fs.readFileSync(path.join(logs,"ultima_sesion.txt"),"utf8").trim(),session);
+        for(const [name,bytes] of oldFiles) assert.deepEqual(fs.readFileSync(path.join(session,name)),bytes);
+        assert.deepEqual(fs.readdirSync(session).sort(),[...oldFiles.keys()].sort());
     } finally {fs.rmSync(temp,{recursive:true,force:true});}
 }
 scenario("normal",0,"normal_exit",false);
