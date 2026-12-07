@@ -132,5 +132,12 @@
       "document"
     ],
     "next": "ensayar disponibilidad, popup explícito, error y cambio de dueño con consumidor real sin leer contenido"
+  },
+  {
+    "operation": "2026-12-07-klipper-bus-01",
+    "type": "checkpoint",
+    "commit": "938a4bf3f60187d1857a8d6254b927dacfbebf45",
+    "evidence": "Prueba privada y CMake publicados y releídos; corrección de predicado con efecto lateral en espera; CI exacta [{\"id\":47908472491,\"status\":\"in_progress\",\"conclusion\":null},{\"id\":47908472457,\"status\":\"in_progress\",\"conclusion\":null}]",
+    "next": "verificar CI exacta Node/Qt y corregir si falla; cerrar con P08"
   }
 ]
