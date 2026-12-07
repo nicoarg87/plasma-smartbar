@@ -219,5 +219,10 @@
     "commit": "d30cb0b0bd8fe57141b30b14618c3ed5275170da",
     "evidence": "CI push exacta Node 47911697361 job 146950606442 130/130; Qt 47911697282 job 146950606448 13/13, native_applet_launch 0.06 s, logs comprobados. 404 temporal superado; P08 pendiente previo aprobado 47912449884.",
     "next": "cerrar con evidencia P08; luego corregir filtro push Qt"
+  },
+  {
+    "operation": "2026-12-07-applet-launch-01",
+    "type": "close",
+    "progressId": "2026-12-07-26-lanzamiento-applet"
   }
 ]

@@ -818,5 +818,53 @@
       ],
       "next": "cobertura de rutas especiales y ejecución aislada de comandos sintéticos de applets; registrar inicio antes de ejecutar"
     }
+  },
+  {
+    "id": "2026-12-07-26-lanzamiento-applet",
+    "kind": "progress",
+    "task": "#26",
+    "stage": "lanzamiento aislado de applets",
+    "evidence": {
+      "task": "#26",
+      "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+      "scope": "rutas especiales y ejecución aislada de comandos sintéticos de applets KDE",
+      "acceptance": "CI Node y Qt exactas aprobadas, lanzamiento sintético y argumentos, rechazo y fallo de arranque; publicación releída",
+      "status": "verified",
+      "outcome": "no-defect",
+      "requiredChecks": [
+        "ci",
+        "document"
+      ],
+      "commits": [
+        "d30cb0b0bd8fe57141b30b14618c3ed5275170da"
+      ],
+      "checks": [
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "https://github.com/nicoarg87/plasma-smartbar/actions/runs/47911697361 job 146950606442 130/130; https://github.com/nicoarg87/plasma-smartbar/actions/runs/47911697282 job 146950606448 Qt 13/13, native_applet_launch 0.06 s."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Dos archivos experimentales releídos en publicación previa; checkpoint y Estado/Plan releídos en 6b65a31b84a0de11aeca57d05328f9b8d4bb6203"
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "7b7b69cead640538a4a7b05a8c8ab04c4e5244cc"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "3dd242b759b566fb10e161fe82dff6823f140456"
+        },
+        {
+          "path": "docs/operaciones.json",
+          "blob": "20ca66ae4f6594a8871e596d43c1f708c78e3c66"
+        }
+      ],
+      "next": "corregir filtro push Qt omitido para native_applet_access.*; registrar inicio"
+    }
   }
 ]
