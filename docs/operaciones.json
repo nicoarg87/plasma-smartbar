@@ -603,5 +603,12 @@
     "commit": "904abbc4c9b154c0b5b355b0984a47af24532381",
     "evidence": "Inspección de RuntimeAppearanceBridge.qml y backend: timer 1750 ms, lectura completa acotada a 200000 B; comparación raw===previousJson antes de parse/apply. Ensayo publicado 904abbc4c9b154c0b5b355b0984a47af24532381 y releído idéntico: función refresh real extraída de QML, módulo JS real, fixture local Node, dos tamaños, 1000 iteraciones estables cada uno, cambios y ausencia/recuperación. Sin cambios productivos; consulta inicial CI aún sin ejecución visible.",
     "next": "Recuperar CI Node por SHA y métricas APPEARANCE_IDLE; distinguir lectura de disco simulada de coste Qt real; decidir si existe beneficio demostrado antes de cambiar sincronización."
+  },
+  {
+    "operation": "2026-12-07-t39-appearance-01",
+    "type": "checkpoint",
+    "commit": "904abbc4c9b154c0b5b355b0984a47af24532381",
+    "evidence": "CI Node 133/133 run 47936595431 job 147038776927, APPEARANCE_IDLE: fixture 10097 B, 1000 consultas, 7,706 ms total/7,706 us media; fixture 190097 B, 1000 consultas, 133,264 ms total/133,264 us media. Ambas: 1000 lecturas y cero parseos, aplicaciones, escrituras o avisos en reposo; cambio, falta, inválido y recuperación comprobados. Función QML real en Node con backend sintético de lectura local, no Qt/Wayland. No evidencia de coste relevante que justifique cambiar mecanismo; no se descarta coste Qt nativo.",
+    "next": "T39: corregir latencia SNI síncrona demostrada mediante consultas asíncronas acotadas, sin habilitar acciones ni cambiar apariencia; comprobar latencia de hilo llamante, entradas y recuperación en bus privado. Medición nativa CPU/PSS/GPU/energía sigue pendiente."
   }
 ]
