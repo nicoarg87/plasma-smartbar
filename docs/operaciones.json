@@ -417,5 +417,10 @@
     "commit": "e263cd60cbc486c5f55c182f37e9421d306a4932",
     "evidence": "CI Node exacta 47920042307 job 146980262694 131/131, test_diagnostico_proveedores ejecutado; dos archivos releídos. Sin cambios C++.",
     "next": "cerrar P08 y reconciliar criterios de salida #26"
+  },
+  {
+    "operation": "2026-12-07-report-applet-sni-01",
+    "type": "close",
+    "progressId": "2026-12-07-26-observaciones-applet-sni"
   }
 ]

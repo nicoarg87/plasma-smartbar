@@ -1106,5 +1106,53 @@
       ],
       "next": "reconciliar criterios de salida #26, evaluar estados de applets/SNI"
     }
+  },
+  {
+    "id": "2026-12-07-26-observaciones-applet-sni",
+    "kind": "progress",
+    "task": "#26",
+    "stage": "observaciones applet y SNI",
+    "evidence": {
+      "task": "#26",
+      "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+      "scope": "observaciones normalizadas de inventario applets y estado de observador SNI",
+      "acceptance": "Mensajes exactos, estados cerrados, rechazo de conteos inválidos y texto privado, no inferir disponibilidad del watcher, CI exacta y documentos releídos",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "ci",
+        "document"
+      ],
+      "commits": [
+        "e263cd60cbc486c5f55c182f37e9421d306a4932"
+      ],
+      "checks": [
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "https://github.com/nicoarg87/plasma-smartbar/actions/runs/47920042307 job 146980262694, 131/131, test_diagnostico_proveedores ejecutado."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Dos archivos experimentales y Estado/Plan/checkpoint releídos en 129ef89338317cb13a0178155b340ec63dfecc3f"
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "955d49ec44e2115240859ff4510903dcaf4b4b8e"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "d0acb276728b505a71fbe39ffd35f7b61009ded3"
+        },
+        {
+          "path": "docs/operaciones.json",
+          "blob": "b11dadbfe13a769ea57d88a8ec0bef987423dc42"
+        }
+      ],
+      "next": "reconciliar criterios de salida #26 y decisiones reservadas; evaluar latencia SNI en rendimiento"
+    }
   }
 ]
