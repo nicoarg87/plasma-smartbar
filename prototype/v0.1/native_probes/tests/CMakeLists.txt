@@ -48,3 +48,10 @@ foreach(suffix IN ITEMS dbus no_dbus)
     add_test(NAME network_${suffix} COMMAND test_network_${suffix})
     set_tests_properties(network_${suffix} PROPERTIES TIMEOUT 10)
 endforeach()
+
+add_executable(test_network_private_bus test_network_private_bus.cpp
+    ../native_network_indicator.cpp ../native_network_indicator.h ../network_detection_state.h)
+target_compile_definitions(test_network_private_bus PRIVATE SMARTBAR_HAS_DBUS=1)
+target_link_libraries(test_network_private_bus PRIVATE Qt6::Core Qt6::DBus)
+add_test(NAME network_private_bus COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/run_private_dbus.sh" "$<TARGET_FILE:test_network_private_bus>")
+set_tests_properties(network_private_bus PROPERTIES TIMEOUT 45)
