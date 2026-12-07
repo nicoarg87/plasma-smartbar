@@ -1,0 +1,44 @@
+"use strict";
+// SPDX-License-Identifier: MIT
+const assert=require("node:assert/strict"),fs=require("node:fs"),os=require("node:os"),path=require("node:path");
+const {spawnSync}=require("node:child_process");
+const {review,resolveSession}=require("../scripts/revisar_informe_local.cjs");
+const temp=fs.mkdtempSync(path.join(os.tmpdir(),"smartbar-review-"));
+try {
+    const root=path.join(temp,"plasma-smartbar/ensayos"), name="sesion-20261207-010203-abcdefgh";
+    const dir=path.join(root,name);
+    fs.mkdirSync(dir,{recursive:true,mode:0o700});
+    const report=path.join(dir,"informe-local.json"), log=path.join(dir,"soledad.log");
+    const write=(file,data)=>fs.writeFileSync(file,data,{mode:0o600});
+    const original=JSON.stringify({schemaVersion:1,incident:{structuredDetailAvailable:false,scope:"soledad"}},null,2);
+    write(report,original);write(log,"private-log\x1b[2J\u202e\n");
+    write(path.join(root,"ultima_sesion.txt"),dir+"\n");
+    const first=review(root,"--ultima");
+    assert.equal(first.status,0);
+    assert.ok(first.text.includes(original));
+    assert.ok(first.text.includes("Detalle estructurado insuficiente"));
+    assert.ok(!first.text.includes("private-log"));
+    const detailed=review(root,name,true);
+    assert.ok(detailed.text.includes("private-log\\u001b[2J\\u202e"));
+    assert.ok(!detailed.text.includes("\x1b"));
+    assert.equal(fs.readFileSync(report,"utf8"),original);
+    assert.equal(fs.readFileSync(log,"utf8"),"private-log\x1b[2J\u202e\n");
+    const cli=spawnSync(process.execPath,[path.join(__dirname,"../scripts/revisar_informe_local.cjs"),name,"--logs"],{env:{...process.env,XDG_STATE_HOME:temp},encoding:"utf8",timeout:5000});
+    assert.equal(cli.status,0,cli.stderr);assert.ok(cli.stdout.includes("private-log\\u001b"));
+    assert.equal(resolveSession(root,"../other"),null);
+    write(path.join(root,"ultima_sesion.txt"),"/tmp/"+name+"\n");
+    assert.equal(resolveSession(root,"--ultima"),null);
+    const alias="sesion-20261207-010203-ijklmnop";
+    fs.symlinkSync(dir,path.join(root,alias));assert.equal(resolveSession(root,alias),null);
+    fs.unlinkSync(report);
+    assert.ok(review(root,name,true).text.includes("Informe local ausente"));
+    fs.symlinkSync(log,report);assert.ok(review(root,name).text.includes("Informe local ausente"));
+    fs.unlinkSync(report);write(report,"{invalid");assert.ok(review(root,name).text.includes("Informe local ausente"));
+    write(report,"x".repeat(65537));assert.ok(review(root,name).text.includes("Informe local ausente"));
+    write(log,"private-prefix"+"x".repeat(65536)+"tail");
+    const tail=review(root,name,true).text;
+    assert.ok(tail.includes("últimos 64 KiB"));assert.ok(tail.includes("tail"));assert.ok(!tail.includes("private-prefix"));
+    fs.chmodSync(log,0o644);assert.ok(!review(root,name,true).text.includes("tail"));
+    fs.unlinkSync(log);fs.symlinkSync(report,log);assert.ok(!review(root,name,true).text.includes("--- soledad.log"));
+} finally {fs.rmSync(temp,{recursive:true,force:true});}
+console.log("Revisión local: JSON, detalle ausente, logs explícitos, límites, permisos, enlaces y solo lectura aprobados.");

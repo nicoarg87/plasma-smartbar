@@ -93,6 +93,10 @@ finish() {
             fi
             ;;
     esac
+    if (( status != 0 )) && [[ "$SESSION_END_REASON" != interrupted && "$SESSION_END_REASON" != terminated ]]; then
+        printf 'Para revisar desde la raíz del repositorio: node prototype/v0.1/scripts/revisar_informe_local.cjs %s\n' "${SESSION_DIR##*/}"
+        printf 'Agregá --logs para consultar los registros privados. No se envía nada.\n'
+    fi
     printf '\nSesión terminada. Logs conservados en: %s\n' "$SESSION_DIR"
     exit "$status"
 }

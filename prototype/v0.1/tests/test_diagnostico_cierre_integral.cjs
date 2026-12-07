@@ -70,6 +70,15 @@ function scenario(mode,exit,reason,reportExpected,generatorFailure=false) {
             assert.equal(fs.statSync(report).mode&0o777,0o600);
         }
         if(generatorFailure) assert.ok(result.stderr.includes("informe local no disponible"),result.stderr);
+        if(reportExpected||generatorFailure) {
+            assert.ok(result.stdout.includes("revisar_informe_local.cjs "+path.basename(session)));
+            const {review}=require("../scripts/revisar_informe_local.cjs");
+            const local=review(logs,path.basename(session),false);
+            assert.equal(local.status,0);
+            assert.equal(local.text.includes("Informe local (JSON completo)"),reportExpected);
+            assert.ok(!local.text.includes("log-sintetico"));
+            assert.ok(review(logs,path.basename(session),true).text.includes("log-sintetico"));
+        } else assert.ok(!result.stdout.includes("revisar_informe_local.cjs"));
     } finally {fs.rmSync(temp,{recursive:true,force:true});}
 }
 scenario("normal",0,"normal_exit",false);
