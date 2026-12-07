@@ -471,5 +471,12 @@
     "commit": "c4bafcce84b7ee850eab32945abde40d7ef705bc",
     "evidence": "Visor original 47921373688 job 146984984441 cancelado en apt, prueba omitida, logs verificados. Corrección solo workflow, comparada API; límite job 40 min, instalación 35, prueba 3, apt reintentos 2. Nueva CI visor 47923167089 y Node 47923167150; Qt anterior 16/16 fuentes idénticas. P08 documental corregido 47922920188 aprobado.",
     "next": "verificar nueva CI y logs de KDialog, cerrar operación P08 sin repetir Qt innecesariamente; reconciliar criterios #26"
+  },
+  {
+    "operation": "2026-12-07-report-restart-01",
+    "type": "checkpoint",
+    "commit": "c4bafcce84b7ee850eab32945abde40d7ef705bc",
+    "evidence": "Matriz de salida #26 contrastada y publicada: alcance local aislado, procedencia exacta y Wayland no acreditados, entrega/retención/interfaz reservadas. Node 47923167150 job 146991378308 131/131, Qt previo idéntico 16/16. Visor 47923167089 job 146991378091 sigue instalando; alternativa local Debian 13 sin kdialog/xdotool/xclip ni resolución de repositorio apt en consulta.",
+    "next": "comprobar conclusión y logs del visor ya activo, cerrar P08 sin repetir suites; resolver decisiones reservadas antes de declarar cierre #26"
   }
 ]
