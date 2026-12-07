@@ -914,5 +914,53 @@
       ],
       "next": "revisar capacidades restantes y criterios de salida #26 sin reiterar componentes cerrados"
     }
+  },
+  {
+    "id": "2026-12-07-26-modulos-informe",
+    "kind": "progress",
+    "task": "#26",
+    "stage": "clasificación de módulos del informe",
+    "evidence": {
+      "task": "#26",
+      "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+      "scope": "clasificación estructurada de módulos portapapeles y accesos applet",
+      "acceptance": "Lista cerrada, firmas independientes, exclusión de campos privados y CLI real; CI Node exacta y documentación releída",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "ci",
+        "document"
+      ],
+      "commits": [
+        "f064a038fee80212dad88ebc604fbd2cb06c67fb"
+      ],
+      "checks": [
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "https://github.com/nicoarg87/plasma-smartbar/actions/runs/47914870686 job 146961897796: 130/130, test_diagnostico_informe ejecutado."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Dos archivos experimentales releídos; Estado/Plan y checkpoint releídos en d89ad7fc2b315cac80a70ddefe2883dc3bcdb64e"
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "76eb861973c561fa70c9789861aecea8f8ddf4a0"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "188c4f0a5c77e2b6c5def99c9b73315e22912f78"
+        },
+        {
+          "path": "docs/operaciones.json",
+          "blob": "704e8aad2b59aab22a028b05cba304272f789753"
+        }
+      ],
+      "next": "revisar diagnóstico de pérdida de servicio de audio y criterios de salida #26"
+    }
   }
 ]
