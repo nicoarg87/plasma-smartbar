@@ -1,0 +1,16 @@
+[
+  {
+    "operation": "2026-12-07-continuidad-01",
+    "type": "start",
+    "task": "#26",
+    "scope": "control persistente de continuidad operativa",
+    "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+    "baseMain": "1afd9990b715a9c3ad278401ff0f0e355a9d4e54",
+    "baseExperimental": "806f4e1bb9fe2417288c97d47f58e8c0bf643c7c",
+    "requiredChecks": [
+      "ci",
+      "document"
+    ],
+    "next": "implementar máquina de estados de operaciones, verificación de historial y recuperación en CI"
+  }
+]
