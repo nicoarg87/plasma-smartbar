@@ -3,8 +3,40 @@
   "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
   "scope": "latencia del observador SNI real en bus D-Bus privado con proveedores sintéticos",
   "acceptance": "CI Node y Qt por SHA exacto, seis muestras monotónicas válidas de refresh y campos de entrada correctos, demora inyectada observable, documentación releída; sin modificar observador productivo",
-  "status": "pending",
-  "stage": "compilación y medición en CI Qt",
-  "evidence": "Commit ac83cc8f2cf81a45af51df51ced558ab69271186 publicado y tres fuentes releídas idénticas; CI Node 47933878303 y Qt 47933878557 iniciadas, sin resultado de medición acreditado.",
-  "next": "comprobar CI Qt del SHA ac83cc8f2cf81a45af51df51ced558ab69271186, recuperar las seis muestras SNI_LATENCY, corregir si falla y cerrar la medición antes de optimizar; T39 continúa."
+  "status": "verified",
+  "outcome": "corrected",
+  "requiredChecks": [
+    "ci",
+    "document"
+  ],
+  "commits": [
+    "ac83cc8f2cf81a45af51df51ced558ab69271186"
+  ],
+  "checks": [
+    {
+      "kind": "ci",
+      "result": "pass",
+      "evidence": "CI Node 132/132 run 47933878303 job 147029207048; Qt 17/17 run 47933878557 job 147029209107, sni_refresh_latency 0,55 s, seis muestras válidas: 3009/1586/1543 us sin demora, 162654/162625/162403 us con 40 ms por propiedad. Media 2046/162560,67 us. No CPU ni Wayland real."
+    },
+    {
+      "kind": "document",
+      "result": "pass",
+      "evidence": "Estado, Plan y diario releídos idénticos en e002e41ef58645e12838eacb7bceec6420a2e28c; tres fuentes experimentales releídas en publicación anterior."
+    }
+  ],
+  "documentation": [
+    {
+      "path": "docs/ESTADO_PROYECTO.md",
+      "blob": "9fd214e5f366d6addf209c45de833a24b6016be7"
+    },
+    {
+      "path": "docs/PLAN_SANEAMIENTO.md",
+      "blob": "38a8e48f0eb9e65d8204ee6c4d6ab97230f1d81c"
+    },
+    {
+      "path": "docs/operaciones.json",
+      "blob": "d95cb4d12b9c52d60be43effcaaa99fcc29287e8"
+    }
+  ],
+  "next": "T39: ampliar medición optativa PSS y actividad por hilo; corregir posteriormente latencia SNI sin alterar estética ni acciones."
 }
