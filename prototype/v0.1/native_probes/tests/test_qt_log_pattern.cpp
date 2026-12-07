@@ -4,7 +4,7 @@
 #include <QFile>
 #include <QRegularExpression>
 #include <QDebug>
-#include <QtLogging>
+#include <QtCore/qlogging.h>
 
 static void check(bool ok, const char *message) {
     if (!ok) qFatal("%s", message);
