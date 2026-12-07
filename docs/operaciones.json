@@ -99,5 +99,12 @@
     "commit": "78e3c9f1075f2f287b9976d5dab86035944cd93a",
     "evidence": "10 contratos estáticos aprobados; P08 local 21 casos y evidencia bloqueada aprobados; CI exacta sigue no listada, Git directo falla DNS, Qt local ausente, workflows experimentales no están en main",
     "next": "reanudar operación 2026-12-07-clipboard-01 verificando CI exacta; si sigue sin aparecer, resolver lanzamiento CI sin repetir implementación; no cerrar sin resultados"
+  },
+  {
+    "operation": "2026-12-07-clipboard-01",
+    "type": "checkpoint",
+    "commit": "78e3c9f1075f2f287b9976d5dab86035944cd93a",
+    "evidence": "Recuperación CI desde main 5dc4f8c16c7e1faa32c884defe69a115c36bb81a, run 47906117024 job 146930991537: selección de SHA, checkout, confirmación y suite Node pasos aprobados; Qt en instalación; P08 documental 47906116804 aprobado",
+    "next": "verificar logs y resultado final de recuperación CI, corregir fallas si aparecen y cerrar clasificación con evidencia P08"
   }
 ]
