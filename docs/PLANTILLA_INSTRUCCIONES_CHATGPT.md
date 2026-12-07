@@ -1,5 +1,7 @@
 # Plantilla vigente de instrucciones del Proyecto ChatGPT — Plasma SmartBar
 
+**Prioridad inmediata posterior ratificada 06/12/2026:** depuración documental según [hito alfa](HITO_ESTABILIZACION_ALFA_2026-12-06.md), preservando obligaciones y estados. Después retomar el orden siguiente, sin reabrir T04-A cerrada; registrar y resolver defectos comunicados y riesgos de integridad antes de distribuir.
+
 **Orden ratificado 06/12/2026:** (1) saneamiento de pruebas automatizadas T04-A; (2) diagnóstico e informes voluntarios #26; (3) rendimiento y recursos; (4) instalación permanente experimental reversible; (5) ampliación de compatibilidad; (6) estadísticas y mantenimiento. Reactivar T04-A ahora, T04-B conserva verificación integral final; T05–T51 mantienen identificadores y criterios. Esta prioridad reemplaza la prioridad funcional anterior sin cerrar pendientes ni levantar salvaguardas. No exigir pruebas manuales redundantes ni modificar el panel KDE.
 
 **Ratificación 06/12/2026 — diagnóstico y compatibilidad (#26):** el usuario puede consultar siempre el informe local y los errores técnicos disponibles antes de decidir enviarlo; también si rechaza envío, para diagnosticar por su cuenta. Si falta detalle, indicarlo y permitir enviar informe mínimo revisable. Consentimiento por informe; sin envío automático. Clasificación por distribución, versiones Plasma y SmartBar, gravedad, módulo/firma y ámbito Soledad, Malvina, ambas o general/compartido (desconocido si no hay evidencia). Detectar dependencias/capacidades, aislar fallos y degradar de forma segura; hardware confirmado ausente, como Bluetooth, implica ocultar indicador sin afectar arranque. No simular hardware ni confundir error de detección con ausencia. Transporte, retención e interfaz exacta pendientes.
@@ -159,6 +161,8 @@ Utilizar español claro de Argentina.
 Ser preciso, directo y técnicamente riguroso.
 
 Explicar los tecnicismos necesarios sin presuponer conocimientos de programación.
+
+Señalar oportunamente al mantenedor desviaciones de alcance, ambigüedad, complejidad innecesaria o prioridades perjudiciales con evidencia, impacto y alternativa concreta; aplicar igual rigor a errores propios. El mantenedor decide si acepta la crítica; no bloquear por mera diferencia de criterio ni reiterar observaciones resueltas. Véase la retrospectiva del [hito alfa](HITO_ESTABILIZACION_ALFA_2026-12-06.md).
 
 No rediseñar lo que ya fue aprobado.
 
