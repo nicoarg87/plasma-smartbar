@@ -32,7 +32,7 @@
 
 **Proveedor nativo de redes — 03/12/2026 (#24-N1):** NativeNetworkIndicator (C++ Qt/DBus asíncrono) produce entradas reales independientes de StatusNotifierBridge. SystemTrayPlacement conserva identidad nativa distinta, fila/secondary y almacenamiento común; los gestos envían señal nativa al host, nunca a DBusMenu. Clic breve solicita abrir KCM de redes mediante comando fijo, sin shell. Primer corte, ver pruebas y pendientes en Estado del Proyecto.
 
-> **Revisión documental:** 01/12/2026. Esta fecha identifica la revisión de encabezados y trazabilidad, no una nueva versión del software ni una nueva validación funcional. Las fechas de decisiones y pruebas se conservan; consultar [evidencia vigente](ESTADO_PROYECTO.md#evidencia-vigente--01122026).
+> Revisión de encabezados: 01/12/2026; no acredita una versión ni prueba nueva. Véase [Estado](ESTADO_PROYECTO.md).
 
 ## Política de ejecución y trazabilidad (ratificada 29/11/2026)
 
