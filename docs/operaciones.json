@@ -356,5 +356,19 @@
     "operation": "2026-12-07-audio-ready-01",
     "type": "close",
     "progressId": "2026-12-07-26-audio-listo"
+  },
+  {
+    "operation": "2026-12-07-report-provider-01",
+    "type": "start",
+    "task": "#26",
+    "scope": "observaciones locales normalizadas de proveedores en informe de fallo",
+    "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+    "baseMain": "1e43de7f94402629012d4739c3acf9b039eb5f60",
+    "baseExperimental": "af9dcc63b6df329f541befbc50e258266ecd41f2",
+    "requiredChecks": [
+      "ci",
+      "document"
+    ],
+    "next": "extraer exclusivamente estados exactos de proveedores de logs propios privados y acotados, sin causa atribuida, texto bruto ni envío; verificar casos sintéticos y supervisor real"
   }
 ]
