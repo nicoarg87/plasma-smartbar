@@ -43,6 +43,9 @@ printf '%s\n' "$SESSION_DIR" > "$LOG_ROOT/ultima_sesion.txt"
 BUILD_DIR="$(mktemp -d "${TMPDIR:-/tmp}/smartbar-juntas.XXXXXXXX")"
 SO_PID=""
 MAL_PID=""
+SESSION_END_REASON="unknown"
+SESSION_END_ISLAND="unknown"
+SESSION_END_WAIT_STATUS="unknown"
 CATALOG_CREATED=0
 CATALOG_FILE="$HERE/package/contents/ui/.smartbar-app-catalog-preview.json"
 finish() {
@@ -64,12 +67,14 @@ finish() {
             printf 'No hay mensajes de interacción SNI registrados.\n'
         fi
     fi
+    printf 'SmartBar supervisor: finalizacion=%s isla=%s estado_observado=%s\n' \
+        "$SESSION_END_REASON" "$SESSION_END_ISLAND" "$SESSION_END_WAIT_STATUS"
     printf '\nSesión terminada. Logs conservados en: %s\n' "$SESSION_DIR"
     exit "$status"
 }
 trap finish EXIT
-trap 'exit 130' INT
-trap 'exit 143' TERM
+trap 'SESSION_END_REASON=interrupted; SESSION_END_ISLAND=unknown; SESSION_END_WAIT_STATUS=unknown; exit 130' INT
+trap 'SESSION_END_REASON=terminated; SESSION_END_ISLAND=unknown; SESSION_END_WAIT_STATUS=unknown; exit 143' TERM
 
 # Diagnostic only: no effect activation or panel changes; do not inherit the lock.
 if ! bash "$HERE/scripts/probe_kwin_highlight.sh" 9>&- >"$SESSION_DIR/kwin-highlight.log" 2>&1; then
@@ -77,11 +82,21 @@ if ! bash "$HERE/scripts/probe_kwin_highlight.sh" 9>&- >"$SESSION_DIR/kwin-highl
 fi
 
 printf 'Compilando puente Qt en directorio temporal...\n'
-if ! cmake -S "$HERE/native_probes" -B "$BUILD_DIR" -DCMAKE_BUILD_TYPE=Release 9>&- >"$SESSION_DIR/compilacion.log" 2>&1; then
+if cmake -S "$HERE/native_probes" -B "$BUILD_DIR" -DCMAKE_BUILD_TYPE=Release 9>&- >"$SESSION_DIR/compilacion.log" 2>&1; then
+    :
+else
+    SESSION_END_WAIT_STATUS=$?
+    SESSION_END_REASON="startup_failure"
+    SESSION_END_ISLAND="shared"
     tail -n 60 "$SESSION_DIR/compilacion.log" >&2
     exit 4
 fi
-if ! cmake --build "$BUILD_DIR" --parallel 2 9>&- >>"$SESSION_DIR/compilacion.log" 2>&1; then
+if cmake --build "$BUILD_DIR" --parallel 2 9>&- >>"$SESSION_DIR/compilacion.log" 2>&1; then
+    :
+else
+    SESSION_END_WAIT_STATUS=$?
+    SESSION_END_REASON="startup_failure"
+    SESSION_END_ISLAND="shared"
     tail -n 60 "$SESSION_DIR/compilacion.log" >&2
     exit 5
 fi
@@ -180,6 +195,18 @@ case "${FINISHED_PID:-}" in
     "$MAL_PID") FINISHED_ISLAND="malvina"; MAL_PID="" ;;
 esac
 printf 'SmartBar supervisor: isla=%s estado_wait=%s\n' "$FINISHED_ISLAND" "$WAIT_STATUS"
+SESSION_END_ISLAND="$FINISHED_ISLAND"
+SESSION_END_WAIT_STATUS="$WAIT_STATUS"
+# El estado de wait no demuestra por sí solo una señal ni un fallo de arranque Qt.
+if [[ "$FINISHED_ISLAND" == unknown ]]; then
+    SESSION_END_REASON="wait_unknown"
+elif (( WAIT_STATUS == 0 )); then
+    SESSION_END_REASON="normal_exit"
+elif (( WAIT_STATUS >= 128 )); then
+    SESSION_END_REASON="ambiguous_exit"
+else
+    SESSION_END_REASON="unexpected_exit"
+fi
 if (( WAIT_STATUS == 0 )); then
     printf 'Una de las islas terminó; se cierra la sesión conjunta.\n'
 else
