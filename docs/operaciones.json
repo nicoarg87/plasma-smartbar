@@ -511,5 +511,10 @@
     "commit": "b04829d69035c4d3c0a6c1279fda16d8cfa5ee30",
     "evidence": "CI 47926859783 job 147004419409 132/132, muestreo real hijo Node 4 muestras/301 ms CPU 0%, RSS 44949504 B; no SmartBar. Dos archivos releídos.",
     "next": "cerrar P08 del instrumento; T39 continúa con latencia SNI y baseline nativa"
+  },
+  {
+    "operation": "2026-12-07-t39-baseline-01",
+    "type": "close",
+    "progressId": "2026-12-07-t39-instrumento-cpu-rss"
   }
 ]

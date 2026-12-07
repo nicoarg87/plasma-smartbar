@@ -1203,5 +1203,53 @@
       ],
       "next": "T39 por autorización expresa 07/12/2026, #26 conserva transporte/retención/interfaz y validación nativa pendientes."
     }
+  },
+  {
+    "id": "2026-12-07-t39-instrumento-cpu-rss",
+    "kind": "progress",
+    "task": "T39",
+    "stage": "instrumento de CPU/RSS",
+    "evidence": {
+      "task": "T39",
+      "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+      "scope": "muestreo reproducible de CPU y memoria por proceso en Linux",
+      "acceptance": "Cálculo determinista y muestreo real de hijo sintético con unidades del kernel, rechazo de identidades/contadores inválidos, salida sin datos privados, CI y documentación releída",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "ci",
+        "document"
+      ],
+      "commits": [
+        "b04829d69035c4d3c0a6c1279fda16d8cfa5ee30"
+      ],
+      "checks": [
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "Node 132/132 run 47926859783 job 147004419409; proceso hijo real, cuatro muestras/301 ms CPU 0%, RSS 44949504 bytes; no SmartBar."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Dos fuentes experimentales y Estado/Plan/diario releídos en c4b9c3860b443dcd4968b7271e9434fe165cda51."
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "ef7b4d7bc6c579e27eba8755748bb081ba0b6777"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "16510cd49000e018b9b8324a0b690da639897691"
+        },
+        {
+          "path": "docs/operaciones.json",
+          "blob": "4783604dcd2702ca289f2eecc39e39f90dd8450b"
+        }
+      ],
+      "next": "T39 sigue activa: medir latencias SNI en bus privado y establecer baseline nativa cuando exista evidencia."
+    }
   }
 ]
