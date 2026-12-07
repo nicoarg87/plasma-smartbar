@@ -45,5 +45,12 @@
       "document"
     ],
     "next": "ensayar consumidor real con respuestas válidas e inválidas, errores, cambio de propietario y recuperación; sin red real"
+  },
+  {
+    "operation": "2026-12-07-networkmanager-bus-01",
+    "type": "checkpoint",
+    "commit": "18721a276e2349f2da5dd9b6f88aecaf1ca62632",
+    "evidence": "Ensayo D-Bus privado publicado y dos archivos releídos; CI exacta 47898462365, 47898461530",
+    "next": "verificar resultados Node y Qt, corregir si falla, cerrar con evidencia P08"
   }
 ]
