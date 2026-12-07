@@ -377,5 +377,12 @@
     "commit": "2be5a417304d4a9f31b6d8dbb63051facafa29d7",
     "evidence": "Cinco archivos publicados y releídos. Observaciones del último estado reconocido de Bluetooth/red/portapapeles/audio por isla desde tramo privado de 64 KiB, sin texto bruto, sin causalidad ni envío. Tests de privacidad, CLI y adaptación de fixtures de supervisor. CI exacta [{\"id\":47919083197,\"status\":\"in_progress\",\"conclusion\":null}]",
     "next": "verificar CI Node exacta, corregir si falla y cerrar P08; applets/SNI no se extraen por falta de contrato de estado equivalente"
+  },
+  {
+    "operation": "2026-12-07-report-provider-01",
+    "type": "checkpoint",
+    "commit": "2be5a417304d4a9f31b6d8dbb63051facafa29d7",
+    "evidence": "CI Node exacta 47919083197 job 146976864072 131/131, test_diagnostico_proveedores ejecutado; cinco archivos releídos. Sin cambios C++.",
+    "next": "cerrar P08 y reconciliar criterios de salida #26"
   }
 ]
