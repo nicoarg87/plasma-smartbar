@@ -582,5 +582,19 @@
     "operation": "2026-12-07-t39-pss-threads-01",
     "type": "close",
     "progressId": "2026-12-07-t39-pss-threads"
+  },
+  {
+    "operation": "2026-12-07-t39-appearance-01",
+    "type": "start",
+    "task": "T39",
+    "scope": "coste redundante de sincronización de apariencia de las islas",
+    "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+    "baseMain": "b5cbdeef563c66f65c165003cf5fac6414d9b860",
+    "baseExperimental": "67a9c7f08c1484f8fec1f97f93149c86408a4127",
+    "requiredChecks": [
+      "ci",
+      "document"
+    ],
+    "next": "medir ruta de sincronización con datos sintéticos y corregir trabajo redundante demostrado sin alterar cadencia, persistencia ni transiciones; verificar regresiones"
   }
 ]
