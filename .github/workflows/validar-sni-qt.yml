@@ -12,6 +12,8 @@ on:
       - 'prototype/v0.1/native_probes/native_clipboard_indicator.*'
       - 'prototype/v0.1/native_probes/clipboard_detection_state.h'
       - 'prototype/v0.1/native_probes/native_applet_access.*'
+      - 'prototype/v0.1/native_probes/task_audio.h'
+      - 'prototype/v0.1/native_probes/task_audio_process_identity.h'
       - 'prototype/v0.1/native_probes/tests/**'
       - 'prototype/v0.1/probar_islas_juntas.sh'
       - '.github/workflows/validar-sni-qt.yml'
@@ -30,7 +32,7 @@ jobs:
         with:
           node-version: "22"
       - name: Instalar Qt Core para el ensayo aislado
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends qt6-base-dev dbus
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends qt6-base-dev dbus libpulse-dev pkg-config
       - name: Configurar y compilar
         run: |
           cmake -S prototype/v0.1/native_probes/tests -B "${RUNNER_TEMP}/smartbar-sni-test"

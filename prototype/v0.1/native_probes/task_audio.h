@@ -4,6 +4,7 @@
 #include <QVariantList>
 #include <QVariantMap>
 #include <QTimer>
+#include <QElapsedTimer>
 #include <QDebug>
 #include <QHash>
 #include <algorithm>
@@ -24,19 +25,18 @@ public:
 #ifdef SMARTBAR_HAS_PULSE
         if (!enabled) return;
         loop = pa_mainloop_new();
-        if (!loop) { qWarning()<<"SmartBar audio: no se pudo crear bucle de audio"; return; }
+        if (!loop) { qWarning()<<"SmartBar audio: detection_error (mainloop)"; return; }
         connect(&pump, &QTimer::timeout, this, &TaskAudio::tick);
         pump.start(80);
         start();
 #else
-        if (enabled) qWarning()<<"SmartBar audio: compilado sin libpulse; controles no disponibles";
+        if (enabled) qWarning()<<"SmartBar audio: dependency_missing; compilado sin libpulse; controles no disponibles";
 #endif
     }
     ~TaskAudio() override {
 #ifdef SMARTBAR_HAS_PULSE
         pump.stop();
-        if (ctx) { pa_context_disconnect(ctx); pa_context_unref(ctx); }
-        qDeleteAll(writes); writes.clear();
+        discardConnection();
         if (loop) pa_mainloop_free(loop);
 #endif
     }
@@ -68,7 +68,10 @@ private:
     bool dirty=true, reading=false;
     int retry=0, idleTicks=0;
     int lastCount=-1, lastWritable=-1, lastAncestors=-1;
-    bool warnedDisconnected=false;
+    static constexpr qint64 timeoutMs=5000;
+    QElapsedTimer connectionAge, readAge;
+    QString lastHealth;
+    bool hadReady=false;
     quint64 generation=0;
     QHash<uint32_t,QVariantMap> clients;
     struct Write {
@@ -79,6 +82,7 @@ private:
         bool streamDone=false;
         bool actionPending=false;
         bool accepted=false;
+        QElapsedTimer age;
     };
     QList<Write*> writes;
     QHash<QString,int> queuedVolumes;
@@ -122,13 +126,39 @@ private:
         if (rows == next) return;
         rows=std::move(next); emit changed();
     }
+    void health(const QString &state) {
+        if (lastHealth==state) return;
+        lastHealth=state;
+        if (state==QStringLiteral("ready")) qInfo()<<"SmartBar audio: proveedor de reproducción conectado";
+        else qWarning()<<"SmartBar audio: estado="<<state;
+    }
+    void discardConnection() {
+        // Cancel the context and its callbacks before freeing write userdata.
+        if (ctx) {
+            pa_context_set_state_callback(ctx,nullptr,nullptr);
+            pa_context_set_subscribe_callback(ctx,nullptr,nullptr);
+            pa_context_disconnect(ctx); pa_context_unref(ctx); ctx=nullptr;
+        }
+        qDeleteAll(writes); writes.clear(); queuedVolumes.clear();
+        connectionAge.invalidate(); readAge.invalidate();
+        reading=false; dirty=true; clients.clear(); pending.clear();
+    }
+    void unavailable(const QString &state) {
+        health(state); discardConnection();
+        retry=0; publish({});
+    }
+    QString failureState() const {
+        if (hadReady) return QStringLiteral("service_lost");
+        if (ctx && pa_context_errno(ctx)==PA_ERR_CONNECTIONREFUSED)
+            return QStringLiteral("service_unavailable");
+        return QStringLiteral("detection_error");
+    }
     void start() {
-        if (ctx) { pa_context_disconnect(ctx); pa_context_unref(ctx); ctx=nullptr; }
-        qDeleteAll(writes); writes.clear();
-        queuedVolumes.clear();
-        ++generation; reading=false; dirty=true; clients.clear(); pending.clear(); publish({});
+        discardConnection();
+        ++generation; hadReady=false; idleTicks=0; publish({});
         ctx=pa_context_new(pa_mainloop_get_api(loop),"Plasma SmartBar");
-        if (!ctx) return;
+        if (!ctx) { health(QStringLiteral("detection_error")); return; }
+        connectionAge.start();
         pa_context_set_state_callback(ctx, [](pa_context *c, void *data) {
             auto *s=static_cast<TaskAudio*>(data);
             if (pa_context_get_state(c)==PA_CONTEXT_READY) {
@@ -138,43 +168,64 @@ private:
                 if (auto *op=pa_context_subscribe(c, pa_subscription_mask_t(PA_SUBSCRIPTION_MASK_SINK_INPUT | PA_SUBSCRIPTION_MASK_CLIENT), nullptr,nullptr))
                     pa_operation_unref(op);
                 s->dirty=true;
-                s->warnedDisconnected=false;
-                qInfo()<<"SmartBar audio: proveedor de reproducción conectado";
+                s->hadReady=true;
+                s->connectionAge.invalidate();
+                s->health(QStringLiteral("ready"));
             }
         },this);
         if (pa_context_connect(ctx,nullptr,PA_CONTEXT_NOAUTOSPAWN,nullptr)<0) {
-            pa_context_unref(ctx); ctx=nullptr;
+            unavailable(failureState());
         }
     }
     void tick() {
-        for (int i=0;i<32 && pa_mainloop_iterate(loop,0,nullptr)>0;++i) {}
-        if (!ctx || !PA_CONTEXT_IS_GOOD(pa_context_get_state(ctx))) {
-            publish({});
-            if (!warnedDisconnected) { qWarning()<<"SmartBar audio: servidor de reproducción no disponible"; warnedDisconnected=true; }
+        for (int i=0;i<32;++i) {
+            const int result=pa_mainloop_iterate(loop,0,nullptr);
+            if (result<0) { unavailable(QStringLiteral("detection_error")); return; }
+            if (result==0) break;
+        }
+        if (!ctx) {
             if (++retry>=25) { retry=0; start(); }
             return;
+        }
+        if (!PA_CONTEXT_IS_GOOD(pa_context_get_state(ctx))) { unavailable(failureState()); return; }
+        if (connectionAge.isValid() && connectionAge.elapsed()>=timeoutMs) {
+            unavailable(QStringLiteral("connection_timeout")); return;
+        }
+        if (reading && readAge.isValid() && readAge.elapsed()>=timeoutMs) {
+            unavailable(QStringLiteral("read_timeout")); return;
+        }
+        if (std::any_of(writes.cbegin(),writes.cend(),[](const Write *w){ return w->age.elapsed()>=timeoutMs; })) {
+            unavailable(QStringLiteral("write_timeout")); return;
         }
         retry=0;
         // Recover from missed subscriptions with a low-frequency refresh.
         if (++idleTicks>=63) { idleTicks=0; dirty=true; }
         if (pa_context_get_state(ctx)!=PA_CONTEXT_READY || reading || !dirty) return;
-        dirty=false; reading=true; pending.clear(); clients.clear();
+        dirty=false; reading=true; readAge.start(); pending.clear(); clients.clear();
         // Query client identity first, then the playback streams that reference it.
         auto *op=pa_context_get_client_info_list(ctx,[](pa_context*,const pa_client_info *i,int eol,void *d) {
             auto *s=static_cast<TaskAudio*>(d);
             if (eol) {
-                if (eol<0) s->clients.clear();
+                if (eol<0) { s->readFailed(); return; }
                 s->readStreams();
                 return;
             }
             if (i && s->clients.size()<4096) s->clients.insert(i->index,identity(i->proplist));
         },this);
-        if (op) pa_operation_unref(op); else readStreams();
+        if (op) pa_operation_unref(op); else readFailed();
+    }
+    void readFailed() {
+        reading=false; readAge.invalidate(); clients.clear(); pending.clear();
+        health(QStringLiteral("detection_error")); publish({});
     }
     void readStreams() {
         auto *op=pa_context_get_sink_input_info_list(ctx,[](pa_context*,const pa_sink_input_info *i,int eol,void *d) {
             auto *s=static_cast<TaskAudio*>(d);
-            if (eol) { s->reading=false; s->publish(eol>0?s->pending:QVariantList{}); return; }
+            if (eol) {
+                if (eol<0) { s->readFailed(); return; }
+                s->reading=false; s->readAge.invalidate(); s->health(QStringLiteral("ready"));
+                s->publish(s->pending); return;
+            }
             if (!i || !i->proplist || s->pending.size()>=256) return;
             const auto stream=identity(i->proplist);
             const auto client=s->clients.value(i->client);
@@ -194,7 +245,7 @@ private:
                 {"volume",i->has_volume ? int(qRound(100.0*pa_cvolume_max(&i->volume)/PA_VOLUME_NORM)):0}
             });
         },this);
-        if (op) pa_operation_unref(op); else { reading=false; publish({}); }
+        if (op) pa_operation_unref(op); else readFailed();
     }
     static void writeFinished(pa_context*,int success,void *data) {
         auto *w=static_cast<Write*>(data);
@@ -256,6 +307,7 @@ private:
             if (writes.size()>=256) continue;
             auto *w=new Write{this,k,mute,volume,row.value("index").toUInt(),
                 row.value("clientIndex").toUInt(),{},false};
+            w->age.start();
             writes.append(w);
             if (w->client==PA_INVALID_INDEX) { validateStreamAndWrite(w); continue; }
             // Refresh the owning client before every write; a stale UI key

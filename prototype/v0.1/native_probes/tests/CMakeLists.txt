@@ -87,3 +87,18 @@ add_executable(test_native_applet_launch test_native_applet_launch.cpp
 target_link_libraries(test_native_applet_launch PRIVATE Qt6::Core Qt6::Gui)
 add_test(NAME native_applet_launch COMMAND test_native_applet_launch)
 set_tests_properties(native_applet_launch PROPERTIES TIMEOUT 20)
+
+# Compile the optional playback provider both with and without libpulse.
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(TEST_PULSE REQUIRED IMPORTED_TARGET libpulse)
+find_package(Qt6 6.2 REQUIRED COMPONENTS Network)
+foreach(suffix IN ITEMS pulse no_pulse)
+    add_executable(test_audio_${suffix} test_audio_recovery.cpp ../task_audio.h ../task_audio_process_identity.h)
+    target_link_libraries(test_audio_${suffix} PRIVATE Qt6::Core Qt6::Network)
+    if(suffix STREQUAL "pulse")
+        target_compile_definitions(test_audio_${suffix} PRIVATE SMARTBAR_HAS_PULSE=1)
+        target_link_libraries(test_audio_${suffix} PRIVATE PkgConfig::TEST_PULSE)
+    endif()
+    add_test(NAME audio_${suffix} COMMAND test_audio_${suffix})
+    set_tests_properties(audio_${suffix} PROPERTIES TIMEOUT 20)
+endforeach()
