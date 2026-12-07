@@ -524,5 +524,60 @@
       "reason": "turno anterior terminó tras lectura rectora, sin consultas secundarias ni operación; no hay fallo externo acreditado",
       "next": "consultas completas y revisión de proveedores, comprobar acceso al log local"
     }
+  },
+  {
+    "id": "2026-12-07-26-turno-sin-verificar-networkmanager",
+    "kind": "no-progress",
+    "task": "#26",
+    "stage": "verificación CI NetworkManager",
+    "evidence": {
+      "reason": "respuesta anterior terminó tras lectura rectora sin consultar CI; ninguna causa externa demostrada",
+      "next": "reconciliar SHA y CI exacta; publicar cierre de clasificación y diferenciar integración pendiente"
+    }
+  },
+  {
+    "id": "2026-12-07-26-clasificacion-networkmanager",
+    "kind": "progress",
+    "task": "#26",
+    "stage": "verificación CI NetworkManager",
+    "evidence": {
+      "task": "#26",
+      "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+      "scope": "clasificación de disponibilidad y errores NetworkManager; sin servicio real",
+      "acceptance": "compilación con/sin D-Bus, casos Qt aislados, Node aprobado y relectura de publicación",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "ci",
+        "document"
+      ],
+      "commits": [
+        "992d82f4fd28656979acb876146704b0c0c2521c",
+        "806f4e1bb9fe2417288c97d47f58e8c0bf643c7c"
+      ],
+      "checks": [
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "https://github.com/nicoarg87/plasma-smartbar/actions/runs/47890755819 job 146880031229 130/130; https://github.com/nicoarg87/plasma-smartbar/actions/runs/47890755823 job 146880031024 7/7, network_dbus y network_no_dbus aprobados"
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "rama experimental verificada en 806f4e1bb9fe2417288c97d47f58e8c0bf643c7c; archivos releídos en publicación previa"
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "3f9669999949dd147ec81bacaef3f1445e58bf24"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "0cf0c00b35fa497c83a91b38fda3540b4c6efa44"
+        }
+      ],
+      "next": "integración NetworkManager con servicio sintético en bus privado"
+    }
   }
 ]

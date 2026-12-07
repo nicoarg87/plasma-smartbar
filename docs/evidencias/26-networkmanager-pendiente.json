@@ -1,10 +1,39 @@
 {
   "task": "#26",
   "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
-  "scope": "clasificación de disponibilidad y errores del proveedor NetworkManager",
-  "acceptance": "compilación con/sin Qt DBus, prueba nativa aislada de tipos y estados, Node y relectura de publicación; integración bus privado en etapa siguiente",
-  "status": "pending",
-  "stage": "verificar CI Qt del corte exacto",
-  "evidence": "992d82f4fd28656979acb876146704b0c0c2521c y 806f4e1bb9fe2417288c97d47f58e8c0bf643c7c publicados y releídos; Node 130/130 47890755819; CI Qt 47890755823 en instalación de dependencias al consultar; sin Qt6Core/DBus local detectable",
-  "next": "verificar CI Qt exacta; corregir fallas si aparecen; cerrar clasificación y preparar integración bus privado"
+  "scope": "clasificación de disponibilidad y errores NetworkManager; sin servicio real",
+  "acceptance": "compilación con/sin D-Bus, casos Qt aislados, Node aprobado y relectura de publicación",
+  "status": "verified",
+  "outcome": "corrected",
+  "requiredChecks": [
+    "ci",
+    "document"
+  ],
+  "commits": [
+    "992d82f4fd28656979acb876146704b0c0c2521c",
+    "806f4e1bb9fe2417288c97d47f58e8c0bf643c7c"
+  ],
+  "checks": [
+    {
+      "kind": "ci",
+      "result": "pass",
+      "evidence": "https://github.com/nicoarg87/plasma-smartbar/actions/runs/47890755819 job 146880031229 130/130; https://github.com/nicoarg87/plasma-smartbar/actions/runs/47890755823 job 146880031024 7/7, network_dbus y network_no_dbus aprobados"
+    },
+    {
+      "kind": "document",
+      "result": "pass",
+      "evidence": "rama experimental verificada en 806f4e1bb9fe2417288c97d47f58e8c0bf643c7c; archivos releídos en publicación previa"
+    }
+  ],
+  "documentation": [
+    {
+      "path": "docs/ESTADO_PROYECTO.md",
+      "blob": "3f9669999949dd147ec81bacaef3f1445e58bf24"
+    },
+    {
+      "path": "docs/PLAN_SANEAMIENTO.md",
+      "blob": "0cf0c00b35fa497c83a91b38fda3540b4c6efa44"
+    }
+  ],
+  "next": "integración NetworkManager con servicio sintético en bus privado"
 }
