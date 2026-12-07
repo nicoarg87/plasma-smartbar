@@ -205,5 +205,12 @@
     "commit": "d30cb0b0bd8fe57141b30b14618c3ed5275170da",
     "evidence": "Prueba Qt de comandos sintéticos y CMake publicados y releídos; rutas de notificaciones, Merkuro, fallback y plasmawindowed, argumentos y fallo de arranque; sin cambio productivo. CI exacta [{\"id\":47911697361,\"status\":\"in_progress\",\"conclusion\":null},{\"id\":47911697282,\"status\":\"in_progress\",\"conclusion\":null}]",
     "next": "verificar CI exacta Node/Qt, corregir si falla y cerrar P08; no ejecutar applets reales"
+  },
+  {
+    "operation": "2026-12-07-applet-launch-01",
+    "type": "checkpoint",
+    "commit": "d30cb0b0bd8fe57141b30b14618c3ed5275170da",
+    "evidence": "Node 47911697361 job 146950606442: 130/130. Qt 47911697282 job 146950606448: instalación de Qt en progreso; compilación y CTest pendientes. Consulta logs devuelve 404 BlobNotFound; API run confirma SHA exacto d30cb0b0bd8fe57141b30b14618c3ed5275170da. No se demuestra defecto funcional ni fallo final de CI.",
+    "next": "recuperar resultado final de Qt 47911697282, corregir si falla y cerrar con P08; no relanzar mientras esté activa. Hallazgo relacionado: filtro push Qt omite native_applet_access.*; corregir tras reconciliar operación."
   }
 ]
