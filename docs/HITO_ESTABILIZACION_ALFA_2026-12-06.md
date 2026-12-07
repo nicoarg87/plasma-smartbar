@@ -1,6 +1,6 @@
 # Hito de desarrollo: preparación del cierre de alfa — 06/12/2026
 
-Autoridad funcional: nicoarg87. Estado: decisiones ratificadas, implementación pendiente. No es una certificación de estabilidad.
+Autoridad funcional: nicoarg87. Estado: depuración documental completada el 07/12/2026 ([evidencia y límites](PLAN_SANEAMIENTO.md)); implementación técnica restante pendiente. Siguiente: supervisor local #26. No es una certificación de estabilidad.
 Fuente: [auditoría integral](AUDITORIA_COMPARATIVA_INTEGRAL_2026-12-06.md) y sus datos cuantitativos. Experimental auditada 6d57f25fe2e6d52f2bee107ee96a2ba81c50dd28; plantilla consultada 279a61aa5d4ccb43ee722764234056bf8b93aae1. 120/120 Node según auditoría; archivos centrales −52 % de líneas, no equivalente a rendimiento. El mantenedor comunica experiencia cotidiana favorable, sin certificar ausencia de cuelgues ni compatibilidad general.
 
 ## Decisiones y prioridad
