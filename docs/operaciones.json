@@ -629,5 +629,12 @@
       "document"
     ],
     "next": "implementar consultas Get asíncronas acotadas, conservar campos y señales, invalidar respuestas obsoletas; medir retorno y entrega, recuperación y regresiones Qt/Node en bus privado"
+  },
+  {
+    "operation": "2026-12-07-t39-sni-async-01",
+    "type": "checkpoint",
+    "commit": "f32084c2de3e562bd2803b2668e96c5469349ba6",
+    "evidence": "Implementación experimental d05fd5482839d6806ec566768924256a3cd2a4af, siete archivos releídos idénticos; Properties.Get asíncrono con 750 ms por llamada, cuatro ítems concurrentes y cuatro propiedades por ítem, máximo 32 ítems, orden y campos conservados, fallback KDE/freedesktop, coalescencia y descarte por generación de membresía. Sin acciones QtDBus directas ni QDBusArgument explícito. Error propio detectado por relectura: redeclaración de QProcess en fixture, corregido y releído en f32084c2de3e562bd2803b2668e96c5469349ba6. Prueba adaptada a retorno/entrega/latidos y recuperación de dueño, compilación sin D-Bus añadida. No se acredita aún CI del corte corregido.",
+    "next": "Comprobar CI Node y Qt del SHA f32084c2de3e562bd2803b2668e96c5469349ba6, recuperar seis muestras SNI_LATENCY y pérdida/recuperación; corregir fallos y cerrar solo con evidencia. No afirmar mejora de CPU ni validación nativa."
   }
 ]
