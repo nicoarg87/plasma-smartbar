@@ -2,7 +2,7 @@
 
 **Cierre verificado T04-A — 06/12/2026 (#25): 119/119, cero fallos.** [Evidencia completa](docs/PLAN_SANEAMIENTO.md). T04-A cerrada; T04-B pendiente en T50.
 
-**Ratificación 06/12/2026 — retirada del atajo de alineación (#4):** eliminar del menú del agarre la acción contextual de retorno inmediato («Alinear isla 1 a la derecha ahora», «Centrar isla 1 ahora» y «Volver a posición de [app]»). El arrastre no guardado es temporal; al cambiar la aplicación/maximizada superior se recupera el perfil aplicable o la referencia general, respetando apilamiento, fullscreen y retorno automático configurable sin maximizadas. Esta decisión sustituye las especificaciones históricas del atajo inmediato; no elimina el modo centrado ni el retorno automático.
+**Ratificación 06/12/2026 — retirada del atajo de alineación (#4):** [Registro íntegro](docs/MANUAL_MAESTRO.md). Requisito ratificado, sin modificación.
 
 
 **Orden operativo vigente:** consultar la [plantilla rectora](docs/PLANTILLA_INSTRUCCIONES_CHATGPT.md); no reactivar prioridades históricas.
@@ -29,7 +29,7 @@
 **Antecedente histórico — prioridad del 04/12/2026 (sustituida el 06/12/2026):** bandeja aceptada provisionalmente; avanzar con launcher SO y búsqueda de archivos (#6, #14). Primer corte en rama experimental: búsqueda recursiva por nombre acotada; validar en CachyOS, luego continuar con gestor de archivos configurable y acciones de resultados conforme a requisitos ratificados. No asumir indexación global ni integración Baloo, no repetir pruebas manuales de bandeja aceptadas.
 
 
-**Antecedente histórico — decisión del mantenedor del 02/12/2026 (prioridad sustituida el 06/12/2026; no aplicar como orden vigente):** prioridad al desarrollo funcional autorizado, comenzando por la bandeja real (#24), con mantenimiento continuo y corrección secuencial de problemas concretos. Se suspende la obligación de completar todo el saneamiento antes de desarrollar: T04-A y T04-B quedan diferidas, no resueltas. T05–T51 permanecen pendientes, ordenables por dependencia/riesgo, con auditoría integral antes de estabilizar una versión; T21–T27 se vinculan a la bandeja sin cierre anticipado. Las auditorías expresamente ordenadas mantienen su secuencia. Registrar todos los problemas solicitados, resolver uno por uno, verificar y continuar sin órdenes redundantes; no confundir falta de validación con defecto ni repetir pruebas aprobadas sin causa. Mantener seguridad, arquitectura modular y criterios de aceptación. No habilitar acciones SNI inseguras sin evidencia. Último CI [46923551768](https://github.com/nicoarg87/plasma-smartbar/actions/runs/46923551768): 61/100, 39 fallidas sin clasificación completa; correcciones `ff7af40` y `47cbb1c` verificadas. Plantilla vigente `4be9fabf1a3e9aa5e31145bdbc929c63995b8b57`.
+**Antecedente histórico — decisión del mantenedor del 02/12/2026 (prioridad sustituida el 06/12/2026; no aplicar como orden vigente):** [Registro íntegro](docs/ESTADO_PROYECTO.md). No aplicar como orden vigente.
 
 > **Revisión documental:** 01/12/2026. Esta fecha identifica la revisión de encabezados y trazabilidad, no una nueva versión del software ni una nueva validación funcional. Las fechas de decisiones y pruebas se conservan; consultar [evidencia vigente](docs/ESTADO_PROYECTO.md#evidencia-vigente--01122026).
 
