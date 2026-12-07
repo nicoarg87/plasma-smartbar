@@ -1,6 +1,6 @@
 # Estado actual de Plasma SmartBar Islands
 
-**Prioridad vigente (07/12/2026):** #26: identificación y clasificación del supervisor verificadas; integración de informe local y seis escenarios integrales de cierre/degradación aprobados (122/122); metadatos básicos integrados y CI 123/123; evidencia de Qt runtime implementada y CI 123/123 (marca sintética, validación nativa pendiente); siguiente: identidad de compilación y revisión acreditada. [Cierre y evidencia](PLAN_SANEAMIENTO.md). Aplicar la plantilla rectora y el hito alfa.
+**Prioridad vigente (07/12/2026):** #26: identificación y clasificación del supervisor verificadas; integración de informe local y seis escenarios integrales de cierre/degradación aprobados (122/122); metadatos básicos integrados y CI 123/123; evidencia de Qt runtime implementada y CI 123/123 (marca sintética, validación nativa pendiente); huella de compilación y checkout observado comprobados en CI 124/124; revisión exacta desconocida; siguiente: revisión local del informe. [Cierre y evidencia](PLAN_SANEAMIENTO.md). Aplicar la plantilla rectora y el hito alfa.
 
 **Evidencia consolidada del 06/12/2026:** consultar [Plan de Saneamiento](PLAN_SANEAMIENTO.md) para los 36 registros completos de auditoría, #26 y T04-A. T04-A cerrada (119/119); #26 generador local verificado (120/120), supervisor pendiente, siguiente componente. T04-B pendiente en T50. No constituye validación nativa ni certificación estable.
 
