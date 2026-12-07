@@ -271,5 +271,12 @@
       "document"
     ],
     "next": "ampliar lista cerrada de módulos, distinguir firmas y verificar exclusión de contenido privado por CLI; sin capturar logs ni enviar"
+  },
+  {
+    "operation": "2026-12-07-report-modules-01",
+    "type": "checkpoint",
+    "commit": "f064a038fee80212dad88ebc604fbd2cb06c67fb",
+    "evidence": "Lista cerrada ampliada con clipboard/applet; tests de firmas separadas, campos privados excluidos, nombres inválidos y CLI publicados y releídos. CI exacta [{\"id\":47914870686,\"status\":\"in_progress\",\"conclusion\":null}]",
+    "next": "verificar CI Node exacta y cerrar P08; no implica captura automática de eventos de proveedores ni envío"
   }
 ]
