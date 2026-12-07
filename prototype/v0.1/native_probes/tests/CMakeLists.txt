@@ -108,3 +108,12 @@ target_compile_definitions(test_audio_ready PRIVATE SMARTBAR_HAS_PULSE=1)
 target_link_libraries(test_audio_ready PRIVATE Qt6::Core PkgConfig::TEST_PULSE)
 add_test(NAME audio_ready COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/run_private_pulse.sh" "$<TARGET_FILE:test_audio_ready>")
 set_tests_properties(audio_ready PROPERTIES TIMEOUT 65)
+
+# T39: medir el consumidor SNI real sin usar el watcher del escritorio.
+find_package(Qt6 6.2 REQUIRED COMPONENTS Quick)
+add_executable(test_sni_refresh_latency test_sni_refresh_latency.cpp
+    ../status_notifier_bridge.cpp ../status_notifier_bridge.h)
+target_compile_definitions(test_sni_refresh_latency PRIVATE SMARTBAR_HAS_DBUS=1)
+target_link_libraries(test_sni_refresh_latency PRIVATE Qt6::Core Qt6::Gui Qt6::Quick Qt6::DBus)
+add_test(NAME sni_refresh_latency COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/run_private_dbus.sh" "$<TARGET_FILE:test_sni_refresh_latency>")
+set_tests_properties(sni_refresh_latency PROPERTIES TIMEOUT 35)
