@@ -28,7 +28,7 @@ function readLocal(file,tail=false) {
             total+=n;
         }
         if(total!==buf.length) return null;
-        return {text:buf.toString("utf8"),truncated:start>0};
+        return {text:buf.toString("utf8"),bytes:buf,truncated:start>0};
     } catch (_) {return null;}
     finally {if(fd!==undefined) try{fs.closeSync(fd);}catch(_){}}
 }
