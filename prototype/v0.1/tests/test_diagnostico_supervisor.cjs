@@ -48,6 +48,7 @@ try {
     fs.mkdirSync(fake);
     fs.mkdirSync(path.join(temp,"scripts"));
     fs.writeFileSync(path.join(temp,"scripts","probe_kwin_highlight.sh"),"exit 0\n");
+    for(const file of ["informe_supervisor.cjs","diagnostico_informe.cjs"]) fs.copyFileSync(path.join(__dirname,"../scripts",file),path.join(temp,"scripts",file));
     fs.writeFileSync(path.join(temp,"probar.sh"),source);
     fs.writeFileSync(path.join(fake,"c++"),"#!/bin/bash\nexit 0\n",{mode:0o700});
     fs.writeFileSync(path.join(fake,"cmake"),"#!/bin/bash\nif [[ \"$1\" == --build ]]; then exit 19; fi\nexit \"$FAKE_CONFIG_STATUS\"\n",{mode:0o700});
@@ -56,6 +57,16 @@ try {
             env:{...process.env,PATH:fake+":"+process.env.PATH,XDG_SESSION_TYPE:"wayland",WAYLAND_DISPLAY:"synthetic",XDG_STATE_HOME:path.join(temp,"state"),TMPDIR:temp,FAKE_CONFIG_STATUS:config},encoding:"utf8",timeout:5000});
         assert.equal(result.status,exit,JSON.stringify(result));
         assert.ok(result.stdout.includes("finalizacion=startup_failure isla=shared estado_observado="+observed),result.stdout);
+        const session=fs.readFileSync(path.join(temp,"state/plasma-smartbar/ensayos/ultima_sesion.txt"),"utf8").trim();
+        const file=path.join(session,"informe-local.json");
+        const report=JSON.parse(fs.readFileSync(file,"utf8"));
+        assert.equal(report.incident.scope,"shared");
+        assert.equal(report.incident.code,"startup_failure");
+        assert.equal(report.supervisorObservation.waitStatus,observed);
+        assert.equal(fs.statSync(file).mode & 0o777,0o600);
+        assert.ok(fs.existsSync(path.join(session,"compilacion.log")));
+        assert.ok(!fs.readdirSync(session).some(name=>name.startsWith(".informe-")));
+    
     }
 } finally {fs.rmSync(temp,{recursive:true,force:true});}
 // Comprobar los manejadores exactos del script con señales reales al propio Bash.
@@ -67,3 +78,22 @@ for(const [sig,code,reason] of [["INT",130,"interrupted"],["TERM",143,"terminate
     assert.equal(result.stdout.trim(),reason+" unknown unknown");
 }
 console.log("Clasificación: ocho casos de espera, dos fallos de inicio y dos señales al supervisor aprobados.");
+
+const {reportFromSupervisor}=require("../scripts/informe_supervisor.cjs");
+for(const reason of ["normal_exit","interrupted","terminated","not-a-reason"]) assert.equal(reportFromSupervisor(reason,"soledad","0"),null);
+const known=reportFromSupervisor("unexpected_exit","malvina","42");
+assert.equal(known.incident.scope,"malvina");
+assert.equal(known.incident.exitCode,42);
+assert.equal(known.supervisorObservation.waitStatus,42);
+for(const [reason,scope,value] of [["ambiguous_exit","soledad","143"],["wait_unknown","unknown","127"],["unknown","unknown","unknown"],["unexpected_exit","privado-usuario","42"]]) {
+    const report=reportFromSupervisor(reason,scope,value);
+    assert.equal(report.incident.code,"unknown");
+    assert.equal(report.incident.signal,null);
+    assert.equal(report.incident.exitCode,null);
+    assert.equal(report.incident.signature,null);
+    assert.equal(report.incident.structuredDetailAvailable,false);
+    assert.ok(!JSON.stringify(report).includes("privado-usuario"));
+}
+assert.equal(reportFromSupervisor("ambiguous_exit","soledad","143").supervisorObservation.waitStatus,143);
+assert.equal(reportFromSupervisor("unknown","unknown","/home/privado-usuario").supervisorObservation.waitStatus,null);
+console.log("Informe supervisor: mapeo conservador, privacidad y archivo local 0600 aprobados.");
