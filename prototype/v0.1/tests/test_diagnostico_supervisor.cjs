@@ -14,7 +14,7 @@ const block = source.slice(start,end);
 const syntax = spawnSync("bash",["-n"],{input:source,encoding:"utf8",timeout:5000});
 assert.equal(syntax.status,0,syntax.stderr);
 function run(setup, expected, status) {
-    const reason = status === 0 ? 'normal_exit' : status >= 128 ? 'ambiguous_exit' : 'unexpected_exit';
+    const reason = expected === 'unknown' ? 'wait_unknown' : status === 0 ? 'normal_exit' : status >= 128 ? 'ambiguous_exit' : 'unexpected_exit';
     const script = 'set -euo pipefail\n' + setup + '\n' + block +
         '\n[[ "$FINISHED_ISLAND" == "' + expected + '" ]]\n' +
         '[[ "$WAIT_STATUS" == "' + status + '" ]]\n' +
@@ -33,7 +33,10 @@ run('(sleep .3) & SO_PID=$!; (sleep .05; exit 23) & MAL_PID=$!',"malvina",23);
 // 143 por exit explícito y por señal son indistinguibles en wait: no inferir señal.
 run('(sleep .05; exit 143) & SO_PID=$!; (sleep .3) & MAL_PID=$!',"soledad",143);
 run('(sleep .05; kill -TERM "$BASHPID") & SO_PID=$!; (sleep .3) & MAL_PID=$!',"soledad",143);
-console.log("Supervisor: seis casos con Bash real y sintaxis completa aprobados.");
+// 127 de un hijo identificado no equivale a un wait sin hijos esperables.
+run('(sleep .05; exit 127) & SO_PID=$!; (sleep .3) & MAL_PID=$!',"soledad",127);
+run('(exit 0) & SO_PID=$!; wait "$SO_PID"; (exit 0) & MAL_PID=$!; wait "$MAL_PID"',"unknown",127);
+console.log("Supervisor: ocho casos con Bash real y sintaxis completa aprobados.");
 
 // Ejecutar la parte real de inicialización/limpieza con dependencias sintéticas.
 // No se ejecutan Qt, KDE, compiladores ni scripts externos del repositorio.
@@ -62,4 +65,4 @@ for(const [sig,code,reason] of [["INT",130,"interrupted"],["TERM",143,"terminate
     assert.equal(result.status,code,JSON.stringify(result));
     assert.equal(result.stdout.trim(),reason+" unknown unknown");
 }
-console.log("Clasificación: seis salidas, dos fallos de inicio y dos señales al supervisor aprobados.");
+console.log("Clasificación: ocho casos de espera, dos fallos de inicio y dos señales al supervisor aprobados.");
