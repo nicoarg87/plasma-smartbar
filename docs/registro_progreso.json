@@ -579,5 +579,54 @@
       ],
       "next": "integración NetworkManager con servicio sintético en bus privado"
     }
+  },
+  {
+    "id": "2026-12-07-26-diario-operaciones",
+    "kind": "progress",
+    "task": "#26",
+    "stage": "control persistente de operaciones",
+    "evidence": {
+      "task": "#26",
+      "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+      "scope": "control persistente de continuidad operativa",
+      "acceptance": "máquina de estados, recuperación de operación real, control de historial por CI, relectura y cierre enlazado a P08",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "ci",
+        "document"
+      ],
+      "commits": [
+        "24b5631580c9629cd82bedae71524a0964a0927b",
+        "c8d065218a80a94e0ab20e33c72e4b15145d4d38"
+      ],
+      "checks": [
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "https://github.com/nicoarg87/plasma-smartbar/actions/runs/47896334703 job 146899788464: 32 casos, OPERACIÓN ABIERTA 2026-12-07-continuidad-01 con recuperación, control de prefijo y P08 aprobados"
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "main c8d065218a80a94e0ab20e33c72e4b15145d4d38 y cuatro archivos releídos; validador 0a25870994c2d3e6db9a549d1456058951d9cccd; workflow 8aade929de0cfafb2d1d6bdf4e3a5c16a3f5f803; diario 9bbc2ea0af95a5093788982c3e1d435ee2c68e5a"
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "83eb95c1d4849fffe4469767d034c12bb25b2195"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "22038dc4786a3aca9220a11c3ec5ce8527bee071"
+        },
+        {
+          "path": "docs/CONTINUIDAD_CHATGPT.md",
+          "blob": "6840b0722e318503b50199481720245b62c2294d"
+        }
+      ],
+      "next": "integración NetworkManager en bus privado, registrar inicio antes de ejecución"
+    }
   }
 ]

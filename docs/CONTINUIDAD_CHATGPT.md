@@ -1,6 +1,6 @@
 # Protocolo de continuidad entre conversaciones de ChatGPT
 
-**Continuidad vigente:** consultar el [estado operativo único](ESTADO_PROYECTO.md) y la [evidencia histórica](PLAN_SANEAMIENTO.md). Consultar la plantilla rectora antes de actuar.
+**Continuidad vigente:** consultar el [estado operativo único](ESTADO_PROYECTO.md) y la [evidencia histórica](PLAN_SANEAMIENTO.md), además del [diario de operaciones](operaciones.json) para recuperar el punto de ejecución. Consultar la plantilla rectora antes de actuar.
 
 **Evidencia consolidada del 06/12/2026:** [registro íntegro](ESTADO_PROYECTO.md).
 
@@ -399,4 +399,4 @@ La prueba aislada `probar_ventanas.sh` ya está **PROBADA** en CachyOS por el ma
 
 Tras las consultas obligatorias, leer [operaciones.json](operaciones.json). Si hay una operación abierta, reconciliar sus revisiones y recuperar el último punto antes de iniciar otra; si no, registrar el inicio de la siguiente tarea autorizada antes de ejecutarla. Los eventos son append-only: `start` fija alcance, revisiones, niveles P08 y próxima acción; `checkpoint` conserva revisión observada, evidencia y siguiente acción; `close` enlaza un progreso P08 del mismo alcance, tarea y revisión rectora; `abandon` exige un no-progreso registrado, motivo y alternativa. Una operación abierta es reanudable, no prueba de fallo. No reconstruir inicios históricos ni modificar registros previos. Mantener una sola operación abierta. El diario no sustituye Estado ni Plan.
 
-`node tools/validate_operation_journal.cjs` muestra el punto de recuperación o el estado sin operación abierta. CI ejecuta la máquina de estados y compara el prefijo del diario contra el commit previo en cada push a main; el disparo manual comprueba la estructura actual. No crea trabajos autónomos, no puede observar un turno de ChatGPT no registrado ni autenticar por sí solo la evidencia. No se habilita cron ni se agregan credenciales. 
+`node tools/validate_operation_journal.cjs` muestra el punto de recuperación o el estado sin operación abierta. CI ejecuta la máquina de estados y compara el prefijo del diario contra el commit previo en cada push a main que activa este flujo; el disparo manual comprueba la estructura actual. No crea trabajos autónomos, no puede observar un turno de ChatGPT no registrado ni autenticar por sí solo la evidencia. No se habilita cron ni se agregan credenciales.
