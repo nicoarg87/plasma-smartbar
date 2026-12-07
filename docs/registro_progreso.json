@@ -1154,5 +1154,54 @@
       ],
       "next": "reconciliar criterios de salida #26 y decisiones reservadas; evaluar latencia SNI en rendimiento"
     }
+  },
+  {
+    "id": "2026-12-07-26-reinicio-diagnostico",
+    "kind": "progress",
+    "task": "#26",
+    "stage": "acceso al diagnóstico previo y visor",
+    "evidence": {
+      "task": "#26",
+      "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+      "scope": "acceso al fallo de la sesión previa al reiniciar",
+      "acceptance": "Seis escenarios de segundo inicio, preservación byte a byte, Node y Qt, visor real X11 virtual; cambio exclusivamente de CI comparado; documentación releída",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "ci",
+        "document"
+      ],
+      "commits": [
+        "6a554b98c20931c41ec9c5bd067e963ac3a92520",
+        "c4bafcce84b7ee850eab32945abde40d7ef705bc"
+      ],
+      "checks": [
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "Node 131/131 run 47923167150 job 146991378308; Qt 16/16 run 47921373610 job 146984983891 (fuentes idénticas); visor KDialog 25.12.3 run 47923167089 job 146991378091, informe visible, logs explícitos, cierre y preservación aprobados."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Estado, Plan y diario releídos en f77a6388bea19c611634b8524d1db2c3ca492ba8; workflow y comparación API verificadas."
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "141a19e43664674ef728fe8317024ba7f9ebf7f7"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "559cb80700dcd48ca3a1d197913b6bae19f38809"
+        },
+        {
+          "path": "docs/operaciones.json",
+          "blob": "09c0a3c64f874278e93bb9be5463ed58b9e9dce6"
+        }
+      ],
+      "next": "T39 por autorización expresa 07/12/2026, #26 conserva transporte/retención/interfaz y validación nativa pendientes."
+    }
   }
 ]
