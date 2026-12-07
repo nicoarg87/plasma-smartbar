@@ -48,7 +48,7 @@ try {
     fs.mkdirSync(fake);
     fs.mkdirSync(path.join(temp,"scripts"));
     fs.writeFileSync(path.join(temp,"scripts","probe_kwin_highlight.sh"),"exit 0\n");
-    for(const file of ["informe_supervisor.cjs","diagnostico_informe.cjs"]) fs.copyFileSync(path.join(__dirname,"../scripts",file),path.join(temp,"scripts",file));
+    for(const file of ["informe_supervisor.cjs","diagnostico_informe.cjs","diagnostico_metadatos.cjs"]) fs.copyFileSync(path.join(__dirname,"../scripts",file),path.join(temp,"scripts",file));
     fs.writeFileSync(path.join(temp,"probar.sh"),source);
     fs.writeFileSync(path.join(fake,"c++"),"#!/bin/bash\nexit 0\n",{mode:0o700});
     fs.writeFileSync(path.join(fake,"cmake"),"#!/bin/bash\nif [[ \"$1\" == --build ]]; then exit 19; fi\nexit \"$FAKE_CONFIG_STATUS\"\n",{mode:0o700});
