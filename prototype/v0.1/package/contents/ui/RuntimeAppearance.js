@@ -137,6 +137,25 @@ function unmappedChanges(editor) {
 
  // Identidad visual del tema: los controles funcionales de las ventanas,
  // la autocontracción y las posiciones guardadas NO son parte de un tema.
+// Geometría personal: los temas pueden almacenar instantáneas históricas,
+// pero no tienen autoridad para aplicar formas o dimensiones.
+// El encuadre y máscara internos del logo siguen asociados a su imagen.
+var themeGeometryKeys = [
+    "soledadShape","malvinaShape","soledadRadius","malvinaRadius",
+    "panelHeight","soledadHeight","malvinaHeight","soledadMinWidth","malvinaWidth",
+    "malvinaGearButtonShape","malvinaSearchButtonShape","gripShape","trayButtonShape",
+    "soButtonFrameShape","soButtonWidth","taskFrameShape","taskFrameWidth","launcherSwitchShape"
+]
+function isThemeGeometryField(name) {
+    return themeGeometryKeys.indexOf(name) >= 0
+}
+function withoutThemeGeometry(patch) {
+    if (!patch || typeof patch !== "object" || Array.isArray(patch)) return null
+    const filtered = Object.assign({}, patch)
+    for (const name of themeGeometryKeys) delete filtered[savedKey(name)]
+    return filtered
+}
+
 var themeBehaviorKeys = [
     "autoCollapseSO", "autoCollapseTray", "autoReturnRight",
     "soLeftClickOpensLauncher", "taskCloseMode",
@@ -184,7 +203,8 @@ function closestThemeIndex(current, themes, sequence) {
         for (const key of Object.keys(patch)) {
             // Las rutas de GIF cambian al resguardar recursos sin cambiar el
             // dibujo; nunca usar rutas personales para identificar un tema.
-            if (key==="demoSoLogoPath"||key==="demoSoTextBackgroundImage") continue
+            if (key==="demoSoLogoPath"||key==="demoSoTextBackgroundImage" ||
+                themeGeometryKeys.some(function(name) { return savedKey(name) === key })) continue
             if (!hasOwn(current,key)) continue
             ++comparable
             if (JSON.stringify(current[key])===JSON.stringify(patch[key])) ++equal

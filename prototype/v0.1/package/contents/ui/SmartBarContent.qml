@@ -185,9 +185,11 @@ Item {
             Object.keys(originalPatch).length < 55) return false
         // El 60 % pertenece exclusivamente a Playa 24hs.
         // Los packs personales conservan su propia opacidad guardada.
-        const patch = RuntimeAppearance.withThemeOpacity(originalPatch,
+        let patch = RuntimeAppearance.withThemeOpacity(originalPatch,
                                                          data.packId)
         if (!patch) return false
+        patch = RuntimeAppearance.withoutThemeGeometry(patch)
+        if (!patch || Object.keys(patch).length === 0) return false
         // Solo tres presets tienen wallpapers verificados. Un snapshot
         // personal sin fondo declarado cambia solo la apariencia guardada.
         const hasWallpaper = theme === "day" || theme === "sunset" ||

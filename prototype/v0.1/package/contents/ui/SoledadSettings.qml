@@ -9,6 +9,7 @@ import QtQuick.Dialogs
 import "ThemeSchedule.js" as ThemeSchedule
 import "ThemeLibrary.js" as ThemeLibrary
 import "ThemePack.js" as ThemePack
+import "RuntimeAppearance.js" as RuntimeAppearance
 import "WallpaperFadeDuration.js" as WallpaperFadeDuration
 import "SoledadSettingsBaseline.js" as SoledadSettingsBaseline
 import "assets/FactoryNightTheme.js" as FactoryNightTheme
@@ -911,6 +912,7 @@ Window {
             ]
             for (let i = 0; i < fields.length; ++i) {
                 const key = fields[i]
+                if (RuntimeAppearance.isThemeGeometryField(key)) continue
                 if (info[key] !== undefined && info[key] !== null)
                     settings[key] = info[key]
             }
