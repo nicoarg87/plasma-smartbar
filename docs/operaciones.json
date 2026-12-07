@@ -198,5 +198,12 @@
       "document"
     ],
     "next": "probar rutas de notificaciones, Merkuro y plasmawindowed, argumentos, rechazo y fallo de arranque sin ejecutar applets reales"
+  },
+  {
+    "operation": "2026-12-07-applet-launch-01",
+    "type": "checkpoint",
+    "commit": "d30cb0b0bd8fe57141b30b14618c3ed5275170da",
+    "evidence": "Prueba Qt de comandos sintéticos y CMake publicados y releídos; rutas de notificaciones, Merkuro, fallback y plasmawindowed, argumentos y fallo de arranque; sin cambio productivo. CI exacta [{\"id\":47911697361,\"status\":\"in_progress\",\"conclusion\":null},{\"id\":47911697282,\"status\":\"in_progress\",\"conclusion\":null}]",
+    "next": "verificar CI exacta Node/Qt, corregir si falla y cerrar P08; no ejecutar applets reales"
   }
 ]
