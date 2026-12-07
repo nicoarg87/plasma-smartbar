@@ -410,5 +410,49 @@
       ],
       "next": "diagnosticar pérdida de forma Soledad; identificar recurso SVG"
     }
+  },
+  {
+    "id": "2026-12-07-26-regresion-formas",
+    "kind": "progress",
+    "task": "#26",
+    "stage": "cobertura de formas Soledad",
+    "evidence": {
+      "task": "#26",
+      "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+      "scope": "cobertura de regresión de formas Soledad; importador y JS reales, escritura C++ simulada",
+      "acceptance": "cinco formas, patch aislado, reimportación sin sobrescritura y CI; no cierra defecto nativo",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "ci",
+        "document"
+      ],
+      "commits": [
+        "4faf03b106abe95110f904627150fa56c6f0accb"
+      ],
+      "checks": [
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "https://github.com/nicoarg87/plasma-smartbar/actions/runs/47878050539 job 146834968984, 129/129"
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "ref y test blob a27320e61cbe60210f65b7c3ee5688b7968e775d releídos"
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "3905f6f43fc53c1caf9cff319db0bdd8d0583d49"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "4949ced87897a6147b5279742e8a5aeeb6454198"
+        }
+      ],
+      "next": "comprobar Aplicar local; defecto de persistencia aún abierto"
+    }
   }
 ]

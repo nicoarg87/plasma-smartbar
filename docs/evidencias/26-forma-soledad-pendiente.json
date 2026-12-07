@@ -4,7 +4,7 @@
   "scope": "pérdida de forma asimétrica Soledad comunicada tras reinicio",
   "acceptance": "conservación de preferencia explícita en reinicios, sin alterar otras preferencias",
   "status": "pending",
-  "stage": "diagnóstico de persistencia frente a aplicación",
-  "evidence": "reporte nativo del mantenedor; fuente con Canvas y mapeo demoSoledadShape; valor local y SHA ejecutado no disponibles",
-  "next": "consultar SHA y exclusivamente demoSoledadShape/demoSoledadRadius del perfil local, sin reinicio; corregir causa demostrada"
+  "stage": "distinguir guardado de valor previo o sobrescritura",
+  "evidence": "checkout c78ca0a8; perfil rounded/22; importador y JS aprobados en 4faf03b106abe95110f904627150fa56c6f0accb, CI 129/129; escritura C++ no verificada",
+  "next": "seleccionar forma asimétrica y Aplicar una vez sin reinicio; comprobar valor guardado y confirmación de logs; corregir causa demostrada"
 }
