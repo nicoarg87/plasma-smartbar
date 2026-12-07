@@ -224,5 +224,19 @@
     "operation": "2026-12-07-applet-launch-01",
     "type": "close",
     "progressId": "2026-12-07-26-lanzamiento-applet"
+  },
+  {
+    "operation": "2026-12-07-applet-ci-01",
+    "type": "start",
+    "task": "#26",
+    "scope": "corrección del filtro push de CI Qt para proveedor applet",
+    "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+    "baseMain": "09a2cd6824bf478048320f79b91a7d9f259fae9a",
+    "baseExperimental": "d30cb0b0bd8fe57141b30b14618c3ed5275170da",
+    "requiredChecks": [
+      "ci",
+      "document"
+    ],
+    "next": "incorporar native_applet_access.* al filtro; comprobar cobertura de fuentes CMake y ejecución CI exacta"
   }
 ]
