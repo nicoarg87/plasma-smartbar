@@ -1,0 +1,39 @@
+{
+  "task": "#26",
+  "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+  "scope": "formato de registros Qt; no identifica recurso SVG",
+  "acceptance": "categorías conservadas por Qt Core, severidad y privacidad del resumen preservadas, CI aprobada",
+  "status": "verified",
+  "outcome": "corrected",
+  "requiredChecks": [
+    "ci",
+    "document"
+  ],
+  "commits": [
+    "c7b132c7bccdf6fd054182a48704df88d9b44b1a",
+    "56852b0962c6e734b201cb9e77447f172551a14c"
+  ],
+  "checks": [
+    {
+      "kind": "ci",
+      "result": "pass",
+      "evidence": "https://github.com/nicoarg87/plasma-smartbar/actions/runs/47876249227 job 146828587680 128/128; https://github.com/nicoarg87/plasma-smartbar/actions/runs/47876249021 job 146828586572 5/5"
+    },
+    {
+      "kind": "document",
+      "result": "pass",
+      "evidence": "ref y cinco archivos releídos en c7b132c7bccdf6fd054182a48704df88d9b44b1a; ref y cabecera corregida releídos en 56852b0962c6e734b201cb9e77447f172551a14c"
+    }
+  ],
+  "documentation": [
+    {
+      "path": "docs/ESTADO_PROYECTO.md",
+      "blob": "f4298a519e14c43a51c310cf9221ec7f7143312a"
+    },
+    {
+      "path": "docs/PLAN_SANEAMIENTO.md",
+      "blob": "d37e082d7bf3c1d9ca0a86e0a384639facdfcf59"
+    }
+  ],
+  "next": "diagnosticar pérdida de forma Soledad; identificar recurso SVG"
+}

@@ -1,0 +1,10 @@
+{
+  "task": "#26",
+  "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+  "scope": "pérdida de forma asimétrica Soledad comunicada tras reinicio",
+  "acceptance": "conservación de preferencia explícita en reinicios, sin alterar otras preferencias",
+  "status": "pending",
+  "stage": "diagnóstico de persistencia frente a aplicación",
+  "evidence": "reporte nativo del mantenedor; fuente con Canvas y mapeo demoSoledadShape; valor local y SHA ejecutado no disponibles",
+  "next": "consultar SHA y exclusivamente demoSoledadShape/demoSoledadRadius del perfil local, sin reinicio; corregir causa demostrada"
+}
