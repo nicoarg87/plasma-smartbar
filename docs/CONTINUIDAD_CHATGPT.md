@@ -1,6 +1,6 @@
 # Protocolo de continuidad entre conversaciones de ChatGPT
 
-**Continuidad (07/12/2026):** #26: verificar cierres sin informe y fallo del generador; luego metadatos y revisión local. Ver [evidencia en Plan](PLAN_SANEAMIENTO.md); [depuración documental cerrada](PLAN_SANEAMIENTO.md). Consultar plantilla rectora antes de actuar.
+**Continuidad (07/12/2026):** #26: cierres sin informe y fallo del generador verificados en CI 122/122; continuar con metadatos acreditados y revisión local. Ver [evidencia en Plan](PLAN_SANEAMIENTO.md); [depuración documental cerrada](PLAN_SANEAMIENTO.md). Consultar plantilla rectora antes de actuar.
 
 **Evidencia consolidada del 06/12/2026:** [registro íntegro](ESTADO_PROYECTO.md).
 
