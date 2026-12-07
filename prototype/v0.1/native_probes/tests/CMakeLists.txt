@@ -81,3 +81,9 @@ add_executable(test_native_applet_access test_native_applet_access.cpp
 target_link_libraries(test_native_applet_access PRIVATE Qt6::Core Qt6::Gui)
 add_test(NAME native_applet_access COMMAND test_native_applet_access)
 set_tests_properties(native_applet_access PROPERTIES TIMEOUT 15)
+
+add_executable(test_native_applet_launch test_native_applet_launch.cpp
+    ../native_applet_access.cpp ../native_applet_access.h)
+target_link_libraries(test_native_applet_launch PRIVATE Qt6::Core Qt6::Gui)
+add_test(NAME native_applet_launch COMMAND test_native_applet_launch)
+set_tests_properties(native_applet_launch PROPERTIES TIMEOUT 20)
