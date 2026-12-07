@@ -962,5 +962,53 @@
       ],
       "next": "revisar diagnóstico de pérdida de servicio de audio y criterios de salida #26"
     }
+  },
+  {
+    "id": "2026-12-07-26-recuperacion-audio",
+    "kind": "progress",
+    "task": "#26",
+    "stage": "límites de recuperación de audio, conexión aislada",
+    "evidence": {
+      "task": "#26",
+      "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+      "scope": "límites y diagnóstico de recuperación del proveedor de audio",
+      "acceptance": "CI Node y Qt exactas aprobadas, compilación con/sin libpulse, conexión privada sin respuesta y recuperación, documentación releída; plazos de lectura/escritura implementados pero no inducidos con servidor listo",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "ci",
+        "document"
+      ],
+      "commits": [
+        "9f2e8ce351f0f3d66f5dd64582c40a9744f7d3b3"
+      ],
+      "checks": [
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "https://github.com/nicoarg87/plasma-smartbar/actions/runs/47916310438 job 146967040366 130/130; https://github.com/nicoarg87/plasma-smartbar/actions/runs/47916310305 job 146967037684 Qt 15/15; audio_pulse 7.06 s; audio_no_pulse 0.00 s."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Cuatro archivos experimentales y runner alternativo releídos; Estado/Plan y checkpoint releídos en 4cd6c4c373fbe6a700a686c101078ddb593efa25"
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "f867e2fefae5ca05dacd6d1fabce865c1d0a4d35"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "9928d491c01c424904722cdd98170f91aa39ac55"
+        },
+        {
+          "path": "docs/operaciones.json",
+          "blob": "a018bcb94ddc6fffe235e5aa32bfcf912d1f9500"
+        }
+      ],
+      "next": "ensayar recuperación con servidor listo aislado y criterios de salida #26"
+    }
   }
 ]
