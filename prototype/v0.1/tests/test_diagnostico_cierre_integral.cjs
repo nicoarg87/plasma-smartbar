@@ -27,6 +27,7 @@ function scenario(mode,exit,reason,reportExpected,generatorFailure=false) {
         executable(path.join(bin,"cmake"),'if [[ "$1" == -S ]]; then mkdir -p "$4"; cp "$FAKE_ISLAND" "$4/smartbar_input_mask_probe"; fi\nexit 0');
         const island=path.join(temp,"island");
         executable(island,[
+            'printf "SmartBar Qt runtime: 6.12.0\\n"',
             'printf "log-sintetico %s\\n" "$1"',
             'if [[ "$1" == *soledad* ]]; then',
             '  sleep .2',
@@ -56,6 +57,10 @@ function scenario(mode,exit,reason,reportExpected,generatorFailure=false) {
         if(reportExpected) {
             const data=JSON.parse(fs.readFileSync(report,"utf8"));
             assert.equal(data.incident.scope,"soledad");
+            assert.equal(data.environment.qtVersion,"6.12.0");
+            assert.equal(data.versionEvidence.qt,"island_runtime");
+            assert.equal(data.environment.revision,null);
+            assert.ok(!JSON.stringify(data).includes("log-sintetico"));
             assert.equal(data.incident.exitCode,mode==="failure"?42:null);
             assert.equal(data.incident.signal,null);
             assert.equal(data.supervisorObservation.waitStatus,mode==="failure"?42:143);

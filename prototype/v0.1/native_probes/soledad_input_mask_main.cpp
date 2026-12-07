@@ -40,6 +40,8 @@
 #include <QObject>
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
+#include <QtGlobal>
 
 class InputMaskBridge final : public QObject {
     Q_OBJECT
@@ -370,6 +372,11 @@ private:
 };
 
 int main(int argc, char *argv[]) {
+    // Evidencia de la biblioteca Qt realmente cargada, antes de inicializar GUI.
+    if (qEnvironmentVariableIntValue("SMARTBAR_CONTINUOUS") == 1) {
+        std::fprintf(stderr, "SmartBar Qt runtime: %s\n", qVersion());
+        std::fflush(stderr);
+    }
     QGuiApplication app(argc, argv);
     // QtCore.Settings requiere identidad ANTES de cargar QML. Sin estos datos
     // Qt informa Status=AccessError y no persiste preferencias de los ensayos.

@@ -79,7 +79,7 @@ finish() {
                 if command -v node >/dev/null 2>&1 &&
                    report_tmp="$(mktemp "$SESSION_DIR/.informe-XXXXXXXX")" &&
                    node "$HERE/scripts/informe_supervisor.cjs" \
-                       "$SESSION_END_REASON" "$SESSION_END_ISLAND" "$SESSION_END_WAIT_STATUS" \
+                       "$SESSION_END_REASON" "$SESSION_END_ISLAND" "$SESSION_END_WAIT_STATUS" "$SESSION_DIR" \
                        9>&- >"$report_tmp" &&
                    [[ -s "$report_tmp" ]] &&
                    mv -- "$report_tmp" "$SESSION_DIR/informe-local.json"; then

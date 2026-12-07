@@ -54,4 +54,22 @@ function collectMetadata({root=path.resolve(__dirname,".."),read=readBounded,run
     return {distribution:distributionId(read("/etc/os-release")),plasmaVersion,kwinVersion,
         qtVersion,smartbarVersion,architecture,sessionType:session,revision:null};
 }
-module.exports={collectMetadata,distributionId,parseVersion,readBounded};
+// Solo la primera línea acotada del log propio de la isla identificada.
+// Nunca copiar el log, ni buscar coincidencias en texto posterior.
+function readRuntimeQt(sessionDir,scope) {
+    if(typeof sessionDir!=="string"||!["soledad","malvina"].includes(scope)) return null;
+    let fd;
+    try {
+        fd=fs.openSync(path.join(sessionDir,scope+".log"),fs.constants.O_RDONLY|fs.constants.O_NONBLOCK|fs.constants.O_NOFOLLOW);
+        if(!fs.fstatSync(fd).isFile()) return null;
+        const buf=Buffer.alloc(128);
+        const n=fs.readSync(fd,buf,0,buf.length,0);
+        const line=buf.subarray(0,n);
+        const end=line.indexOf(10);
+        if(end<0) return null;
+        const match=/^SmartBar Qt runtime: ([0-9]{1,6}(?:\.[0-9]{1,6}){0,3})$/.exec(line.subarray(0,end).toString("utf8"));
+        return match?match[1]:null;
+    } catch (_) {return null;}
+    finally {if(fd!==undefined) try{fs.closeSync(fd);}catch(_){}}
+}
+module.exports={collectMetadata,distributionId,parseVersion,readBounded,readRuntimeQt};

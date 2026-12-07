@@ -33,11 +33,26 @@ function reportFromSupervisor(reason,scope,observed,environment={architecture:pr
 }
 if(require.main===module) {
     const args=process.argv.slice(2);
-    if(args.length!==3) process.exitCode=2;
+    if(args.length!==3 && args.length!==4) process.exitCode=2;
     else {
-        const {collectMetadata}=require("./diagnostico_metadatos.cjs");
-        const report=reportFromSupervisor(...args,collectMetadata());
-        if(report) console.log(JSON.stringify(report,null,2));
+        const {collectMetadata,readRuntimeQt}=require("./diagnostico_metadatos.cjs");
+        const [reason,scope,observed,sessionDir]=args;
+        const environment=collectMetadata();
+        const installedQt=environment.qtVersion;
+        const runtimeQt=readRuntimeQt(sessionDir,scope);
+        if(runtimeQt) environment.qtVersion=runtimeQt;
+        const report=reportFromSupervisor(reason,scope,observed,environment);
+        if(report) {
+            report.versionEvidence={
+                qt:runtimeQt?"island_runtime":report.environment.qtVersion?"installed_metadata":"unknown",
+                qtInstalledVersion:installedQt,
+                plasma:report.environment.plasmaVersion?"installed_command":"unknown",
+                kwin:report.environment.kwinVersion?"installed_command":"unknown",
+                smartbar:report.environment.smartbarVersion?"manifest":"unknown",
+                revision:"unknown"
+            };
+            console.log(JSON.stringify(report,null,2));
+        }
     }
 }
 module.exports={reportFromSupervisor};
