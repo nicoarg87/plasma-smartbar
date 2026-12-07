@@ -1,0 +1,31 @@
+"use strict";
+// SPDX-License-Identifier: MIT
+const assert=require("node:assert/strict");
+const {spawn}=require("node:child_process");
+const {once}=require("node:events");
+const {sample,parseStat,summarize}=require("../scripts/medir_recursos.cjs");
+const mock=["S",...Array(21).fill("0")];
+mock[11]="10";mock[12]="5";mock[19]="42";mock[21]="100";
+assert.deepEqual(parseStat("123 (a ) tricky\nname) "+mock.join(" ")),{ticks:15n,start:42n,rss:100n});
+assert.throws(()=>parseStat("123 (bad) Z "+mock.slice(1).join(" ")));
+const series=[{ticks:10n,start:1n,rss:2n,ms:0},{ticks:20n,start:1n,rss:3n,ms:1000},{ticks:40n,start:1n,rss:4n,ms:2000}];
+assert.deepEqual(summarize(series,100,4096),{samples:3,durationMs:2000,cpuMeanPercent:15,cpuPeakIntervalPercent:20,rssMeanBytes:12288,rssPeakBytes:16384});
+assert.throws(()=>summarize([series[0],{...series[1],start:2n}],100,4096));
+assert.throws(()=>summarize([series[0],{...series[1],ticks:1n}],100,4096));
+assert.throws(()=>summarize([series[0],{...series[1],ms:0}],100,4096));
+(async()=>{
+    const child=spawn(process.execPath,["-e","process.stdout.write('ready\\n');setInterval(()=>{},1000)"],{stdio:["ignore","pipe","ignore"]});
+    try{
+        await once(child.stdout,"data");
+        const report=await sample([{label:"synthetic",pid:child.pid}],"synthetic",{intervalMs:100,count:4});
+        const row=report.processes[0];
+        assert.equal(row.samples,4);
+        assert.ok(row.durationMs>=280&&row.rssMeanBytes>0&&row.cpuMeanPercent>=0);
+        assert.equal(Object.hasOwn(row,"pid"),false);
+        assert.ok(!JSON.stringify(report).includes("ready"));
+        await assert.rejects(sample([{label:"synthetic",pid:child.pid},{label:"soledad",pid:child.pid}],"idle",{count:2,intervalMs:100}));
+        console.log("Baseline sintética real (no SmartBar): "+JSON.stringify(report));
+        child.kill();await once(child,"exit");
+        await assert.rejects(sample([{label:"synthetic",pid:child.pid}],"synthetic",{count:2,intervalMs:100}));
+    } finally {if(child.exitCode===null&&child.signalCode===null)child.kill();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -1,0 +1,86 @@
+#!/usr/bin/env node
+"use strict";
+// SPDX-License-Identifier: MIT
+// Opt-in Linux process sampler. No signals, network, configuration or persistent writes.
+const fs=require("node:fs");
+const {spawnSync}=require("node:child_process");
+const {performance}=require("node:perf_hooks");
+const {setTimeout:delay}=require("node:timers/promises");
+const scenarios=new Set(["idle","launcher","tray","playback","fullscreen","startup","synthetic"]);
+const labels=new Set(["soledad","malvina","synthetic"]);
+function parseStat(text) {
+    // comm can contain spaces, parentheses and even newlines; use the final closing paren.
+    const end=text.lastIndexOf(")");
+    if(end<0||!/^\d+ \(/.test(text)) throw Error("stat inválido");
+    const fields=text.slice(end+1).trim().split(/\s+/);
+    if(fields.length<22||!["R","S","D","T","t","I","W","P"].includes(fields[0])) throw Error("proceso no medible");
+    const nums=[fields[11],fields[12],fields[19],fields[21]];
+    if(!nums.every(x=>/^\d+$/.test(x))) throw Error("contadores inválidos");
+    const [user,system,start,rss]=nums.map(BigInt);
+    return {ticks:user+system,start,rss};
+}
+function readProcess(pid) {
+    if(!Number.isSafeInteger(pid)||pid<1) throw Error("PID inválido");
+    const dir="/proc/"+pid;
+    const before=fs.statSync(dir);
+    if(before.uid!==process.getuid()) throw Error("proceso de otro usuario");
+    const result=parseStat(fs.readFileSync(dir+"/stat","utf8"));
+    const after=fs.statSync(dir);
+    if(after.uid!==before.uid||after.ino!==before.ino||after.dev!==before.dev) throw Error("identidad modificada");
+    return result;
+}
+function getconf(key) {
+    const r=spawnSync("getconf",[key],{encoding:"utf8",timeout:1000,maxBuffer:1024,stdio:["ignore","pipe","ignore"]});
+    const n=Number(r.stdout?.trim());
+    if(r.error||r.status!==0||!Number.isSafeInteger(n)||n<=0) throw Error("unidad del kernel no disponible");
+    return n;
+}
+function summarize(samples,hz,pageSize) {
+    if(samples.length<2) throw Error("muestras insuficientes");
+    const initial=samples[0], last=samples.at(-1);
+    const cpu=[],rss=[];
+    for(let i=0;i<samples.length;i++){
+        const a=samples[i];
+        if(a.start!==initial.start) throw Error("identidad modificada");
+        const bytes=Number(a.rss)*pageSize;
+        if(!Number.isSafeInteger(bytes)||bytes<0) throw Error("RSS inválido");
+        rss.push(bytes);
+        if(i){
+            const b=samples[i-1], elapsed=a.ms-b.ms;
+            if(elapsed<=0||a.ticks<b.ticks) throw Error("intervalo inválido");
+            cpu.push(Number(a.ticks-b.ticks)*100000/(hz*elapsed));
+        }
+    }
+    const duration=last.ms-initial.ms;
+    return {samples:samples.length,durationMs:Math.round(duration),
+        cpuMeanPercent:Number((Number(last.ticks-initial.ticks)*100000/(hz*duration)).toFixed(3)),
+        cpuPeakIntervalPercent:Number(Math.max(...cpu).toFixed(3)),
+        rssMeanBytes:Math.round(rss.reduce((a,b)=>a+b,0)/rss.length),
+        rssPeakBytes:Math.max(...rss)};
+}
+async function sample(targets,scenario,{intervalMs=1000,count=6,read=readProcess,now=()=>performance.now(),sleep=delay,hz=getconf("CLK_TCK"),pageSize=getconf("PAGE_SIZE")}={}) {
+    if(!scenarios.has(scenario)||!Array.isArray(targets)||!targets.length||targets.length>2||
+       new Set(targets.map(t=>t.label)).size!==targets.length||new Set(targets.map(t=>t.pid)).size!==targets.length||
+       !targets.every(t=>labels.has(t.label)&&Number.isSafeInteger(t.pid)&&t.pid>0)||
+       !Number.isInteger(intervalMs)||intervalMs<100||intervalMs>5000||!Number.isInteger(count)||count<2||count>61||
+       !Number.isSafeInteger(hz)||hz<=0||!Number.isSafeInteger(pageSize)||pageSize<=0) throw Error("parámetros inválidos");
+    const series=targets.map(()=>[]);
+    for(let i=0;i<count;i++){
+        if(i) await sleep(intervalMs);
+        for(const [j,t] of targets.entries()){
+            const v=read(t.pid);
+            series[j].push({...v,ms:now()});
+        }
+    }
+    return {schemaVersion:1,scenario,environment:{platform:process.platform,arch:process.arch,node:process.versions.node,clockTicksPerSecond:hz,pageSizeBytes:pageSize},
+        requestedIntervalMs:intervalMs,processes:targets.map((t,j)=>({label:t.label,...summarize(series[j],hz,pageSize)})),
+        limitations:["CPU: porcentaje de un núcleo lógico, puede superar 100%.","RSS: memoria residente por proceso, no sumar como memoria física única.","Sin medición GPU, E/S, latencia de interfaz ni procesos hijos."]};
+}
+async function main(){
+    const [scenario,interval,count,...args]=process.argv.slice(2);
+    if(!args.length||args.some(x=>!/^(soledad|malvina|synthetic)=[1-9]\d*$/.test(x))) throw Error("Uso: node medir_recursos.cjs escenario intervalo_ms muestras soledad=PID [malvina=PID]");
+    const targets=args.map(x=>{const [label,pid]=x.split("=");return {label,pid:Number(pid)};});
+    console.log(JSON.stringify(await sample(targets,scenario,{intervalMs:Number(interval),count:Number(count)}),null,2));
+}
+if(require.main===module)main().catch(()=>{console.error("Muestreo no disponible o parámetros inválidos; no se publican resultados parciales.");process.exitCode=2;});
+module.exports={parseStat,readProcess,summarize,sample};
