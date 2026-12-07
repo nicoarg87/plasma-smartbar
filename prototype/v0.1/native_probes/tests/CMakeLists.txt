@@ -74,3 +74,10 @@ target_compile_definitions(test_clipboard_private_bus PRIVATE SMARTBAR_HAS_DBUS=
 target_link_libraries(test_clipboard_private_bus PRIVATE Qt6::Core Qt6::DBus)
 add_test(NAME clipboard_private_bus COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/run_private_dbus.sh" "$<TARGET_FILE:test_clipboard_private_bus>")
 set_tests_properties(clipboard_private_bus PROPERTIES TIMEOUT 45)
+
+find_package(Qt6 6.2 REQUIRED COMPONENTS Gui)
+add_executable(test_native_applet_access test_native_applet_access.cpp
+    ../native_applet_access.cpp ../native_applet_access.h)
+target_link_libraries(test_native_applet_access PRIVATE Qt6::Core Qt6::Gui)
+add_test(NAME native_applet_access COMMAND test_native_applet_access)
+set_tests_properties(native_applet_access PROPERTIES TIMEOUT 15)
