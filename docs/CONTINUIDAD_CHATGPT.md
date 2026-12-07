@@ -1,8 +1,8 @@
 # Protocolo de continuidad entre conversaciones de ChatGPT
 
-**Prioridad inmediata ratificada 06/12/2026:** [hito de estabilización alfa](HITO_ESTABILIZACION_ALFA_2026-12-06.md). Depuración documental antes de retomar #26; nuevos defectos Soledad/persistencia y Playa 24 horas registrados allí, sin cierre. Consultar orden y asesoramiento crítico en la plantilla rectora vigente. T04-A permanece cerrada y T04-B pendiente en T50.
+**Prioridad vigente:** [plantilla rectora](PLANTILLA_INSTRUCCIONES_CHATGPT.md) y [hito alfa](HITO_ESTABILIZACION_ALFA_2026-12-06.md).
 
-**Evidencia consolidada del 06/12/2026:** consultar [Plan de Saneamiento](PLAN_SANEAMIENTO.md) para los 36 registros completos de auditoría, #26 y T04-A. T04-A cerrada (119/119); #26 generador local verificado (120/120), supervisor pendiente tras depuración documental. T04-B pendiente en T50. No constituye validación nativa ni certificación estable.
+**Evidencia consolidada del 06/12/2026::** [registro íntegro](ESTADO_PROYECTO.md).
 
 
 
@@ -33,7 +33,7 @@ Detalle de los diez casos finales de T04-A: [tabla de pruebas y evidencia CI en 
 
 
 
-**Antecedentes de auditorías y políticas (06/12/2026):** los siete registros completos de optimización GitHub, auditorías de código/políticas/Crocky y P05/P08/P09 permanecen en el [Plan de Saneamiento](PLAN_SANEAMIENTO.md). Sus cifras y próximos pasos corresponden a cortes históricos, no a órdenes vigentes. P05/P09 cerrados en su alcance; P08 estructural, sin garantía absoluta. Aplicar la [plantilla rectora vigente](PLANTILLA_INSTRUCCIONES_CHATGPT.md).
+**Antecedentes de auditorías y políticas (06/12/2026)::** [registro íntegro](ESTADO_PROYECTO.md).
 
 
 
@@ -119,7 +119,7 @@ Detalle de los diez casos finales de T04-A: [tabla de pruebas y evidencia CI en 
 **Audio de aplicaciones SO — #16, 04/12/2026:** Véase el registro íntegro en [Estado del Proyecto](ESTADO_PROYECTO.md). Antecedente histórico.
 
 
-**Regla vigente de aceptación operativa — 04/12/2026:** durante el desarrollo experimental, toda funcionalidad implementada se acepta por defecto para continuar, sin pedir pruebas manuales al mantenedor ni bloquear el avance por falta de validación individual. Reabrir solo el alcance afectado ante defecto comunicado por el mantenedor o evidencia nueva de defecto o regresión detectada por la IA. La IA conserva las verificaciones propias, la evidencia real y las salvaguardas de seguridad. No confundir aprobación operativa con ejecución de pruebas ni con certificación de una versión estable. Las indicaciones históricas de pruebas manuales quedan subordinadas a esta regla. Véase [plantilla rectora vigente](PLANTILLA_INSTRUCCIONES_CHATGPT.md#7-pruebas-y-validación), commit `8327918`.
+**Aceptación operativa:** aplicar [sección 7 de la plantilla rectora](PLANTILLA_INSTRUCCIONES_CHATGPT.md#7-pruebas-y-validación); no equivale a pruebas ejecutadas ni estabilidad certificada.
 
 
 **Launcher #6/#14 — validación nativa aceptada, 04/12/2026:** Véase el registro íntegro en [Estado del Proyecto](ESTADO_PROYECTO.md). Antecedente histórico.
@@ -149,22 +149,22 @@ Detalle de los diez casos finales de T04-A: [tabla de pruebas y evidencia CI en 
 **Continuidad launcher 04/12/2026:** búsqueda recursiva validada; mantenedor confirma funcionamiento general de nuevos controles y miniaturas, solicita zoom un 25 % menor, centrado en fila y próximo al extremo derecho dentro del launcher. Ajuste experimental `1243e17`/`5321b00`/`642c300`; 58 aserciones V8 aprobadas (`ead6dba`); falta validación visual del ajuste. Consultar Estado; no repetir pruebas aprobadas.
 
 
-**Antecedente histórico — decisión del mantenedor del 02/12/2026 (prioridad sustituida el 06/12/2026; no aplicar como orden vigente):** prioridad al desarrollo funcional autorizado, comenzando por la bandeja real (#24), con mantenimiento continuo y corrección secuencial de problemas concretos. Se suspende la obligación de completar todo el saneamiento antes de desarrollar: T04-A y T04-B quedan diferidas, no resueltas. T05–T51 permanecen pendientes, ordenables por dependencia/riesgo, con auditoría integral antes de estabilizar una versión; T21–T27 se vinculan a la bandeja sin cierre anticipado. Las auditorías expresamente ordenadas mantienen su secuencia. Registrar todos los problemas solicitados, resolver uno por uno, verificar y continuar sin órdenes redundantes; no confundir falta de validación con defecto ni repetir pruebas aprobadas sin causa. Mantener seguridad, arquitectura modular y criterios de aceptación. No habilitar acciones SNI inseguras sin evidencia. Último CI [46923551768](https://github.com/nicoarg87/plasma-smartbar/actions/runs/46923551768): 61/100, 39 fallidas sin clasificación completa; correcciones `ff7af40` y `47cbb1c` verificadas. Plantilla vigente `4be9fabf1a3e9aa5e31145bdbc929c63995b8b57`.
+**Antecedente histórico — decisión del mantenedor del 02/12/2026 (prioridad sustituida el 06/12/2026; no aplicar como orden vigente)::** [registro íntegro](ESTADO_PROYECTO.md).
 
-**Antecedente histórico: división T04 — 02/12/2026 (orden de ejecución sustituido por la decisión vigente posterior):** T04-A activa: sanear las pruebas existentes, corregir comprobaciones obsoletas sin reducir cobertura, ejecutar la suite completa y clasificar individualmente cada fallo residual. Solo se difieren defectos funcionales demostrados, vinculados a tareas posteriores con evidencia y criterio de aceptación; los fallos no clasificados bloquean T04-A. T04-B diferida expresamente hasta T50: ejecutar y verificar toda la suite corregida tras las demás tareas, sin fallos pendientes. T05 puede activarse únicamente al cierre verificado de T04-A; T04 sigue abierta hasta T04-B. Se conserva el total de 51 tareas. Baseline CI `ca40574` 58/100; tras `f22ed5d` y `864003e`, [CI 46921291188](https://github.com/nicoarg87/plasma-smartbar/actions/runs/46921291188) confirma `test_system_tray_modules.cjs` aprobado y 59/100, 41 fallos pendientes de clasificación/corrección. Plantilla consultada `d742d61f430feee3ac29789d3198cffc323e1861`. Sin cambios funcionales.
+**Antecedente histórico: división T04 — 02/12/2026 (orden de ejecución sustituido por la decisión vigente posterior)::** [registro íntegro](PLAN_SANEAMIENTO.md).
 
-**Consulta obligatoria por turno (ratificación 01/12/2026):** antes de toda respuesta sustantiva o acción del proyecto, leer íntegramente la [plantilla rectora vigente de main](https://github.com/nicoarg87/plasma-smartbar/blob/main/docs/PLANTILLA_INSTRUCCIONES_CHATGPT.md). Aplicar sus reglas, registrar revisión consultada en actuaciones técnicas y releer tras cambios normativos. GitHub main prevalece sobre copias antiguas y resúmenes, sin desplazar decisiones posteriores expresas del mantenedor. El [bloque de arranque](INSTRUCCIONES_ARRANQUE_CHATGPT.md) debe instalarse en el campo activo; la plantilla completa no se recorta. No afirmar instalación ni cumplimiento automático sin evidencia.
+**Consulta obligatoria por turno:** leer íntegramente la [plantilla rectora vigente](PLANTILLA_INSTRUCCIONES_CHATGPT.md) antes de actuar; registrar revisión y releer tras cambios normativos. [Ratificación completa](PLAN_SANEAMIENTO.md).
 
 
 **Continuidad sin bucles (02/12/2026):** aplicar el [procedimiento consolidado de ocho reglas de la plantilla rectora de main](https://github.com/nicoarg87/plasma-smartbar/blob/main/docs/PLANTILLA_INSTRUCCIONES_CHATGPT.md#criterios-obligatorios-de-evaluación-resolución-y-cierre--ratificados-02122026). Recuperar la etapa pendiente concreta, no reiniciar el diagnóstico ya verificado. Si los criterios están satisfechos, publicar y verificar el cierre inmediatamente y ejecutar la siguiente tarea autorizada dentro de la capacidad del turno; si no puede completarse, registrar evidencia del impedimento o el punto de reanudación. No prometer trabajo en segundo plano. Aplicar también el informe obligatorio de resolución incompleta o fallo de la misma plantilla: etapa pendiente, ejecución/evidencia, errores propios o impedimentos concretos, alternativas y corrección/reanudación, e intervención humana mínima si procede. No sustituir ejecución por informe; sincronizar todos los registros antes de comunicar cierre.
 
 ## Protocolo obligatorio de resolución y continuidad — ratificado 01/12/2026
 
-**Autonomía operativa ratificada el 01/12/2026:** aplicar íntegramente el [protocolo rector consolidado de ocho reglas](PLANTILLA_INSTRUCCIONES_CHATGPT.md#criterios-obligatorios-de-evaluación-resolución-y-cierre--ratificados-02122026). La consolidación del 06/12/2026 conserva todas las obligaciones y excepciones ratificadas vigentes.
+**Autonomía operativa ratificada el 01/12/2026::** [registro íntegro](PLAN_SANEAMIENTO.md).
 
 
 
-> **Revisión documental:** 01/12/2026. Esta fecha identifica la revisión de encabezados y trazabilidad, no una nueva versión del software ni una nueva validación funcional. Las fechas de decisiones y pruebas se conservan; consultar [evidencia vigente](ESTADO_PROYECTO.md#evidencia-vigente--01122026).
+**Revisión documental histórica:** [registro íntegro](ESTADO_PROYECTO.md).
 
 > **Política de licencia vigente (ratificación del propietario, 29/11/2026):** TODO el material **original del proyecto que no sea una imagen** se distribuye bajo **MIT**: código fuente, QML/Qt/C++, scripts, pruebas, herramientas, configuración, manifiestos, metadatos, recursos no gráficos, documentación y textos. **Excepción: imágenes** (PNG, GIF, SVG de imagen, logos, iconografía gráfica y wallpapers), con su licencia específica; los originales autorizados por el mantenedor se dedican a **CC0 1.0 Universal** solamente en la medida de sus derechos. **Los materiales, bibliotecas y dependencias de terceros conservan sus licencias, titulares y avisos; nunca se relicencian automáticamente bajo MIT o CC0.** La licencia del código original permanece MIT en `LICENSE` y los metadatos KDE. **GPL-3.0 no es la licencia vigente de Plasma SmartBar.**
 >
@@ -389,8 +389,8 @@ La prueba aislada `probar_ventanas.sh` ya está **PROBADA** en CachyOS por el ma
 
 ## Ratificación vigente — 21/11/2026
 
-**MIT** es la única licencia vigente para código, documentación y metadatos propios de Plasma SmartBar (ver `LICENSE`); **CC0 1.0 Universal** es la dedicación autorizada por el mantenedor, sobre los derechos que pueda conceder, para **todas las imágenes, GIF y wallpapers propios aportados al proyecto que declara creados mediante ChatGPT u otras herramientas de imagen por IA**, incluidos Día, Atardecer y Noche de **Playa 24hs**. Esta declaración de licencia NO significa que los binarios de los tres temas hayan sido incorporados a `main`: el prototipo sigue en rama experimental, PR #3 borrador.
+**Licencias:** MIT para originales no gráficos y CC0 1.0 para imágenes propias autorizadas; [alcance y trazabilidad](ESTADO_PROYECTO.md).
 
-**Separación imprescindible:** el arte de terceros, marcas/recursos de procedencia no acreditada (Golden Dog continúa excluido hasta aclarar), bibliotecas externas y archivos de usuarios distintos del mantenedor no reciben por esta declaración licencia MIT ni CC0. Identificar hashes, archivos originales y procedencia antes de empaquetar; conservar las licencias de publicaciones anteriores en sus respectivas copias y permisos sin alterar retrospectivamente su historial.
+**Terceros:** respetar licencias y procedencia; Golden Dog excluido hasta aclaración. [Registro íntegro](ESTADO_PROYECTO.md).
 
-**Organización:** ninguna modificación de diseño, botones o menús se aprueba tácitamente por una propuesta de IA. La posición general de Soledad y los perfiles de ubicación por aplicación activa/maximizada están ratificados por el mantenedor ([issue #4](https://github.com/nicoarg87/plasma-smartbar/issues/4)), pero la integración KWin/Wayland y la memoria per-app siguen pendientes. Priorizar prueba KDE real aislada y extracción modular gradual ([issue #11](https://github.com/nicoarg87/plasma-smartbar/issues/11)) sin reemplazar el panel ni fusionar el prototipo automáticamente.
+**Organización::** [registro íntegro](ESTADO_PROYECTO.md).
