@@ -1,6 +1,6 @@
 # Arquitectura modular y seguridad de Plasma SmartBar
 
-**Avance verificado #26 — 06/12/2026, generador local de informes (primer componente):** [Evidencia completa](PLAN_SANEAMIENTO.md). Generador y supervisor local integrados; metadatos básicos y evidencia Qt comprobados en CI aislada. Ver avances vigentes en Plan; identidad de artefacto y checkout observado comprobados en CI; validación nativa y revisión exacta ejecutada pendientes. Revisión local por CLI verificada en CI; próximo: consentimiento individual sin transporte.
+**Avance verificado #26 — 06/12/2026, generador local de informes (primer componente):** [Evidencia completa](PLAN_SANEAMIENTO.md). Generador y supervisor local integrados; metadatos básicos y evidencia Qt comprobados en CI aislada. Ver avances vigentes en Plan; identidad de artefacto y checkout observado comprobados en CI; validación nativa y revisión exacta ejecutada pendientes. Revisión local por CLI verificada en CI; decisión individual provisional vinculada a sesión y bytes verificada; transporte deshabilitado. Próximo: evaluar canal, retención e interfaz.
 
 **Ratificación 06/12/2026 — diagnóstico y compatibilidad (#26):** [Registro íntegro](MANUAL_MAESTRO.md). Requisito ratificado, sin modificación.
 
