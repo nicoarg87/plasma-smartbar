@@ -10,7 +10,7 @@ const distributions = new Set([
     "centos", "steamos", "bazzite", "bluefin", "aurora", "solus"
 ]);
 const modules = new Set(["startup","process","qml","kwin","sni","audio",
-    "launcher","search","settings","bluetooth","network","catalog","wallpaper"]);
+    "launcher","search","settings","bluetooth","network","clipboard","applet","catalog","wallpaper"]);
 const scopes = new Set(["soledad","malvina","both","shared"]);
 const architectures = new Set(["x86_64","x64","aarch64","arm64","armv7l",
     "arm","i386","ia32","riscv64","ppc64le","s390x"]);

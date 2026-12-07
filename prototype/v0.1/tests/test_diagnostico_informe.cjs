@@ -98,5 +98,25 @@ for(const payload of ["{secreto", "[]", "null", '"secreto"', "x".repeat(65537)])
     assert.equal(bad.stdout,"");
     assert.doesNotMatch(bad.stderr,/secreto|x{20}/);
 }
+// Provider classification is a closed enum, not a permission to collect content.
+for (const module of ["clipboard","applet"]) {
+    const payload={event:{module,scope:"soledad",code:"detection_failed",
+        clipboard:"PRIVATE_CLIPBOARD_SENTINEL",appletId:"PRIVATE_APPLET_SENTINEL",
+        path:"/home/PRIVATE_PATH_SENTINEL",detail:"PRIVATE_DETAIL_SENTINEL"}};
+    const expected=buildReport(payload);
+    assert.equal(expected.incident.module,module);
+    assert.equal(expected.incident.signature,module+":detection_failed:detection::");
+    assert.equal(expected.incident.severity,"warning");
+    assert.equal(expected.incident.scope,"soledad");
+    assert.doesNotMatch(JSON.stringify(expected),/PRIVATE_|appletId/);
+    const actual=run(JSON.stringify(payload));
+    assert.equal(actual.status,0,actual.stderr);
+    assert.deepEqual(JSON.parse(actual.stdout),expected);
+}
+for(const module of ["clipboard:private","applet/path","clipboard\n","Clipboard", "org.kde.klipper"]) {
+    const r=buildReport({event:{module,code:"detection_failed"}});
+    assert.equal(r.incident.module,"unknown");
+    assert.equal(r.incident.signature,null);
+}
 assert.equal(run("{}",["--send"]).status,2);
 console.log("OK: informe mínimo local, clasificación, detalle ausente, privacidad y CLI sin envío.");
