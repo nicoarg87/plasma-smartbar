@@ -389,5 +389,19 @@
     "operation": "2026-12-07-report-provider-01",
     "type": "close",
     "progressId": "2026-12-07-26-observaciones-proveedores"
+  },
+  {
+    "operation": "2026-12-07-report-applet-sni-01",
+    "type": "start",
+    "task": "#26",
+    "scope": "observaciones normalizadas de inventario applets y estado de observador SNI",
+    "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+    "baseMain": "b665ea507a5ba9835e10da3df58d18b84efa9880",
+    "baseExperimental": "2be5a417304d4a9f31b6d8dbb63051facafa29d7",
+    "requiredChecks": [
+      "ci",
+      "document"
+    ],
+    "next": "usar mensajes existentes exactos, distinguir inventario y habilitación de disponibilidad real; comprobar rechazo de texto privado y estados inválidos; no alterar proveedor ni acciones SNI"
   }
 ]
