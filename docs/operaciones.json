@@ -351,5 +351,10 @@
     "commit": "af9dcc63b6df329f541befbc50e258266ecd41f2",
     "evidence": "CI exacta Node 47917653251 job 146971855754 130/130; Qt 47917653232 job 146971855453 16/16, audio_ready 22.00 s; logs comprobados. Runner alternativo histórico aprobado 47917749435. Aviso de deprecación de acciones v4 registrado para mantenimiento.",
     "next": "cerrar P08 y reconciliar criterios de salida #26"
+  },
+  {
+    "operation": "2026-12-07-audio-ready-01",
+    "type": "close",
+    "progressId": "2026-12-07-26-audio-listo"
   }
 ]

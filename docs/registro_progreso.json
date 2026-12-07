@@ -1010,5 +1010,53 @@
       ],
       "next": "ensayar recuperación con servidor listo aislado y criterios de salida #26"
     }
+  },
+  {
+    "id": "2026-12-07-26-audio-listo",
+    "kind": "progress",
+    "task": "#26",
+    "stage": "integración audio privado listo",
+    "evidence": {
+      "task": "#26",
+      "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+      "scope": "recuperación de audio con servidor privado listo y solicitudes pendientes",
+      "acceptance": "CI Node y Qt exactas aprobadas, servidor privado listo, volumen y mute, caducidad de lectura/escritura, renovación de claves, ausencia de reenvío y pérdida de servicio; publicación releída",
+      "status": "verified",
+      "outcome": "no-defect",
+      "requiredChecks": [
+        "ci",
+        "document"
+      ],
+      "commits": [
+        "af9dcc63b6df329f541befbc50e258266ecd41f2"
+      ],
+      "checks": [
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "https://github.com/nicoarg87/plasma-smartbar/actions/runs/47917653251 job 146971855754 130/130; https://github.com/nicoarg87/plasma-smartbar/actions/runs/47917653232 job 146971855453 Qt 16/16, audio_ready 22.00 s."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Cuatro archivos experimentales releídos; Estado/Plan y checkpoint releídos en f20a0e0a3736aef4ce52f7eb1a645a8d3eff7c9b"
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "8204b38d84f3ba2e585257e3cc6e7beaa4dff269"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "5d84a0fe9b62b509ef8ce841f207e4d833ea13c8"
+        },
+        {
+          "path": "docs/operaciones.json",
+          "blob": "6cee314a1f920d705caa67d1a1a1ff7ac0ab7bca"
+        }
+      ],
+      "next": "reconciliar criterios de salida de #26 y alcance de captura de incidentes de proveedores"
+    }
   }
 ]
