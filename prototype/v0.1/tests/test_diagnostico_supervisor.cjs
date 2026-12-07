@@ -35,7 +35,8 @@ run('(sleep .05; exit 143) & SO_PID=$!; (sleep .3) & MAL_PID=$!',"soledad",143);
 run('(sleep .05; kill -TERM "$BASHPID") & SO_PID=$!; (sleep .3) & MAL_PID=$!',"soledad",143);
 // 127 de un hijo identificado no equivale a un wait sin hijos esperables.
 run('(sleep .05; exit 127) & SO_PID=$!; (sleep .3) & MAL_PID=$!',"soledad",127);
-run('(exit 0) & SO_PID=$!; wait "$SO_PID"; (exit 0) & MAL_PID=$!; wait "$MAL_PID"',"unknown",127);
+// El proceso actual y su padre nunca son hijos esperables del Bash de prueba.
+run('SO_PID=$; MAL_PID=$PPID',"unknown",127);
 console.log("Supervisor: ocho casos con Bash real y sintaxis completa aprobados.");
 
 // Ejecutar la parte real de inicialización/limpieza con dependencias sintéticas.
