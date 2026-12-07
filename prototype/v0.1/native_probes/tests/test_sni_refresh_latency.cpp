@@ -8,6 +8,7 @@
 #include <QThread>
 #include <QDebug>
 #include <QTimer>
+#include <QEventLoop>
 #include <functional>
 #include <QVariantMap>
 
@@ -71,7 +72,6 @@ static bool waitUntil(const std::function<bool()> &predicate, int timeout = 4000
     return predicate();
 }
 static bool startFixture(QProcess &child, unsigned delay) {
-    QProcess child;
     child.setProcessChannelMode(QProcess::MergedChannels);
     child.start(QCoreApplication::applicationFilePath(),
                 {QStringLiteral("--fixture"), QString::number(delay)});
