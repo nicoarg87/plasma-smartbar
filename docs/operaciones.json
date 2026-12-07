@@ -139,5 +139,12 @@
     "commit": "938a4bf3f60187d1857a8d6254b927dacfbebf45",
     "evidence": "Prueba privada y CMake publicados y releídos; corrección de predicado con efecto lateral en espera; CI exacta [{\"id\":47908472491,\"status\":\"in_progress\",\"conclusion\":null},{\"id\":47908472457,\"status\":\"in_progress\",\"conclusion\":null}]",
     "next": "verificar CI exacta Node/Qt y corregir si falla; cerrar con P08"
+  },
+  {
+    "operation": "2026-12-07-klipper-bus-01",
+    "type": "checkpoint",
+    "commit": "938a4bf3f60187d1857a8d6254b927dacfbebf45",
+    "evidence": "CI push exacta Node 47908472457 job 146939219061 130/130; Qt 47908472491 job 146939219362 11/11, clipboard_private_bus 3.37 s; logs comprobados.",
+    "next": "validar registro P08 y cerrar operación"
   }
 ]
