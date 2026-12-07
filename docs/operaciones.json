@@ -85,5 +85,12 @@
     "commit": "78e3c9f1075f2f287b9976d5dab86035944cd93a",
     "evidence": "Clasificación Klipper y protección de respuestas obsoletas publicadas; seis archivos releídos; CI ",
     "next": "verificar CI Node y Qt exactas; corregir regresiones y cerrar clasificación aislada"
+  },
+  {
+    "operation": "2026-12-07-clipboard-01",
+    "type": "checkpoint",
+    "commit": "78e3c9f1075f2f287b9976d5dab86035944cd93a",
+    "evidence": "Ref confirmada, CI exacta sin ejecuciones listadas por SHA y API; compilación local no disponible por falta Qt6Core/Qt6DBus; endpoint permisos rechazado por conector",
+    "next": "consultar CI exacta Node/Qt, corregir si falla, cerrar con P08; no repetir implementación"
   }
 ]

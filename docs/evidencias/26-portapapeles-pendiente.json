@@ -1,0 +1,10 @@
+{
+  "task": "#26",
+  "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+  "scope": "robustez de disponibilidad del proveedor nativo de portapapeles",
+  "acceptance": "clasificación y validación de propietarios; compilación Qt con/sin D-Bus, CI Node y Qt por SHA exacto, relectura; integración de servicio en etapa posterior",
+  "status": "pending",
+  "stage": "verificación CI exacta",
+  "evidence": "publicación 78e3c9f1075f2f287b9976d5dab86035944cd93a releída; lista de CI por SHA y API vacías; Qt6Core/Qt6DBus no detectables localmente; operación abierta 2026-12-07-clipboard-01",
+  "next": "verificar ejecuciones CI exactas, corregir si falla, cerrar clasificación; integración privada después"
+}
