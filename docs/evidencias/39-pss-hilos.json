@@ -3,8 +3,40 @@
   "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
   "scope": "medición optativa PSS y CPU por hilo de procesos propios Linux",
   "acceptance": "Prueba determinista PSS, identidad e intervalos; hijo sintético real, faltantes explícitos, salida original preservada; CI y documentación releída",
-  "status": "pending",
-  "stage": "verificación Node del instrumento ampliado",
-  "evidence": "Tres archivos publicados y releídos idénticos en 67a9c7f08c1484f8fec1f97f93149c86408a4127; --detail optativo, PSS de smaps_rollup, hasta 256 hilos por muestra, ocho principales por actividad acumulada, sin nombres ni TID, faltantes explícitos, identidad por inicio; salida original sin opción preservada. Primera consulta CI sin ejecución visible, no implica fallo.",
-  "next": "Verificar CI Node por SHA exacto, recuperar salida real del hijo sintético y cerrar instrumento; si no hay disparo, solicitar recuperación por SHA; medición nativa y reducción efectiva pendientes."
+  "status": "verified",
+  "outcome": "corrected",
+  "requiredChecks": [
+    "ci",
+    "document"
+  ],
+  "commits": [
+    "67a9c7f08c1484f8fec1f97f93149c86408a4127"
+  ],
+  "checks": [
+    {
+      "kind": "ci",
+      "result": "pass",
+      "evidence": "CI Node 132/132 run 47935063435 job 147033400897, log recuperado: hijo Node sintético real (no SmartBar), 4 muestras/306 ms, RSS 44929024 B, PSS 19380224 B (4/4), 7 hilos, 0 lecturas omitidas, 0 intervalos sin pareja, CPU 0%. Salida por defecto schema 1 conservada (4 muestras/302 ms); --detail schema 2. Pruebas deterministas PSS, ausencia, intervalos y churn; sin medición SmartBar nativa."
+    },
+    {
+      "kind": "document",
+      "result": "pass",
+      "evidence": "Estado, Plan y diario releídos idénticos en 8e6a41ebdb51897ae4144fb8c1169258dcd1b813; tres fuentes experimentales releídas idénticas."
+    }
+  ],
+  "documentation": [
+    {
+      "path": "docs/ESTADO_PROYECTO.md",
+      "blob": "a83ca01046e2a9bed8c2ce3dfd16e456f583831d"
+    },
+    {
+      "path": "docs/PLAN_SANEAMIENTO.md",
+      "blob": "90aad8c278bf9d6c5157a3e409a032b0d97ecdb5"
+    },
+    {
+      "path": "docs/operaciones.json",
+      "blob": "42a6276a61f4e6bbbf2df1e7e999fc27bb19d8bb"
+    }
+  ],
+  "next": "T39: diagnosticar coste de sincronización de apariencia compartida entre islas, medir antes de alterar; SNI síncrono identificado para corrección asíncrona posterior. Usar --detail en próxima medición nativa autorizada, sin exigir reinicio ni repetir prueba por rutina."
 }

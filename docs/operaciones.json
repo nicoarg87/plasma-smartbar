@@ -577,5 +577,10 @@
     "commit": "67a9c7f08c1484f8fec1f97f93149c86408a4127",
     "evidence": "CI Node 132/132 run 47935063435 job 147033400897, log recuperado: hijo Node sintético real (no SmartBar), 4 muestras/306 ms, RSS 44929024 B, PSS 19380224 B (4/4), 7 hilos, 0 lecturas omitidas, 0 intervalos sin pareja, CPU 0%. Salida por defecto schema 1 conservada (4 muestras/302 ms); --detail schema 2. Pruebas deterministas PSS, ausencia, intervalos y churn; sin medición SmartBar nativa.",
     "next": "T39: diagnosticar coste de sincronización de apariencia compartida entre islas, medir antes de alterar; SNI síncrono identificado para corrección asíncrona posterior. Usar --detail en próxima medición nativa autorizada, sin exigir reinicio ni repetir prueba por rutina."
+  },
+  {
+    "operation": "2026-12-07-t39-pss-threads-01",
+    "type": "close",
+    "progressId": "2026-12-07-t39-pss-threads"
   }
 ]
