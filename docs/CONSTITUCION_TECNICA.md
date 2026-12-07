@@ -18,18 +18,18 @@
 
 **Antecedente histórico — decisión del mantenedor del 02/12/2026 (prioridad sustituida el 06/12/2026; no aplicar como orden vigente):** [Registro íntegro](ESTADO_PROYECTO.md). No aplicar como orden vigente.
 
-**Consulta obligatoria por turno (ratificación 01/12/2026):** antes de toda respuesta sustantiva o acción del proyecto, leer íntegramente la [plantilla rectora vigente de main](https://github.com/nicoarg87/plasma-smartbar/blob/main/docs/PLANTILLA_INSTRUCCIONES_CHATGPT.md). Aplicar sus reglas, registrar revisión consultada en actuaciones técnicas y releer tras cambios normativos. GitHub main prevalece sobre copias antiguas y resúmenes, sin desplazar decisiones posteriores expresas del mantenedor. El [bloque de arranque](INSTRUCCIONES_ARRANQUE_CHATGPT.md) debe instalarse en el campo activo; la plantilla completa no se recorta. No afirmar instalación ni cumplimiento automático sin evidencia.
+**Consulta obligatoria:** leer íntegramente la [plantilla rectora vigente](PLANTILLA_INSTRUCCIONES_CHATGPT.md) en cada turno.
 
 
 **Criterios obligatorios de resolución y cierre (02/12/2026):** aplicar las ocho reglas consolidadas y el control contra bucles de la [plantilla rectora vigente de main](https://github.com/nicoarg87/plasma-smartbar/blob/main/docs/PLANTILLA_INSTRUCCIONES_CHATGPT.md#criterios-obligatorios-de-evaluación-resolución-y-cierre--ratificados-02122026). Delimitar alcance y aceptación; diagnosticar, corregir, verificar, documentar, cerrar formalmente y continuar. No reiterar etapas superadas sin evidencia nueva; comprobar impedimentos y ejecutar todo paso autorizado que falte antes de detenerse. La plantilla es la fuente normativa completa de este procedimiento. Aplicar también el informe obligatorio de resolución incompleta o fallo de la misma plantilla: etapa pendiente, ejecución/evidencia, errores propios o impedimentos concretos, alternativas y corrección/reanudación, e intervención humana mínima si procede. No sustituir ejecución por informe; sincronizar todos los registros antes de comunicar cierre.
 
 ## Protocolo obligatorio de resolución y continuidad — ratificado 01/12/2026
 
-**Autonomía operativa ratificada el 01/12/2026:** aplicar íntegramente el [protocolo rector consolidado de ocho reglas](PLANTILLA_INSTRUCCIONES_CHATGPT.md#criterios-obligatorios-de-evaluación-resolución-y-cierre--ratificados-02122026). La consolidación del 06/12/2026 conserva todas las obligaciones y excepciones ratificadas vigentes.
+**Autonomía operativa:** aplicar las ocho reglas de la [plantilla rectora](PLANTILLA_INSTRUCCIONES_CHATGPT.md).
 
 
 
-> **Revisión documental:** 01/12/2026. Esta fecha identifica la revisión de encabezados y trazabilidad, no una nueva versión del software ni una nueva validación funcional. Las fechas de decisiones y pruebas se conservan; consultar [evidencia vigente](ESTADO_PROYECTO.md#evidencia-vigente--01122026).
+> Revisión de encabezados: 01/12/2026; no acredita una versión ni prueba nueva. Véase [Estado](ESTADO_PROYECTO.md).
 
 > **Política de licencia vigente (ratificación del propietario, 29/11/2026):** TODO el material **original del proyecto que no sea una imagen** se distribuye bajo **MIT**: código fuente, QML/Qt/C++, scripts, pruebas, herramientas, configuración, manifiestos, metadatos, recursos no gráficos, documentación y textos. **Excepción: imágenes** (PNG, GIF, SVG de imagen, logos, iconografía gráfica y wallpapers), con su licencia específica; los originales autorizados por el mantenedor se dedican a **CC0 1.0 Universal** solamente en la medida de sus derechos. **Los materiales, bibliotecas y dependencias de terceros conservan sus licencias, titulares y avisos; nunca se relicencian automáticamente bajo MIT o CC0.** La licencia del código original permanece MIT en `LICENSE` y los metadatos KDE. **No se considera vigente ninguna licencia alternativa a MIT para el material original no gráfico.**
 >
