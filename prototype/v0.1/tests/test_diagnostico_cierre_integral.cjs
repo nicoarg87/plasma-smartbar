@@ -20,7 +20,7 @@ function scenario(mode,exit,reason,reportExpected,generatorFailure=false) {
         fs.writeFileSync(catalog,"catalogo-sintetico");
         fs.copyFileSync(path.join(root,"probar_islas_juntas.sh"),path.join(temp,"probar.sh"));
         fs.writeFileSync(path.join(scripts,"probe_kwin_highlight.sh"),"exit 0\n");
-        for(const f of ["informe_supervisor.cjs","diagnostico_informe.cjs","diagnostico_metadatos.cjs","diagnostico_procedencia.cjs"]) fs.copyFileSync(path.join(root,"scripts",f),path.join(scripts,f));
+        for(const f of ["informe_supervisor.cjs","diagnostico_informe.cjs","diagnostico_metadatos.cjs","diagnostico_procedencia.cjs","revisar_informe_local.cjs","ver_diagnostico_local.cjs"]) fs.copyFileSync(path.join(root,"scripts",f),path.join(scripts,f));
         if(generatorFailure) fs.writeFileSync(path.join(scripts,"informe_supervisor.cjs"),'process.stdout.write("partial"); process.exitCode=9;\n');
         function executable(file,body) {fs.writeFileSync(file,"#!/bin/bash\n"+body+"\n",{mode:0o700});}
         executable(path.join(bin,"c++"),"exit 0");
@@ -72,13 +72,28 @@ function scenario(mode,exit,reason,reportExpected,generatorFailure=false) {
         if(generatorFailure) assert.ok(result.stderr.includes("informe local no disponible"),result.stderr);
         if(reportExpected||generatorFailure) {
             assert.ok(result.stdout.includes("revisar_informe_local.cjs "+path.basename(session)));
+            assert.ok(result.stdout.includes("ver_diagnostico_local.cjs "+path.basename(session)));
+            // Abrir explícitamente la sesión ofrecida, sin escritorio real.
+            const viewer=path.join(scripts,"ver_diagnostico_local.cjs");
+            const env={...process.env,XDG_STATE_HOME:state,DISPLAY:"",WAYLAND_DISPLAY:""};
+            const view=spawnSync(process.execPath,[viewer,path.basename(session)],{env,encoding:"utf8",timeout:5000});
+            assert.equal(view.status,0,view.stderr);
+            assert.ok(view.stderr.includes("Visor gráfico no disponible"));
+            assert.equal(view.stdout.includes("Informe local (JSON completo)"),reportExpected);
+            assert.ok(!view.stdout.includes("log-sintetico"));
+            const detail=spawnSync(process.execPath,[viewer,path.basename(session),"--logs"],{env,encoding:"utf8",timeout:5000});
+            assert.equal(detail.status,0,detail.stderr);
+            assert.ok(detail.stdout.includes("log-sintetico"));
             const {review}=require("../scripts/revisar_informe_local.cjs");
             const local=review(logs,path.basename(session),false);
             assert.equal(local.status,0);
             assert.equal(local.text.includes("Informe local (JSON completo)"),reportExpected);
             assert.ok(!local.text.includes("log-sintetico"));
             assert.ok(review(logs,path.basename(session),true).text.includes("log-sintetico"));
-        } else assert.ok(!result.stdout.includes("revisar_informe_local.cjs"));
+        } else {
+            assert.ok(!result.stdout.includes("revisar_informe_local.cjs"));
+            assert.ok(!result.stdout.includes("ver_diagnostico_local.cjs"));
+        }
     } finally {fs.rmSync(temp,{recursive:true,force:true});}
 }
 scenario("normal",0,"normal_exit",false);
@@ -87,4 +102,4 @@ scenario("terminate",143,"terminated",false);
 scenario("failure",7,"unexpected_exit",true);
 scenario("ambiguous",7,"ambiguous_exit",true);
 scenario("failure",7,"unexpected_exit",false,true);
-console.log("Cierre integral: seis escenarios, logs, preferencias, limpieza y degradación aprobados.");
+console.log("Cierre integral: seis escenarios, acceso al visor, logs, preferencias, limpieza y degradación aprobados.");

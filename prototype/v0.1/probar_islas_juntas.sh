@@ -94,6 +94,9 @@ finish() {
             ;;
     esac
     if (( status != 0 )) && [[ "$SESSION_END_REASON" != interrupted && "$SESSION_END_REASON" != terminated ]]; then
+        # Ofrecer acceso explícito a la sesión afectada, incluso sin informe.
+        # Nunca ejecutar el visor en EXIT: no bloquear limpieza, salida ni reinicio.
+        printf 'Visor gráfico local (opcional, desde la raíz del repositorio): node prototype/v0.1/scripts/ver_diagnostico_local.cjs %s\n' "${SESSION_DIR##*/}"
         printf 'Para revisar desde la raíz del repositorio: node prototype/v0.1/scripts/revisar_informe_local.cjs %s\n' "${SESSION_DIR##*/}"
         printf 'Agregá --logs para consultar los registros privados. No se envía nada.\n'
         if [[ -f "$SESSION_DIR/informe-local.json" ]]; then
