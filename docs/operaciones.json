@@ -615,5 +615,19 @@
     "operation": "2026-12-07-t39-appearance-01",
     "type": "close",
     "progressId": "2026-12-07-t39-appearance"
+  },
+  {
+    "operation": "2026-12-07-t39-sni-async-01",
+    "type": "start",
+    "task": "T39",
+    "scope": "eliminar bloqueo de consultas SNI del hilo de interfaz sin ampliar acciones",
+    "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+    "baseMain": "db57630378ae290eb9739302a2a12d4df7ad17f8",
+    "baseExperimental": "904abbc4c9b154c0b5b355b0984a47af24532381",
+    "requiredChecks": [
+      "ci",
+      "document"
+    ],
+    "next": "implementar consultas Get asíncronas acotadas, conservar campos y señales, invalidar respuestas obsoletas; medir retorno y entrega, recuperación y regresiones Qt/Node en bus privado"
   }
 ]
