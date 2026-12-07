@@ -22,7 +22,7 @@ const QString properties = QStringLiteral("org.freedesktop.DBus.Properties");
 NativeNetworkIndicator::NativeNetworkIndicator(bool enabled, QObject *parent)
     : QObject(parent), m_enabled(enabled) {
 #ifdef SMARTBAR_HAS_DBUS
-    if (!m_enabled) return;
+    if (!m_enabled) { setDetectionState(SmartBarNetwork::State::Disabled); return; }
     auto bus = QDBusConnection::systemBus();
     m_debounce.setSingleShot(true);
     m_debounce.setInterval(150);
@@ -32,6 +32,8 @@ NativeNetworkIndicator::NativeNetworkIndicator(bool enabled, QObject *parent)
     connect(watcher, &QDBusServiceWatcher::serviceOwnerChanged, this,
         [this](const QString &, const QString &, const QString &owner) {
             ++m_generation;
+            setDetectionState(owner.isEmpty() ? SmartBarNetwork::State::ServiceUnavailable
+                : SmartBarNetwork::State::Unknown);
             replaceEntries({});
             if (!owner.isEmpty()) m_debounce.start();
         });
@@ -39,8 +41,17 @@ NativeNetworkIndicator::NativeNetworkIndicator(bool enabled, QObject *parent)
                 this, SLOT(propertiesChanged(QString,QVariantMap,QStringList)));
     QTimer::singleShot(0, this, &NativeNetworkIndicator::refresh);
 #else
-    Q_UNUSED(enabled);
+    setDetectionState(m_enabled ? SmartBarNetwork::State::ServiceUnavailable
+        : SmartBarNetwork::State::Disabled);
 #endif
+}
+
+void NativeNetworkIndicator::setDetectionState(SmartBarNetwork::State state) {
+    if (m_detectionState == state) return;
+    m_detectionState = state;
+    // No registrar nombres de redes, direcciones ni mensajes privados del servicio.
+    qInfo() << "SmartBar redes: deteccion=" << detectionState();
+    emit detectionStateChanged();
 }
 
 void NativeNetworkIndicator::replaceEntries(const QVariantList &entries) {
@@ -70,16 +81,15 @@ void NativeNetworkIndicator::refresh() {
             call->deleteLater();
             m_busy = false;
             if (generation == m_generation) {
-                if (reply.isError()) replaceEntries({});
+                const auto observed = reply.isError() ? SmartBarNetwork::Observation{}
+                    : SmartBarNetwork::observe(reply.value());
+                setDetectionState(reply.isError() ? SmartBarNetwork::errorState(reply.error().name())
+                    : observed.state);
+                if (observed.state != SmartBarNetwork::State::Present) replaceEntries({});
                 else {
-                    const auto data = reply.value();
-                    if (!data.contains(QStringLiteral("State")) ||
-                        !data.contains(QStringLiteral("PrimaryConnectionType"))) replaceEntries({});
-                    else {
-                        const uint state = data.value(QStringLiteral("State")).toUInt();
-                        const auto type = data.value(QStringLiteral("PrimaryConnectionType")).toString();
+                        const auto type = observed.connectionType;
                         const bool wifi = type == QStringLiteral("802-11-wireless");
-                        const bool connected = state >= 50 && state <= 70;
+                        const bool connected = observed.connected();
                         const auto icon = !connected ? QStringLiteral("network-disconnect")
                             : wifi ? QStringLiteral("network-wireless")
                             : type == QStringLiteral("802-3-ethernet") ? QStringLiteral("network-wired")
@@ -98,7 +108,6 @@ void NativeNetworkIndicator::refresh() {
                             {QStringLiteral("status"), QStringLiteral("Active")}
                         };
                         replaceEntries(QVariantList{entry});
-                    }
                 }
             }
             if (m_dirty) { m_dirty = false; m_debounce.start(); }
