@@ -192,7 +192,7 @@ BIN="$BUILD_DIR/smartbar_input_mask_probe"
 if command -v node >/dev/null 2>&1; then
     BUILD_DIGEST="$(node "$HERE/scripts/diagnostico_procedencia.cjs" artifact "$BIN" 9>&- 2>/dev/null)" || BUILD_DIGEST=""
 fi
-MESSAGE_PATTERN='[%{time yyyy-MM-dd hh:mm:ss.zzz}] %{type}: %{message}'
+MESSAGE_PATTERN='[%{time yyyy-MM-dd hh:mm:ss.zzz}] %{type}: %{if-category}%{category}: %{endif}%{message}'
 # Soledad: ventana fija y máscara de entrada ya ensayadas; posiciones por AppId.
 # LayerShell se declara en el QML raíz; no forzarlo sobre las ventanas Popup.
 # FD 9 belongs exclusively to the supervising Bash process. Never pass

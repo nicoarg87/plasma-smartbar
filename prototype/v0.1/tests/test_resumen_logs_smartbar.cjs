@@ -14,10 +14,12 @@ try {
     fs.mkdirSync(session, {recursive: true});
     const so = path.join(session, "soledad.log");
     const mal = path.join(session, "malvina.log");
+    const launcher = fs.readFileSync(path.resolve(__dirname, "../probar_islas_juntas.sh"), "utf8");
+    assert.ok(launcher.includes("%{type}: %{if-category}%{category}: %{endif}%{message}"));
     const soText = [
         "[2026-11-27 10:00:00] debug: secreto-privado",
-        "[2026-11-27 10:00:01] warning: fallo de ejemplo",
-        "[2026-11-27 10:00:02] critical: problema",
+        "[2026-11-27 10:00:01] warning: qt.svg: fallo de ejemplo",
+        "[2026-11-27 10:00:02] critical: qt.test: problema",
         ""
     ].join("\n");
     const malText = "[2026-11-27 10:00:03] info: inicio\n" +
@@ -33,7 +35,7 @@ try {
     assert.equal(result.status, 0, result.stderr);
     assert.match(result.stdout, /soledad\.log: 3 líneas; debug=1, info=0, warning=1, critical=1, fatal=0/);
     assert.match(result.stdout, /malvina\.log: 2 líneas; debug=0, info=1, warning=0, critical=0, fatal=1/);
-    assert.doesNotMatch(result.stdout, /secreto-privado|fallo de ejemplo/);
+    assert.doesNotMatch(result.stdout, /secreto-privado|fallo de ejemplo|qt\.svg|qt\.test/);
     assert.equal(fs.readFileSync(so, "utf8"), soText);
     assert.equal(fs.readFileSync(mal, "utf8"), malText);
     const external = fs.mkdtempSync(path.join(os.tmpdir(), "smartbar-logs-external-"));

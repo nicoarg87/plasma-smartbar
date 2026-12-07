@@ -8,6 +8,7 @@ on:
       - 'prototype/v0.1/native_probes/native_bluetooth_indicator.*'
       - 'prototype/v0.1/native_probes/bluetooth_detection_state.h'
       - 'prototype/v0.1/native_probes/tests/**'
+      - 'prototype/v0.1/probar_islas_juntas.sh'
       - '.github/workflows/validar-sni-qt.yml'
   workflow_dispatch:
 

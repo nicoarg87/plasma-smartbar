@@ -31,3 +31,8 @@ target_compile_definitions(test_bluetooth_private_bus PRIVATE SMARTBAR_HAS_DBUS=
 target_link_libraries(test_bluetooth_private_bus PRIVATE Qt6::Core Qt6::DBus)
 add_test(NAME bluetooth_private_bus COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/run_private_dbus.sh" "$<TARGET_FILE:test_bluetooth_private_bus>")
 set_tests_properties(bluetooth_private_bus PROPERTIES TIMEOUT 45)
+
+add_executable(test_qt_log_pattern test_qt_log_pattern.cpp)
+target_link_libraries(test_qt_log_pattern PRIVATE Qt6::Core)
+add_test(NAME qt_log_pattern COMMAND test_qt_log_pattern "${CMAKE_CURRENT_SOURCE_DIR}/../../probar_islas_juntas.sh")
+set_tests_properties(qt_log_pattern PROPERTIES TIMEOUT 10)
