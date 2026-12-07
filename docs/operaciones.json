@@ -403,5 +403,12 @@
       "document"
     ],
     "next": "usar mensajes existentes exactos, distinguir inventario y habilitación de disponibilidad real; comprobar rechazo de texto privado y estados inválidos; no alterar proveedor ni acciones SNI"
+  },
+  {
+    "operation": "2026-12-07-report-applet-sni-01",
+    "type": "checkpoint",
+    "commit": "e263cd60cbc486c5f55c182f37e9421d306a4932",
+    "evidence": "Dos archivos publicados y releídos. Estados de inventario applet y observador SNI, sin copiar conteos/IDs, sin inferir disponibilidad del watcher ni ausencia física. CI exacta [{\"id\":47920042307,\"status\":\"in_progress\",\"conclusion\":null}]",
+    "next": "verificar CI Node exacta, cerrar P08 y reconciliar criterios #26; SNI refresh síncrono identificado para evaluación de rendimiento, no activar acciones"
   }
 ]
