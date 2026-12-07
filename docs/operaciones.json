@@ -245,5 +245,12 @@
     "commit": "fd2e79a3086417b0539bc218ecedcc51971e8ef2",
     "evidence": "Filtro Qt publicado y releído, blob 686f84ab92839e5bb439179c568f670c2dbe8e07; cobertura estática de fuentes externas CMake 13/13 (previo 11/13). CI exacta [{\"id\":47913095858,\"status\":\"in_progress\",\"conclusion\":null},{\"id\":47913095871,\"status\":\"in_progress\",\"conclusion\":null}]",
     "next": "verificar ejecución Qt exacta y cerrar P08; sin modificación productiva"
+  },
+  {
+    "operation": "2026-12-07-applet-ci-01",
+    "type": "checkpoint",
+    "commit": "fd2e79a3086417b0539bc218ecedcc51971e8ef2",
+    "evidence": "CI push exacta Node 47913095858 job 146955559673 130/130; Qt 47913095871 job 146955559499 13/13, logs comprobados. Cobertura estática 13/13; disparo por cambio workflow, no push exclusivo de proveedor.",
+    "next": "cerrar con evidencia P08; revisar capacidades restantes de #26"
   }
 ]
