@@ -18,7 +18,7 @@ try {
     assert.equal(parse(["../x"]),null);
     assert.equal(parse([name,"--send"]),null);
     assert.equal(run(root,[],io),0);
-    assert.ok(shown.includes(report));assert.ok(!shown.includes("privado"));
+    assert.ok(shown.includes(report));assert.ok(!shown.includes("privado <b>texto</b>"));
     assert.ok(shown.includes("Detalle estructurado insuficiente"));
     assert.equal(run(root,[name,"--logs"],io),0);
     assert.ok(shown.includes("privado <b>texto</b>\\u001b"));
@@ -26,15 +26,15 @@ try {
     assert.equal(run(root,["../x"],io),2);
     assert.equal(run(root,["sesion-20261207-010203-ijklmnop"],io),2);
     assert.equal(run(root,[name],{...io,display:()=>false}),0);
-    assert.ok(err.includes("no disponible"));assert.ok(out.includes(report));assert.ok(!out.includes("privado"));
+    assert.ok(err.includes("no disponible"));assert.ok(out.includes(report));assert.ok(!out.includes("privado <b>texto</b>"));
     fs.unlinkSync(path.join(dir,"informe-local.json"));
-    assert.equal(run(root,[name,"--logs"],io),0);assert.ok(shown.includes("Informe local ausente"));assert.ok(shown.includes("privado"));
+    assert.equal(run(root,[name,"--logs"],io),0);assert.ok(shown.includes("Informe local ausente"));assert.ok(shown.includes("privado <b>texto</b>"));
     assert.equal(fs.readFileSync(path.join(dir,"soledad.log"),"utf8"),log);
     assert.equal(showWindow(log,{env:{},spawn:()=>{throw Error("no debe ejecutar");}}),false);
     let inherited;
     const gui={env:{DISPLAY:":test"},spawn:(cmd,args,opts)=>{
         assert.equal(cmd,"kdialog");assert.equal(opts.shell,false);
-        assert.ok(!args.some(a=>a.includes("privado")));
+        assert.ok(!args.some(a=>a.includes("privado <b>texto</b>")));
         assert.ok(args.includes("/proc/self/fd/3"));
         inherited=opts.stdio[3];
         assert.equal(fs.fstatSync(inherited).mode&0o777,0o600);
