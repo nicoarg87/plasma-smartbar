@@ -257,5 +257,19 @@
     "operation": "2026-12-07-applet-ci-01",
     "type": "close",
     "progressId": "2026-12-07-26-filtro-ci-applet"
+  },
+  {
+    "operation": "2026-12-07-report-modules-01",
+    "type": "start",
+    "task": "#26",
+    "scope": "clasificación estructurada de módulos portapapeles y accesos applet",
+    "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+    "baseMain": "019a22de867e7fe5a08c3c2281d04f082bc86223",
+    "baseExperimental": "fd2e79a3086417b0539bc218ecedcc51971e8ef2",
+    "requiredChecks": [
+      "ci",
+      "document"
+    ],
+    "next": "ampliar lista cerrada de módulos, distinguir firmas y verificar exclusión de contenido privado por CLI; sin capturar logs ni enviar"
   }
 ]
