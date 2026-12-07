@@ -1,0 +1,10 @@
+{
+  "task": "#26",
+  "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+  "scope": "integración NetworkManager con servicio sintético en bus D-Bus privado",
+  "acceptance": "CI Node y Qt exactas aprobadas, incluyendo prueba del consumidor real en bus privado, publicación releída y cierre de operación",
+  "status": "pending",
+  "stage": "CI Qt de integración",
+  "evidence": "18721a276e2349f2da5dd9b6f88aecaf1ca62632 publicado y releído; 130/130 Node 47898462365; Qt 47898461530 en instalación al consultar; checkpoint e03a708249230ce4bffecfc7f5cf6ecbc9e6ab09 aprobado; Qt6Core/DBus no detectables localmente",
+  "next": "consultar CI Qt exacta, corregir fallas si aparecen; cerrar operación 2026-12-07-networkmanager-bus-01 con evidencia P08"
+}
