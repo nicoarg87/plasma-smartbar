@@ -83,7 +83,14 @@ Window {
     readonly property string audioSummary: "coincidencias=" + audioState.keys.length + "; ajustables=" + audioState.volumeKeys.length
     onAudioSummaryChanged: if (visible) console.log("SmartBar audio: miniatura grupo; " + audioSummary)
     onVisibleChanged: if (visible) console.log("SmartBar audio: miniatura grupo; " + audioSummary)
-    Keys.onEscapePressed: closePicker()
+    // Window no es un Item: Keys no puede adjuntarse a esta raíz.
+    // Escape solo actúa en la ventana activa; el menú conserva su propio cierre.
+    Shortcut {
+        sequence: "Escape"
+        context: Qt.WindowShortcut
+        enabled: chooser.visible && !orientationMenu.visible
+        onActivated: chooser.closePicker()
+    }
 
     QQC2.Menu {
         id: orientationMenu
