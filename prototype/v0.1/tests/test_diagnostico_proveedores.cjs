@@ -21,6 +21,20 @@ const expected=[{scope:"soledad",module:"bluetooth",state:"absent"},
 assert.deepEqual(parseProviderLog(log,"soledad"),expected);
 assert.deepEqual(parseProviderLog(log,"unknown"),[]);
 assert.deepEqual(parseProviderLog(line("info",'SmartBar Bluetooth: deteccion= "absent"'),"soledad",true),[]);
+const inventory=(a,b,c,d)=>line("info","SmartBar applets: accesos disponibles= "+a+" metadata no disponible= "+b+" metadata invalida= "+c+" sin ejecutable= "+d);
+const config=state=>line("info","SmartBar applets: configuracion= "+state);
+const sniEnabled=line("info","SmartBar SNI: observador de solo lectura habilitado");
+const sniUnavailable=line("warning","SmartBar SNI: Qt6/DBus no disponible; se conserva la bandeja de muestra");
+for(const [input,state] of [[inventory(0,0,0,0),"inventory_observed"],[inventory(17,0,0,0),"inventory_observed"],
+    [inventory(2,1,0,3),"inventory_limited"],[inventory(1,0,2,0),"inventory_invalid_metadata"],
+    [config("unavailable"),"configuration_unavailable"],[config("read_error"),"configuration_read_error"]]) {
+    assert.deepEqual(parseProviderLog(input,"soledad"),[{scope:"soledad",module:"applet",state}]);
+}
+assert.deepEqual(parseProviderLog(inventory(17,1,0,0)+inventory(999,0,0,0)+config("PRIVATE_SECRET"),"soledad"),[]);
+assert.deepEqual(parseProviderLog(sniEnabled+sniUnavailable,"soledad"),[{scope:"soledad",module:"sni",state:"observer_unavailable"}]);
+assert.deepEqual(parseProviderLog(sniEnabled,"malvina"),[{scope:"malvina",module:"sni",state:"observer_enabled"}]);
+assert.deepEqual(parseProviderLog(line("info",'SmartBar applet: apertura solicitada "PRIVATE_ID" false'),"soledad"),[]);
+assert.deepEqual(parseProviderLog(line("info","SmartBar SNI: observador de solo lectura habilitado PRIVATE_SECRET"),"soledad"),[]);
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),"smartbar-provider-"));
 try {
     const file=path.join(tmp,"soledad.log");

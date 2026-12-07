@@ -23,6 +23,23 @@ function parseProviderLog(text,scope,truncated=false) {
         if(m[1]==="info"&&detector) {
             module=providers[detector[1]]; state=detector[2];
             if(!states.has(state)&&!(module==="bluetooth"&&state==="absent")) continue;
+        } else if(m[1]==="info"&&m[2].startsWith("SmartBar applets: ")) {
+            module="applet";
+            if(m[2]==="SmartBar applets: configuracion= unavailable") state="configuration_unavailable";
+            else if(m[2]==="SmartBar applets: configuracion= read_error") state="configuration_read_error";
+            else {
+                const inventory=/^SmartBar applets: accesos disponibles= (\d{1,2}) metadata no disponible= (\d{1,2}) metadata invalida= (\d{1,2}) sin ejecutable= (\d{1,2})$/.exec(m[2]);
+                if(!inventory) continue;
+                const counts=inventory.slice(1).map(Number);
+                // Current inventory has 17 fixed entries; never copy counts or identifiers.
+                if(counts.reduce((sum,n)=>sum+n,0)>17) continue;
+                state=counts[2]>0?"inventory_invalid_metadata":counts[1]>0||counts[3]>0?"inventory_limited":"inventory_observed";
+            }
+        } else if(m[1]==="info"&&m[2]==="SmartBar SNI: observador de solo lectura habilitado") {
+            module="sni"; state="observer_enabled";
+        } else if(m[1]==="warning"&&m[2]==="SmartBar SNI: Qt6/DBus no disponible; se conserva la bandeja de muestra") {
+            // This startup message does not establish whether the bus or the build is missing.
+            module="sni"; state="observer_unavailable";
         } else {
             module="audio";
             if(m[1]==="info"&&m[2]==="SmartBar audio: proveedor de reproducción conectado") state="ready";
