@@ -1,0 +1,52 @@
+"use strict";
+// SPDX-License-Identifier: MIT
+const assert=require("node:assert/strict"),fs=require("node:fs"),os=require("node:os"),path=require("node:path");
+const {spawnSync}=require("node:child_process");
+const {parse,showWindow,run}=require("../scripts/ver_diagnostico_local.cjs");
+const root=fs.mkdtempSync(path.join(os.tmpdir(),"smartbar-visor-test-"));
+try {
+    const name="sesion-20261207-010203-abcdefgh",dir=path.join(root,name);
+    fs.mkdirSync(dir,{mode:0o700});
+    const report=JSON.stringify({schemaVersion:1,incident:{structuredDetailAvailable:false}});
+    const log="privado <b>texto</b>\x1b[2J\n";
+    fs.writeFileSync(path.join(dir,"informe-local.json"),report,{mode:0o600});
+    fs.writeFileSync(path.join(dir,"soledad.log"),log,{mode:0o600});
+    fs.writeFileSync(path.join(root,"ultima_sesion.txt"),dir+"\n",{mode:0o600});
+    let shown="",out="",err="";
+    const io={display:t=>{shown=t;return true;},output:t=>{out=t;},error:t=>{err=t;}};
+    assert.deepEqual(parse([]),{selector:"--ultima",logs:false});
+    assert.equal(parse(["../x"]),null);
+    assert.equal(parse([name,"--send"]),null);
+    assert.equal(run(root,[],io),0);
+    assert.ok(shown.includes(report));assert.ok(!shown.includes("privado"));
+    assert.ok(shown.includes("Detalle estructurado insuficiente"));
+    assert.equal(run(root,[name,"--logs"],io),0);
+    assert.ok(shown.includes("privado <b>texto</b>\\u001b"));
+    assert.equal(run(root,["--help"],io),0);assert.ok(out.includes("Uso:"));
+    assert.equal(run(root,["../x"],io),2);
+    assert.equal(run(root,["sesion-20261207-010203-ijklmnop"],io),2);
+    assert.equal(run(root,[name],{...io,display:()=>false}),0);
+    assert.ok(err.includes("no disponible"));assert.ok(out.includes(report));assert.ok(!out.includes("privado"));
+    fs.unlinkSync(path.join(dir,"informe-local.json"));
+    assert.equal(run(root,[name,"--logs"],io),0);assert.ok(shown.includes("Informe local ausente"));assert.ok(shown.includes("privado"));
+    assert.equal(fs.readFileSync(path.join(dir,"soledad.log"),"utf8"),log);
+    assert.equal(showWindow(log,{env:{},spawn:()=>{throw Error("no debe ejecutar");}}),false);
+    let inherited;
+    const gui={env:{DISPLAY:":test"},spawn:(cmd,args,opts)=>{
+        assert.equal(cmd,"kdialog");assert.equal(opts.shell,false);
+        assert.ok(!args.some(a=>a.includes("privado")));
+        assert.ok(args.includes("/proc/self/fd/3"));
+        inherited=opts.stdio[3];
+        assert.equal(fs.fstatSync(inherited).mode&0o777,0o600);
+        assert.equal(fs.fstatSync(inherited).nlink,0);
+        const child=spawnSync(process.execPath,["-e","process.stdout.write(require('node:fs').readFileSync('/proc/self/fd/3','utf8'))"],{stdio:["ignore","pipe","pipe",inherited],encoding:"utf8"});
+        assert.equal(child.status,0,child.stderr);assert.equal(child.stdout,log);
+        return {status:0};
+    }};
+    assert.equal(showWindow(log,gui),true);
+    assert.throws(()=>fs.fstatSync(inherited),/EBADF/);
+    assert.equal(showWindow(log,{...gui,spawn:()=>({status:1})}),true);
+    assert.equal(showWindow(log,{...gui,spawn:()=>({error:new Error("ENOENT")})}),false);
+    assert.equal(showWindow(log,{...gui,spawn:()=>({status:2})}),false);
+} finally {fs.rmSync(root,{recursive:true,force:true});}
+console.log("Visor local: lectura, logs explícitos, degradación, descriptor privado y ausencia de envío verificados con GUI simulada.");

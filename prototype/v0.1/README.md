@@ -62,6 +62,9 @@ Estos criterios son requisitos de diseño, no una declaración de que todos los 
 
 ## Diagnósticos, riesgos y pendientes
 
+**Visor local experimental (#26):** desde la raíz del repositorio, `node prototype/v0.1/scripts/ver_diagnostico_local.cjs --ultima` abre una ventana de consulta con KDialog si está disponible; para una sesión anterior sustituir `--ultima` por su nombre. Añadir `--logs` únicamente si se desea ver los registros privados (últimos 64 KiB por archivo). Sin KDialog o sesión gráfica disponible, la misma consulta se muestra por terminal. No realiza envíos ni guarda consentimiento; no altera los informes ni las preferencias. El visor no se abre automáticamente y no incorpora controles a las islas. Validación gráfica nativa pendiente.
+
+
 Los registros completos de la sesión se conservan en `$XDG_STATE_HOME/plasma-smartbar/ensayos/` (por defecto `~/.local/state/plasma-smartbar/ensayos/`). No borrarlos ni publicar datos privados. Reportar únicamente el fallo pertinente, el commit y la evidencia necesaria.
 
 La seguridad y acciones reales SNI/DBusMenu, las combinaciones de integración KWin/Wayland, compatibilidad con decoraciones/pestañas, modo inferior y distribución estable siguen sujetas a sus criterios y estado documentado. No afirmar compatibilidad integral ni convertir una prueba parcial en aprobación global. Consultar [issue #1](https://github.com/nicoarg87/plasma-smartbar/issues/1), [issue #4](https://github.com/nicoarg87/plasma-smartbar/issues/4), [issue #24](https://github.com/nicoarg87/plasma-smartbar/issues/24) y [issue #26](https://github.com/nicoarg87/plasma-smartbar/issues/26).
