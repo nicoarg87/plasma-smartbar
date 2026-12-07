@@ -1,0 +1,17 @@
+{
+  "task": "#26",
+  "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+  "scope": "identificar recurso gráfico responsable de advertencia Qt SVG",
+  "acceptance": "identificación del recurso mediante evidencia reproducible; corregir solo si corresponde a SmartBar, sin alterar preferencias ni iconos de terceros",
+  "status": "blocked",
+  "stage": "atribución de advertencia SVG local",
+  "evidence": "advertencia nativa aportada por mantenedor; fuente Qt y proveedores revisados en 4a769624db95dd8994f3d1fd38698c3b5956aa75; ningún SVG versionado; acceso local fallido",
+  "operation": "comprobar lectura de soledad.log de sesión CachyOS en entorno asistente",
+  "error": "archivo local no accesible; advertencia aportada no identifica recurso; no hay acceso a sesión gráfica local",
+  "alternatives": [
+    "revisión de árbol experimental y proveedores de iconos e imágenes",
+    "revisión de analizador SVG y trazas del cargador Qt upstream",
+    "comprobación de disponibilidad local de qml6/qml y strace, ausentes"
+  ],
+  "next": "obtener contexto mínimo del aviso existente, sin reinicio; si insuficiente, diagnóstico optativo en próximo arranque habitual"
+}

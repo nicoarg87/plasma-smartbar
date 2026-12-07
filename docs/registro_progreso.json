@@ -514,5 +514,13 @@
       ],
       "next": "validación nativa en uso habitual; recurso SVG; NetworkManager; nuevas funciones en cola"
     }
+  },
+  {
+    "id": "2026-12-07-26-turno-sin-operacion-svg",
+    "kind": "no-progress",
+    "task": "#26",
+    "stage": "atribución advertencia SVG",
+    "reason": "turno anterior terminó tras lectura rectora, sin consultas secundarias ni operación; no hay fallo externo acreditado",
+    "next": "consultas completas y revisión de proveedores, comprobar acceso al log local"
   }
 ]
