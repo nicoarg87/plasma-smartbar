@@ -464,5 +464,12 @@
     "commit": "6a554b98c20931c41ec9c5bd067e963ac3a92520",
     "evidence": "CI documental 47922700650 job 146989696520: error propio al cambiar el literal Último corte experimental verificado; validación operacional rechaza encabezado. Se restaura literal, manteniendo aclaración de visor pendiente; no se modifica validador.",
     "next": "verificar CI documental corregida y resultado visor 47921373688; cerrar P08 solo si ambos aprueban"
+  },
+  {
+    "operation": "2026-12-07-report-restart-01",
+    "type": "checkpoint",
+    "commit": "c4bafcce84b7ee850eab32945abde40d7ef705bc",
+    "evidence": "Visor original 47921373688 job 146984984441 cancelado en apt, prueba omitida, logs verificados. Corrección solo workflow, comparada API; límite job 40 min, instalación 35, prueba 3, apt reintentos 2. Nueva CI visor 47923167089 y Node 47923167150; Qt anterior 16/16 fuentes idénticas. P08 documental corregido 47922920188 aprobado.",
+    "next": "verificar nueva CI y logs de KDialog, cerrar operación P08 sin repetir Qt innecesariamente; reconciliar criterios #26"
   }
 ]
