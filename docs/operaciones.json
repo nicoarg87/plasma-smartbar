@@ -184,5 +184,19 @@
     "operation": "2026-12-07-applet-access-01",
     "type": "close",
     "progressId": "2026-12-07-26-deteccion-applet"
+  },
+  {
+    "operation": "2026-12-07-applet-launch-01",
+    "type": "start",
+    "task": "#26",
+    "scope": "rutas especiales y ejecución aislada de comandos sintéticos de applets KDE",
+    "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+    "baseMain": "d60a901e77078996ad7b0ede86c5e76c1e63f2de",
+    "baseExperimental": "04d4a40116b92c5d00f446a6ce2d8b2f7771c8d8",
+    "requiredChecks": [
+      "ci",
+      "document"
+    ],
+    "next": "probar rutas de notificaciones, Merkuro y plasmawindowed, argumentos, rechazo y fallo de arranque sin ejecutar applets reales"
   }
 ]
