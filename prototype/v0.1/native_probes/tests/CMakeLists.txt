@@ -24,3 +24,10 @@ foreach(suffix IN ITEMS dbus no_dbus)
     add_test(NAME bluetooth_${suffix} COMMAND test_bluetooth_${suffix})
     set_tests_properties(bluetooth_${suffix} PROPERTIES TIMEOUT 10)
 endforeach()
+
+add_executable(test_bluetooth_private_bus test_bluetooth_private_bus.cpp
+    ../native_bluetooth_indicator.cpp ../native_bluetooth_indicator.h ../bluetooth_detection_state.h)
+target_compile_definitions(test_bluetooth_private_bus PRIVATE SMARTBAR_HAS_DBUS=1)
+target_link_libraries(test_bluetooth_private_bus PRIVATE Qt6::Core Qt6::DBus)
+add_test(NAME bluetooth_private_bus COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/run_private_dbus.sh" "$<TARGET_FILE:test_bluetooth_private_bus>")
+set_tests_properties(bluetooth_private_bus PROPERTIES TIMEOUT 45)

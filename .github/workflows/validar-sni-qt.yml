@@ -24,10 +24,10 @@ jobs:
         with:
           node-version: "22"
       - name: Instalar Qt Core para el ensayo aislado
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends qt6-base-dev
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends qt6-base-dev dbus
       - name: Configurar y compilar
         run: |
           cmake -S prototype/v0.1/native_probes/tests -B "${RUNNER_TEMP}/smartbar-sni-test"
           cmake --build "${RUNNER_TEMP}/smartbar-sni-test" --parallel 2
-      - name: Ejecutar prueba nativa sin KDE ni bus real
+      - name: Ejecutar pruebas Qt aisladas y bus privado
         run: ctest --test-dir "${RUNNER_TEMP}/smartbar-sni-test" --output-on-failure
