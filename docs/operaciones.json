@@ -422,5 +422,19 @@
     "operation": "2026-12-07-report-applet-sni-01",
     "type": "close",
     "progressId": "2026-12-07-26-observaciones-applet-sni"
+  },
+  {
+    "operation": "2026-12-07-report-restart-01",
+    "type": "start",
+    "task": "#26",
+    "scope": "acceso al fallo de la sesión previa al reiniciar",
+    "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+    "baseMain": "baced6eb2072e8596c84782f3aa6db1869d75341",
+    "baseExperimental": "e263cd60cbc486c5f55c182f37e9421d306a4932",
+    "requiredChecks": [
+      "ci",
+      "document"
+    ],
+    "next": "antes de sustituir ultima_sesion ofrecer acceso explícito a sesión privada anterior con informe válido o marca de fallo; preservar originales y no abrir visor, guardar consentimiento ni enviar; probar reinicio sintético"
   }
 ]
