@@ -32,7 +32,7 @@ jobs:
         with:
           node-version: "22"
       - name: Instalar Qt Core para el ensayo aislado
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends qt6-base-dev dbus libpulse-dev pkg-config
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends qt6-base-dev dbus libpulse-dev pkg-config pulseaudio pulseaudio-utils
       - name: Configurar y compilar
         run: |
           cmake -S prototype/v0.1/native_probes/tests -B "${RUNNER_TEMP}/smartbar-sni-test"
