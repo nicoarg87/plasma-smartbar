@@ -315,5 +315,55 @@
       ],
       "next": "revisar detección de capacidades de NetworkManager #26; sin transmisión"
     }
+  },
+  {
+    "id": "2026-12-07-26-warning-keys",
+    "kind": "progress",
+    "task": "#26",
+    "stage": "corrección QML advertencia de arranque",
+    "evidence": {
+      "task": "#26",
+      "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+      "scope": "corrección de causa en fuente QML de warning Keys sobre Window, contrato estático Node; segunda advertencia fuera de cierre",
+      "acceptance": "causa localizada, atajo de ámbito ventana sin Keys en raíz ni cambio de foco forzado, CI Node aprobada y publicación releída; validación nativa posterior pendiente",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "static",
+        "ci",
+        "document"
+      ],
+      "commits": [
+        "3a64a51284ab9f8454ae0d9c017a1ca3b3c80ec0"
+      ],
+      "checks": [
+        {
+          "kind": "static",
+          "result": "pass",
+          "evidence": "LayerShellTaskGroupPicker.qml blob 908ab4034f09aa0bb20defed72afa9b1d303ea90 y contrato test_group_picker_escape.cjs"
+        },
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "https://github.com/nicoarg87/plasma-smartbar/actions/runs/47872625999 job 146815867084 128/128"
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "rama experimental y ambos archivos releídos en 3a64a51284ab9f8454ae0d9c017a1ca3b3c80ec0"
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "1e3777230e51b896dbd75706cc4a95b4ceaa4ba8"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "a2011b8412211a71eab557a01f84f9ecddb6c866"
+        }
+      ],
+      "next": "identificar origen Invalid path data; retomar NetworkManager; validar ausencia de Keys warning en próximo reinicio habitual"
+    }
   }
 ]
