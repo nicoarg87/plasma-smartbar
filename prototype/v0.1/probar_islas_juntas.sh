@@ -69,6 +69,28 @@ finish() {
     fi
     printf 'SmartBar supervisor: finalizacion=%s isla=%s estado_observado=%s\n' \
         "$SESSION_END_REASON" "$SESSION_END_ISLAND" "$SESSION_END_WAIT_STATUS"
+    # Informe revisable separado de los logs; nunca se envía. No alterar
+    # el estado de salida ni impedir la limpieza por un fallo diagnóstico.
+    case "$SESSION_END_REASON" in
+        normal_exit|interrupted|terminated) ;;
+        *)
+            if (( status != 0 )); then
+                local report_tmp=""
+                if command -v node >/dev/null 2>&1 &&
+                   report_tmp="$(mktemp "$SESSION_DIR/.informe-XXXXXXXX")" &&
+                   node "$HERE/scripts/informe_supervisor.cjs" \
+                       "$SESSION_END_REASON" "$SESSION_END_ISLAND" "$SESSION_END_WAIT_STATUS" \
+                       9>&- >"$report_tmp" &&
+                   [[ -s "$report_tmp" ]] &&
+                   mv -- "$report_tmp" "$SESSION_DIR/informe-local.json"; then
+                    printf 'Informe local revisable (sin envío): %s\n' "$SESSION_DIR/informe-local.json"
+                else
+                    [[ -z "$report_tmp" ]] || rm -f -- "$report_tmp" || true
+                    printf 'AVISO: informe local no disponible; consultar los logs originales.\n' >&2
+                fi
+            fi
+            ;;
+    esac
     printf '\nSesión terminada. Logs conservados en: %s\n' "$SESSION_DIR"
     exit "$status"
 }
