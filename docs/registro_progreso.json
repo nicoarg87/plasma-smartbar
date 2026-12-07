@@ -628,5 +628,49 @@
       ],
       "next": "integración NetworkManager en bus privado, registrar inicio antes de ejecución"
     }
+  },
+  {
+    "id": "2026-12-07-26-integracion-networkmanager",
+    "kind": "progress",
+    "task": "#26",
+    "stage": "integración NetworkManager bus privado",
+    "evidence": {
+      "task": "#26",
+      "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+      "scope": "integración NetworkManager con servicio sintético en bus D-Bus privado",
+      "acceptance": "CI Node y Qt exactas aprobadas, incluyendo prueba del consumidor real en bus privado, publicación releída y cierre de operación",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "ci",
+        "document"
+      ],
+      "commits": [
+        "18721a276e2349f2da5dd9b6f88aecaf1ca62632"
+      ],
+      "checks": [
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "https://github.com/nicoarg87/plasma-smartbar/actions/runs/47898462365 job 146907278979 130/130; https://github.com/nicoarg87/plasma-smartbar/actions/runs/47898461530 job 146907274338 8/8, network_private_bus 9.42 s, total 32.62 s"
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "ref experimental 18721a276e2349f2da5dd9b6f88aecaf1ca62632 y test 2a159d0273e1394cd1edf877cebc3541876e0e50, CMake 042ca13b201fc7e61c63f0151c53a046a7e3cee0 releídos; checkpoint e03a708249230ce4bffecfc7f5cf6ecbc9e6ab09 y P08 47898962085"
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "bd51b5e5c63010d306d33f3e8e5bc8e73c05ca36"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "c1b9cc1f8b9f7a2dc335a23df0d3ef07f106353e"
+        }
+      ],
+      "next": "revisar disponibilidad y degradación segura del portapapeles nativo; registrar inicio antes de ejecución"
+    }
   }
 ]

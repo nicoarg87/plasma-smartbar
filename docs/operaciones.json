@@ -52,5 +52,17 @@
     "commit": "18721a276e2349f2da5dd9b6f88aecaf1ca62632",
     "evidence": "Ensayo D-Bus privado publicado y dos archivos releídos; CI exacta 47898462365, 47898461530",
     "next": "verificar resultados Node y Qt, corregir si falla, cerrar con evidencia P08"
+  },
+  {
+    "operation": "2026-12-07-networkmanager-bus-01",
+    "type": "checkpoint",
+    "commit": "18721a276e2349f2da5dd9b6f88aecaf1ca62632",
+    "evidence": "CI Node 47898462365 130/130, Qt 47898461530 8/8, prueba network_private_bus 9.42 s; P08 del avance 47898962085 aprobada",
+    "next": "cerrar mediante evidencia P08"
+  },
+  {
+    "operation": "2026-12-07-networkmanager-bus-01",
+    "type": "close",
+    "progressId": "2026-12-07-26-integracion-networkmanager"
   }
 ]
