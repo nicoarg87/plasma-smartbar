@@ -8,17 +8,20 @@ const path = require("node:path");
 const {spawnSync} = require("node:child_process");
 const source = fs.readFileSync(path.join(__dirname,"../probar_islas_juntas.sh"),"utf8");
 const start = source.indexOf('FINISHED_PID=""');
-const end = source.indexOf('if (( WAIT_STATUS == 0 )); then',start);
+const end = source.indexOf('\nif (( WAIT_STATUS == 0 )); then',start);
 assert.ok(start >= 0 && end > start);
 const block = source.slice(start,end);
 const syntax = spawnSync("bash",["-n"],{input:source,encoding:"utf8",timeout:5000});
 assert.equal(syntax.status,0,syntax.stderr);
 function run(setup, expected, status) {
+    const reason = status === 0 ? 'normal_exit' : status >= 128 ? 'ambiguous_exit' : 'unexpected_exit';
     const script = 'set -euo pipefail\n' + setup + '\n' + block +
         '\n[[ "$FINISHED_ISLAND" == "' + expected + '" ]]\n' +
         '[[ "$WAIT_STATUS" == "' + status + '" ]]\n' +
         'if [[ "$FINISHED_ISLAND" == soledad ]]; then [[ -z "$SO_PID" && -n "$MAL_PID" ]]; fi\n' +
         'if [[ "$FINISHED_ISLAND" == malvina ]]; then [[ -z "$MAL_PID" && -n "$SO_PID" ]]; fi\n' +
+        '[[ "$SESSION_END_REASON" == "' + reason + '" ]]\n' +
+        '[[ "$SESSION_END_ISLAND" == "' + expected + '" && "$SESSION_END_WAIT_STATUS" == "' + status + '" ]]\n' +
         'wait || true\n';
     const result = spawnSync("bash",["-c",script],{encoding:"utf8",timeout:5000});
     assert.equal(result.status,0,JSON.stringify(result));
@@ -31,3 +34,32 @@ run('(sleep .3) & SO_PID=$!; (sleep .05; exit 23) & MAL_PID=$!',"malvina",23);
 run('(sleep .05; exit 143) & SO_PID=$!; (sleep .3) & MAL_PID=$!',"soledad",143);
 run('(sleep .05; kill -TERM "$BASHPID") & SO_PID=$!; (sleep .3) & MAL_PID=$!',"soledad",143);
 console.log("Supervisor: seis casos con Bash real y sintaxis completa aprobados.");
+
+// Ejecutar la parte real de inicialización/limpieza con dependencias sintéticas.
+// No se ejecutan Qt, KDE, compiladores ni scripts externos del repositorio.
+const os=require("node:os");
+const temp=fs.mkdtempSync(path.join(os.tmpdir(),"smartbar-supervisor-"));
+try {
+    const fake=path.join(temp,"bin");
+    fs.mkdirSync(fake);
+    fs.mkdirSync(path.join(temp,"scripts"));
+    fs.writeFileSync(path.join(temp,"scripts","probe_kwin_highlight.sh"),"exit 0\n");
+    fs.writeFileSync(path.join(temp,"probar.sh"),source);
+    fs.writeFileSync(path.join(fake,"c++"),"#!/bin/bash\nexit 0\n",{mode:0o700});
+    fs.writeFileSync(path.join(fake,"cmake"),"#!/bin/bash\nif [[ \"$1\" == --build ]]; then exit 19; fi\nexit \"$FAKE_CONFIG_STATUS\"\n",{mode:0o700});
+    for(const [config,exit,observed] of [["17",4,17],["0",5,19]]) {
+        const result=spawnSync("bash",[path.join(temp,"probar.sh")],{
+            env:{...process.env,PATH:fake+":"+process.env.PATH,XDG_SESSION_TYPE:"wayland",WAYLAND_DISPLAY:"synthetic",XDG_STATE_HOME:path.join(temp,"state"),TMPDIR:temp,FAKE_CONFIG_STATUS:config},encoding:"utf8",timeout:5000});
+        assert.equal(result.status,exit,JSON.stringify(result));
+        assert.ok(result.stdout.includes("finalizacion=startup_failure isla=shared estado_observado="+observed),result.stdout);
+    }
+} finally {fs.rmSync(temp,{recursive:true,force:true});}
+// Comprobar los manejadores exactos del script con señales reales al propio Bash.
+for(const [sig,code,reason] of [["INT",130,"interrupted"],["TERM",143,"terminated"]]) {
+    const handler=source.split("\n").find(l=>l.startsWith("trap 'SESSION_END_REASON=")&&l.endsWith(" "+sig));
+    assert.ok(handler);
+    const result=spawnSync("bash",["-c",handler+"\ntrap 'printf \"%s %s %s\\n\" \"$SESSION_END_REASON\" \"$SESSION_END_ISLAND\" \"$SESSION_END_WAIT_STATUS\"' EXIT\nkill -"+sig+" $$\n"],{encoding:"utf8",timeout:5000});
+    assert.equal(result.status,code,JSON.stringify(result));
+    assert.equal(result.stdout.trim(),reason+" unknown unknown");
+}
+console.log("Clasificación: seis salidas, dos fallos de inicio y dos señales al supervisor aprobados.");
