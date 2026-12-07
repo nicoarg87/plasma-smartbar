@@ -278,5 +278,12 @@
     "commit": "f064a038fee80212dad88ebc604fbd2cb06c67fb",
     "evidence": "Lista cerrada ampliada con clipboard/applet; tests de firmas separadas, campos privados excluidos, nombres inválidos y CLI publicados y releídos. CI exacta [{\"id\":47914870686,\"status\":\"in_progress\",\"conclusion\":null}]",
     "next": "verificar CI Node exacta y cerrar P08; no implica captura automática de eventos de proveedores ni envío"
+  },
+  {
+    "operation": "2026-12-07-report-modules-01",
+    "type": "checkpoint",
+    "commit": "f064a038fee80212dad88ebc604fbd2cb06c67fb",
+    "evidence": "CI Node 47914870686 job 146961897796 130/130, test_diagnostico_informe ejecutado, dos archivos releídos; no cambio Qt/C++.",
+    "next": "cerrar con P08; luego revisar diagnóstico de pérdida del servicio de audio"
   }
 ]
