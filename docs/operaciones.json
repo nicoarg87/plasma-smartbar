@@ -549,5 +549,19 @@
     "operation": "2026-12-07-t39-sni-latency-01",
     "type": "close",
     "progressId": "2026-12-07-t39-sni-latency"
+  },
+  {
+    "operation": "2026-12-07-t39-pss-threads-01",
+    "type": "start",
+    "task": "T39",
+    "scope": "medición optativa PSS y CPU por hilo de procesos propios Linux",
+    "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+    "baseMain": "7dbafb5460a8eb8ab611db4daa6b912ce89b4d29",
+    "baseExperimental": "ac83cc8f2cf81a45af51df51ced558ab69271186",
+    "requiredChecks": [
+      "ci",
+      "document"
+    ],
+    "next": "ampliar instrumento sin cambiar salida original por defecto; PSS desde smaps_rollup, CPU por hilo con identidad y omisiones explícitas, prueba sintética real y determinista, sin nombres privados ni identificadores"
   }
 ]
