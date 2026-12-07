@@ -165,5 +165,12 @@
       "document"
     ],
     "next": "distinguir configuración inaccesible, metadatos incompatibles y ausencia de ejecutable; conservar catálogo y rutas aprobadas; verificar con pruebas aisladas"
+  },
+  {
+    "operation": "2026-12-07-applet-access-01",
+    "type": "checkpoint",
+    "commit": "04d4a40116b92c5d00f446a6ce2d8b2f7771c8d8",
+    "evidence": "Tres archivos publicados y releídos; diagnóstico agregado de configuración, metadata inválida/no disponible y ejecutable ausente; rechazo de identidad compilada contradictoria; fixture Qt sin ejecutar applets. CI exacta [{\"id\":47910505901,\"status\":\"in_progress\",\"conclusion\":null},{\"id\":47910505880,\"status\":\"in_progress\",\"conclusion\":null}]",
+    "next": "verificar CI Node y Qt exactas; corregir si falla; cerrar P08. Se conserva fallback por nombre exacto sin metadata, no se valida plugin real."
   }
 ]
