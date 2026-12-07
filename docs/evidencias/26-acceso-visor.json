@@ -1,0 +1,42 @@
+{
+  "task": "#26",
+  "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+  "scope": "integración de acceso explícito tras fallo, supervisor Bash real y fallback Node; GUI real fuera de alcance",
+  "acceptance": "seis escenarios de cierre, acceso tras fallo incluso sin informe, no acceso tras cierre normal, preservación y CI completa; publicación releída",
+  "status": "verified",
+  "outcome": "corrected",
+  "requiredChecks": [
+    "ci",
+    "document"
+  ],
+  "commits": [
+    "7f24c0b0b70992bb0519fb5611605ce3f917f1f3"
+  ],
+  "checks": [
+    {
+      "kind": "ci",
+      "result": "pass",
+      "evidence": "https://github.com/nicoarg87/plasma-smartbar/actions/runs/47849094185 job 146732685443, 127/127 y seis escenarios de cierre"
+    },
+    {
+      "kind": "document",
+      "result": "pass",
+      "evidence": "ref experimental y tres archivos releídos en 7f24c0b0b70992bb0519fb5611605ce3f917f1f3"
+    }
+  ],
+  "documentation": [
+    {
+      "path": "docs/ESTADO_PROYECTO.md",
+      "blob": "54695001acdbb891e7c02e651c1323101052786e"
+    },
+    {
+      "path": "docs/PLAN_SANEAMIENTO.md",
+      "blob": "b2ba355f2c623aa5f831f22c64a6954e3875ef93"
+    },
+    {
+      "path": "prototype/v0.1/README.md",
+      "blob": "67d796e540abddafd3e208a33413437295023231"
+    }
+  ],
+  "next": "verificar KDialog real de forma automatizada; continuar #26 sin transmisión"
+}
