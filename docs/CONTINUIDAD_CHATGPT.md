@@ -1,6 +1,6 @@
 # Protocolo de continuidad entre conversaciones de ChatGPT
 
-**Continuidad (07/12/2026):** #26: cierres sin informe y fallo del generador verificados en CI 122/122; metadatos básicos verificados en CI 123/123; evidencia Qt runtime implementada y comprobada con marca sintética; identidad de artefacto y referencia de checkout verificadas en CI 124/124; revisión exacta y validación nativa pendientes; revisión local por CLI verificada en CI 125/125; decisión individual provisional verificada en CI 126/126; evaluar transporte, retención e interfaz antes de aprobación expresa, sin activar envíos. Ver [evidencia en Plan](PLAN_SANEAMIENTO.md); [depuración documental cerrada](PLAN_SANEAMIENTO.md). Consultar plantilla rectora antes de actuar.
+**Continuidad vigente:** consultar el [estado operativo único](ESTADO_PROYECTO.md) y la [evidencia histórica](PLAN_SANEAMIENTO.md). Consultar la plantilla rectora antes de actuar.
 
 **Evidencia consolidada del 06/12/2026:** [registro íntegro](ESTADO_PROYECTO.md).
 
