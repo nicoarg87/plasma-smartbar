@@ -1,0 +1,38 @@
+{
+  "task": "#26",
+  "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+  "scope": "integración consumidor Qt Bluetooth con BlueZ sintético y transporte D-Bus real privado; sin hardware físico",
+  "acceptance": "inventario, señales, errores, timeout, recuperación de propietario, CI Node y Qt aprobadas y publicación releída",
+  "status": "verified",
+  "outcome": "corrected",
+  "requiredChecks": [
+    "ci",
+    "document"
+  ],
+  "commits": [
+    "c78ca0a86ce5eb7df72ed722b6cc6d661eed8e3a"
+  ],
+  "checks": [
+    {
+      "kind": "ci",
+      "result": "pass",
+      "evidence": "https://github.com/nicoarg87/plasma-smartbar/actions/runs/47858976494 job 146767579616 127/127; https://github.com/nicoarg87/plasma-smartbar/actions/runs/47858976534 job 146767579863 4/4 Qt, bluetooth_private_bus 9.72 s"
+    },
+    {
+      "kind": "document",
+      "result": "pass",
+      "evidence": "ref experimental y cuatro archivos releídos en c78ca0a86ce5eb7df72ed722b6cc6d661eed8e3a"
+    }
+  ],
+  "documentation": [
+    {
+      "path": "docs/ESTADO_PROYECTO.md",
+      "blob": "3ce5bc1b8a4554fffd11575f516f509348e4a413"
+    },
+    {
+      "path": "docs/PLAN_SANEAMIENTO.md",
+      "blob": "53106649abe4bb9c532a74e95908f092c4d96d9e"
+    }
+  ],
+  "next": "revisar detección de capacidades de NetworkManager #26; sin transmisión"
+}
