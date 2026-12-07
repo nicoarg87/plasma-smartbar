@@ -117,3 +117,9 @@ target_compile_definitions(test_sni_refresh_latency PRIVATE SMARTBAR_HAS_DBUS=1)
 target_link_libraries(test_sni_refresh_latency PRIVATE Qt6::Core Qt6::Gui Qt6::Quick Qt6::DBus)
 add_test(NAME sni_refresh_latency COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/run_private_dbus.sh" "$<TARGET_FILE:test_sni_refresh_latency>")
 set_tests_properties(sni_refresh_latency PROPERTIES TIMEOUT 35)
+
+add_executable(test_sni_no_dbus test_sni_no_dbus.cpp
+    ../status_notifier_bridge.cpp ../status_notifier_bridge.h)
+target_link_libraries(test_sni_no_dbus PRIVATE Qt6::Core Qt6::Gui Qt6::Quick)
+add_test(NAME sni_no_dbus COMMAND test_sni_no_dbus)
+set_tests_properties(sni_no_dbus PROPERTIES TIMEOUT 10)

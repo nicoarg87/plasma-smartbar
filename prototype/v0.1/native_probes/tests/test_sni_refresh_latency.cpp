@@ -7,6 +7,8 @@
 #include <QProcess>
 #include <QThread>
 #include <QDebug>
+#include <QTimer>
+#include <functional>
 #include <QVariantMap>
 
 class Watcher final : public QObject {
@@ -59,7 +61,16 @@ static int fixture(QCoreApplication &app, unsigned delay) {
     return app.exec();
 }
 
-static bool measure(unsigned delay) {
+static bool waitUntil(const std::function<bool()> &predicate, int timeout = 4000) {
+    QElapsedTimer clock;
+    clock.start();
+    while (!predicate() && clock.elapsed() < timeout) {
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 5);
+        QThread::msleep(1);
+    }
+    return predicate();
+}
+static bool startFixture(QProcess &child, unsigned delay) {
     QProcess child;
     child.setProcessChannelMode(QProcess::MergedChannels);
     child.start(QCoreApplication::applicationFilePath(),
@@ -74,37 +85,67 @@ static bool measure(unsigned delay) {
         if (child.state() == QProcess::NotRunning) break;
     }
     ok = ok && output.contains("FIXTURE_READY");
+    if (!ok) qCritical() << "Fixture did not become ready:" << output;
+    return ok;
+}
+static void stopFixture(QProcess &child) {
+    if (child.state() == QProcess::NotRunning) return;
+    child.terminate();
+    if (!child.waitForFinished(2000)) {
+        child.kill();
+        child.waitForFinished(2000);
+    }
+}
+static bool measure(unsigned delay) {
+    QProcess child;
+    bool ok = startFixture(child, delay);
     if (ok) {
         StatusNotifierBridge bridge(true);
+        ok = waitUntil([&]{ return bridge.available() && bridge.entries().size() == 1; });
+        int changes = 0, beats = 0;
+        QObject::connect(&bridge, &StatusNotifierBridge::entriesChanged, &bridge, [&]{ ++changes; });
+        QTimer heartbeat;
+        heartbeat.setInterval(5);
+        QObject::connect(&heartbeat, &QTimer::timeout, &bridge, [&]{ ++beats; });
+        heartbeat.start();
         for (int sample = 0; sample < 3 && ok; ++sample) {
             QElapsedTimer clock;
+            const int previousChanges = changes, previousBeats = beats;
             clock.start();
-            // DirectConnection mide el tiempo ocupado por refresh en el hilo llamante.
+            // DirectConnection mide el tiempo de lanzamiento, no la respuesta.
             const bool invoked = QMetaObject::invokeMethod(&bridge, "refresh", Qt::DirectConnection);
             const qint64 us = clock.nsecsElapsed() / 1000;
+            const bool delivered = waitUntil([&]{ return changes > previousChanges; });
+            const qint64 deliveryUs = clock.nsecsElapsed() / 1000;
+            const int heartbeats = beats - previousBeats;
             const auto entries = bridge.entries();
             const auto row = entries.isEmpty() ? QVariantMap{} : entries.first().toMap();
-            ok = invoked && bridge.enabled() && bridge.available() && entries.size() == 1
+            ok = invoked && delivered && bridge.enabled() && bridge.available() && entries.size() == 1
                 && row.value(QStringLiteral("itemId")).toString() == QStringLiteral("test-item")
                 && row.value(QStringLiteral("title")).toString() == QStringLiteral("Synthetic item")
                 && row.value(QStringLiteral("status")).toString() == QStringLiteral("Active")
                 && row.value(QStringLiteral("iconName")).toString() == QStringLiteral("application-x-executable")
                 && row.value(QStringLiteral("iconSource")).toString().startsWith(QStringLiteral("image://smartbar-sni/"))
-                && (delay == 0 || us >= qint64(delay) * 4 * 1000);
+                && us < 50000 && (delay == 0 || (deliveryUs >= qint64(delay) * 4 * 1000 && heartbeats >= 2));
             qInfo().nospace() << "SNI_LATENCY delay_per_property_ms=" << delay
                 << " sample=" << sample + 1 << " refresh_us=" << us
+                << " delivery_us=" << deliveryUs << " heartbeats=" << heartbeats
                 << " entries=" << entries.size() << " valid=" << ok;
         }
-    } else {
-        qCritical() << "Fixture did not become ready:" << output;
-    }
-    if (child.state() != QProcess::NotRunning) {
-        child.terminate();
-        if (!child.waitForFinished(2000)) {
-            child.kill();
-            child.waitForFinished(2000);
+        // Perder el dueño con una consulta en curso; recuperación del mismo
+        // bridge con proveedor nuevo. Ninguna interacción con el bus real.
+        if (ok && delay) {
+            QMetaObject::invokeMethod(&bridge, "refresh", Qt::DirectConnection);
+            QMetaObject::invokeMethod(&bridge, "refresh", Qt::DirectConnection);
+            QTimer::singleShot(20, &bridge, [&]{ stopFixture(child); });
+            ok = waitUntil([&]{ return child.state() == QProcess::NotRunning
+                                        && !bridge.available() && bridge.entries().isEmpty(); });
+            if (ok) ok = startFixture(child, delay);
+            if (ok) ok = waitUntil([&]{ return bridge.available() && bridge.entries().size() == 1; });
+            qInfo() << "SNI_LATENCY owner_loss_and_recovery=" << ok;
         }
     }
+    stopFixture(child);
     return ok;
 }
 

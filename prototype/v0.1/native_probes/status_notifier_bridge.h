@@ -6,6 +6,9 @@
 #include <QVariantList>
 #include <QSet>
 #include <QString>
+#include <QVector>
+#include <QVariantMap>
+#include <functional>
 
 class QQuickImageProvider;
 QQuickImageProvider *createStatusNotifierIconProvider();
@@ -38,4 +41,26 @@ private:
     QTimer m_refreshTimer;
     QSet<QString> m_connectedSignals;
     quint64 m_revision = 0;
+#ifdef SMARTBAR_HAS_DBUS
+    struct PendingItem {
+        QString service, path, iface;
+        QVariantMap fields;
+        int remaining = 0;
+        QVariantMap entry;
+    };
+    void readProperty(const QString &service, const QString &path, const QString &iface,
+                      const QString &property, std::function<void(QVariant)> completed);
+    void readWatcher(int index);
+    void beginItems(const QStringList &ids);
+    void pumpItems();
+    void readItem(int index, int interfaceIndex);
+    void finishItem(int index, int interfaceIndex);
+    void finishRefresh();
+    void publishSnapshot(bool available, const QVariantList &next,
+                         const QSet<QString> &desiredConnections);
+    bool m_refreshing = false, m_refreshAgain = false, m_snapshotAvailable = false;
+    quint64 m_membershipRevision = 0, m_snapshotMembershipRevision = 0;
+    QVector<PendingItem> m_pendingItems;
+    int m_nextItem = 0, m_activeItems = 0;
+#endif
 };

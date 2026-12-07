@@ -26,7 +26,12 @@ assert.match(view, /realTray\.menuReadRequested\(service \+ path, itemTitle, poi
 assert.match(view, /acceptedButtons: Qt\.RightButton\s+onTapped: trayItem\.requestReadOnlyMenu\(\)/);
 assert.doesNotMatch(view, /onClicked:|onActionRequested:|remoteMenu|Instantiator|\.activate\(|\.contextMenu\(|\.selectEntry\(|\.triggerMenuEntry\(/);
 assert.doesNotMatch(header, /Q_INVOKABLE\s+bool\s+(?:activate|contextMenu|requestMenu|triggerMenuEntry)\(/);
-assert.doesNotMatch(cpp, /QDBusArgument|readMenuRoot|readMenuNode|QStringLiteral\("GetLayout"\)|QStringLiteral\("Event"\)|QDBusMessage::createMethodCall/);
+assert.doesNotMatch(cpp, /QDBusArgument|readMenuRoot|readMenuNode|QStringLiteral\("GetLayout"\)|QStringLiteral\("Event"\)|QStringLiteral\("Activate"\)|QStringLiteral\("ContextMenu"\)|QStringLiteral\("GetAll"\)|QStringLiteral\("Set"\)/);
+// Se admite exclusivamente Get asíncrono de propiedades, no métodos de acción.
+assert.equal((cpp.match(/QDBusMessage::createMethodCall\(/g)||[]).length,1);
+assert.match(cpp,/QDBusMessage::createMethodCall\(service, path,\s*QStringLiteral\("org\.freedesktop\.DBus\.Properties"\), QStringLiteral\("Get"\)\)/);
+assert.match(cpp,/bus\.asyncCall\(message, 750\)/);
+assert.doesNotMatch(cpp,/\.waitForFinished\(|\.call\(|QDBusInterface|\.property\(/);
 assert.match(cpp, /QIcon::fromTheme/);
 assert.match(cpp, /StatusNotifierItemRegistered/);
 assert.match(cpp, /StatusNotifierItemUnregistered/);

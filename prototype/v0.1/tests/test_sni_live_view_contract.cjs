@@ -51,7 +51,7 @@ assert.match(bridge, /NewStatus/);
 assert.match(bridge, /QIcon::fromTheme/);
 assert.match(bridge, /m_connectedSignals = desiredConnections/);
 // QDBusConnection::connect/disconnect no son métodos const en Qt 6.
-// La conexión local debe ser mutable tanto en el constructor como en refresh().
+// La conexión local debe ser mutable tanto en el constructor como al publicar.
 assert.equal((bridge.match(/QDBusConnection bus = QDBusConnection::sessionBus\(\);/g) || []).length, 2);
 assert.doesNotMatch(bridge, /const QDBusConnection bus = QDBusConnection::sessionBus\(\);/);
 assert.doesNotMatch(bridge, /RegisterStatusNotifierHost|RegisterStatusNotifierItem|\.call\(.*Activate|\.call\(.*ContextMenu|QProcess|startDetached|registerService\(/);

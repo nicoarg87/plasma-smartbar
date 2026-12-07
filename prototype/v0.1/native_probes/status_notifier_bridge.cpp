@@ -14,7 +14,11 @@
 
 #ifdef SMARTBAR_HAS_DBUS
 #include <QDBusConnection>
-#include <QDBusInterface>
+#include <QDBusMessage>
+#include <QDBusPendingCallWatcher>
+#include <QDBusPendingReply>
+#include <QDBusVariant>
+#include <utility>
 #include <QDBusServiceWatcher>
 #endif
 
@@ -133,6 +137,7 @@ StatusNotifierBridge::StatusNotifierBridge(bool requested, QObject *parent)
                              QDBusServiceWatcher::WatchForOwnerChange, this);
     connect(ownerWatcher, &QDBusServiceWatcher::serviceOwnerChanged,
             this, [this](const QString &, const QString &, const QString &) {
+                ++m_membershipRevision;
                 scheduleRefresh();
             });
     for (const QString &watcherName : watchers()) {
@@ -152,6 +157,9 @@ void StatusNotifierBridge::scheduleRefresh() {
     if (m_enabled) m_refreshTimer.start();
 }
 void StatusNotifierBridge::watcherItemChanged(const QString &) {
+#ifdef SMARTBAR_HAS_DBUS
+    ++m_membershipRevision;
+#endif
     scheduleRefresh();
 }
 void StatusNotifierBridge::itemChanged() {
@@ -164,61 +172,152 @@ void StatusNotifierBridge::itemStatusChanged(const QString &) {
 void StatusNotifierBridge::refresh() {
 #ifdef SMARTBAR_HAS_DBUS
     if (!m_enabled) return;
-    QDBusConnection bus = QDBusConnection::sessionBus();
-    bool available = false;
-    QStringList ids;
-    for (const QString &name : watchers()) {
-        QDBusInterface watcher(name, QStringLiteral("/StatusNotifierWatcher"), name, bus);
-        watcher.setTimeout(750);
-        if (!watcher.isValid()) continue;
-        const QVariant received = watcher.property("RegisteredStatusNotifierItems");
-        if (!received.isValid() || !received.canConvert<QStringList>()) continue;
-        available = true;
-        ids = received.toStringList();
-        break; // Nunca duplicar KDE y Freedesktop cuando apuntan al mismo watcher.
-    }
+    if (m_refreshing) { m_refreshAgain = true; return; }
+    m_refreshing = true;
+    m_refreshAgain = false;
+    m_snapshotMembershipRevision = m_membershipRevision;
+    m_snapshotAvailable = false;
+    m_pendingItems.clear();
+    m_nextItem = m_activeItems = 0;
+    readWatcher(0);
+#endif
+}
 
-    const quint64 version = ++m_revision;
-    QVariantList next;
-    QSet<QString> desiredConnections;
+#ifdef SMARTBAR_HAS_DBUS
+void StatusNotifierBridge::readProperty(const QString &service, const QString &path,
+    const QString &iface, const QString &property, std::function<void(QVariant)> completed) {
+    // No introspección ni espera síncrona. Solo Properties.Get de los campos
+    // conocidos; no se consulta GetAll, pixmaps ni estructuras compuestas.
+    auto bus = QDBusConnection::sessionBus();
+    auto message = QDBusMessage::createMethodCall(service, path,
+        QStringLiteral("org.freedesktop.DBus.Properties"), QStringLiteral("Get"));
+    message << iface << property;
+    auto *pending = new QDBusPendingCallWatcher(bus.asyncCall(message, 750), this);
+    connect(pending, &QDBusPendingCallWatcher::finished, this,
+            [completed = std::move(completed)](QDBusPendingCallWatcher *call) {
+        QDBusPendingReply<QDBusVariant> reply = *call;
+        const QVariant value = reply.isError() ? QVariant{} : reply.value().variant();
+        call->deleteLater();
+        completed(value);
+    });
+}
+
+void StatusNotifierBridge::readWatcher(int index) {
+    const auto names = watchers();
+    if (m_snapshotMembershipRevision != m_membershipRevision || index >= names.size()) {
+        finishRefresh();
+        return;
+    }
+    const auto name = names.at(index);
+    readProperty(name, QStringLiteral("/StatusNotifierWatcher"), name,
+                 QStringLiteral("RegisteredStatusNotifierItems"),
+                 [this, index](const QVariant &value) {
+        if (m_snapshotMembershipRevision != m_membershipRevision) { finishRefresh(); return; }
+        if (!value.isValid() || !value.canConvert<QStringList>()) { readWatcher(index + 1); return; }
+        m_snapshotAvailable = true;
+        beginItems(value.toStringList());
+    });
+}
+
+void StatusNotifierBridge::beginItems(const QStringList &ids) {
     QSet<QString> seen;
-    const int limit = qMin(ids.size(), 32); // Límites de trabajo por señal.
+    const int limit = qMin(ids.size(), qsizetype(32));
     for (int i = 0; i < limit; ++i) {
-        QString service, objectPath;
-        if (!parseItem(ids.at(i), &service, &objectPath)) continue;
-        const QString key = service + QLatin1Char('|') + objectPath;
+        QString service, path;
+        if (!parseItem(ids.at(i), &service, &path)) continue;
+        const auto key = service + QLatin1Char('|') + path;
         if (seen.contains(key)) continue;
         seen.insert(key);
-
-        const QStringList ifaces = {QStringLiteral("org.kde.StatusNotifierItem"),
-                                   QStringLiteral("org.freedesktop.StatusNotifierItem")};
-        QString itemInterface;
-        QVariantMap entry;
-        for (const QString &interfaceName : ifaces) {
-            QDBusInterface item(service, objectPath, interfaceName, bus);
-            item.setTimeout(750);
-            if (!item.isValid()) continue;
-            const QString id = item.property("Id").toString();
-            const QString title = item.property("Title").toString();
-            const QString status = item.property("Status").toString();
-            const QString iconName = item.property("IconName").toString();
-            if (id.isEmpty() && title.isEmpty() && iconName.isEmpty()) continue;
-            itemInterface = interfaceName;
-            // Identidad de presentación; nunca reemplaza service/objectPath para acciones.
-            entry.insert(QStringLiteral("itemId"), id.size() <= 255 ? id : QString());
-            entry.insert(QStringLiteral("service"), service);
-            entry.insert(QStringLiteral("objectPath"), objectPath);
-            entry.insert(QStringLiteral("title"), clean(title.isEmpty() ? id : title));
-            entry.insert(QStringLiteral("status"), clean(status));
-            entry.insert(QStringLiteral("iconName"), iconName.left(128));
-            entry.insert(QStringLiteral("iconSource"), iconUrl(iconName, version));
-            break;
-        }
-        if (itemInterface.isEmpty()) continue;
-        next.append(entry);
-        desiredConnections.insert(key + QLatin1Char('|') + itemInterface);
+        PendingItem item;
+        item.service = service;
+        item.path = path;
+        m_pendingItems.append(item);
     }
+    pumpItems();
+}
 
+void StatusNotifierBridge::pumpItems() {
+    // Cuatro ítems simultáneos, cuatro lecturas por ítem: máximo 16 pendientes.
+    // Mantener el orden del watcher aunque las respuestas lleguen desordenadas.
+    if (m_snapshotMembershipRevision != m_membershipRevision) {
+        if (m_activeItems == 0) finishRefresh();
+        return;
+    }
+    while (m_activeItems < 4 && m_nextItem < m_pendingItems.size()) {
+        const int index = m_nextItem++;
+        ++m_activeItems;
+        readItem(index, 0);
+    }
+    if (m_activeItems == 0) finishRefresh();
+}
+
+void StatusNotifierBridge::readItem(int index, int interfaceIndex) {
+    auto &item = m_pendingItems[index];
+    const QString iface = interfaceIndex == 0
+        ? QStringLiteral("org.kde.StatusNotifierItem")
+        : QStringLiteral("org.freedesktop.StatusNotifierItem");
+    const QStringList fields{QStringLiteral("Id"), QStringLiteral("Title"),
+                             QStringLiteral("Status"), QStringLiteral("IconName")};
+    item.iface = iface;
+    item.fields.clear();
+    item.remaining = fields.size();
+    for (const auto &field : fields) {
+        readProperty(item.service, item.path, iface, field,
+                     [this, index, interfaceIndex, field](const QVariant &value) {
+            auto &current = m_pendingItems[index];
+            if (value.metaType().id() == QMetaType::QString)
+                current.fields.insert(field, value);
+            if (--current.remaining == 0) finishItem(index, interfaceIndex);
+        });
+    }
+}
+
+void StatusNotifierBridge::finishItem(int index, int interfaceIndex) {
+    auto &item = m_pendingItems[index];
+    if (m_snapshotMembershipRevision == m_membershipRevision) {
+        const QString id = item.fields.value(QStringLiteral("Id")).toString();
+        const QString title = item.fields.value(QStringLiteral("Title")).toString();
+        const QString status = item.fields.value(QStringLiteral("Status")).toString();
+        const QString iconName = item.fields.value(QStringLiteral("IconName")).toString();
+        if (id.isEmpty() && title.isEmpty() && iconName.isEmpty()) {
+            if (interfaceIndex == 0) { readItem(index, 1); return; }
+        } else {
+            item.entry.insert(QStringLiteral("itemId"), id.size() <= 255 ? id : QString());
+            item.entry.insert(QStringLiteral("service"), item.service);
+            item.entry.insert(QStringLiteral("objectPath"), item.path);
+            item.entry.insert(QStringLiteral("title"), clean(title.isEmpty() ? id : title));
+            item.entry.insert(QStringLiteral("status"), clean(status));
+            item.entry.insert(QStringLiteral("iconName"), iconName.left(128));
+            item.entry.insert(QStringLiteral("iconSource"), iconUrl(iconName, m_revision + 1));
+        }
+    }
+    --m_activeItems;
+    pumpItems();
+}
+
+void StatusNotifierBridge::finishRefresh() {
+    const bool stale = m_snapshotMembershipRevision != m_membershipRevision;
+    if (!stale) {
+        QVariantList next;
+        QSet<QString> desiredConnections;
+        for (const auto &item : m_pendingItems) {
+            if (item.entry.isEmpty()) continue;
+            next.append(item.entry);
+            desiredConnections.insert(item.service + QLatin1Char('|') + item.path
+                                      + QLatin1Char('|') + item.iface);
+        }
+        ++m_revision;
+        publishSnapshot(m_snapshotAvailable, next, desiredConnections);
+    }
+    m_pendingItems.clear();
+    m_refreshing = false;
+    if (stale || m_refreshAgain) m_refreshTimer.start();
+    m_refreshAgain = false;
+}
+
+void StatusNotifierBridge::publishSnapshot(bool available, const QVariantList &next,
+    const QSet<QString> &desiredConnections) {
+    QDBusConnection bus = QDBusConnection::sessionBus();
     // Suscribirse solo a los emisores vivos. Sin consultas periódicas.
     for (const QString &signalKey : desiredConnections) {
         if (m_connectedSignals.contains(signalKey)) continue;
@@ -255,5 +354,5 @@ void StatusNotifierBridge::refresh() {
         m_entries = next;
         emit entriesChanged();
     }
-#endif
 }
+#endif
