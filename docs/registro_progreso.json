@@ -227,5 +227,49 @@
       ],
       "next": "detección de capacidades #26: distinguir ausencia Bluetooth de error; sin transmisión"
     }
+  },
+  {
+    "id": "2026-12-07-26-bluetooth-clasificacion",
+    "kind": "progress",
+    "task": "#26",
+    "stage": "clasificación Bluetooth",
+    "evidence": {
+      "task": "#26",
+      "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+      "scope": "clasificación Bluetooth y compilación consumidor Qt con/sin D-Bus; no integración BlueZ",
+      "acceptance": "estados diferenciados mediante datos sintéticos, ausencia de módulo, CI Node y Qt aprobadas y publicación releída",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "ci",
+        "document"
+      ],
+      "commits": [
+        "379b4b477afea21c22957de02ec890c62598f8db"
+      ],
+      "checks": [
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "https://github.com/nicoarg87/plasma-smartbar/actions/runs/47857116131 job 146760959547 127/127; https://github.com/nicoarg87/plasma-smartbar/actions/runs/47857116238 job 146760958922 3/3 Qt"
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "ref experimental y siete archivos releídos en 379b4b477afea21c22957de02ec890c62598f8db"
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "98c64238b1e3ba0647287b5e9c04d9b508580cf0"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "80308ba552d4aeb3e58d3db34d2db75106ac27e1"
+        }
+      ],
+      "next": "probar consumidor BlueZ en bus privado sintético; sin transmisión"
+    }
   }
 ]
