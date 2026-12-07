@@ -6,18 +6,7 @@
 
 
 
-| Caso | Commit | CI / job | Aserciones simuladas | Total Node | Alcance |
-|---|---|---|---:|---:|---|
-| test_lanzador_flotante.cjs | `8b868e907ed7d560b1f5aed84b8ec3effb1e5f1a` | [47715014916](https://github.com/nicoarg87/plasma-smartbar/actions/runs/47715014916) / 146289139300 | 336 | 110/119 | Geometría compartida y límites |
-| test_launcher_categorias_proporciones.cjs | `ad89a60ba0d62d912d61093faa0b8ead19df8959` | [47715145246](https://github.com/nicoarg87/plasma-smartbar/actions/runs/47715145246) / 146289554246 | 105 | 111/119 | Once categorías, columnas 1:1 |
-| test_layershell_drag_compensation.cjs | `faaa0db4c4d8efcdcb8fd93125ec94b213e4c5fd` | [47715237138](https://github.com/nicoarg87/plasma-smartbar/actions/runs/47715237138) / 146289843744 | 47 | 112/119 | Compensación de arrastre |
-| test_malvina_consent_probe.cjs | `a161ce542fe7119a2def8435e2b87328df8bf6ba` | [47715356595](https://github.com/nicoarg87/plasma-smartbar/actions/runs/47715356595) / 146290227029 | 44 | 113/119 | Consentimiento y revocación |
-| test_malvina_dismiss_on_search.cjs | `10ea6213711136b428490fd4b0cfb3b677ab0d1f` | [47715483666](https://github.com/nicoarg87/plasma-smartbar/actions/runs/47715483666) / 146290649275 | 30 | 114/119 | Cierre y recuperación |
-| test_malvina_ia_menu.cjs | `569d9c02b900fa7a694cbebf4072a45272093875` | [47715624483](https://github.com/nicoarg87/plasma-smartbar/actions/runs/47715624483) / 146291078394 | 41 | 115/119 | Orden IA y fallback |
-| test_malvina_superposicion.cjs | `244a22edd73ce4e6626faf2a9de01443ca05bc13` | [47715774064](https://github.com/nicoarg87/plasma-smartbar/actions/runs/47715774064) / 146291541942 | 166 | 116/119 | Máscara, foco, persistencia aislada |
-| test_modulo_sincronizacion_preferencias.cjs | `73c0af75f9203d349e76f5fddf3c5c945fb63a2c` | [47715968590](https://github.com/nicoarg87/plasma-smartbar/actions/runs/47715968590) / 146292156927 | 650 | 117/119 | 162 asignaciones y copia profunda |
-| test_modulos_superficie_boton_menu_soledad.cjs | `dc7be6384ff079dce1fa31346ec6b7e19f20e6de` | [47716071908](https://github.com/nicoarg87/plasma-smartbar/actions/runs/47716071908) / 146292493628 | 59 | 118/119 | Integración y retirada de atajos |
-| test_modulos_superficies_triangulares.cjs | `82fe52de5c980756187b55e7fd3d8b0b43568500` | [47716196080](https://github.com/nicoarg87/plasma-smartbar/actions/runs/47716196080) / 146292893642 | 44 | 119/119 | Hosts y repintado |
+Detalle de los diez casos finales de T04-A: [tabla de pruebas y evidencia CI en el Plan de Saneamiento](PLAN_SANEAMIENTO.md).
 
 
 
