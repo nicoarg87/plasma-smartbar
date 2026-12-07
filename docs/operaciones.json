@@ -311,5 +311,12 @@
     "commit": "9f2e8ce351f0f3d66f5dd64582c40a9744f7d3b3",
     "evidence": "Proveedor, prueba Qt con/sin libpulse, CMake y filtro CI publicados y releídos. Límite monotónico 5 s para conexión, lectura y escritura; limpieza de contexto sin reenvío, errores de lectura descartan resultados parciales. Prueba socket privado sin respuesta y compilación sin libpulse; timeout de lectura/escritura no inducido en servicio listo. CI exacta [{\"id\":47916310305,\"status\":\"in_progress\",\"conclusion\":null},{\"id\":47916310438,\"status\":\"completed\",\"conclusion\":\"success\"}]; sincronizar dependencia de runner alternativo en este commit main, su trigger puede repetir la solicitud histórica.",
     "next": "verificar CI Node/Qt exactas, corregir si falla, comprobar mecanismo alternativo actualizado y cerrar P08; no ejecutar audio real del mantenedor"
+  },
+  {
+    "operation": "2026-12-07-audio-recovery-01",
+    "type": "checkpoint",
+    "commit": "9f2e8ce351f0f3d66f5dd64582c40a9744f7d3b3",
+    "evidence": "CI exacta Node 47916310438 job 146967040366 130/130; Qt 47916310305 job 146967037684 15/15, audio_pulse 7.06 s, audio_no_pulse 0.00 s. Runner alternativo 47916485607 job 146967673242 aprobado sobre solicitud histórica; logs comprobados.",
+    "next": "cerrar P08 del alcance conexión; luego ensayo con servidor listo aislado"
   }
 ]
