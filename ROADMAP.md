@@ -1,5 +1,7 @@
 # Hoja de ruta de Plasma SmartBar Islands
 
+**Solicitudes 07/12/2026 (cola, sin reordenar prioridades):** paleta opcional extraída del wallpaper y clic central SO para minimizar/restaurar ventanas, con preservación de estados. Criterios y alcance pendientes de verificación técnica en [Manual](docs/MANUAL_MAESTRO.md). Separación temática/geométrica ratificada y filtro inicial aplicado; continuar según Estado.
+
 **Cierre verificado T04-A — 06/12/2026 (#25): 119/119, cero fallos.** [Evidencia completa](docs/PLAN_SANEAMIENTO.md). T04-A cerrada; T04-B pendiente en T50.
 
 **Ratificación 06/12/2026 — retirada del atajo de alineación (#4):** [Registro íntegro](docs/MANUAL_MAESTRO.md). Requisito ratificado, sin modificación.

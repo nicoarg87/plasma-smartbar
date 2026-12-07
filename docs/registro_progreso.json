@@ -454,5 +454,65 @@
       ],
       "next": "comprobar Aplicar local; defecto de persistencia aún abierto"
     }
+  },
+  {
+    "id": "2026-12-07-26-separacion-tematica",
+    "kind": "progress",
+    "task": "#26",
+    "stage": "aislamiento geometría al activar tema",
+    "evidence": {
+      "task": "#26",
+      "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+      "scope": "aislamiento de geometría en aplicación de temas y packs, sin migrar snapshots; no cierre de validación nativa",
+      "acceptance": "18 claves protegidas, preservación de guardado explícito, recursos y opacidad, CI Node y relectura",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "ci",
+        "document"
+      ],
+      "commits": [
+        "4a769624db95dd8994f3d1fd38698c3b5956aa75"
+      ],
+      "checks": [
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "https://github.com/nicoarg87/plasma-smartbar/actions/runs/47882698111 job 146851384709, 130/130"
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "ref y cuatro archivos releídos; RuntimeAppearance 2d8cbd8842729a202b85398422e929c51e00b28f, SmartBarContent 75a2217a6f9d103be87fcac9521fcb50e9dc3c53, SoledadSettings 1738f34f4c2f4240e9aa25a1b547debf193e6492, test bef6f04ab4de6e816063b7b4696eff26be4f8f5a"
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "e69dcfe7b827d6bed25d28cbf0ab7c5598cec7e8"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "917fa1fd59b87bd3904f0efcafec4ce78f9d23bf"
+        },
+        {
+          "path": "docs/MANUAL_MAESTRO.md",
+          "blob": "252b7bebfe0f2604a9b022db567e180d5fbf24ca"
+        },
+        {
+          "path": "docs/CONSTITUCION_TECNICA.md",
+          "blob": "2c4d197b39171bc1f1e4fc10316cc0cf4307482b"
+        },
+        {
+          "path": "docs/ARQUITECTURA_MODULAR.md",
+          "blob": "73b3569e8b214f338a30eb5f667de23b047305e2"
+        },
+        {
+          "path": "ROADMAP.md",
+          "blob": "7e275642e1a1060e282aea4a740873c3a370c6f0"
+        }
+      ],
+      "next": "validación nativa en uso habitual; recurso SVG; NetworkManager; nuevas funciones en cola"
+    }
   }
 ]

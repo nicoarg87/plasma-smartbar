@@ -1,5 +1,7 @@
 # Constitución técnica de Plasma SmartBar Islands
 
+**Ratificación 07/12/2026 — geometría independiente de temas y nuevas solicitudes:** [Registro íntegro](MANUAL_MAESTRO.md). Mantener la extracción cromática del botón SO; paleta de wallpaper opcional y clic central SO registrados para implementación en cola.
+
 **Ratificación 06/12/2026 — retirada del atajo de alineación (#4):** [Registro íntegro](MANUAL_MAESTRO.md). Requisito ratificado, sin modificación.
 
 

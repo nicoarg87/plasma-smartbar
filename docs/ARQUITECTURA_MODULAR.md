@@ -1,5 +1,7 @@
 # Arquitectura modular y seguridad de Plasma SmartBar
 
+**Separación temática 07/12/2026:** filtro común RuntimeAppearance para no aplicar geometría de instantáneas temáticas, tanto editor/horarios como pack local; conservar formato de snapshots y guardado explícito. Paleta de wallpaper reutilizará PaletteExtractor en lectura local acotada; clic central SO deberá aislar política de minimización/restauración y adaptador nativo. Ambas funciones nuevas pendientes; ver Manual.
+
 **Diagnóstico #26 — avance vigente:** consultar el [estado operativo único](ESTADO_PROYECTO.md) y la [evidencia técnica](PLAN_SANEAMIENTO.md).
 
 **Ratificación 06/12/2026 — diagnóstico y compatibilidad (#26):** [Registro íntegro](MANUAL_MAESTRO.md). Requisito ratificado, sin modificación.
