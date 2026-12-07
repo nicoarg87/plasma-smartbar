@@ -151,5 +151,19 @@
     "operation": "2026-12-07-klipper-bus-01",
     "type": "close",
     "progressId": "2026-12-07-26-integracion-klipper"
+  },
+  {
+    "operation": "2026-12-07-applet-access-01",
+    "type": "start",
+    "task": "#26",
+    "scope": "robustez de detección de accesos nativos a applets KDE",
+    "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+    "baseMain": "90684a7293ce2a004b562c28d3e5df1da7251ac9",
+    "baseExperimental": "938a4bf3f60187d1857a8d6254b927dacfbebf45",
+    "requiredChecks": [
+      "ci",
+      "document"
+    ],
+    "next": "distinguir configuración inaccesible, metadatos incompatibles y ausencia de ejecutable; conservar catálogo y rutas aprobadas; verificar con pruebas aisladas"
   }
 ]
