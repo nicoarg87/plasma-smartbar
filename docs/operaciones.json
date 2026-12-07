@@ -337,5 +337,12 @@
       "document"
     ],
     "next": "ensayar servidor PulseAudio privado con sink nulo, volumen y silencio, suspensión de servidor hijo durante escritura y lectura, recuperación sin reenvío y claves nuevas; verificar CI exacta"
+  },
+  {
+    "operation": "2026-12-07-audio-ready-01",
+    "type": "checkpoint",
+    "commit": "af9dcc63b6df329f541befbc50e258266ecd41f2",
+    "evidence": "Cuatro archivos de prueba/CI publicados y releídos. Servidor PulseAudio privado, sink nulo, reproducción de ceros, pausa/reanudación exclusiva del proceso hijo, plazos de lectura/escritura, claves nuevas y pérdida de servicio. Sin cambio productivo. CI exacta [{\"id\":47917653232,\"status\":\"in_progress\",\"conclusion\":null},{\"id\":47917653251,\"status\":\"completed\",\"conclusion\":\"success\"}]; dependencias de runner alternativo sincronizadas, su cambio puede repetir solicitud histórica.",
+    "next": "verificar CI Node/Qt exactas, corregir si falla y cerrar P08; no ejecutar audio real del mantenedor"
   }
 ]
