@@ -16,7 +16,7 @@ assert(launcher.startsWith("#!/usr/bin/env bash"));
 for (const requirement of [
     'XDG_SESSION_TYPE:-', 'WAYLAND_DISPLAY:-',
     'mktemp -d', 'QT_QPA_PLATFORM=wayland',
-    'SMARTBAR_CONTINUOUS=1', 'wait -n "$SO_PID" "$MAL_PID"',
+    'SMARTBAR_CONTINUOUS=1', 'wait -n -p FINISHED_PID "$SO_PID" "$MAL_PID"', 'WAIT_STATUS=$?', 'FINISHED_ISLAND="unknown"',
     'trap finish EXIT', 'trap \'exit 130\' INT',
     'soledad.log', 'malvina.log', 'compilacion.log',
     'preview_soledad_input_mask.qml',
