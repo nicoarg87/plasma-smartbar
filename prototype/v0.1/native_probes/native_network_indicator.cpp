@@ -87,27 +87,27 @@ void NativeNetworkIndicator::refresh() {
                     : observed.state);
                 if (observed.state != SmartBarNetwork::State::Present) replaceEntries({});
                 else {
-                        const auto type = observed.connectionType;
-                        const bool wifi = type == QStringLiteral("802-11-wireless");
-                        const bool connected = observed.connected();
-                        const auto icon = !connected ? QStringLiteral("network-disconnect")
-                            : wifi ? QStringLiteral("network-wireless")
-                            : type == QStringLiteral("802-3-ethernet") ? QStringLiteral("network-wired")
-                            : QStringLiteral("network-transmit-receive");
-                        const auto title = !connected ? QStringLiteral("Redes: sin conexión activa")
-                            : wifi ? QStringLiteral("Redes: conexión Wi-Fi activa")
-                                   : QStringLiteral("Redes: conexión activa");
-                        QVariantMap entry{
-                            {QStringLiteral("provider"), QStringLiteral("native-network")},
-                            {QStringLiteral("itemId"), QStringLiteral("network")},
-                            {QStringLiteral("service"), service},
-                            {QStringLiteral("objectPath"), path},
-                            {QStringLiteral("title"), title},
-                            {QStringLiteral("iconName"), icon},
-                            {QStringLiteral("iconSource"), QStringLiteral("image://smartbar-sni/") + icon},
-                            {QStringLiteral("status"), QStringLiteral("Active")}
-                        };
-                        replaceEntries(QVariantList{entry});
+                    const auto type = observed.connectionType;
+                    const bool wifi = type == QStringLiteral("802-11-wireless");
+                    const bool connected = observed.connected();
+                    const auto icon = !connected ? QStringLiteral("network-disconnect")
+                        : wifi ? QStringLiteral("network-wireless")
+                        : type == QStringLiteral("802-3-ethernet") ? QStringLiteral("network-wired")
+                        : QStringLiteral("network-transmit-receive");
+                    const auto title = !connected ? QStringLiteral("Redes: sin conexión activa")
+                        : wifi ? QStringLiteral("Redes: conexión Wi-Fi activa")
+                               : QStringLiteral("Redes: conexión activa");
+                    QVariantMap entry{
+                        {QStringLiteral("provider"), QStringLiteral("native-network")},
+                        {QStringLiteral("itemId"), QStringLiteral("network")},
+                        {QStringLiteral("service"), service},
+                        {QStringLiteral("objectPath"), path},
+                        {QStringLiteral("title"), title},
+                        {QStringLiteral("iconName"), icon},
+                        {QStringLiteral("iconSource"), QStringLiteral("image://smartbar-sni/") + icon},
+                        {QStringLiteral("status"), QStringLiteral("Active")}
+                    };
+                    replaceEntries(QVariantList{entry});
                 }
             }
             if (m_dirty) { m_dirty = false; m_debounce.start(); }
