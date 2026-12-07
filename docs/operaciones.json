@@ -64,5 +64,19 @@
     "operation": "2026-12-07-networkmanager-bus-01",
     "type": "close",
     "progressId": "2026-12-07-26-integracion-networkmanager"
+  },
+  {
+    "operation": "2026-12-07-clipboard-01",
+    "type": "start",
+    "task": "#26",
+    "scope": "robustez de disponibilidad del proveedor nativo de portapapeles",
+    "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+    "baseMain": "0c940445cbebc1e821b2cc4778208b0e541aefff",
+    "baseExperimental": "18721a276e2349f2da5dd9b6f88aecaf1ca62632",
+    "requiredChecks": [
+      "ci",
+      "document"
+    ],
+    "next": "revisar proveedor, clasificar disponibilidad y errores, verificar con y sin D-Bus sin acceder al contenido"
   }
 ]
