@@ -516,5 +516,19 @@
     "operation": "2026-12-07-t39-baseline-01",
     "type": "close",
     "progressId": "2026-12-07-t39-instrumento-cpu-rss"
+  },
+  {
+    "operation": "2026-12-07-t39-sni-latency-01",
+    "type": "start",
+    "task": "T39",
+    "scope": "latencia del observador SNI real en bus D-Bus privado con proveedores sintéticos",
+    "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+    "baseMain": "c0d493b51a8c186716f1d02ab00d2713f6052208",
+    "baseExperimental": "b04829d69035c4d3c0a6c1279fda16d8cfa5ee30",
+    "requiredChecks": [
+      "ci",
+      "document"
+    ],
+    "next": "medir refresh síncrono real contra servicio hijo privado rápido y con demora controlada; comprobar entradas y reportar latencia, sin modificar observador productivo ni panel KDE"
   }
 ]
