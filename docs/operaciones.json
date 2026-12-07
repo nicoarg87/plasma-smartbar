@@ -106,5 +106,17 @@
     "commit": "78e3c9f1075f2f287b9976d5dab86035944cd93a",
     "evidence": "Recuperación CI desde main 5dc4f8c16c7e1faa32c884defe69a115c36bb81a, run 47906117024 job 146930991537: selección de SHA, checkout, confirmación y suite Node pasos aprobados; Qt en instalación; P08 documental 47906116804 aprobado",
     "next": "verificar logs y resultado final de recuperación CI, corregir fallas si aparecen y cerrar clasificación con evidencia P08"
+  },
+  {
+    "operation": "2026-12-07-clipboard-01",
+    "type": "checkpoint",
+    "commit": "78e3c9f1075f2f287b9976d5dab86035944cd93a",
+    "evidence": "CI recuperación 47906117024 job 146930991537: SHA probado 78e3c9f1075f2f287b9976d5dab86035944cd93a, Node 130/130 y Qt 10/10, P08 documental 47906116804 aprobado",
+    "next": "cerrar con registro de progreso P08"
+  },
+  {
+    "operation": "2026-12-07-clipboard-01",
+    "type": "close",
+    "progressId": "2026-12-07-26-clasificacion-klipper"
   }
 ]

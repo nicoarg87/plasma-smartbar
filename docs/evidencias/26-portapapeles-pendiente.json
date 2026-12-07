@@ -3,15 +3,41 @@
   "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
   "scope": "robustez de disponibilidad del proveedor nativo de portapapeles",
   "acceptance": "clasificación y validación de propietarios; compilación Qt con/sin D-Bus, CI Node y Qt por SHA exacto, relectura; integración de servicio en etapa posterior",
-  "status": "blocked",
-  "stage": "verificación CI exacta",
-  "evidence": "publicación 78e3c9f1075f2f287b9976d5dab86035944cd93a confirmada; 10 contratos estáticos aprobados; P08 local 21 casos aprobados con blob e315ed11f8e5efeeea64d51db4505b006bcf1acb; ninguna ejecución CI listada",
-  "operation": "consultar ejecuciones por SHA experimental y documental, buscar vía de validación alternativa",
-  "error": "API Actions devuelve total_count=0 para SHA experimental; consultas de CI documental vacías; causa no acreditada",
-  "alternatives": [
-    "revisión de triggers CI correctos en rama experimental; workflows Node/Qt no existen en main y conector no ofrece dispatch",
-    "comprobación local: faltan Qt6Core y Qt6DBus, caché apt sin paquetes qt6 y git ls-remote falla por DNS",
-    "verificación estática de 10 contratos de código y ejecución local del P08 exacto"
+  "status": "verified",
+  "outcome": "corrected",
+  "requiredChecks": [
+    "ci",
+    "document"
   ],
-  "next": "reanudar operación 2026-12-07-clipboard-01 verificando CI exacta; si sigue sin aparecer, resolver lanzamiento CI sin repetir implementación; no cerrar sin resultados"
+  "commits": [
+    "78e3c9f1075f2f287b9976d5dab86035944cd93a",
+    "5dc4f8c16c7e1faa32c884defe69a115c36bb81a"
+  ],
+  "checks": [
+    {
+      "kind": "ci",
+      "result": "pass",
+      "evidence": "https://github.com/nicoarg87/plasma-smartbar/actions/runs/47906117024 job 146930991537: SMARTBAR_TESTED_SHA=78e3c9f1075f2f287b9976d5dab86035944cd93a, Node 130/130, Qt 10/10, clipboard_dbus y clipboard_no_dbus; CTest 32.75 s. Run head main 5dc4f8c16c7e1faa32c884defe69a115c36bb81a."
+    },
+    {
+      "kind": "document",
+      "result": "pass",
+      "evidence": "Seis archivos experimentales releídos en publicación anterior, 10 contratos estáticos aprobados; workflow 20ec4da839d96ce1fb40a4b167ea39cc85a66f0e, solicitud 3c77fd41467b5aa013c2557ec01db7389b2c8102 releídos; checkpoint e9fa867dbda393dccbad29b4acdddcde02657efc; control P08 47906116804 aprobado"
+    }
+  ],
+  "documentation": [
+    {
+      "path": "docs/ESTADO_PROYECTO.md",
+      "blob": "eb993a1dc4eb2073cdd5467a32f01bdf7bcf69e6"
+    },
+    {
+      "path": "docs/PLAN_SANEAMIENTO.md",
+      "blob": "7935eeddbcb0f8301d8a6424f37e1ba1312492bf"
+    },
+    {
+      "path": "docs/CONTINUIDAD_CHATGPT.md",
+      "blob": "af3a079fbad712dd10e2e563457a701fa52bee20"
+    }
+  ],
+  "next": "integración Klipper sintético en bus privado, registrar inicio antes de ejecución"
 }
