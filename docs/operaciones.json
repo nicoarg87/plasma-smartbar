@@ -323,5 +323,19 @@
     "operation": "2026-12-07-audio-recovery-01",
     "type": "close",
     "progressId": "2026-12-07-26-recuperacion-audio"
+  },
+  {
+    "operation": "2026-12-07-audio-ready-01",
+    "type": "start",
+    "task": "#26",
+    "scope": "recuperación de audio con servidor privado listo y solicitudes pendientes",
+    "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+    "baseMain": "cc39c09055d9e4fd5e802ddd8cfe22b00a5019f2",
+    "baseExperimental": "9f2e8ce351f0f3d66f5dd64582c40a9744f7d3b3",
+    "requiredChecks": [
+      "ci",
+      "document"
+    ],
+    "next": "ensayar servidor PulseAudio privado con sink nulo, volumen y silencio, suspensión de servidor hijo durante escritura y lectura, recuperación sin reenvío y claves nuevas; verificar CI exacta"
   }
 ]
