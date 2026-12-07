@@ -15,7 +15,8 @@ static const QString path=QStringLiteral("/klipper");
 static void check(bool ok,const char *why) { if (!ok) qFatal("%s",why); }
 static void until(const std::function<bool()> &condition,const char *why) {
     QElapsedTimer t; t.start();
-    while (!condition() && t.elapsed()<5000) {
+    while (t.elapsed()<5000) {
+        if (condition()) return;
         QCoreApplication::processEvents(QEventLoop::AllEvents,20);
         QThread::msleep(5);
     }
