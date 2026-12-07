@@ -1,0 +1,10 @@
+{
+  "task": "T39",
+  "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+  "scope": "medición optativa PSS y CPU por hilo de procesos propios Linux",
+  "acceptance": "Prueba determinista PSS, identidad e intervalos; hijo sintético real, faltantes explícitos, salida original preservada; CI y documentación releída",
+  "status": "pending",
+  "stage": "verificación Node del instrumento ampliado",
+  "evidence": "Tres archivos publicados y releídos idénticos en 67a9c7f08c1484f8fec1f97f93149c86408a4127; --detail optativo, PSS de smaps_rollup, hasta 256 hilos por muestra, ocho principales por actividad acumulada, sin nombres ni TID, faltantes explícitos, identidad por inicio; salida original sin opción preservada. Primera consulta CI sin ejecución visible, no implica fallo.",
+  "next": "Verificar CI Node por SHA exacto, recuperar salida real del hijo sintético y cerrar instrumento; si no hay disparo, solicitar recuperación por SHA; medición nativa y reducción efectiva pendientes."
+}

@@ -563,5 +563,12 @@
       "document"
     ],
     "next": "ampliar instrumento sin cambiar salida original por defecto; PSS desde smaps_rollup, CPU por hilo con identidad y omisiones explícitas, prueba sintética real y determinista, sin nombres privados ni identificadores"
+  },
+  {
+    "operation": "2026-12-07-t39-pss-threads-01",
+    "type": "checkpoint",
+    "commit": "67a9c7f08c1484f8fec1f97f93149c86408a4127",
+    "evidence": "Tres archivos publicados y releídos idénticos en 67a9c7f08c1484f8fec1f97f93149c86408a4127; --detail optativo, PSS de smaps_rollup, hasta 256 hilos por muestra, ocho principales por actividad acumulada, sin nombres ni TID, faltantes explícitos, identidad por inicio; salida original sin opción preservada. Primera consulta CI sin ejecución visible, no implica fallo.",
+    "next": "Verificar CI Node por SHA exacto, recuperar salida real del hijo sintético y cerrar instrumento; si no hay disparo, solicitar recuperación por SHA; medición nativa y reducción efectiva pendientes."
   }
 ]
