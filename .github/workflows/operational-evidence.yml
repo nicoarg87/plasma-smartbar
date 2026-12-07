@@ -3,9 +3,10 @@ on:
   push:
     branches: [main]
     paths:
-      - 'tools/validate_execution_evidence.cjs'
+      - 'tools/**'
+      - 'docs/**'
+      - 'ROADMAP.md'
       - '.github/workflows/operational-evidence.yml'
-      - 'docs/evidencias/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,3 +25,6 @@ jobs:
           for file in docs/evidencias/*.json; do
             node tools/validate_execution_evidence.cjs "$file" || exit 1
           done
+
+      - run: node tools/validate_operational_state.cjs --self-test
+      - run: node tools/validate_operational_state.cjs

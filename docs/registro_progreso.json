@@ -1,0 +1,46 @@
+[
+  {
+    "id": "2026-12-07-26-consentimiento",
+    "kind": "progress",
+    "task": "#26",
+    "stage": "consentimiento provisional",
+    "evidence": {
+      "task": "#26",
+      "policyBlob": "eb703e0536916c4fc93e457fb51f515fd2aa6236",
+      "scope": "CLI local sin transporte",
+      "acceptance": "decisión individual y preservación de informe; CI aislada",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "ci",
+        "document"
+      ],
+      "commits": [
+        "e448cf81da6dea44d2edccaf8cf5dd04568e0b8e"
+      ],
+      "checks": [
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "https://github.com/nicoarg87/plasma-smartbar/actions/runs/47752783036 (126/126, según Plan)"
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "relectura de Estado y Plan main"
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "e73e0460cffd20ae3ba2e3f6acd4fa44889e3d71"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "3a5ac11a913c47d45c1dcf59bc0569b9ebea2abd"
+        }
+      ],
+      "next": "interfaz local sin envío"
+    }
+  }
+]
