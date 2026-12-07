@@ -344,5 +344,12 @@
     "commit": "af9dcc63b6df329f541befbc50e258266ecd41f2",
     "evidence": "Cuatro archivos de prueba/CI publicados y releídos. Servidor PulseAudio privado, sink nulo, reproducción de ceros, pausa/reanudación exclusiva del proceso hijo, plazos de lectura/escritura, claves nuevas y pérdida de servicio. Sin cambio productivo. CI exacta [{\"id\":47917653232,\"status\":\"in_progress\",\"conclusion\":null},{\"id\":47917653251,\"status\":\"completed\",\"conclusion\":\"success\"}]; dependencias de runner alternativo sincronizadas, su cambio puede repetir solicitud histórica.",
     "next": "verificar CI Node/Qt exactas, corregir si falla y cerrar P08; no ejecutar audio real del mantenedor"
+  },
+  {
+    "operation": "2026-12-07-audio-ready-01",
+    "type": "checkpoint",
+    "commit": "af9dcc63b6df329f541befbc50e258266ecd41f2",
+    "evidence": "CI exacta Node 47917653251 job 146971855754 130/130; Qt 47917653232 job 146971855453 16/16, audio_ready 22.00 s; logs comprobados. Runner alternativo histórico aprobado 47917749435. Aviso de deprecación de acciones v4 registrado para mantenimiento.",
+    "next": "cerrar P08 y reconciliar criterios de salida #26"
   }
 ]
