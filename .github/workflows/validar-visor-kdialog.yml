@@ -16,15 +16,17 @@ permissions:
 jobs:
   kdialog:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - name: Instalar herramientas exclusivamente en CI
+        timeout-minutes: 35
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends kdialog xvfb xauth xdotool xclip dbus
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=60 update
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=60 install -y --no-install-recommends kdialog xvfb xauth xdotool xclip dbus
       - name: Probar ventana real con pantalla virtual aislada
+        timeout-minutes: 3
         run: xvfb-run -a -s '-screen 0 1280x1024x24' dbus-run-session -- bash prototype/v0.1/tests/probar_visor_kdialog.sh
