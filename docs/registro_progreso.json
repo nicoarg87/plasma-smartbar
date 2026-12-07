@@ -1058,5 +1058,53 @@
       ],
       "next": "reconciliar criterios de salida de #26 y alcance de captura de incidentes de proveedores"
     }
+  },
+  {
+    "id": "2026-12-07-26-observaciones-proveedores",
+    "kind": "progress",
+    "task": "#26",
+    "stage": "observaciones locales de proveedores",
+    "evidence": {
+      "task": "#26",
+      "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+      "scope": "observaciones locales normalizadas de proveedores en informe de fallo",
+      "acceptance": "Estados cerrados de cuatro proveedores, privacidad, no causalidad, CLI y supervisor aislado, CI exacta y documentación releída",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "ci",
+        "document"
+      ],
+      "commits": [
+        "2be5a417304d4a9f31b6d8dbb63051facafa29d7"
+      ],
+      "checks": [
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "https://github.com/nicoarg87/plasma-smartbar/actions/runs/47919083197 job 146976864072, 131/131; test_diagnostico_proveedores ejecutado."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Cinco archivos experimentales releídos; Estado/Plan y checkpoint releídos en e5f17ce2a6ea74b8908421d5bcfe7e20659bc16a"
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "20642a0ca3d775a369cb8c9d6ef74858fdb02026"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "0439ccce67eab9501cf0209d2168c98e48e83173"
+        },
+        {
+          "path": "docs/operaciones.json",
+          "blob": "1b5cc019edecb910d147c1717eb461f1ebe4d96f"
+        }
+      ],
+      "next": "reconciliar criterios de salida #26, evaluar estados de applets/SNI"
+    }
   }
 ]
