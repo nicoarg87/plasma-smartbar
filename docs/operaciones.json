@@ -179,5 +179,10 @@
     "commit": "04d4a40116b92c5d00f446a6ce2d8b2f7771c8d8",
     "evidence": "CI push exacta Node 47910505901 job 146946366325 130/130; Qt 47910505880 job 146946366038 12/12, native_applet_access 0.22 s, logs comprobados.",
     "next": "validar registro P08 y cerrar alcance de detección"
+  },
+  {
+    "operation": "2026-12-07-applet-access-01",
+    "type": "close",
+    "progressId": "2026-12-07-26-deteccion-applet"
   }
 ]

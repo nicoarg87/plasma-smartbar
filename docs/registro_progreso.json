@@ -770,5 +770,53 @@
       ],
       "next": "robustez de accesos nativos a applets KDE; registrar inicio antes de ejecutar"
     }
+  },
+  {
+    "id": "2026-12-07-26-deteccion-applet",
+    "kind": "progress",
+    "task": "#26",
+    "stage": "detección de accesos applet",
+    "evidence": {
+      "task": "#26",
+      "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+      "scope": "robustez de detección de accesos nativos a applets KDE",
+      "acceptance": "CI Node y Qt exactas aprobadas; configuración, metadatos, ejecutable y rechazo de accesos no reconocidos en fixture; publicación releída",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "ci",
+        "document"
+      ],
+      "commits": [
+        "04d4a40116b92c5d00f446a6ce2d8b2f7771c8d8"
+      ],
+      "checks": [
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "https://github.com/nicoarg87/plasma-smartbar/actions/runs/47910505901 job 146946366325 130/130; https://github.com/nicoarg87/plasma-smartbar/actions/runs/47910505880 job 146946366038 Qt 12/12, native_applet_access 0.22 s."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Tres archivos experimentales releídos en publicación previa; checkpoint y Estado/Plan releídos en a52c2006c4371816b09a3db31d483ad6edeedd92"
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "24716da01f9aa42a81553bb8f832c9a692f5f64f"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "48abefbc9f04a1c80021ab436463293978936e24"
+        },
+        {
+          "path": "docs/operaciones.json",
+          "blob": "fe1e3ad62c3749051516bebabfdc7dbf054a9f0e"
+        }
+      ],
+      "next": "cobertura de rutas especiales y ejecución aislada de comandos sintéticos de applets; registrar inicio antes de ejecutar"
+    }
   }
 ]
