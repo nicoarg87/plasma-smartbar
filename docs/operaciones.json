@@ -450,5 +450,12 @@
     "commit": "6a554b98c20931c41ec9c5bd067e963ac3a92520",
     "evidence": "Node exacta 47921373694 job 146984984621 131/131; cierre integral seis escenarios con segundo inicio aprobado. Qt 47921373610 job 146984983891 y visor gráfico 47921373688 job 146984984441 iniciados por cambio del lanzador y visor.",
     "next": "recuperar resultados finales de ambas CI, corregir si falla y cerrar P08; luego reconciliar criterios #26, sin inventario histórico ni persistencia del consentimiento"
+  },
+  {
+    "operation": "2026-12-07-report-restart-01",
+    "type": "checkpoint",
+    "commit": "6a554b98c20931c41ec9c5bd067e963ac3a92520",
+    "evidence": "Qt exacta 47921373610 job 146984983891 16/16; Node 47921373694 job 146984984621 131/131. Visor 47921373688 job 146984984441 en instalación de dependencias, sin fallo constatado. Nombre incorrecto de workflow produjo 404, localizado por árbol el archivo validar-visor-kdialog.yml.",
+    "next": "comprobar conclusión y logs del visor 47921373688, cerrar P08; no repetir Node/Qt aprobadas"
   }
 ]
