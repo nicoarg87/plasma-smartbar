@@ -504,5 +504,12 @@
     "commit": "b04829d69035c4d3c0a6c1279fda16d8cfa5ee30",
     "evidence": "Instrumento Linux optativo CPU/RSS de /proc, reloj monotónico, CLK_TCK/PAGE_SIZE reales, identidad por inicio, rechazo de proceso terminado, sin PID ni datos privados en salida. Test de cálculo y proceso hijo sintético publicado y releído. CI [{\"id\":47926859783,\"status\":\"in_progress\",\"conclusion\":null}]",
     "next": "comprobar CI y resultado de muestreo real sintético; cerrar instrumento, no T39 completo; continuar baseline de latencia y medición SmartBar real cuando disponible"
+  },
+  {
+    "operation": "2026-12-07-t39-baseline-01",
+    "type": "checkpoint",
+    "commit": "b04829d69035c4d3c0a6c1279fda16d8cfa5ee30",
+    "evidence": "CI 47926859783 job 147004419409 132/132, muestreo real hijo Node 4 muestras/301 ms CPU 0%, RSS 44949504 B; no SmartBar. Dos archivos releídos.",
+    "next": "cerrar P08 del instrumento; T39 continúa con latencia SNI y baseline nativa"
   }
 ]
