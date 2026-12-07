@@ -1,0 +1,10 @@
+{
+  "task": "T39",
+  "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+  "scope": "coste redundante de sincronización de apariencia de las islas",
+  "acceptance": "Cuantificar lecturas, parseos y aplicaciones en reposo y recuperación de cambios con función real; CI Node por SHA y documentación releída; no alterar sincronización sin beneficio acreditado",
+  "status": "pending",
+  "stage": "medición de refresco de apariencia en CI",
+  "evidence": "Inspección de RuntimeAppearanceBridge.qml y backend: timer 1750 ms, lectura completa acotada a 200000 B; comparación raw===previousJson antes de parse/apply. Ensayo publicado 904abbc4c9b154c0b5b355b0984a47af24532381 y releído idéntico: función refresh real extraída de QML, módulo JS real, fixture local Node, dos tamaños, 1000 iteraciones estables cada uno, cambios y ausencia/recuperación. Sin cambios productivos; consulta inicial CI aún sin ejecución visible.",
+  "next": "Recuperar CI Node por SHA y métricas APPEARANCE_IDLE; distinguir lectura de disco simulada de coste Qt real; decidir si existe beneficio demostrado antes de cambiar sincronización."
+}

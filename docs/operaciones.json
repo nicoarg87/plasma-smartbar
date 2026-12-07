@@ -596,5 +596,12 @@
       "document"
     ],
     "next": "medir ruta de sincronización con datos sintéticos y corregir trabajo redundante demostrado sin alterar cadencia, persistencia ni transiciones; verificar regresiones"
+  },
+  {
+    "operation": "2026-12-07-t39-appearance-01",
+    "type": "checkpoint",
+    "commit": "904abbc4c9b154c0b5b355b0984a47af24532381",
+    "evidence": "Inspección de RuntimeAppearanceBridge.qml y backend: timer 1750 ms, lectura completa acotada a 200000 B; comparación raw===previousJson antes de parse/apply. Ensayo publicado 904abbc4c9b154c0b5b355b0984a47af24532381 y releído idéntico: función refresh real extraída de QML, módulo JS real, fixture local Node, dos tamaños, 1000 iteraciones estables cada uno, cambios y ausencia/recuperación. Sin cambios productivos; consulta inicial CI aún sin ejecución visible.",
+    "next": "Recuperar CI Node por SHA y métricas APPEARANCE_IDLE; distinguir lectura de disco simulada de coste Qt real; decidir si existe beneficio demostrado antes de cambiar sincronización."
   }
 ]
