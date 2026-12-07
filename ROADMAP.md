@@ -5,7 +5,7 @@
 **Ratificación 06/12/2026 — retirada del atajo de alineación (#4):** eliminar del menú del agarre la acción contextual de retorno inmediato («Alinear isla 1 a la derecha ahora», «Centrar isla 1 ahora» y «Volver a posición de [app]»). El arrastre no guardado es temporal; al cambiar la aplicación/maximizada superior se recupera el perfil aplicable o la referencia general, respetando apilamiento, fullscreen y retorno automático configurable sin maximizadas. Esta decisión sustituye las especificaciones históricas del atajo inmediato; no elimina el modo centrado ni el retorno automático.
 
 
-**Orden ratificado 06/12/2026:** (1) saneamiento de pruebas automatizadas T04-A; (2) diagnóstico e informes voluntarios #26; (3) rendimiento y recursos; (4) instalación permanente experimental reversible; (5) ampliación de compatibilidad; (6) estadísticas y mantenimiento. Reactivar T04-A ahora, T04-B conserva verificación integral final; T05–T51 mantienen identificadores y criterios. Esta prioridad reemplaza la prioridad funcional anterior sin cerrar pendientes ni levantar salvaguardas. No exigir pruebas manuales redundantes ni modificar el panel KDE.
+**Orden operativo vigente:** consultar la [plantilla rectora](docs/PLANTILLA_INSTRUCCIONES_CHATGPT.md); no reactivar prioridades históricas.
 
 **05/12/2026 — respaldo para terceros (#26):** validación cotidiana ampliada de indicadores/launcher/Malvina; solicitud de informes voluntarios de fallos y estadísticas de recurrencia, diseño técnico pendiente. Propuesta de integración antes del piloto permanente, no nueva prioridad ratificada.
 
