@@ -290,5 +290,19 @@
     "operation": "2026-12-07-report-modules-01",
     "type": "close",
     "progressId": "2026-12-07-26-modulos-informe"
+  },
+  {
+    "operation": "2026-12-07-audio-recovery-01",
+    "type": "start",
+    "task": "#26",
+    "scope": "límites y diagnóstico de recuperación del proveedor de audio",
+    "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+    "baseMain": "2c90857bcf85bcf8b184f823edfdacefaa226090",
+    "baseExperimental": "f064a038fee80212dad88ebc604fbd2cb06c67fb",
+    "requiredChecks": [
+      "ci",
+      "document"
+    ],
+    "next": "limitar conexión, lectura y escritura pendientes, invalidar estado obsoleto sin repetir escrituras, distinguir fallo y servicio no disponible; compilar con/sin libpulse y ensayar socket privado sin respuesta"
   }
 ]
