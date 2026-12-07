@@ -483,5 +483,19 @@
     "operation": "2026-12-07-report-restart-01",
     "type": "close",
     "progressId": "2026-12-07-26-reinicio-diagnostico"
+  },
+  {
+    "operation": "2026-12-07-t39-baseline-01",
+    "type": "start",
+    "task": "T39",
+    "scope": "muestreo reproducible de CPU y memoria por proceso en Linux",
+    "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+    "baseMain": "2a1658eefc915b8d7c4a27d145eeb6d29069dfdd",
+    "baseExperimental": "c4bafcce84b7ee850eab32945abde40d7ef705bc",
+    "requiredChecks": [
+      "ci",
+      "document"
+    ],
+    "next": "implementar herramienta optativa de solo lectura de /proc con identidad estable, intervalo monotónico, escenarios etiquetados y métricas CPU/RSS; probar con proceso sintético propio y publicar evidencia; sin medir aún KDE real"
   }
 ]
