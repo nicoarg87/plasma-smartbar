@@ -86,5 +86,54 @@
       ],
       "next": "#26: interfaz local independiente sin transmisión"
     }
+  },
+  {
+    "id": "2026-12-07-26-visor-local",
+    "kind": "progress",
+    "task": "#26",
+    "stage": "visor local aislado",
+    "evidence": {
+      "task": "#26",
+      "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+      "scope": "visor local, lectura y degradación con GUI simulada; no incluye validación nativa",
+      "acceptance": "CI completa Node y descriptor privado con proceso real; relectura de publicación",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "ci",
+        "document"
+      ],
+      "commits": [
+        "8ef4d12658e9a605ae41fc951890380fa5c324bf",
+        "be6ba5a93c0fc84dcdb313ae361d303c698f0e1c"
+      ],
+      "checks": [
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "https://github.com/nicoarg87/plasma-smartbar/actions/runs/47846998640 job 146725310776 127/127, GUI simulada"
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "ref experimental y tres archivos releídos; test corregido blob beb0f0afd94897bae24fb284d978a43c3d8c9a74"
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "348f87e07085367cfa50f7630504a8dfbde4b385"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "1727e39108a8d0154ca47d6c083ea9b79d72f701"
+        },
+        {
+          "path": "prototype/v0.1/README.md",
+          "blob": "f1be70034a177c86ba9b7f75a9e54ae379692762"
+        }
+      ],
+      "next": "integrar acceso tras fallo y verificar GUI real sin transmisión"
+    }
   }
 ]
