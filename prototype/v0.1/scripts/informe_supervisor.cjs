@@ -33,10 +33,10 @@ function reportFromSupervisor(reason,scope,observed,environment={architecture:pr
 }
 if(require.main===module) {
     const args=process.argv.slice(2);
-    if(args.length!==3 && args.length!==4) process.exitCode=2;
+    if(![3,4,6].includes(args.length)) process.exitCode=2;
     else {
         const {collectMetadata,readRuntimeQt}=require("./diagnostico_metadatos.cjs");
-        const [reason,scope,observed,sessionDir]=args;
+        const [reason,scope,observed,sessionDir,artifactHash,checkout]=args;
         const environment=collectMetadata();
         const installedQt=environment.qtVersion;
         const runtimeQt=readRuntimeQt(sessionDir,scope);
@@ -51,6 +51,8 @@ if(require.main===module) {
                 smartbar:report.environment.smartbarVersion?"manifest":"unknown",
                 revision:"unknown"
             };
+            const {buildEvidence}=require("./diagnostico_procedencia.cjs");
+            report.buildEvidence=buildEvidence(artifactHash,checkout);
             console.log(JSON.stringify(report,null,2));
         }
     }

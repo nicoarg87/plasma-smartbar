@@ -46,6 +46,8 @@ MAL_PID=""
 SESSION_END_REASON="unknown"
 SESSION_END_ISLAND="unknown"
 SESSION_END_WAIT_STATUS="unknown"
+BUILD_CHECKOUT=""
+BUILD_DIGEST=""
 CATALOG_CREATED=0
 CATALOG_FILE="$HERE/package/contents/ui/.smartbar-app-catalog-preview.json"
 finish() {
@@ -79,7 +81,7 @@ finish() {
                 if command -v node >/dev/null 2>&1 &&
                    report_tmp="$(mktemp "$SESSION_DIR/.informe-XXXXXXXX")" &&
                    node "$HERE/scripts/informe_supervisor.cjs" \
-                       "$SESSION_END_REASON" "$SESSION_END_ISLAND" "$SESSION_END_WAIT_STATUS" "$SESSION_DIR" \
+                       "$SESSION_END_REASON" "$SESSION_END_ISLAND" "$SESSION_END_WAIT_STATUS" "$SESSION_DIR" "$BUILD_DIGEST" "$BUILD_CHECKOUT" \
                        9>&- >"$report_tmp" &&
                    [[ -s "$report_tmp" ]] &&
                    mv -- "$report_tmp" "$SESSION_DIR/informe-local.json"; then
@@ -103,6 +105,10 @@ if ! bash "$HERE/scripts/probe_kwin_highlight.sh" 9>&- >"$SESSION_DIR/kwin-highl
     printf '%s\n' 'SmartBar KWin: diagnóstico no completado' >>"$SESSION_DIR/kwin-highlight.log"
 fi
 
+BUILD_BEFORE=""
+if command -v node >/dev/null 2>&1; then
+    BUILD_BEFORE="$(node "$HERE/scripts/diagnostico_procedencia.cjs" checkout "$HERE" 9>&- 2>/dev/null)" || BUILD_BEFORE=""
+fi
 printf 'Compilando puente Qt en directorio temporal...\n'
 if cmake -S "$HERE/native_probes" -B "$BUILD_DIR" -DCMAKE_BUILD_TYPE=Release 9>&- >"$SESSION_DIR/compilacion.log" 2>&1; then
     :
@@ -121,6 +127,11 @@ else
     SESSION_END_ISLAND="shared"
     tail -n 60 "$SESSION_DIR/compilacion.log" >&2
     exit 5
+fi
+
+if [[ -n "$BUILD_BEFORE" ]]; then
+    BUILD_AFTER="$(node "$HERE/scripts/diagnostico_procedencia.cjs" checkout "$HERE" 9>&- 2>/dev/null)" || BUILD_AFTER=""
+    if [[ "$BUILD_BEFORE" == "$BUILD_AFTER" ]]; then BUILD_CHECKOUT="$BUILD_BEFORE"; fi
 fi
 
 # Generar solo el catálogo efímero ausente; no sobreescribir datos existentes.
@@ -168,6 +179,9 @@ if [[ ! -e "$APPEARANCE_FILE" ]]; then
 fi
 
 BIN="$BUILD_DIR/smartbar_input_mask_probe"
+if command -v node >/dev/null 2>&1; then
+    BUILD_DIGEST="$(node "$HERE/scripts/diagnostico_procedencia.cjs" artifact "$BIN" 9>&- 2>/dev/null)" || BUILD_DIGEST=""
+fi
 MESSAGE_PATTERN='[%{time yyyy-MM-dd hh:mm:ss.zzz}] %{type}: %{message}'
 # Soledad: ventana fija y máscara de entrada ya ensayadas; posiciones por AppId.
 # LayerShell se declara en el QML raíz; no forzarlo sobre las ventanas Popup.

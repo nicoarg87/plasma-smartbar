@@ -20,7 +20,7 @@ function scenario(mode,exit,reason,reportExpected,generatorFailure=false) {
         fs.writeFileSync(catalog,"catalogo-sintetico");
         fs.copyFileSync(path.join(root,"probar_islas_juntas.sh"),path.join(temp,"probar.sh"));
         fs.writeFileSync(path.join(scripts,"probe_kwin_highlight.sh"),"exit 0\n");
-        for(const f of ["informe_supervisor.cjs","diagnostico_informe.cjs","diagnostico_metadatos.cjs"]) fs.copyFileSync(path.join(root,"scripts",f),path.join(scripts,f));
+        for(const f of ["informe_supervisor.cjs","diagnostico_informe.cjs","diagnostico_metadatos.cjs","diagnostico_procedencia.cjs"]) fs.copyFileSync(path.join(root,"scripts",f),path.join(scripts,f));
         if(generatorFailure) fs.writeFileSync(path.join(scripts,"informe_supervisor.cjs"),'process.stdout.write("partial"); process.exitCode=9;\n');
         function executable(file,body) {fs.writeFileSync(file,"#!/bin/bash\n"+body+"\n",{mode:0o700});}
         executable(path.join(bin,"c++"),"exit 0");
@@ -60,6 +60,9 @@ function scenario(mode,exit,reason,reportExpected,generatorFailure=false) {
             assert.equal(data.environment.qtVersion,"6.12.0");
             assert.equal(data.versionEvidence.qt,"island_runtime");
             assert.equal(data.environment.revision,null);
+            assert.equal(data.buildEvidence.artifactSha256,require("node:crypto").createHash("sha256").update(fs.readFileSync(island)).digest("hex"));
+            assert.equal(data.buildEvidence.checkoutRevision,null);
+            assert.equal(data.buildEvidence.exactExecutedRevision,null);
             assert.ok(!JSON.stringify(data).includes("log-sintetico"));
             assert.equal(data.incident.exitCode,mode==="failure"?42:null);
             assert.equal(data.incident.signal,null);

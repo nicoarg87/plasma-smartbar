@@ -48,7 +48,7 @@ try {
     fs.mkdirSync(fake);
     fs.mkdirSync(path.join(temp,"scripts"));
     fs.writeFileSync(path.join(temp,"scripts","probe_kwin_highlight.sh"),"exit 0\n");
-    for(const file of ["informe_supervisor.cjs","diagnostico_informe.cjs","diagnostico_metadatos.cjs"]) fs.copyFileSync(path.join(__dirname,"../scripts",file),path.join(temp,"scripts",file));
+    for(const file of ["informe_supervisor.cjs","diagnostico_informe.cjs","diagnostico_metadatos.cjs","diagnostico_procedencia.cjs"]) fs.copyFileSync(path.join(__dirname,"../scripts",file),path.join(temp,"scripts",file));
     fs.writeFileSync(path.join(temp,"probar.sh"),source);
     fs.writeFileSync(path.join(fake,"c++"),"#!/bin/bash\nexit 0\n",{mode:0o700});
     fs.writeFileSync(path.join(fake,"cmake"),"#!/bin/bash\nif [[ \"$1\" == --build ]]; then exit 19; fi\nexit \"$FAKE_CONFIG_STATUS\"\n",{mode:0o700});
@@ -62,6 +62,8 @@ try {
         const report=JSON.parse(fs.readFileSync(file,"utf8"));
         assert.equal(report.incident.scope,"shared");
         assert.equal(report.incident.code,"startup_failure");
+        assert.equal(report.buildEvidence.artifactSha256,null);
+        assert.equal(report.buildEvidence.checkoutRevision,null);
         assert.equal(report.supervisorObservation.waitStatus,observed);
         assert.equal(fs.statSync(file).mode & 0o777,0o600);
         assert.ok(fs.existsSync(path.join(session,"compilacion.log")));
