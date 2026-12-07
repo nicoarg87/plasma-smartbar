@@ -31,5 +31,19 @@
     "operation": "2026-12-07-continuidad-01",
     "type": "close",
     "progressId": "2026-12-07-26-diario-operaciones"
+  },
+  {
+    "operation": "2026-12-07-networkmanager-bus-01",
+    "type": "start",
+    "task": "#26",
+    "scope": "integración NetworkManager con servicio sintético en bus D-Bus privado",
+    "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+    "baseMain": "de074825fd6a3573ecfd11ba8a0715a4246c1c6a",
+    "baseExperimental": "806f4e1bb9fe2417288c97d47f58e8c0bf643c7c",
+    "requiredChecks": [
+      "ci",
+      "document"
+    ],
+    "next": "ensayar consumidor real con respuestas válidas e inválidas, errores, cambio de propietario y recuperación; sin red real"
   }
 ]
