@@ -1,0 +1,10 @@
+{
+  "task": "#26",
+  "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+  "scope": "clasificación de disponibilidad y errores del proveedor NetworkManager",
+  "acceptance": "compilación con/sin Qt DBus, prueba nativa aislada de tipos y estados, Node y relectura de publicación; integración bus privado en etapa siguiente",
+  "status": "pending",
+  "stage": "verificar CI Qt del corte exacto",
+  "evidence": "992d82f4fd28656979acb876146704b0c0c2521c y 806f4e1bb9fe2417288c97d47f58e8c0bf643c7c publicados y releídos; Node 130/130 47890755819; CI Qt 47890755823 en instalación de dependencias al consultar; sin Qt6Core/DBus local detectable",
+  "next": "verificar CI Qt exacta; corregir fallas si aparecen; cerrar clasificación y preparar integración bus privado"
+}

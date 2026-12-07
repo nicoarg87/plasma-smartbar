@@ -4,14 +4,14 @@
   "scope": "identificar recurso gráfico responsable de advertencia Qt SVG",
   "acceptance": "identificación del recurso mediante evidencia reproducible; corregir solo si corresponde a SmartBar, sin alterar preferencias ni iconos de terceros",
   "status": "blocked",
-  "stage": "atribución de advertencia SVG local",
-  "evidence": "advertencia nativa aportada por mantenedor; fuente Qt y proveedores revisados en 4a769624db95dd8994f3d1fd38698c3b5956aa75; ningún SVG versionado; acceso local fallido",
+  "stage": "identificación de recurso SVG mediante traza de siguiente arranque habitual",
+  "evidence": "contexto nativo aportado: Qt 6.12.0, warning 13:46:14.512 entre ancho útil y LayerShell, antes de seguimiento de ventanas; no contiene nombre de recurso; sin interrupción observada",
   "operation": "comprobar lectura de soledad.log de sesión CachyOS en entorno asistente",
-  "error": "archivo local no accesible; advertencia aportada no identifica recurso; no hay acceso a sesión gráfica local",
+  "error": "el contexto solicitado no identifica recurso; sin acceso a sesión gráfica local para correlacionar cargador/renderizador",
   "alternatives": [
     "revisión de árbol experimental y proveedores de iconos e imágenes",
     "revisión de analizador SVG y trazas del cargador Qt upstream",
     "comprobación de disponibilidad local de qml6/qml y strace, ausentes"
   ],
-  "next": "obtener contexto mínimo del aviso existente, sin reinicio; si insuficiente, diagnóstico optativo en próximo arranque habitual"
+  "next": "capturar traza optativa qt.gui.icon.loader.debug=true en próximo arranque habitual si reaparece; mantener abierta atribución sin bloquear componentes independientes #26"
 }
