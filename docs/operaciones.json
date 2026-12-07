@@ -436,5 +436,12 @@
       "document"
     ],
     "next": "antes de sustituir ultima_sesion ofrecer acceso explícito a sesión privada anterior con informe válido o marca de fallo; preservar originales y no abrir visor, guardar consentimiento ni enviar; probar reinicio sintético"
+  },
+  {
+    "operation": "2026-12-07-report-restart-01",
+    "type": "checkpoint",
+    "commit": "6a554b98c20931c41ec9c5bd067e963ac3a92520",
+    "evidence": "Tres archivos publicados y releídos: consulta previa de sesión privada validada antes de reemplazar puntero, marca mínima fallo-local.txt 0600, aviso explícito sin abrir visor ni enviar. Ensayo real del lanzador con hijos sintéticos y segundo inicio; casos con informe, sin informe y salidas normales/interrupción. CI exacta [{\"id\":47921373694,\"status\":\"in_progress\",\"conclusion\":null},{\"id\":47921373688,\"status\":\"in_progress\",\"conclusion\":null},{\"id\":47921373610,\"status\":\"in_progress\",\"conclusion\":null}]",
+    "next": "verificar Node y Qt exactas (cambio lanzador), corregir si falla y cerrar P08; no implica persistencia del consentimiento ni inventario histórico"
   }
 ]
