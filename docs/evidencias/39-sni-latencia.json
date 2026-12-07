@@ -1,0 +1,10 @@
+{
+  "task": "T39",
+  "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+  "scope": "latencia del observador SNI real en bus D-Bus privado con proveedores sintéticos",
+  "acceptance": "CI Node y Qt por SHA exacto, seis muestras monotónicas válidas de refresh y campos de entrada correctos, demora inyectada observable, documentación releída; sin modificar observador productivo",
+  "status": "pending",
+  "stage": "compilación y medición en CI Qt",
+  "evidence": "Commit ac83cc8f2cf81a45af51df51ced558ab69271186 publicado y tres fuentes releídas idénticas; CI Node 47933878303 y Qt 47933878557 iniciadas, sin resultado de medición acreditado.",
+  "next": "comprobar CI Qt del SHA ac83cc8f2cf81a45af51df51ced558ab69271186, recuperar las seis muestras SNI_LATENCY, corregir si falla y cerrar la medición antes de optimizar; T39 continúa."
+}

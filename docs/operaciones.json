@@ -530,5 +530,12 @@
       "document"
     ],
     "next": "medir refresh síncrono real contra servicio hijo privado rápido y con demora controlada; comprobar entradas y reportar latencia, sin modificar observador productivo ni panel KDE"
+  },
+  {
+    "operation": "2026-12-07-t39-sni-latency-01",
+    "type": "checkpoint",
+    "commit": "ac83cc8f2cf81a45af51df51ced558ab69271186",
+    "evidence": "Tres archivos publicados y releídos idénticos; consumidor SNI real, watcher e ítem sintéticos en proceso separado sobre bus privado; tres muestras sin demora y tres con 40 ms por propiedad; CI Node 47933878303 y Qt 47933878557 en curso; sin mediciones aún.",
+    "next": "comprobar CI Qt del SHA ac83cc8f2cf81a45af51df51ced558ab69271186, recuperar las seis muestras SNI_LATENCY, corregir si falla y cerrar la medición antes de optimizar; T39 continúa."
   }
 ]
