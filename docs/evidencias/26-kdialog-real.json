@@ -1,0 +1,38 @@
+{
+  "task": "#26",
+  "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+  "scope": "prueba gráfica real KDialog en X11 virtual aislado; no incluye validación nativa CachyOS/Wayland",
+  "acceptance": "visualización del informe, logs bajo solicitud, cierre sin fallback, hashes preservados, CI Node y gráfica aprobadas y publicación releída",
+  "status": "verified",
+  "outcome": "corrected",
+  "requiredChecks": [
+    "ci",
+    "document"
+  ],
+  "commits": [
+    "77e32c88d074e02185b787c8024c46b8f3e11b77"
+  ],
+  "checks": [
+    {
+      "kind": "ci",
+      "result": "pass",
+      "evidence": "https://github.com/nicoarg87/plasma-smartbar/actions/runs/47852159208 job 146743391181 127/127; https://github.com/nicoarg87/plasma-smartbar/actions/runs/47852159356 job 146743391411 dos casos KDialog real X11 virtual aprobados"
+    },
+    {
+      "kind": "document",
+      "result": "pass",
+      "evidence": "ref experimental y dos archivos de pruebas releídos en 77e32c88d074e02185b787c8024c46b8f3e11b77"
+    }
+  ],
+  "documentation": [
+    {
+      "path": "docs/ESTADO_PROYECTO.md",
+      "blob": "d73781adb203c5e343c827e79f3b9bbaf24df3b6"
+    },
+    {
+      "path": "docs/PLAN_SANEAMIENTO.md",
+      "blob": "7d910ec148a4f164f5cca3dd8bcb7d03ed4a65b4"
+    }
+  ],
+  "next": "detección de capacidades #26: distinguir ausencia Bluetooth de error; sin transmisión"
+}
