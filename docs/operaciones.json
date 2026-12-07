@@ -146,5 +146,10 @@
     "commit": "938a4bf3f60187d1857a8d6254b927dacfbebf45",
     "evidence": "CI push exacta Node 47908472457 job 146939219061 130/130; Qt 47908472491 job 146939219362 11/11, clipboard_private_bus 3.37 s; logs comprobados.",
     "next": "validar registro P08 y cerrar operación"
+  },
+  {
+    "operation": "2026-12-07-klipper-bus-01",
+    "type": "close",
+    "progressId": "2026-12-07-26-integracion-klipper"
   }
 ]
