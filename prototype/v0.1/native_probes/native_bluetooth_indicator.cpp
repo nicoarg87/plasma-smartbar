@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 #include "native_bluetooth_indicator.h"
+#include <QMetaType>
 #include <QProcess>
 #include <QStandardPaths>
 #include <QDebug>
@@ -22,7 +23,7 @@ const QString manager = QStringLiteral("org.freedesktop.DBus.ObjectManager");
 NativeBluetoothIndicator::NativeBluetoothIndicator(bool enabled, QObject *parent)
     : QObject(parent), m_enabled(enabled) {
 #ifdef SMARTBAR_HAS_DBUS
-    if (!m_enabled) return;
+    if (!m_enabled) { setDetectionState(SmartBarBluetooth::State::Disabled); return; }
     auto bus = QDBusConnection::systemBus();
     m_debounce.setSingleShot(true);
     m_debounce.setInterval(200);
@@ -32,6 +33,8 @@ NativeBluetoothIndicator::NativeBluetoothIndicator(bool enabled, QObject *parent
     connect(watcher, &QDBusServiceWatcher::serviceOwnerChanged, this,
         [this](const QString &, const QString &, const QString &owner) {
             ++m_generation;
+            setDetectionState(owner.isEmpty() ? SmartBarBluetooth::State::ServiceUnavailable
+                : SmartBarBluetooth::State::Unknown);
             replaceEntries({});
             if (!owner.isEmpty()) scheduleRefresh();
         });
@@ -42,7 +45,17 @@ NativeBluetoothIndicator::NativeBluetoothIndicator(bool enabled, QObject *parent
     bus.connect(service, QString(), QStringLiteral("org.freedesktop.DBus.Properties"),
         QStringLiteral("PropertiesChanged"), this, SLOT(propertiesChanged(QString,QVariantMap,QStringList)));
     QTimer::singleShot(0, this, &NativeBluetoothIndicator::refresh);
+#else
+    setDetectionState(m_enabled ? SmartBarBluetooth::State::ServiceUnavailable
+        : SmartBarBluetooth::State::Disabled);
 #endif
+}
+void NativeBluetoothIndicator::setDetectionState(SmartBarBluetooth::State state) {
+    if (m_detectionState == state) return;
+    m_detectionState = state;
+    // Solo estado agregado; sin nombres, direcciones ni mensajes privados de D-Bus.
+    qInfo() << "SmartBar Bluetooth: deteccion=" << detectionState();
+    emit detectionStateChanged();
 }
 void NativeBluetoothIndicator::replaceEntries(const QVariantList &entries) {
     if (m_entries == entries) return;
@@ -74,9 +87,11 @@ void NativeBluetoothIndicator::refresh() {
             call->deleteLater();
             m_busy = false;
             if (generation == m_generation) {
-                bool present = false, powered = false, connected = false;
+                SmartBarBluetooth::Observation observed;
+                auto state = SmartBarBluetooth::State::DetectionError;
                 if (reply.type() == QDBusMessage::ReplyMessage && reply.arguments().size() == 1 &&
-                    reply.signature() == QStringLiteral("a{oa{sa{sv}}}")) {
+                    reply.signature() == QStringLiteral("a{oa{sa{sv}}}") &&
+                    reply.arguments().first().metaType() == QMetaType::fromType<QDBusArgument>()) {
                     // Solo conservar booleanos agregados; no nombres, direcciones ni datos de dispositivos.
                     const auto objects = qvariant_cast<QDBusArgument>(reply.arguments().first());
                     objects.beginMap();
@@ -91,20 +106,21 @@ void NativeBluetoothIndicator::refresh() {
                             QVariantMap props;
                             objects >> iface >> props;
                             objects.endMapEntry();
-                            if (iface == adapter && props.contains(QStringLiteral("Powered"))) {
-                                present = true;
-                                powered = powered || props.value(QStringLiteral("Powered")).toBool();
-                            }
-                            if (iface == device)
-                                connected = connected || props.value(QStringLiteral("Connected")).toBool();
+                            observed.observe(iface, props);
                         }
                         objects.endMap();
                         objects.endMapEntry();
                     }
                     objects.endMap();
+                    state = observed.state();
+                } else if (reply.type() == QDBusMessage::ErrorMessage) {
+                    state = SmartBarBluetooth::errorState(reply.errorName());
                 }
-                if (!present) replaceEntries({});
+                setDetectionState(state);
+                // Sin un estado actual acreditado no mostrar un indicador engañoso.
+                if (state != SmartBarBluetooth::State::Present) replaceEntries({});
                 else {
+                    const bool powered = observed.powered, connected = observed.connected;
                     const auto icon = powered ? (connected ? QStringLiteral("smartbar-bluetooth-connected")
                         : QStringLiteral("smartbar-bluetooth-on")) : QStringLiteral("smartbar-bluetooth-off");
                     const auto title = !powered ? QStringLiteral("Bluetooth: apagado")

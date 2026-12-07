@@ -10,3 +10,17 @@ add_executable(test_sni_menu_reader test_sni_menu_reader.cpp
 target_link_libraries(test_sni_menu_reader PRIVATE Qt6::Core)
 add_test(NAME sni_menu_reader COMMAND test_sni_menu_reader)
 set_tests_properties(sni_menu_reader PROPERTIES TIMEOUT 45)
+
+# Compilar el consumidor real con y sin el módulo opcional D-Bus.
+find_package(Qt6 6.2 REQUIRED COMPONENTS DBus)
+foreach(suffix IN ITEMS dbus no_dbus)
+    add_executable(test_bluetooth_${suffix} test_bluetooth_detection.cpp
+        ../native_bluetooth_indicator.cpp ../native_bluetooth_indicator.h ../bluetooth_detection_state.h)
+    target_link_libraries(test_bluetooth_${suffix} PRIVATE Qt6::Core)
+    if(suffix STREQUAL "dbus")
+        target_compile_definitions(test_bluetooth_${suffix} PRIVATE SMARTBAR_HAS_DBUS=1)
+        target_link_libraries(test_bluetooth_${suffix} PRIVATE Qt6::DBus)
+    endif()
+    add_test(NAME bluetooth_${suffix} COMMAND test_bluetooth_${suffix})
+    set_tests_properties(bluetooth_${suffix} PROPERTIES TIMEOUT 10)
+endforeach()

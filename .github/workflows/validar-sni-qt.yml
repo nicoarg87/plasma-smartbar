@@ -5,6 +5,8 @@ on:
       - prototype/v0.1-islas-so
     paths:
       - 'prototype/v0.1/native_probes/sni_menu_reader.*'
+      - 'prototype/v0.1/native_probes/native_bluetooth_indicator.*'
+      - 'prototype/v0.1/native_probes/bluetooth_detection_state.h'
       - 'prototype/v0.1/native_probes/tests/**'
       - '.github/workflows/validar-sni-qt.yml'
   workflow_dispatch:
