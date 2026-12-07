@@ -20,7 +20,7 @@ function scenario(mode,exit,reason,reportExpected,generatorFailure=false) {
         fs.writeFileSync(catalog,"catalogo-sintetico");
         fs.copyFileSync(path.join(root,"probar_islas_juntas.sh"),path.join(temp,"probar.sh"));
         fs.writeFileSync(path.join(scripts,"probe_kwin_highlight.sh"),"exit 0\n");
-        for(const f of ["informe_supervisor.cjs","diagnostico_informe.cjs","diagnostico_metadatos.cjs","diagnostico_procedencia.cjs","revisar_informe_local.cjs","ver_diagnostico_local.cjs"]) fs.copyFileSync(path.join(root,"scripts",f),path.join(scripts,f));
+        for(const f of ["informe_supervisor.cjs","diagnostico_informe.cjs","diagnostico_metadatos.cjs","diagnostico_procedencia.cjs","diagnostico_proveedores.cjs","revisar_informe_local.cjs","ver_diagnostico_local.cjs"]) fs.copyFileSync(path.join(root,"scripts",f),path.join(scripts,f));
         if(generatorFailure) fs.writeFileSync(path.join(scripts,"informe_supervisor.cjs"),'process.stdout.write("partial"); process.exitCode=9;\n');
         function executable(file,body) {fs.writeFileSync(file,"#!/bin/bash\n"+body+"\n",{mode:0o700});}
         executable(path.join(bin,"c++"),"exit 0");

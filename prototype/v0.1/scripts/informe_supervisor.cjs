@@ -53,6 +53,12 @@ if(require.main===module) {
             };
             const {buildEvidence}=require("./diagnostico_procedencia.cjs");
             report.buildEvidence=buildEvidence(artifactHash,checkout);
+            const {collectProviderObservations}=require("./diagnostico_proveedores.cjs");
+            report.providerObservations={
+                source:"bounded_local_log_observations",
+                causalAttribution:false,
+                states:collectProviderObservations(sessionDir)
+            };
             console.log(JSON.stringify(report,null,2));
         }
     }
