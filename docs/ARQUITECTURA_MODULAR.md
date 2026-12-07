@@ -2,7 +2,7 @@
 
 **Avance verificado #26 — 06/12/2026, generador local de informes (primer componente):** [Evidencia completa](PLAN_SANEAMIENTO.md). Generador local verificado; supervisor pendiente.
 
-**Ratificación 06/12/2026 — diagnóstico y compatibilidad (#26):** el usuario puede consultar siempre el informe local y los errores técnicos disponibles antes de decidir enviarlo; también si rechaza envío, para diagnosticar por su cuenta. Si falta detalle, indicarlo y permitir enviar informe mínimo revisable. Consentimiento por informe; sin envío automático. Clasificación por distribución, versiones Plasma y SmartBar, gravedad, módulo/firma y ámbito Soledad, Malvina, ambas o general/compartido (desconocido si no hay evidencia). Detectar dependencias/capacidades, aislar fallos y degradar de forma segura; hardware confirmado ausente, como Bluetooth, implica ocultar indicador sin afectar arranque. No simular hardware ni confundir error de detección con ausencia. Transporte, retención e interfaz exacta pendientes.
+**Ratificación 06/12/2026 — diagnóstico y compatibilidad (#26):** [Registro íntegro](MANUAL_MAESTRO.md). Requisito ratificado, sin modificación.
 
 **Entrada de rueda SO (#47):** SoledadMainButton recibe onWheel en MouseArea existente, sin segundo WheelHandler ni filtro Button.hovered; delega delta al módulo SoledadQuickTaskWheel, que conserva estado temporal, política pura y callback nativo. Solo rueda física; sin modificar audio, clics ni geometría. Ver Estado.
 
