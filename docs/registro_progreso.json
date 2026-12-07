@@ -1347,5 +1347,53 @@
       ],
       "next": "T39: diagnosticar coste de sincronización de apariencia compartida entre islas, medir antes de alterar; SNI síncrono identificado para corrección asíncrona posterior. Usar --detail en próxima medición nativa autorizada, sin exigir reinicio ni repetir prueba por rutina."
     }
+  },
+  {
+    "id": "2026-12-07-t39-appearance",
+    "kind": "progress",
+    "task": "T39",
+    "stage": "medición de refresco de apariencia",
+    "evidence": {
+      "task": "T39",
+      "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+      "scope": "coste redundante de sincronización de apariencia de las islas",
+      "acceptance": "Cuantificar lecturas, parseos y aplicaciones en reposo y recuperación de cambios con función real; CI Node por SHA y documentación releída; no alterar sincronización sin beneficio acreditado",
+      "status": "verified",
+      "outcome": "no-defect",
+      "requiredChecks": [
+        "ci",
+        "document"
+      ],
+      "commits": [
+        "904abbc4c9b154c0b5b355b0984a47af24532381"
+      ],
+      "checks": [
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "CI Node 133/133 run 47936595431 job 147038776927, APPEARANCE_IDLE: fixture 10097 B, 1000 consultas, 7,706 ms total/7,706 us media; fixture 190097 B, 1000 consultas, 133,264 ms total/133,264 us media. Ambas: 1000 lecturas y cero parseos, aplicaciones, escrituras o avisos en reposo; cambio, falta, inválido y recuperación comprobados. Función QML real en Node con backend sintético de lectura local, no Qt/Wayland. No evidencia de coste relevante que justifique cambiar mecanismo; no se descarta coste Qt nativo."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Estado, Plan y diario releídos idénticos en 865ec5fedb4ac95aaefee7566e6346684694b5c5; fuente experimental releída idéntica."
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "f3e73b9c8e952aa0f2d081561dea448dd43a5d83"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "9212f6902405bfc47c197bf0e5f42ec4f57a35b9"
+        },
+        {
+          "path": "docs/operaciones.json",
+          "blob": "1557e9fd491eb1611ffd087fb805a4c7e657e7b0"
+        }
+      ],
+      "next": "T39: corregir latencia SNI síncrona demostrada mediante consultas asíncronas acotadas, sin habilitar acciones ni cambiar apariencia; comprobar latencia de hilo llamante, entradas y recuperación en bus privado. Medición nativa CPU/PSS/GPU/energía sigue pendiente."
+    }
   }
 ]
