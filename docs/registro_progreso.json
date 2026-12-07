@@ -42,5 +42,49 @@
       ],
       "next": "interfaz local sin envío"
     }
+  },
+  {
+    "id": "2026-12-07-metodo-ci",
+    "kind": "progress",
+    "task": "OPT-METODO-2026-12-07",
+    "stage": "validador operativo",
+    "evidence": {
+      "task": "OPT-METODO-2026-12-07",
+      "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+      "scope": "coherencia operativa estructural, registro y CI",
+      "acceptance": "validador publicado; casos positivos y negativos y validación del repositorio aprobados; estado y plan sincronizados",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "document",
+        "ci"
+      ],
+      "commits": [
+        "41b2383f52fff8807e24a2f1fd2af555a9a66b30"
+      ],
+      "checks": [
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "lectura de main y de los tres archivos de implementación; Estado y Plan recuperados en 41b2383f52fff8807e24a2f1fd2af555a9a66b30"
+        },
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "https://github.com/nicoarg87/plasma-smartbar/actions/runs/47839561525 job 146699339806; todos los pasos aprobados"
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "3d4a106f6eeccc45ea153a2f9db3d191422a3da6"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "59ba2dc3768ac2b0ba63cb6846612e1e22d87e43"
+        }
+      ],
+      "next": "#26: interfaz local independiente sin transmisión"
+    }
   }
 ]
