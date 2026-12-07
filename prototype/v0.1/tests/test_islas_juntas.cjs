@@ -17,7 +17,7 @@ for (const requirement of [
     'XDG_SESSION_TYPE:-', 'WAYLAND_DISPLAY:-',
     'mktemp -d', 'QT_QPA_PLATFORM=wayland',
     'SMARTBAR_CONTINUOUS=1', 'wait -n -p FINISHED_PID "$SO_PID" "$MAL_PID"', 'WAIT_STATUS=$?', 'FINISHED_ISLAND="unknown"',
-    'trap finish EXIT', 'trap \'exit 130\' INT',
+    'trap finish EXIT', 'SESSION_END_REASON=interrupted;', 'exit 130\' INT', 'SESSION_END_REASON=terminated;', 'exit 143\' TERM',
     'soledad.log', 'malvina.log', 'compilacion.log',
     'preview_soledad_input_mask.qml',
     'preview_malvina_input_mask.qml',
