@@ -537,5 +537,12 @@
     "commit": "ac83cc8f2cf81a45af51df51ced558ab69271186",
     "evidence": "Tres archivos publicados y releídos idénticos; consumidor SNI real, watcher e ítem sintéticos en proceso separado sobre bus privado; tres muestras sin demora y tres con 40 ms por propiedad; CI Node 47933878303 y Qt 47933878557 en curso; sin mediciones aún.",
     "next": "comprobar CI Qt del SHA ac83cc8f2cf81a45af51df51ced558ab69271186, recuperar las seis muestras SNI_LATENCY, corregir si falla y cerrar la medición antes de optimizar; T39 continúa."
+  },
+  {
+    "operation": "2026-12-07-t39-sni-latency-01",
+    "type": "checkpoint",
+    "commit": "ac83cc8f2cf81a45af51df51ced558ab69271186",
+    "evidence": "CI Node 132/132 run 47933878303 job 147029207048; Qt 17/17 run 47933878557 job 147029209107, sni_refresh_latency 0,55 s, seis muestras válidas: 3009/1586/1543 us sin demora, 162654/162625/162403 us con 40 ms por propiedad. Media 2046/162560,67 us. No CPU ni Wayland real.",
+    "next": "Perfilar componentes comunes con PSS y actividad por hilo en herramienta optativa, antes de modificar rendimiento; SNI síncrono queda identificado para corrección asíncrona posterior."
   }
 ]
