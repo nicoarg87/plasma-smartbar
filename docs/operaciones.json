@@ -12,5 +12,12 @@
       "document"
     ],
     "next": "implementar máquina de estados de operaciones, verificación de historial y recuperación en CI"
+  },
+  {
+    "operation": "2026-12-07-continuidad-01",
+    "type": "checkpoint",
+    "commit": "24b5631580c9629cd82bedae71524a0964a0927b",
+    "evidence": "Inicio publicado y releído; esta publicación incorpora validador, CI y procedimiento de recuperación.",
+    "next": "comprobar ref, archivos y CI exacta de la implementación; registrar cierre P08"
   }
 ]
