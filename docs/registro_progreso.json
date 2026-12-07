@@ -866,5 +866,53 @@
       ],
       "next": "corregir filtro push Qt omitido para native_applet_access.*; registrar inicio"
     }
+  },
+  {
+    "id": "2026-12-07-26-filtro-ci-applet",
+    "kind": "progress",
+    "task": "#26",
+    "stage": "cobertura filtro CI Qt",
+    "evidence": {
+      "task": "#26",
+      "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+      "scope": "corrección del filtro push de CI Qt para proveedor applet",
+      "acceptance": "Cobertura de referencias externas de CMake 13/13, CI exacta aprobada y publicación releída; sin cambios productivos",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "ci",
+        "document"
+      ],
+      "commits": [
+        "fd2e79a3086417b0539bc218ecedcc51971e8ef2"
+      ],
+      "checks": [
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "https://github.com/nicoarg87/plasma-smartbar/actions/runs/47913095858 job 146955559673 130/130; https://github.com/nicoarg87/plasma-smartbar/actions/runs/47913095871 job 146955559499 Qt 13/13. Disparo por cambio del workflow."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Workflow releído 686f84ab92839e5bb439179c568f670c2dbe8e07; cobertura estática 13/13; Estado/Plan y checkpoint releídos en 5b91bfafebaefc34ffb7cf5f85096b36d2a6355c"
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "dda89a201f82efd69b85fbadc488023a1c99c881"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "fce06070fd8c527bb4136e31cad2397331aa49ff"
+        },
+        {
+          "path": "docs/operaciones.json",
+          "blob": "8fa011c9e861c1a1cf9a015aa34d06b03097e73e"
+        }
+      ],
+      "next": "revisar capacidades restantes y criterios de salida #26 sin reiterar componentes cerrados"
+    }
   }
 ]
