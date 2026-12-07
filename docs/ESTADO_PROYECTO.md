@@ -752,8 +752,8 @@ Actualizar cuando cambie algún hito: fecha, decisión confirmada, qué cambió 
 
 ## Ratificación vigente — 21/11/2026
 
-**MIT** es la única licencia vigente para código, documentación y metadatos propios de Plasma SmartBar (ver `LICENSE`); **CC0 1.0 Universal** es la dedicación autorizada por el mantenedor, sobre los derechos que pueda conceder, para **todas las imágenes, GIF y wallpapers propios aportados al proyecto que declara creados mediante ChatGPT u otras herramientas de imagen por IA**, incluidos Día, Atardecer y Noche de **Playa 24hs**. Esta declaración de licencia NO significa que los binarios de los tres temas hayan sido incorporados a `main`: el prototipo sigue en rama experimental, PR #3 borrador.
+**Licencias de recursos propios:** [declaración íntegra MIT/CC0 y alcance de Playa 24hs](CONSTITUCION_TECNICA.md).
 
-**Separación imprescindible:** el arte de terceros, marcas/recursos de procedencia no acreditada (Golden Dog continúa excluido hasta aclarar), bibliotecas externas y archivos de usuarios distintos del mantenedor no reciben por esta declaración licencia MIT ni CC0. Identificar hashes, archivos originales y procedencia antes de empaquetar; conservar las licencias de publicaciones anteriores en sus respectivas copias y permisos sin alterar retrospectivamente su historial.
+**Terceros:** [regla de separación y procedencia](CONSTITUCION_TECNICA.md); Golden Dog excluido hasta aclaración.
 
-**Organización:** ninguna modificación de diseño, botones o menús se aprueba tácitamente por una propuesta de IA. La posición general de Soledad y los perfiles de ubicación por aplicación activa/maximizada están ratificados por el mantenedor ([issue #4](https://github.com/nicoarg87/plasma-smartbar/issues/4)), pero la integración KWin/Wayland y la memoria per-app siguen pendientes. Priorizar prueba KDE real aislada y extracción modular gradual ([issue #11](https://github.com/nicoarg87/plasma-smartbar/issues/11)) sin reemplazar el panel ni fusionar el prototipo automáticamente.
+**Antecedente de organización:** [registro íntegro](CONSTITUCION_TECNICA.md); consultar estado posterior de integración y perfiles.
