@@ -166,7 +166,21 @@ printf 'En otra Konsole: tail -f "%s/soledad.log" "%s/malvina.log"\n' "$SESSION_
 
 # Si se cierra inesperadamente una isla, cerrar la otra para no dejar un
 # experimento parcial superpuesto al escritorio.
-if wait -n "$SO_PID" "$MAL_PID"; then
+FINISHED_PID=""
+WAIT_STATUS=0
+if wait -n -p FINISHED_PID "$SO_PID" "$MAL_PID"; then
+    WAIT_STATUS=0
+else
+    WAIT_STATUS=$?
+fi
+# wait -p puede no asignar PID si no queda un hijo esperable. No inferirlo.
+FINISHED_ISLAND="unknown"
+case "${FINISHED_PID:-}" in
+    "$SO_PID") FINISHED_ISLAND="soledad"; SO_PID="" ;;
+    "$MAL_PID") FINISHED_ISLAND="malvina"; MAL_PID="" ;;
+esac
+printf 'SmartBar supervisor: isla=%s estado_wait=%s\n' "$FINISHED_ISLAND" "$WAIT_STATUS"
+if (( WAIT_STATUS == 0 )); then
     printf 'Una de las islas terminó; se cierra la sesión conjunta.\n'
 else
     printf 'Una isla terminó con error. Últimas líneas de ambos logs:\n' >&2
