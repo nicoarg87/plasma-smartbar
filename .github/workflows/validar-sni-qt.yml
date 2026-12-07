@@ -11,6 +11,7 @@ on:
       - 'prototype/v0.1/native_probes/network_detection_state.h'
       - 'prototype/v0.1/native_probes/native_clipboard_indicator.*'
       - 'prototype/v0.1/native_probes/clipboard_detection_state.h'
+      - 'prototype/v0.1/native_probes/native_applet_access.*'
       - 'prototype/v0.1/native_probes/tests/**'
       - 'prototype/v0.1/probar_islas_juntas.sh'
       - '.github/workflows/validar-sni-qt.yml'
