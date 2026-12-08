@@ -1,5 +1,7 @@
 # Arquitectura modular y seguridad de Plasma SmartBar
 
+**T39 — observador SNI asíncrono (08/12/2026):** `StatusNotifierBridge` consulta únicamente Properties.Get con plazo 750 ms, máximo cuatro ítems activos y 16 peticiones pendientes, hasta 32 registros; conserva orden, campos y alternativas KDE/freedesktop. Una actualización activa, solicitudes agrupadas, descarte de instantánea ante cambio de membresía; publicación y señales permanecen en hilo Qt. Sin introspección síncrona, acciones directas ni cambios de presentación. CI Qt 18/18 y Node 133/133 en `f32084c2de3e562bd2803b2668e96c5469349ba6`; ver Plan para latencias y límites.
+
 **Separación temática 07/12/2026:** filtro común RuntimeAppearance para no aplicar geometría de instantáneas temáticas, tanto editor/horarios como pack local; conservar formato de snapshots y guardado explícito. Paleta de wallpaper reutilizará PaletteExtractor en lectura local acotada; clic central SO deberá aislar política de minimización/restauración y adaptador nativo. Ambas funciones nuevas pendientes; ver Manual.
 
 **Diagnóstico #26 — avance vigente:** consultar el [estado operativo único](ESTADO_PROYECTO.md) y la [evidencia técnica](PLAN_SANEAMIENTO.md).
