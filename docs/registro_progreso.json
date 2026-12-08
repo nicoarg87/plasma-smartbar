@@ -1447,5 +1447,15 @@
       ],
       "next": "T39: investigar actividad gráfica redundante de las islas ocultas, especialmente fullscreen y autoocultación de Malvina; medir antes de cambiar, conservar efectos visibles y reaparición. Medición nativa CPU/PSS/GPU/energía pendiente."
     }
+  },
+  {
+    "id": "2026-12-08-t39-hidden-graphics-interrupted",
+    "kind": "no-progress",
+    "task": "T39",
+    "stage": "actividad gráfica oculta",
+    "evidence": {
+      "reason": "Interrupción expresamente autorizada por mantenedor 08/12/2026 ante bandeja ficticia y altura de Soledad sin efecto. Inspección gráfica preliminar, sin cambios de fuentes ni medición concluida.",
+      "next": "Resolver regresión bandeja real #24 primero; después altura/esquinas explícitas en perfil y geometría de superficie; retomar T39 solo tras correcciones."
+    }
   }
 ]

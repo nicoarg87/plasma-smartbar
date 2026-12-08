@@ -662,5 +662,24 @@
       "document"
     ],
     "next": "identificar temporizadores/animaciones efectivamente activos en ocultación, comprobar condiciones de ejecución con código real, medir antes de corregir y conservar reaparición y fases visuales"
+  },
+  {
+    "operation": "2026-12-08-t39-hidden-graphics-01",
+    "type": "abandon",
+    "progressId": "2026-12-08-t39-hidden-graphics-interrupted"
+  },
+  {
+    "operation": "2026-12-08-tray-real-regression-01",
+    "type": "start",
+    "task": "#24",
+    "scope": "impedir bandeja ficticia en sesión continua y habilitar proveedores reales por defecto",
+    "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+    "baseMain": "edbc77c9b1878bbce511c650cc400041bf044c91",
+    "baseExperimental": "f32084c2de3e562bd2803b2668e96c5469349ba6",
+    "requiredChecks": [
+      "ci",
+      "document"
+    ],
+    "next": "corregir selección de modelo independiente de disponibilidad y habilitación del proveedor para sesión continua; verificar regresiones de seguridad, datos vacíos y recuperación; mantener maqueta explícita"
   }
 ]
