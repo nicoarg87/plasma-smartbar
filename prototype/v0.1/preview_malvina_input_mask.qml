@@ -262,7 +262,7 @@ Window {
         // No usar el ancho dinámico de probe para calcular optionsWidth:
         // dependería del propio Popup y generaría un bucle QML.
         malvinaOptionsViewportWidth: width
-        height: 48
+        height: fixedHeight
         x: 0
         y: 0
         panelHeight: 48

@@ -3,6 +3,7 @@
 // permisos de IA, preferencias de wallpaper, temas originales o panel KDE.
 // Se reutilizan los nombres demoX del appearanceV1 ya guardado.
 var visualKeys = [
+    "panelHeight","soledadHeight","malvinaHeight",
     "soledadShape","malvinaShape","malvinaGearButtonShape",
     "malvinaSearchButtonShape","soledadRadius","malvinaRadius",
     "soledadMinWidth","malvinaWidth","gripShape","trayButtonShape",
@@ -88,11 +89,16 @@ function applyToBar(bar,values) {
         const key = savedKey(name)
         if (!hasOwn(values,key) || values[key] === undefined || values[key] === null) continue
         // Aplicar únicamente propiedades declaradas del componente, nunca
-        // crear campos dinámicos ni modificar la altura fija de LayerShell.
+        // crear campos dinámicos. La altura explícita gobierna la superficie.
         if (bar[name] === undefined) continue
         try {
             // No convertir cadenas heredadas como "false" en true por coerción QML.
-            if (name === "autoCollapseTray" || name.indexOf("taskAudio") === 0) {
+            if (name === "panelHeight" || name === "soledadHeight" || name === "malvinaHeight") {
+                const min = name === "panelHeight" ? 40 : 32
+                const max = name === "panelHeight" ? 120 : 116
+                if (typeof values[key] !== "number" || !Number.isFinite(values[key]) || values[key] < min || values[key] > max) continue
+                bar[name] = values[key]
+            } else if (name === "autoCollapseTray" || name.indexOf("taskAudio") === 0) {
                 bar[name] = values[key] === true
             } else bar[name] = values[key]
             changed++
@@ -183,7 +189,8 @@ function themeToPatch(snapshot) {
         return null
     const patch = ({})
     for (const name of visualKeys) {
-        if (themeBehaviorKeys.indexOf(name) >= 0) continue
+        if (themeBehaviorKeys.indexOf(name) >= 0 ||
+            name === "panelHeight" || name === "soledadHeight" || name === "malvinaHeight") continue
         const source = editorNames[name] || name
         if (!hasOwn(snapshot, source) || snapshot[source] === null ||
             snapshot[source] === undefined) continue

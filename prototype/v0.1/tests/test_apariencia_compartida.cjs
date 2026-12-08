@@ -47,7 +47,7 @@ for(const p of ["malvinaShape","soledadOpacity","malvinaOpacity",
     "taskDisplayMode","soLogoShape","soActivityStyle"])
     assert(api.visualKeys.includes(p),"Apariencia omitida: "+p);
 for(const p of ["positionMode","launcherIslandVisible",
-    "autoHideMalvina","malvinaAllowChatGpt","panelHeight"])
+    "autoHideMalvina","malvinaAllowChatGpt"])
     assert(!api.visualKeys.includes(p),"No alterar posiciones/permisos: "+p);
 assert.equal(api.savedKey("launcherIconsWithNames"),"demoLauncherIconsWithNames");
 assert.equal(api.savedKey("taskDisplayMode"),"demoTaskDisplayMode");
@@ -63,6 +63,10 @@ for (const key of api.visualKeys) completeTheme[api.editorNames[key] || key] = t
 const themePatch = api.themeToPatch(completeTheme);
 assert(themePatch);
 for (const key of runtimeAudioKeys) assert(!Object.hasOwn(themePatch,api.savedKey(key)),"El tema no modifica audio");
+for (const key of ["panelHeight","soledadHeight","malvinaHeight"]) {
+    assert(api.visualKeys.includes(key));
+    assert(!Object.hasOwn(themePatch,api.savedKey(key)), "La altura personal no pertenece al tema");
+}
 const fakeBar={malvinaShape:"rounded",malvinaOpacity:0.9,
     malvinaGradientEnabled:false,launcherIconsWithNames:false,
     taskDisplayMode:"icon",outlineConfig:{},launcherIslandVisible:true,

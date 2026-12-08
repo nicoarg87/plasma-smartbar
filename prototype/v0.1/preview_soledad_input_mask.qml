@@ -20,7 +20,8 @@ Window {
     visible: false // C++ aplica QWindow::setMask ANTES de mostrar la ventana
     title: "SmartBar — Soledad fija con región de entrada limitada"
     width: Screen.width
-    height: 44
+    // Altura explícita del usuario; no cambia por expansión ni foco.
+    height: Math.ceil(bar.trayIslandHeight)
     color: "transparent"
     flags: Qt.Window | Qt.FramelessWindowHint
 
@@ -635,10 +636,13 @@ Window {
         const x = bar.width - bar.actualIslandWidth -
                   bar.islandOffset - bar.controlsReservation
         soledadInputMask.setIslandRect(
-            x, 0, bar.actualIslandWidth, probe.height)
+            x, 0, bar.actualIslandWidth, bar.trayIslandHeight)
     }
     onWidthChanged: refreshInputRegion()
-    onHeightChanged: refreshInputRegion()
+    onHeightChanged: {
+        refreshInputRegion()
+        Qt.callLater(probe.refreshInputRegion)
+    }
 
     // Cierre normal solicitado a KDE, sin matar procesos ni demorar la acción.
     // El UUID se busca al momento del clic, para evitar índices obsoletos.

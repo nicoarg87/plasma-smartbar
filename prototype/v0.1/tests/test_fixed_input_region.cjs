@@ -162,7 +162,8 @@ assert(soledadBlock.includes("anchors.top: parent.top") &&
 assert(previous.includes("left: 0, top: 0,") &&
        !previous.includes("left: 0, top: 6,"),
        "El ensayo LayerShell anterior tampoco debe separar Soledad del borde");
-assert(qml.includes("height: 44") &&
+assert(qml.includes("height: Math.ceil(bar.trayIslandHeight)") &&
+       qml.includes("x, 0, bar.actualIslandWidth, bar.trayIslandHeight") &&
        qml.includes("soledadHeight: 44") &&
        malvinaRuntime.includes("height: Math.max(32, Math.min(host.fixedHeight - 4, host.malvinaHeight))") &&
        real.includes("height: Math.max(32, Math.min(root.fixedHeight - 4, root.soledadHeight))"),
