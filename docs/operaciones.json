@@ -733,5 +733,19 @@
     "operation": "2026-12-08-height-runtime-01",
     "type": "close",
     "progressId": "2026-12-08-height-runtime"
+  },
+  {
+    "operation": "2026-12-08-tray-recovery-01",
+    "type": "start",
+    "task": "#26",
+    "scope": "recuperación manual acotada de proveedores propios de bandeja ante error confirmado",
+    "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+    "baseMain": "985c19ac12b9eb3ccb28737c12f513a78197ac56",
+    "baseExperimental": "d90ecca2fa0a1572141128b6c8fde49ea017aa04",
+    "requiredChecks": [
+      "ci",
+      "document"
+    ],
+    "next": "implementar primer corte de reconsulta SNI, redes y Bluetooth con estados explícitos y límite de reintentos; no simular hardware ni reiniciar servicios externos; validar recuperación y ausencia de errores ficticios"
   }
 ]
