@@ -681,5 +681,12 @@
       "document"
     ],
     "next": "corregir selección de modelo independiente de disponibilidad y habilitación del proveedor para sesión continua; verificar regresiones de seguridad, datos vacíos y recuperación; mantener maqueta explícita"
+  },
+  {
+    "operation": "2026-12-08-tray-real-regression-01",
+    "type": "checkpoint",
+    "commit": "c0bc27f2f67717430a64ca4d840a848c1b2ef88c",
+    "evidence": "Publicación c0bc27f2f67717430a64ca4d840a848c1b2ef88c: sesión continua selecciona siempre modelo real (aunque vacío); ensayo breve mantiene maqueta explícita, flag 0 conserva deshabilitación real sin maqueta en continuo. Host habilita proveedores por defecto en Soledad continua; no cambia acciones. Contrato Node ejecuta 16 combinaciones de modo/solicitud/disponibilidad. Cuatro archivos releídos idénticos; CI Node 48083517174 iniciada, sin resultado aún. Altura pendiente en operación siguiente.",
+    "next": "Recuperar Node del SHA exacto y verificar contrato; cerrar alcance estructural sin afirmar recuperación nativa, luego corregir altura de ambas islas y geometría de superficie."
   }
 ]

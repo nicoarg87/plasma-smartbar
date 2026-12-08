@@ -1,0 +1,10 @@
+{
+  "task": "#24",
+  "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+  "scope": "impedir bandeja ficticia en sesión continua y habilitar proveedores reales por defecto",
+  "acceptance": "Modelo real independiente de disponibilidad en sesión continua, habilitación por defecto, maqueta solo ensayo explícito, 16 combinaciones y suite Node sin regresiones; documentación releída. Recuperación de proveedor específico requiere evidencia nativa si persiste.",
+  "status": "pending",
+  "stage": "CI de selección de bandeja",
+  "evidence": "Publicación c0bc27f2f67717430a64ca4d840a848c1b2ef88c: sesión continua selecciona siempre modelo real (aunque vacío); ensayo breve mantiene maqueta explícita, flag 0 conserva deshabilitación real sin maqueta en continuo. Host habilita proveedores por defecto en Soledad continua; no cambia acciones. Contrato Node ejecuta 16 combinaciones de modo/solicitud/disponibilidad. Cuatro archivos releídos idénticos; CI Node 48083517174 iniciada, sin resultado aún. Altura pendiente en operación siguiente.",
+  "next": "Recuperar Node del SHA exacto y verificar contrato; cerrar alcance estructural sin afirmar recuperación nativa, luego corregir altura de ambas islas y geometría de superficie."
+}
