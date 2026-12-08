@@ -1505,5 +1505,57 @@
       ],
       "next": "Corregir altura/esquinas explícitas en perfil compartido y geometría de superficie (T43), mantener temas independientes; T39 continúa después."
     }
+  },
+  {
+    "id": "2026-12-08-height-runtime",
+    "kind": "progress",
+    "task": "T43",
+    "stage": "geometría explícita en sesión continua",
+    "evidence": {
+      "task": "T43",
+      "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+      "scope": "aplicar y persistir altura y geometría personal explícita de las islas en sesión continua",
+      "acceptance": "Captura y persistencia de alturas y esquinas explícitas, relectura en dos instancias, límites válidos, dimensiones/máscara vinculadas y aislamiento de temas; CI Node y documentación releída; sin afirmar ejecución nativa Wayland",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "ci",
+        "document"
+      ],
+      "commits": [
+        "d90ecca2fa0a1572141128b6c8fde49ea017aa04"
+      ],
+      "checks": [
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "CI Node 134/134 run 48088388917 job 147555006331; log confirma alturas 32/38/42/44/60/116 px, dos bridges simulados con funciones reales, persistencia releída, aislamiento temático y vínculo de máscaras a geometría. Seis archivos releídos idénticos en d90ecca2fa0a1572141128b6c8fde49ea017aa04. No ejecución QML/Wayland ni recuperación real de bandeja acreditadas."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Estado, Plan, diario y arquitectura releídos idénticos en a5c42fef3565f6a5f931f92f4cd6c27c4ebdd30d; seis fuentes experimentales releídas idénticas."
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "a4ea61a2e11416ee697f8e549108b9e169610211"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "f0915d9a2ac664de62fc2af574b2da255c4fcab7"
+        },
+        {
+          "path": "docs/operaciones.json",
+          "blob": "a756519afc49f888e5578b68dd769a39588564b5"
+        },
+        {
+          "path": "docs/ARQUITECTURA_MODULAR.md",
+          "blob": "8879b53ef78c42e6bb318d4f8a7d62e9d1c499c7"
+        }
+      ],
+      "next": "#26: recuperación selectiva por clic ante fallo confirmado de bandeja, no maqueta ni hardware ausente; reconsulta y reinicialización de módulo propio acotadas, logs locales, sin tocar servicios externos. Reinicio de Soledad solo con mecanismo seguro comprobado; no ampliar acciones SNI. T39 gráfico suspendido hasta completar esta mejora solicitada."
+    }
   }
 ]

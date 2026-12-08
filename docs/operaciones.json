@@ -728,5 +728,10 @@
     "commit": "d90ecca2fa0a1572141128b6c8fde49ea017aa04",
     "evidence": "CI Node 134/134 run 48088388917 job 147555006331; log confirma alturas 32/38/42/44/60/116 px, dos bridges simulados con funciones reales, persistencia releída, aislamiento temático y vínculo de máscaras a geometría. Seis archivos releídos idénticos en d90ecca2fa0a1572141128b6c8fde49ea017aa04. No ejecución QML/Wayland ni recuperación real de bandeja acreditadas.",
     "next": "#26: recuperación selectiva por clic ante fallo confirmado de bandeja, no maqueta ni hardware ausente; reconsulta y reinicialización de módulo propio acotadas, logs locales, sin tocar servicios externos. Reinicio de Soledad solo con mecanismo seguro comprobado; no ampliar acciones SNI. T39 gráfico suspendido hasta completar esta mejora solicitada."
+  },
+  {
+    "operation": "2026-12-08-height-runtime-01",
+    "type": "close",
+    "progressId": "2026-12-08-height-runtime"
   }
 ]
