@@ -648,5 +648,19 @@
     "operation": "2026-12-07-t39-sni-async-01",
     "type": "close",
     "progressId": "2026-12-07-t39-sni-async"
+  },
+  {
+    "operation": "2026-12-08-t39-hidden-graphics-01",
+    "type": "start",
+    "task": "T39",
+    "scope": "actividad gráfica redundante en islas ocultas sin alterar apariencia visible",
+    "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+    "baseMain": "2e9518d8759145cf4acf654771ed5c4a17bbd080",
+    "baseExperimental": "f32084c2de3e562bd2803b2668e96c5469349ba6",
+    "requiredChecks": [
+      "ci",
+      "document"
+    ],
+    "next": "identificar temporizadores/animaciones efectivamente activos en ocultación, comprobar condiciones de ejecución con código real, medir antes de corregir y conservar reaparición y fases visuales"
   }
 ]
