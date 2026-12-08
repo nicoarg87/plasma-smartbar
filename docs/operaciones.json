@@ -688,5 +688,12 @@
     "commit": "c0bc27f2f67717430a64ca4d840a848c1b2ef88c",
     "evidence": "Publicación c0bc27f2f67717430a64ca4d840a848c1b2ef88c: sesión continua selecciona siempre modelo real (aunque vacío); ensayo breve mantiene maqueta explícita, flag 0 conserva deshabilitación real sin maqueta en continuo. Host habilita proveedores por defecto en Soledad continua; no cambia acciones. Contrato Node ejecuta 16 combinaciones de modo/solicitud/disponibilidad. Cuatro archivos releídos idénticos; CI Node 48083517174 iniciada, sin resultado aún. Altura pendiente en operación siguiente.",
     "next": "Recuperar Node del SHA exacto y verificar contrato; cerrar alcance estructural sin afirmar recuperación nativa, luego corregir altura de ambas islas y geometría de superficie."
+  },
+  {
+    "operation": "2026-12-08-tray-real-regression-01",
+    "type": "checkpoint",
+    "commit": "c0bc27f2f67717430a64ca4d840a848c1b2ef88c",
+    "evidence": "CI Node 133/133 run 48083517174 job 147537643173; contrato ejecutó 16 combinaciones de modo/solicitud/disponibilidad, fuentes releídas idénticas. Corrección estructural verificada, host C++ no compilado por este workflow; causa específica local y presencia de indicadores reales en CachyOS pendientes de evidencia. No se amplían acciones.",
+    "next": "Corregir altura/esquinas explícitas en perfil compartido y geometría de superficie (T43), mantener temas independientes; T39 continúa después."
   }
 ]
