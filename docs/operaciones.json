@@ -695,5 +695,10 @@
     "commit": "c0bc27f2f67717430a64ca4d840a848c1b2ef88c",
     "evidence": "CI Node 133/133 run 48083517174 job 147537643173; contrato ejecutó 16 combinaciones de modo/solicitud/disponibilidad, fuentes releídas idénticas. Corrección estructural verificada, host C++ no compilado por este workflow; causa específica local y presencia de indicadores reales en CachyOS pendientes de evidencia. No se amplían acciones.",
     "next": "Corregir altura/esquinas explícitas en perfil compartido y geometría de superficie (T43), mantener temas independientes; T39 continúa después."
+  },
+  {
+    "operation": "2026-12-08-tray-real-regression-01",
+    "type": "close",
+    "progressId": "2026-12-08-tray-real-regression"
   }
 ]

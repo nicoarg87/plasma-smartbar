@@ -1457,5 +1457,53 @@
       "reason": "Interrupción expresamente autorizada por mantenedor 08/12/2026 ante bandeja ficticia y altura de Soledad sin efecto. Inspección gráfica preliminar, sin cambios de fuentes ni medición concluida.",
       "next": "Resolver regresión bandeja real #24 primero; después altura/esquinas explícitas en perfil y geometría de superficie; retomar T39 solo tras correcciones."
     }
+  },
+  {
+    "id": "2026-12-08-tray-real-regression",
+    "kind": "progress",
+    "task": "#24",
+    "stage": "selección de bandeja real en continuo",
+    "evidence": {
+      "task": "#24",
+      "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+      "scope": "impedir bandeja ficticia en sesión continua y habilitar proveedores reales por defecto",
+      "acceptance": "Modelo real independiente de disponibilidad en sesión continua, habilitación por defecto, maqueta solo ensayo explícito, 16 combinaciones y suite Node sin regresiones; documentación releída. Recuperación de proveedor específico requiere evidencia nativa si persiste.",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "ci",
+        "document"
+      ],
+      "commits": [
+        "c0bc27f2f67717430a64ca4d840a848c1b2ef88c"
+      ],
+      "checks": [
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "CI Node 133/133 run 48083517174 job 147537643173; contrato ejecutó 16 combinaciones de modo/solicitud/disponibilidad, fuentes releídas idénticas. Corrección estructural verificada, host C++ no compilado por este workflow; causa específica local y presencia de indicadores reales en CachyOS pendientes de evidencia. No se amplían acciones."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Estado, Plan y diario consultados en 241723853526d721a0c7f393a09978ac7664b77f; cuatro fuentes releídas idénticas según checkpoint."
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "13affaaaf030a9ce297c2e3915afb4d26d175b74"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "ac370fcfc967c4f2c7850464e1c20ecbd5222da2"
+        },
+        {
+          "path": "docs/operaciones.json",
+          "blob": "44fb5ac5d1ec2320c7745556a04fe4b61a183b2c"
+        }
+      ],
+      "next": "Corregir altura/esquinas explícitas en perfil compartido y geometría de superficie (T43), mantener temas independientes; T39 continúa después."
+    }
   }
 ]
