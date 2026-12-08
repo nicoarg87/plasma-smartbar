@@ -3,8 +3,44 @@
   "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
   "scope": "eliminar bloqueo de consultas SNI del hilo de interfaz sin ampliar acciones",
   "acceptance": "Retorno de refresh inferior a 50 ms, entrega y latidos durante demora sintética de 40 ms por propiedad, campos correctos, pérdida y recuperación de dueño, CI Node y Qt incluida compilación sin D-Bus, documentación releída; preservar acciones y apariencia",
-  "status": "pending",
-  "stage": "CI de corrección asíncrona SNI",
-  "evidence": "Implementación experimental d05fd5482839d6806ec566768924256a3cd2a4af, siete archivos releídos idénticos; Properties.Get asíncrono con 750 ms por llamada, cuatro ítems concurrentes y cuatro propiedades por ítem, máximo 32 ítems, orden y campos conservados, fallback KDE/freedesktop, coalescencia y descarte por generación de membresía. Sin acciones QtDBus directas ni QDBusArgument explícito. Error propio detectado por relectura: redeclaración de QProcess en fixture, corregido y releído en f32084c2de3e562bd2803b2668e96c5469349ba6. Prueba adaptada a retorno/entrega/latidos y recuperación de dueño, compilación sin D-Bus añadida. No se acredita aún CI del corte corregido.",
-  "next": "Comprobar CI Node y Qt del SHA f32084c2de3e562bd2803b2668e96c5469349ba6, recuperar seis muestras SNI_LATENCY y pérdida/recuperación; corregir fallos y cerrar solo con evidencia. No afirmar mejora de CPU ni validación nativa."
+  "status": "verified",
+  "outcome": "corrected",
+  "requiredChecks": [
+    "ci",
+    "document"
+  ],
+  "commits": [
+    "f32084c2de3e562bd2803b2668e96c5469349ba6"
+  ],
+  "checks": [
+    {
+      "kind": "ci",
+      "result": "pass",
+      "evidence": "CI Node 133/133 run 47938184431 job 147044339117; Qt 18/18 run 47938184497 job 147044337904, sni_refresh_latency 1,16 s, sni_no_dbus 0,01 s. Seis muestras válidas, retorno/entrega (us): sin demora 14/3315, 15/3310, 12/3296; con 40 ms/propiedad 21/163391, 29/163324, 31/163451, latidos 32/33/32. Pérdida y recuperación de dueño true. Retorno medio lento 27 us frente a baseline 162560,67 us: 99,9834% menos ocupación inicial del hilo; no reducción CPU acreditada. Primera compilación falló por redeclaración fixture, corregida en SHA probado. Sin cambios visuales ni acciones adicionales; sin validación Wayland nativa."
+    },
+    {
+      "kind": "document",
+      "result": "pass",
+      "evidence": "Estado, Plan, diario y arquitectura releídos idénticos en 4fb30d6a055b95ac6916f250a564efcd81eef68f; siete fuentes experimentales releídas, fixture corregido y releído."
+    }
+  ],
+  "documentation": [
+    {
+      "path": "docs/ESTADO_PROYECTO.md",
+      "blob": "0e447116184db4aa014f054eceb78f8118428e14"
+    },
+    {
+      "path": "docs/PLAN_SANEAMIENTO.md",
+      "blob": "971b1b54f32e1ef3adc6acc68879f8274239be19"
+    },
+    {
+      "path": "docs/operaciones.json",
+      "blob": "00a09dfd1fb97dd16fbb23f5dc9e15f660aa5700"
+    },
+    {
+      "path": "docs/ARQUITECTURA_MODULAR.md",
+      "blob": "a6e18742f9e7c20bf9bba72dbe5cbed3dfd450cc"
+    }
+  ],
+  "next": "T39: investigar actividad gráfica redundante de las islas ocultas, especialmente fullscreen y autoocultación de Malvina; medir antes de cambiar, conservar efectos visibles y reaparición. Medición nativa CPU/PSS/GPU/energía pendiente."
 }

@@ -643,5 +643,10 @@
     "commit": "f32084c2de3e562bd2803b2668e96c5469349ba6",
     "evidence": "CI Node 133/133 run 47938184431 job 147044339117; Qt 18/18 run 47938184497 job 147044337904, sni_refresh_latency 1,16 s, sni_no_dbus 0,01 s. Seis muestras válidas, retorno/entrega (us): sin demora 14/3315, 15/3310, 12/3296; con 40 ms/propiedad 21/163391, 29/163324, 31/163451, latidos 32/33/32. Pérdida y recuperación de dueño true. Retorno medio lento 27 us frente a baseline 162560,67 us: 99,9834% menos ocupación inicial del hilo; no reducción CPU acreditada. Primera compilación falló por redeclaración fixture, corregida en SHA probado. Sin cambios visuales ni acciones adicionales; sin validación Wayland nativa.",
     "next": "T39: investigar actividad gráfica redundante de las islas ocultas, especialmente fullscreen y autoocultación de Malvina; medir antes de cambiar, conservar efectos visibles y reaparición. Medición nativa CPU/PSS/GPU/energía pendiente."
+  },
+  {
+    "operation": "2026-12-07-t39-sni-async-01",
+    "type": "close",
+    "progressId": "2026-12-07-t39-sni-async"
   }
 ]
