@@ -700,5 +700,19 @@
     "operation": "2026-12-08-tray-real-regression-01",
     "type": "close",
     "progressId": "2026-12-08-tray-real-regression"
+  },
+  {
+    "operation": "2026-12-08-height-runtime-01",
+    "type": "start",
+    "task": "T43",
+    "scope": "aplicar y persistir altura y geometría personal explícita de las islas en sesión continua",
+    "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+    "baseMain": "c85f3941aa48bde33abbc92b257aba46fda5403b",
+    "baseExperimental": "c0bc27f2f67717430a64ca4d840a848c1b2ef88c",
+    "requiredChecks": [
+      "ci",
+      "document"
+    ],
+    "next": "restaurar mapeo de geometría explícita sin incluirlo en temas, ajustar superficie y máscaras según altura configurada, verificar persistencia y aislamiento temático, conservar defaults"
   }
 ]
