@@ -714,5 +714,12 @@
       "document"
     ],
     "next": "restaurar mapeo de geometría explícita sin incluirlo en temas, ajustar superficie y máscaras según altura configurada, verificar persistencia y aislamiento temático, conservar defaults"
+  },
+  {
+    "operation": "2026-12-08-height-runtime-01",
+    "type": "checkpoint",
+    "commit": "d90ecca2fa0a1572141128b6c8fde49ea017aa04",
+    "evidence": "Corrección T43 publicada en d90ecca2fa0a1572141128b6c8fde49ea017aa04; seis archivos releídos idénticos. Mapeo explícito panelHeight/soledadHeight/malvinaHeight con límites numéricos; temas excluyen alturas, geometría personal conservada. Soledad vincula ventana y máscara a trayIslandHeight, Malvina contenido a fixedHeight. Prueba Node nueva ejecuta funciones reales JS y bridge QML con backend simulado, alturas 32/38/42/44/60/116, dos instancias, relectura, esquinas y aislamiento temático. CI Node 48088388917 en ejecución al consultar. No prueba nativa Wayland.",
+    "next": "Recuperar resultado CI Node por SHA exacto y corregir cualquier regresión; validar P08 y cerrar alcance automatizado. Recuperación nativa bandeja/altura pendiente de uso real. Propuesta del mantenedor: clic en indicador identificado en error para recuperar proveedor/módulo propio con límite de reintentos, sin reiniciar servicios externos ni simular hardware; pendiente de implementación #26 tras corregir defectos. T39 gráfico suspendido."
   }
 ]
