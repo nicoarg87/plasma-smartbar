@@ -33,7 +33,20 @@ assert.match(real, /acceptedButtons: Qt\.RightButton/);
 assert.match(real, /onTapped: trayItem\.requestReadOnlyMenu\(\)/);
 assert.doesNotMatch(real, /onClicked:|qdbus|QProcess|RegisterStatusNotifier/);
 assert.match(demo, /Bandeja simulada/);
-assert.match(preview, /useRealSystemTray: smartbarSni\.enabled && \(smartbarSni\.available/);
+assert.match(preview, /useRealSystemTray: smartbarContinuousMode \|\| smartbarRealTrayRequested/);
+assert.match(native, /qEnvironmentVariableIsSet\("SMARTBAR_ENABLE_REAL_TRAY"\)/);
+assert.match(native, /qEnvironmentVariableIntValue\("SMARTBAR_ENABLE_REAL_TRAY"\) == 1 : continuous/);
+assert.match(native, /setContextProperty\("smartbarRealTrayRequested", enableRealTray\)/);
+// Ejecutar la expresión real de selección QML para todas las combinaciones.
+// La disponibilidad y pérdida del watcher no pueden habilitar la maqueta.
+const vm=require("node:vm");
+const mode=preview.match(/^\s*useRealSystemTray:\s*(.+)$/m)[1];
+for(const continuous of [false,true]) for(const requested of [false,true])
+    for(const available of [false,true]) for(const enabled of [false,true]){
+        const actual=vm.runInNewContext(mode,{smartbarContinuousMode:continuous,
+            smartbarRealTrayRequested:requested,smartbarSni:{available,enabled}});
+        assert.equal(actual,continuous||requested);
+    }
 assert.match(preview, /realSystemTrayEntries: Array.from\(smartbarSni\.entries\)/);
 assert.match(native, /qEnvironmentVariableIntValue\("SMARTBAR_ENABLE_REAL_TRAY"\) == 1/);
 assert.match(native, /preview_soledad_input_mask\.qml/);

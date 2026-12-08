@@ -1537,7 +1537,7 @@ Item {
         return next.length > 0 && openDemoWindow(next)
     }
     // Bandeja real SNI exclusivamente en el ensayo Qt/DBus activado.
-    // En visor y sin backend se conserva la bandeja simulada original.
+    // La maqueta explícita conserva la bandeja simulada; el host real no depende de disponibilidad.
     property bool useRealSystemTray: false
     property var realSystemTrayEntries: []
     property var trayPlacementPreferences: ({})

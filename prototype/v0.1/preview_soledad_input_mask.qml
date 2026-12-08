@@ -932,10 +932,9 @@ Window {
         quickTaskCycle: smartbarContinuousMode ? function(uuid, steps) { return probe.cycleQuickTask(uuid, steps) } : null
         taskAudioProvider: smartbarContinuousMode ? smartbarTaskAudio : null
         taskAudioResolver: function(ids) { return probe.audioForWindows(ids) }
-        // El lector SNI se habilita solo al lanzar el ensayo con
-        // SMARTBAR_ENABLE_REAL_TRAY=1 y Qt6::DBus disponible.
-        // Sin ese modo, este visor conserva los tres iconos de demostración.
-        useRealSystemTray: smartbarSni.enabled && (smartbarSni.available || smartbarNativeNetwork.entries.length > 0 || smartbarNativeBluetooth.entries.length > 0 || smartbarNativeClipboard.entries.length > 0 || smartbarNativeApplets.entries.length > 0)
+        // La sesión continua nunca sustituye proveedores reales por iconos
+        // ficticios. La disponibilidad solo determina las entradas reales.
+        useRealSystemTray: smartbarContinuousMode || smartbarRealTrayRequested
         realSystemTrayEntries: Array.from(smartbarSni.entries).concat(Array.from(smartbarNativeNetwork.entries), Array.from(smartbarNativeBluetooth.entries), Array.from(smartbarNativeClipboard.entries), Array.from(smartbarNativeApplets.entries))
         onRequestNativeApplet: function(pluginId) {
             if (smartbarContinuousMode && !bar.realTrackedFullscreen && smartbarNativeApplets.open(pluginId)) bar.completeTraySelection()

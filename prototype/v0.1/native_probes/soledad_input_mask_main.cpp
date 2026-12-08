@@ -391,10 +391,13 @@ int main(int argc, char *argv[]) {
 
     InputMaskBridge input;
     QQmlApplicationEngine engine;
-    // Solo el ensayo explícito de Soledad habilita la nueva bandeja real.
-    // Malvina, visor y panel KDE no se inscriben como nuevos hosts.
-    const bool enableRealTray =
-        qEnvironmentVariableIntValue("SMARTBAR_ENABLE_REAL_TRAY") == 1 &&
+    // Sesión continua: proveedores reales por defecto. El ensayo breve
+    // solo los habilita explícitamente. Un 0 explícito los deshabilita,
+    // pero nunca convierte una sesión continua en maqueta.
+    const bool continuous = qEnvironmentVariableIntValue("SMARTBAR_CONTINUOUS") == 1;
+    const bool realTrayRequested = qEnvironmentVariableIsSet("SMARTBAR_ENABLE_REAL_TRAY")
+        ? qEnvironmentVariableIntValue("SMARTBAR_ENABLE_REAL_TRAY") == 1 : continuous;
+    const bool enableRealTray = realTrayRequested &&
         QFileInfo(QString::fromLocal8Bit(argv[1])).fileName() ==
             QStringLiteral("preview_soledad_input_mask.qml");
     StatusNotifierBridge sni(enableRealTray, &app);
@@ -410,9 +413,10 @@ int main(int argc, char *argv[]) {
         if (sni.enabled())
             qInfo() << "SmartBar SNI: observador de solo lectura habilitado";
         else
-            qWarning() << "SmartBar SNI: Qt6/DBus no disponible; se conserva la bandeja de muestra";
+            qWarning() << "SmartBar SNI: Qt6/DBus no disponible; sin indicadores SNI; no se simulan proveedores";
     }
     engine.addImageProvider(QStringLiteral("smartbar-sni"), createStatusNotifierIconProvider());
+    engine.rootContext()->setContextProperty("smartbarRealTrayRequested", enableRealTray);
     engine.rootContext()->setContextProperty("smartbarSni", &sni);
     engine.rootContext()->setContextProperty("smartbarNativeNetwork", &nativeNetwork);
     TaskAudio taskAudio(qEnvironmentVariableIntValue("SMARTBAR_CONTINUOUS")==1 &&
