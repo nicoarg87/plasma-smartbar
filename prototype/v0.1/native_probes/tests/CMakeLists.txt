@@ -79,7 +79,13 @@ find_package(Qt6 6.2 REQUIRED COMPONENTS Gui)
 add_executable(test_native_applet_access test_native_applet_access.cpp
     ../native_applet_access.cpp ../native_applet_access.h)
 target_link_libraries(test_native_applet_access PRIVATE Qt6::Core Qt6::Gui)
-add_test(NAME native_applet_access COMMAND test_native_applet_access)
+add_library(fixture_applet_no_id MODULE fixture_applet_no_id.cpp)
+target_link_libraries(fixture_applet_no_id PRIVATE Qt6::Core)
+add_library(fixture_applet_wrong_id MODULE fixture_applet_wrong_id.cpp)
+target_link_libraries(fixture_applet_wrong_id PRIVATE Qt6::Core)
+add_dependencies(test_native_applet_access fixture_applet_no_id fixture_applet_wrong_id)
+add_test(NAME native_applet_access COMMAND test_native_applet_access
+    "$<TARGET_FILE:fixture_applet_no_id>" "$<TARGET_FILE:fixture_applet_wrong_id>")
 set_tests_properties(native_applet_access PROPERTIES TIMEOUT 15)
 
 add_executable(test_native_applet_launch test_native_applet_launch.cpp

@@ -8,6 +8,7 @@
 #include <QLibraryInfo>
 #include <QVariantMap>
 #include <QDebug>
+#include <QCoreApplication>
 static void check(bool ok,const char *why) { if(!ok) qFatal("%s",why); }
 static void write(const QString &path,const QByteArray &bytes) {
     check(QDir().mkpath(QFileInfo(path).absolutePath()),"mkdir");
@@ -44,6 +45,33 @@ int main(int argc,char **argv) {
     NativeAppletAccess wrong(true); check(wrong.entries().isEmpty() && !wrong.open(id),"reject mismatched metadata");
     write(meta,"{invalid json");
     NativeAppletAccess malformed(true); check(malformed.entries().isEmpty(),"reject invalid json");
+    // Actual Qt module fixtures, not fabricated metadata envelopes.
+    check(argc == 3,"compiled fixtures arguments");
+    const auto pluginRoot = tmp.filePath("plugins");
+    const auto compiled = QDir(pluginRoot).filePath("plasma/applets/"+id+".so");
+    check(QDir().mkpath(QFileInfo(compiled).absolutePath()),"compiled fixture directory");
+    check(QFile::remove(meta),"remove package fixture");
+    QCoreApplication::addLibraryPath(pluginRoot);
+    write(compiled,"not a Qt plugin");
+    NativeAppletAccess fake(true);
+    check(fake.entries().isEmpty() && !fake.open(id),"reject arbitrary file at expected path");
+    check(QFile::remove(compiled),"remove fake");
+    check(QFile::copy(QString::fromLocal8Bit(argv[2]),compiled),"copy conflicting ID plugin");
+    NativeAppletAccess conflicting(true);
+    check(conflicting.entries().isEmpty() && !conflicting.open(id),"reject conflicting compiled ID");
+    check(QFile::remove(compiled),"remove conflicting fixture");
+    check(QFile::copy(QString::fromLocal8Bit(argv[1]),compiled),"copy valid KF6 plugin");
+    NativeAppletAccess modern(true);
+    check(modern.entries().size()==1 && modern.entries().first().toMap().value("itemId").toString()==id,
+          "accept filename identity of compiled KDE plugin with no explicit Id");
+    // Distinct compiled applet name, no change to preferences/identity.
+    const QString volume="org.kde.plasma.volume";
+    const auto vol=QDir(pluginRoot).filePath("plasma/applets/"+volume+".so");
+    check(QFile::copy(QString::fromLocal8Bit(argv[1]),vol),"copy volume fixture");
+    write(cfg,("extraItems="+id+","+volume+"\n").toUtf8());
+    NativeAppletAccess two(true);
+    check(two.entries().size()==2,"recover both compiled applets");
+    qInfo()<<"APPLET_METADATA filename_identity=pass conflicting_id_rejected=pass arbitrary_file_rejected=pass";
     NativeAppletAccess disabled(false); check(disabled.entries().isEmpty(),"disabled");
     qInfo()<<"Applet access fixtures passed; no real applet launched.";
 }

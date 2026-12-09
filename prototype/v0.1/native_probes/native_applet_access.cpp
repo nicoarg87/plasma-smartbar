@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #include "native_applet_access.h"
 #include <QFile>
+#include <QCoreApplication>
 #include <QDir>
 #include <QFileInfo>
 #include <QStandardPaths>
@@ -54,31 +55,71 @@ Configured configured() {
     if (file.error() != QFileDevice::NoError) return {{}, ConfigState::ReadError};
     return {ids, ConfigState::Available};
 }
-struct Metadata { QJsonObject object; bool invalid = false; };
-Metadata metadata(const QString &id) {
+struct Metadata {
+    QJsonObject object;
     bool invalid = false;
-    // Read metadata only: do not instantiate the applet in SmartBar.
+    QString reason;
+};
+Metadata metadata(const QString &id) {
+    QString rejection;
+    // KPackage JSON: retain explicit identity validation. Never read or load QML.
     for (const auto &root : QStandardPaths::standardLocations(QStandardPaths::GenericDataLocation)) {
         QFile f(QDir(root).filePath(QStringLiteral("plasma/plasmoids/")+id+QStringLiteral("/metadata.json")));
-        if (f.open(QIODevice::ReadOnly) && f.size() < 512*1024) {
-            const auto object = QJsonDocument::fromJson(f.readAll()).object().value(QStringLiteral("KPlugin")).toObject();
-            if (f.error() == QFileDevice::NoError && object.value(QStringLiteral("Id")).toString() == id) return {object, false};
+        if (f.open(QIODevice::ReadOnly)) {
+            if (f.size() >= 512*1024) {
+                rejection = QStringLiteral("package_size");
+                continue;
+            }
+            QJsonParseError parseError;
+            const auto doc = QJsonDocument::fromJson(f.read(512*1024), &parseError);
+            const auto object = doc.object().value(QStringLiteral("KPlugin")).toObject();
+            if (f.error() != QFileDevice::NoError || parseError.error != QJsonParseError::NoError || !doc.isObject())
+                rejection = QStringLiteral("package_read_or_json");
+            else if (object.value(QStringLiteral("Id")).toString() == id)
+                return {object, false, {}};
+            else
+                rejection = QStringLiteral("package_identity");
+        } else if (f.error() == QFileDevice::PermissionsError || QFileInfo::exists(f.fileName())) {
+            rejection = QStringLiteral("package_access");
         }
-        if (f.error() == QFileDevice::PermissionsError || QFileInfo::exists(f.fileName())) invalid = true;
     }
-    const auto file = QDir(QLibraryInfo::path(QLibraryInfo::PluginsPath))
-        .filePath(QStringLiteral("plasma/applets/")+id+QStringLiteral(".so"));
-    if (QFileInfo(file).isFile()) {
+    // KF6 derives the compiled plugin ID from its filename. Read Qt metadata
+    // without loading the library. An arbitrary file with the right name is
+    // not evidence; require the KDE factory IID and reject conflicting IDs.
+    auto roots = QCoreApplication::libraryPaths();
+    const auto qtPlugins = QLibraryInfo::path(QLibraryInfo::PluginsPath);
+    if (!roots.contains(qtPlugins)) roots.append(qtPlugins);
+    for (const auto &root : roots) {
+        const auto file = QDir(root).filePath(QStringLiteral("plasma/applets/")+id+QStringLiteral(".so"));
+        const QFileInfo info(file);
+        if (!info.isFile()) continue;
         QPluginLoader loader(file);
-        const auto object = loader.metaData().value(QStringLiteral("MetaData")).toObject().value(QStringLiteral("KPlugin")).toObject();
-        if (!object.isEmpty()) {
-            if (object.value(QStringLiteral("Id")).toString() != id) return {{}, true};
-            return {object, false};
+        const auto envelope = loader.metaData();
+        if (envelope.value(QStringLiteral("IID")).toString() != QStringLiteral("org.kde.KPluginFactory")) {
+            rejection = QStringLiteral("plugin_factory_metadata");
+            continue;
         }
-        // A compiled plugin with the exact installed filename is evidence of installation.
-        QJsonObject fallback; fallback.insert(QStringLiteral("Id"), id); return {fallback, false};
+        const auto raw = envelope.value(QStringLiteral("MetaData"));
+        if (!raw.isUndefined() && !raw.isObject()) {
+            rejection = QStringLiteral("plugin_metadata_type");
+            continue;
+        }
+        const auto plugin = raw.toObject().value(QStringLiteral("KPlugin"));
+        if (!plugin.isUndefined() && !plugin.isObject()) {
+            rejection = QStringLiteral("plugin_metadata_type");
+            continue;
+        }
+        auto object = plugin.toObject();
+        if (object.contains(QStringLiteral("Id")) && object.value(QStringLiteral("Id")).toString() != id) {
+            rejection = QStringLiteral("plugin_identity");
+            continue;
+        }
+        // The requested basename is fixed by the approved catalog, not remote
+        // input. Keep the saved identity and the existing isolated launch route.
+        object.insert(QStringLiteral("Id"), id);
+        return {object, false, {}};
     }
-    return {{}, invalid};
+    return {{}, !rejection.isEmpty(), rejection};
 }
 }
 NativeAppletAccess::NativeAppletAccess(bool enabled, QObject *parent) : QObject(parent) {
@@ -96,7 +137,14 @@ NativeAppletAccess::NativeAppletAccess(bool enabled, QObject *parent) : QObject(
         const auto id = QString::fromLatin1(spec.id);
         if (!config.ids.contains(id)) continue;
         const auto result = metadata(id);
-        if (result.object.isEmpty()) { if (result.invalid) ++invalid; else ++unavailable; continue; }
+        if (result.object.isEmpty()) {
+            if (result.invalid) {
+                ++invalid;
+                // Only fixed catalog ID and a finite reason; no path or user data.
+                qInfo() << "SmartBar applets: rechazo=" << id << "causa=" << result.reason;
+            } else ++unavailable;
+            continue;
+        }
         const auto &meta = result.object;
         QStringList command;
         if (id == QStringLiteral("org.kde.plasma.notifications")) {

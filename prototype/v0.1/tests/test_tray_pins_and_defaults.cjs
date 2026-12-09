@@ -79,3 +79,16 @@ assert.match(menu,/trayPlacementController.pinLabel\(modelData\)/);
 assert.match(controller,/Volumen de Plasma — acceso en ventana/);
 assert.match(controller,/indicador de bandeja/);
 console.log("OK: defaults, reversible pins, volume access correction, menu icons and focus-dismiss contract.");
+
+// A missing provider never removes persisted pins; the same identity returns
+// after recovery even if the unique D-Bus service has changed.
+const kmixSaved={...audio,itemId:"KMix"};
+const savedBoth=JSON.parse(JSON.stringify(policy.setPinned([kmixSaved,volume],
+    policy.setPinned([kmixSaved,volume],{},kmixSaved,true).preferences,volume,true).preferences));
+const before=JSON.stringify(savedBoth);
+assert.equal(policy.pinnedEntries([],savedBoth).length,0);
+assert.equal(policy.pinnedEntries([kmixSaved],savedBoth).length,1);
+const returned={...kmixSaved,service:":1.99"};
+assert.equal(policy.pinnedEntries([returned,volume],savedBoth).length,2);
+assert.equal(JSON.stringify(savedBoth),before);
+console.log("OK: absent provider retains pins; recovered stable identity restores both audio entries.");
