@@ -1557,5 +1557,15 @@
       ],
       "next": "#26: recuperación selectiva por clic ante fallo confirmado de bandeja, no maqueta ni hardware ausente; reconsulta y reinicialización de módulo propio acotadas, logs locales, sin tocar servicios externos. Reinicio de Soledad solo con mecanismo seguro comprobado; no ampliar acciones SNI. T39 gráfico suspendido hasta completar esta mejora solicitada."
     }
+  },
+  {
+    "id": "2026-12-09-tray-recovery-interrupted",
+    "kind": "no-progress",
+    "task": "#26",
+    "stage": "recuperación manual de bandeja",
+    "evidence": {
+      "reason": "Mantenedor solicita detener nuevas intervenciones y validar las correcciones en CachyOS; nueva regresión de inventario y anclajes comunicada mediante capturas. No se implementó recuperación manual.",
+      "next": "Diagnosticar y corregir inventario y anclajes #24 antes de reanudar #26."
+    }
   }
 ]

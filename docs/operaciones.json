@@ -747,5 +747,31 @@
       "document"
     ],
     "next": "implementar primer corte de reconsulta SNI, redes y Bluetooth con estados explícitos y límite de reintentos; no simular hardware ni reiniciar servicios externos; validar recuperación y ausencia de errores ficticios"
+  },
+  {
+    "operation": "2026-12-08-tray-recovery-01",
+    "type": "abandon",
+    "progressId": "2026-12-09-tray-recovery-interrupted"
+  },
+  {
+    "operation": "2026-12-09-tray-inventory-pins-01",
+    "type": "start",
+    "task": "#24",
+    "scope": "inventario real de bandeja y persistencia de anclaje de volumen tras reinicio",
+    "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+    "baseMain": "c9c5f5c005b52891d89c3ecdc6f4fc6c266dfb71",
+    "baseExperimental": "d90ecca2fa0a1572141128b6c8fde49ea017aa04",
+    "requiredChecks": [
+      "ci",
+      "document"
+    ],
+    "next": "Recuperar evidencia local mínima sin reinicio ni escritura: revisión Git, contador/causas de NativeAppletAccess del log vigente, extraItems de KDE, estado de $pinned de volumen en Qt Settings y número de registros del watcher SNI. Corregir causa demostrada y verificar persistencia/ausencia de duplicados antes de retomar #26 y T39."
+  },
+  {
+    "operation": "2026-12-09-tray-inventory-pins-01",
+    "type": "checkpoint",
+    "commit": "d90ecca2fa0a1572141128b6c8fde49ea017aa04",
+    "evidence": "Mantenedor aporta capturas posteriores al reinicio: nueve entradas en menú de anclajes, entre ellas tres accesos nativos (Vault, KClock, KDE Connect); bandeja real visible y control de volumen SNI desmarcado; informa que antes había más indicadores y volumen permanente. No confirma aún alturas ni revisión local exacta. Antecedente nativo 07/12: 17 accesos applet. Comparación de 904abbc4c9b154c0b5b355b0984a47af24532381 con d90ecca2fa0a1572141128b6c8fde49ea017aa04: blobs idénticos de NativeAppletAccess.cpp baabb6c1ac63cbb7fafdb2e82f71f2a7e249526d, SystemTrayPlacement.js abb47fd5caf59d81c7f223e66f78c49da77b8ed6 y SystemTrayPlacementController.qml acae18823c835fee06b81c9d20876e9128ceb0f9. Observador SNI sí cambió; acceso nativo depende de extraItems, metadatos instalados y ejecutables; anclajes independientes de apariencia, clave SNI Id+ruta sin nombre único de bus. No está acreditado que se haya borrado la preferencia ni causa de reducción. No cambiar defaults ni inventar proveedores.",
+    "next": "Recuperar evidencia local mínima sin reinicio ni escritura: revisión Git, contador/causas de NativeAppletAccess del log vigente, extraItems de KDE, estado de $pinned de volumen en Qt Settings y número de registros del watcher SNI. Corregir causa demostrada y verificar persistencia/ausencia de duplicados antes de retomar #26 y T39."
   }
 ]
