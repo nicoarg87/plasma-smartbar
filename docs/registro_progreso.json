@@ -1621,5 +1621,53 @@
       ],
       "next": "#26 recuperación manual acotada de bandeja ante fallo confirmado; T39 gráfico después."
     }
+  },
+  {
+    "id": "2026-12-12-tray-recovery-native",
+    "kind": "progress",
+    "task": "#26",
+    "stage": "reconsulta manual nativa",
+    "evidence": {
+      "task": "#26",
+      "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+      "scope": "reconsulta manual nativa red y Bluetooth",
+      "acceptance": "CI Node y Qt; recuperación sin señal externa, rechazo estado no aplicable, concurrencia y enfriamiento; documentación releída",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "ci",
+        "document"
+      ],
+      "commits": [
+        "0470f308647e4b14f2c0d1ffca672cd72fdf3bc2"
+      ],
+      "checks": [
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "Node 134/134 run 48934615634 job 150504811889; Qt 18/18 run 48934615608 job 150504812015, bluetooth_private_bus 10,20 s, network_private_bus 9,94 s."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Estado, Plan y diario publicados y releídos en b529317e36fc611c207f37459a55f0ced39c24b4"
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "23f19ab5a1b0cb523db4f51032483555f7548811"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "e6d4fa82667bf7d6161b5bad2fced009e434a474"
+        },
+        {
+          "path": "docs/operaciones.json",
+          "blob": "d9c72378feaa2686a2765ed08e54ddfc25bca555"
+        }
+      ],
+      "next": "Integrar representación de error y clic en ambas zonas, sin alterar acciones sanas ni persistencia."
+    }
   }
 ]

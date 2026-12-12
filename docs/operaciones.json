@@ -841,5 +841,24 @@
     "commit": "0470f308647e4b14f2c0d1ffca672cd72fdf3bc2",
     "evidence": "Siete archivos publicados, diff releído y rama idéntica; CI Node 48934615634 y Qt 48934615608 en ejecución por SHA exacto. Reconsulta limitada a detection_error y sin simultaneidad; límite 5 s. Sin integración de clic.",
     "next": "Verificar CI Qt/Node y ensayos privados; corregir fallos; después integrar representación de error y clic en ambas zonas sin acciones normales nuevas."
+  },
+  {
+    "operation": "2026-12-12-tray-recovery-native-01",
+    "type": "close",
+    "progressId": "2026-12-12-tray-recovery-native"
+  },
+  {
+    "operation": "2026-12-12-tray-recovery-ui-01",
+    "type": "start",
+    "task": "#26",
+    "scope": "proyección de error de red/Bluetooth y gesto manual en ambas zonas",
+    "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+    "baseMain": "b529317e36fc611c207f37459a55f0ced39c24b4",
+    "baseExperimental": "0470f308647e4b14f2c0d1ffca672cd72fdf3bc2",
+    "requiredChecks": [
+      "ci",
+      "document"
+    ],
+    "next": "Integrar representación de error y clic en ambas zonas, sin alterar acciones sanas ni persistencia."
   }
 ]
