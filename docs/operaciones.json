@@ -808,5 +808,12 @@
     "commit": "d1a45f0dca2c14eb51d4d8eb11d25e0ab097b03b",
     "evidence": "Log nativo del mantenedor 12/12 01:35:10.816: 17 accesos disponibles, 0 metadatos no disponibles, 0 inválidos, 0 sin ejecutable; observador SNI de solo lectura habilitado. Recuperación del inventario comprobada (antes 3/17). SHA exacto del binario no acreditado; anclajes y geometría no confirmados.",
     "next": "Determinar si persiste defecto de anclaje; si persiste aislar Settings y snapshot QML sin cambiar identidad. No repetir inventario aprobado."
+  },
+  {
+    "operation": "2026-12-09-tray-inventory-pins-01",
+    "type": "checkpoint",
+    "commit": "d1a45f0dca2c14eb51d4d8eb11d25e0ab097b03b",
+    "evidence": "Confirmación expresa del mantenedor 12/12: volvió el icono de volumen anclado permanentemente. Log del mismo arranque: 17/17 accesos, cero rechazos. CI Node 134/134 y Qt 18/18 del corte publicado. Sin atribuir causalidad del anclaje ni SHA exacto del binario.",
+    "next": "Cerrar alcance inventario y anclaje con P08; reanudar #26 recuperación manual acotada, mantener issue #24 general abierto."
   }
 ]
