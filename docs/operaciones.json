@@ -872,5 +872,19 @@
     "operation": "2026-12-12-tray-recovery-ui-01",
     "type": "close",
     "progressId": "2026-12-12-tray-recovery-ui"
+  },
+  {
+    "operation": "2026-12-12-sni-recovery-01",
+    "type": "start",
+    "task": "#26",
+    "scope": "clasificación y reconsulta manual del observador SNI",
+    "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+    "baseMain": "a3746697c9343126b950be37b4b12fb0728c1407",
+    "baseExperimental": "e5ad6a271f29d2b1f5797050ea2545740251a1c1",
+    "requiredChecks": [
+      "ci",
+      "document"
+    ],
+    "next": "Distinguir respuesta válida incluso vacía, ausencia de ambos watchers y error de consulta; fallback válido prevalece, descartar snapshot obsoleto. Reutilizar gate 5 s, impedir autoarranque, probar bus privado y sin D-Bus; sin acciones SNI nuevas."
   }
 ]
