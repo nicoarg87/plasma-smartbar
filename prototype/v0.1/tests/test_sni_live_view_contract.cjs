@@ -31,7 +31,10 @@ assert.match(real, /property bool menuReadEnabled: false/);
 assert.match(real, /enabled: trayItem\.modelData\.provider === "native-network"[\s\S]*?realTray\.menuReadEnabled/);
 assert.match(real, /acceptedButtons: Qt\.RightButton/);
 assert.match(real, /onTapped: trayItem\.requestReadOnlyMenu\(\)/);
-assert.doesNotMatch(real, /onClicked:|qdbus|QProcess|RegisterStatusNotifier/);
+// Única excepción autorizada: reconsulta local, nunca acción SNI.
+const localRecovery = "onClicked: if (modelData.recoveryOnly) realTray.recoveryRequested(modelData.provider)";
+assert.equal(real.split(localRecovery).length, 2);
+assert.doesNotMatch(real.replace(localRecovery, ""), /onClicked:|qdbus|QProcess|RegisterStatusNotifier/);
 assert.match(demo, /Bandeja simulada/);
 assert.match(preview, /useRealSystemTray: smartbarContinuousMode \|\| smartbarRealTrayRequested/);
 assert.match(native, /qEnvironmentVariableIsSet\("SMARTBAR_ENABLE_REAL_TRAY"\)/);

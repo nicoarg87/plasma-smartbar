@@ -33,7 +33,10 @@ assert.match(qml,/onSourceEntriesChanged: if \(requested && !stillRegistered\(re
 assert.match(qml,/Keys.onEscapePressed: menu.closeMenu\(\)/);
 assert.match(view,/acceptedButtons: Qt.RightButton/);
 assert.match(view,/Qt.Key_Menu/);
-assert.doesNotMatch(view,/onClicked:|autoCollapseTray/);
+// Única excepción autorizada: reconsulta local, nunca acción SNI.
+const localRecovery = "onClicked: if (modelData.recoveryOnly) realTray.recoveryRequested(modelData.provider)";
+assert.equal(view.split(localRecovery).length, 2);
+assert.doesNotMatch(view.replace(localRecovery, ""),/onClicked:|autoCollapseTray/);
 assert.match(bar,/property bool realTrayMenuReadEnabled: false/);
 assert.match(bar,/root.requestRealTrayMenuRead\(registeredId, title, centerX\)/);
 assert.match(preview,/runtimeActive: smartbarContinuousMode && probe.visible &&\s*bar.useRealSystemTray && \(fromSecondary \? traySecondary.visible : \(bar.trayExpanded \|\| bar.trayPinnedEntries.length > 0\)\) &&\s*!bar.realTrackedFullscreen && smartbarSniMenu.available/);

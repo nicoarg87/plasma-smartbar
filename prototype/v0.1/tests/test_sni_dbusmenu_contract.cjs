@@ -17,7 +17,10 @@ const readerHeader = read("native_probes/sni_menu_reader.h");
 assert.doesNotMatch(bridge, /readMenuRoot|readMenuNode|beginStructure\(|beginMap\(|beginArray\(|QDBusArgument/);
 assert.doesNotMatch(bridge, /GetLayout|com\.canonical\.dbusmenu|KWaylandExtras|ProvideXdgActivationToken/);
 assert.doesNotMatch(header, /menuEntries|menuChanged|triggerMenuEntry|requestMenu/);
-assert.doesNotMatch(view, /QQC2\.Menu\s*\{|Instantiator\s*\{|actionRequested|onClicked:/);
+// Única excepción autorizada: reconsulta local, nunca acción SNI.
+const localRecovery = "onClicked: if (modelData.recoveryOnly) realTray.recoveryRequested(modelData.provider)";
+assert.equal(view.split(localRecovery).length, 2);
+assert.doesNotMatch(view.replace(localRecovery, ""), /QQC2\.Menu\s*\{|Instantiator\s*\{|actionRequested|onClicked:/);
 assert.match(view, /property bool menuReadEnabled: false/);
 // La habilitación visual también permite proveedores nativos y arrastre;
 // el acceso al menú SNI conserva su propia barrera explícita.

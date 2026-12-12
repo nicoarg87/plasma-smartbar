@@ -19,12 +19,15 @@ assert.match(view, /delegate:\s*IslandButton\s*\{/);
 assert.match(view, /property bool menuReadEnabled: false/);
 assert.match(view, /enabled: [^\n]*\|\| realTray\.menuReadEnabled \|\| \(realTray\.placementController !== null && realTray\.placementController\.operational\)/);
 const native = /trayItem\.modelData\.provider === "native-network" \|\| trayItem\.modelData\.provider === "native-bluetooth" \|\| trayItem\.modelData\.provider === "native-clipboard" \|\| trayItem\.modelData\.provider === "native-applet"/;
-assert.match(view, new RegExp("enabled: " + native.source + "\\s+acceptedButtons: Qt\\.LeftButton"));
+assert.match(view, new RegExp("enabled: !trayItem\\.modelData\\.recoveryOnly && \\(" + native.source + "\\)\\s+acceptedButtons: Qt\\.LeftButton"));
 assert.match(view, /if \(!realTray\.menuReadEnabled \|\| \(modelData\.provider === "native-network" \|\| modelData\.provider === "native-bluetooth" \|\| modelData\.provider === "native-clipboard" \|\| modelData\.provider === "native-applet"\)\) return/);
 assert.match(view, /if \(!service\.length \|\| !path\.length\) return/);
 assert.match(view, /realTray\.menuReadRequested\(service \+ path, itemTitle, point\.x\)/);
 assert.match(view, /acceptedButtons: Qt\.RightButton\s+onTapped: trayItem\.requestReadOnlyMenu\(\)/);
-assert.doesNotMatch(view, /onClicked:|onActionRequested:|remoteMenu|Instantiator|\.activate\(|\.contextMenu\(|\.selectEntry\(|\.triggerMenuEntry\(/);
+// Única excepción autorizada: reconsulta local, nunca acción SNI.
+const localRecovery = "onClicked: if (modelData.recoveryOnly) realTray.recoveryRequested(modelData.provider)";
+assert.equal(view.split(localRecovery).length, 2);
+assert.doesNotMatch(view.replace(localRecovery, ""), /onClicked:|onActionRequested:|remoteMenu|Instantiator|\.activate\(|\.contextMenu\(|\.selectEntry\(|\.triggerMenuEntry\(/);
 assert.doesNotMatch(header, /Q_INVOKABLE\s+bool\s+(?:activate|contextMenu|requestMenu|triggerMenuEntry)\(/);
 assert.doesNotMatch(cpp, /QDBusArgument|readMenuRoot|readMenuNode|QStringLiteral\("GetLayout"\)|QStringLiteral\("Event"\)|QStringLiteral\("Activate"\)|QStringLiteral\("ContextMenu"\)|QStringLiteral\("GetAll"\)|QStringLiteral\("Set"\)/);
 // Se admite exclusivamente Get asíncrono de propiedades, no métodos de acción.
