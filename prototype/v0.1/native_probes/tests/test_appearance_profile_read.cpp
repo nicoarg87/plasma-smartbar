@@ -31,6 +31,12 @@ int main(int argc,char **argv) {
         result=sentinel;
         if(readAppearanceForMerge(path,result)||result!=sentinel||get(path)!=bad)return 5;
     }
+    QByteArray boundary="{\"demoLarge\":\"";
+    boundary.append(QByteArray(200000-boundary.size()-2,'x'));
+    boundary.append("\"}");
+    if(boundary.size()!=200000||!put(path,boundary)||!readAppearanceForMerge(path,result)||
+        result.value("demoLarge").toString().size()!=200000-16)return 15;
+    if(!put(path,boundary+" ")||readAppearanceForMerge(path,result)||get(path)!=boundary+" ")return 16;
     if(!put(path,"{}")||!readAppearanceForMerge(path,result)||!result.isEmpty())return 6;
     const QString link=dir.filePath("link.json");
     if(!QFile::link(path,link)||readAppearanceForMerge(link,result))return 7;
