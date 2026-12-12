@@ -2184,5 +2184,54 @@
       "evidence": "JSON schema 3 del mantenedor, 61/61 por isla, CPU conjunta 31,045→17,921% de un núcleo lógico; Malvina 15,506→0,032%, Soledad 15,539→17,889%; PSS 285932158 B; DRM render Soledad 787,417176 ms, Malvina 0 ms, 300 intervalos por isla sin omisiones/regresiones; energía 0/61, 122 omisiones. CI 140/140 en 7e430efbc2cac23d5d069a1ba2338208fc57fda2; no acredita SHA del binario local ni igualdad de condiciones.",
       "next": "Diagnóstico de trabajo visible de Soledad con evidencia medible; no alterar efectos por hipótesis. Conservar límites de energía/procedencia y no repetir la prueba por rutina."
     }
+  },
+  {
+    "id": "2026-12-12-t39-exclusive-surface",
+    "kind": "progress",
+    "task": "T39",
+    "stage": "fondos mutuamente excluyentes de Soledad",
+    "evidence": {
+      "task": "T39",
+      "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+      "scope": "suprimir solicitudes de pintura de fondo oculto, mantener fondo visible",
+      "acceptance": "CI Node ejecuta handlers, compara comandos visibles y reaparición, contratos de color y geometría conservados; documentación releída; no acredita píxeles/CPU",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "ci",
+        "document"
+      ],
+      "commits": [
+        "56bcf9a361dcb90cfbc121bd5fa61bc6d9e07b74",
+        "6a3e49a1ba6c1b4c9375d72dbea4ae9ec1bf5ac1"
+      ],
+      "checks": [
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "141/141 run 48990522232 job 150683748898; EXCLUSIVE_SO_SURFACE hidden_requests_before=1200 after=0 visible_requests=1200 visible_canvas_trace_cases=240."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Estado, Plan y diario releídos en e3c0d392edcd2c9fee515f814334a5065134467d"
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "57be540921034842a44da2404a023b44eb2107e1"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "5fd53481209f45e75820173b59d975db6a9670b2"
+        },
+        {
+          "path": "docs/operaciones.json",
+          "blob": "7a8d7d49641bf03334cb16d7b1f6631ab8f13105"
+        }
+      ],
+      "next": "Evaluar propagación de fase a popup y vistas ocultas, sin modificar apertura ni efectos."
+    }
   }
 ]
