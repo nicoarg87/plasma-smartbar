@@ -85,7 +85,12 @@ assert.equal((bar.match(/Behavior on display\w+ \{/g)||[]).length,19);
 for (const [moduleName,colors] of [["SoledadIslandSurface",["SoledadColor","SoledadGradientEnd","SoledadGradientThird"]],["MalvinaTipSurface",["MalvinaColor","MalvinaGradientEnd","MalvinaGradientThird","OutlineMalvinaColor"]],["SoledadTipBackground",["SoledadColor","SoledadGradientEnd","SoledadGradientThird"]]]) {
   const surface=read('package/contents/ui/'+moduleName+'.qml');
   assert(surface.includes('target: host'));
-  for (const color of colors) assert(surface.includes('onDisplay'+color+'Changed() { canvas.requestPaint() }'),moduleName+': '+color);
+  const request = moduleName === "MalvinaTipSurface" ? "requestPaint" : "requestVisiblePaint";
+  if (moduleName !== "MalvinaTipSurface") {
+    assert.match(surface,/function requestVisiblePaint\(\) \{ if \(visible\) requestPaint\(\) \}/);
+    assert.match(surface,/onVisibleChanged: (?:if \(visible\) )?requestVisiblePaint\(\)/);
+  }
+  for (const color of colors) assert(surface.includes('onDisplay'+color+'Changed() { canvas.'+request+'() }'),moduleName+': '+color);
 }
 assert(!bar.includes('root.displayTrayButtonColorOverride'));
 assert(!bar.includes('root.displayGripButtonColorOverride'));

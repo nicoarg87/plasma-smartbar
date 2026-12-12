@@ -44,7 +44,12 @@ for (const [label, view, tokens] of [
 ]) {
   assert.ok(view.includes("required property var host"), label + ": falta host");
   assert.ok(view.includes("target: host"), label + ": falta Connections");
-  assert.ok(view.includes("canvas.requestPaint()"), label + ": falta repintado");
+  const request=label==="Soledad"?"canvas.requestVisiblePaint()":"canvas.requestPaint()";
+  assert.ok(view.includes(request), label + ": falta repintado");
+  if(label==="Soledad") {
+    assert.match(view,/function requestVisiblePaint\(\) \{ if \(visible\) requestPaint\(\) \}/);
+    assert.match(view,/onVisibleChanged: (?:if \(visible\) )?requestVisiblePaint\(\)/);
+  }
   assert.doesNotMatch(view, /\broot\.|\bQtCore\.Settings\b/, label + ": dependencia indebida");
   for (const token of tokens) assert.ok(view.includes(token), label + ": falta " + token);
 }

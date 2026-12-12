@@ -19,7 +19,8 @@ for (const token of [
   "rowTarget.children", "child === gripTarget", "islandTarget.topLeftRadius",
   "ctx.globalCompositeOperation = \"destination-out\"",
   "host.trayButtonColorOverride", "host.gripButtonColorOverride",
-  "target: rowTarget", "target: host", "canvas.requestPaint()"
+  "target: rowTarget", "target: host", "canvas.requestVisiblePaint()",
+  "function requestVisiblePaint() { if (visible) requestPaint() }", "onVisibleChanged: requestVisiblePaint()"
 ]) assert.ok(surface.includes(token), "Superficie: " + token);
 for (const token of [
   "required property var host", "required property var islandTarget",
