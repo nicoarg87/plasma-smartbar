@@ -1549,10 +1549,10 @@ Item {
     property var trayDisplayEntries: realSystemTrayEntries
     property var trayPlacementPreferences: ({})
     property var trayPlacementController: null
-    readonly property var trayPlacement: SystemTrayPlacement.partition(
+    readonly property var trayProjection: SystemTrayPlacement.project(
         Array.from(trayDisplayEntries || []), trayPlacementPreferences)
-    readonly property var trayPinnedEntries: SystemTrayPlacement.pinnedEntries(
-        Array.from(trayDisplayEntries || []), trayPlacementPreferences)
+    readonly property var trayPlacement: trayProjection.placement
+    readonly property var trayPinnedEntries: trayProjection.pinned
     readonly property real trayIslandWidth: systemIsland.width
     readonly property real trayIslandHeight: systemIsland.height
     readonly property real trayIslandLeft: x + systemIsland.x

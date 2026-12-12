@@ -96,6 +96,15 @@ function partition(entries, preferences) {
     return {primary: indexed.primary.map(row => row.entry),
         secondary: indexed.secondary.map(row => row.entry)}
 }
+// Both presentation bindings share the same index and sorted references.
+function project(entries, preferences) {
+    const indexed = partitionIndexed(entries, preferences)
+    return {
+        placement: {primary: indexed.primary.map(row => row.entry),
+                    secondary: indexed.secondary.map(row => row.entry)},
+        pinned: indexed.primary.filter(row => row.pinned).map(row => row.entry)
+    }
+}
 function move(entries, preferences, entry, target, beforeKey) {
     const saved = normalize(preferences)
     if (entry && entry.recoveryOnly === true) return {ok: false, preferences: saved}
