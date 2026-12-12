@@ -1140,5 +1140,19 @@
     "operation": "2026-12-12-t39-exclusive-surface-01",
     "type": "close",
     "progressId": "2026-12-12-t39-exclusive-surface"
+  },
+  {
+    "operation": "2026-12-12-t39-closed-launcher-phase-01",
+    "type": "start",
+    "task": "T39",
+    "scope": "evitar propagar fase y factor de respiración al launcher cerrado",
+    "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+    "baseMain": "6104d1b630f40560c9c788835ace073356ef32bc",
+    "baseExperimental": "6a3e49a1ba6c1b4c9375d72dbea4ae9ec1bf5ac1",
+    "requiredChecks": [
+      "ci",
+      "document"
+    ],
+    "next": "Baseline expresiones reales host.gradientBreathingFactor y host.sharedBreathingPhase dan 1200 valores consecutivos variables incluso con visible=false; consumidores visuales del popup comprobados, no layout/acciones. Usar popup.visible (no opened, que excluye transiciones, https://doc.qt.io/qt-6/qml-qtquick-controls-popup.html) y valores neutros solo al cerrar; conservar fase global, estado de sincronización y todos los valores visibles. Probar apertura/cierre, sin afirmar ahorro CPU."
   }
 ]
