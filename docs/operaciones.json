@@ -1054,5 +1054,19 @@
     "operation": "2026-12-12-t39-tray-index-01",
     "type": "close",
     "progressId": "2026-12-12-t39-tray-index"
+  },
+  {
+    "operation": "2026-12-12-t39-graphics-energy-01",
+    "type": "start",
+    "task": "T39",
+    "scope": "instrumentar GPU por cliente DRM y energía por dominio, lectura voluntaria",
+    "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+    "baseMain": "d1c468e7cc7e77c39d4ee5096fc5e0692f223d19",
+    "baseExperimental": "e3924f6acf9924ab902b42150e5f0594945bad23",
+    "requiredChecks": [
+      "ci",
+      "document"
+    ],
+    "next": "Entorno disponible Debian 13, Node v22.16, sin qml/qmllint/kwin_wayland, WAYLAND_DISPLAY vacío, sin /dev/dri ni /sys/class/powercap visibles. No medir SmartBar nativo aquí. Instrumento actual schema1/2 excluye GPU/energía. Añadir opción explícita con formato anterior intacto, deduplicación DRM por cliente/dispositivo, discontinuidades y ausencia explícitas, energía por zona no por PID, no escribir sysfs ni pedir privilegios. Referencias kernel DRM https://docs.kernel.org/gpu/drm-usage-stats.html y powercap https://docs.kernel.org/power/powercap/powercap.html. Pruebas sintéticas y lectura real de proceso propio no gráfico, sin fingir hardware."
   }
 ]
