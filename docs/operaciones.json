@@ -1260,5 +1260,26 @@
     "commit": "bc94f3038e95af9229ff2caf17613b1ed639f1f0",
     "evidence": "CI Node 145/145 run 49000649410 job 150716328144 RESOURCE_COMPARISON; rama idéntica, archivos y Plan/Estado releídos. P08 función validate literal de blob e315ed11f8e5efeeea64d51db4505b006bcf1acb ejecutada en V8, cero errores en registro del alcance; no CLI Node local.",
     "next": "Vincular evidencia de arranque al par de procesos; no afirmar revisión exacta QML. T39 abierta."
+  },
+  {
+    "operation": "2026-12-12-t39-launch-provenance-01",
+    "type": "start",
+    "task": "T39",
+    "scope": "asociar evidencia de arranque y par medido sin afirmar revisión exacta cargada",
+    "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+    "baseMain": "2fd0806ea03c0fa8b63bfb577db33c5775538db8",
+    "baseExperimental": "bc94f3038e95af9229ff2caf17613b1ed639f1f0",
+    "requiredChecks": [
+      "ci",
+      "document"
+    ],
+    "next": "Registro local privado y opcional; cotejar par, inicio, boot, hash; probar rechazo y privacidad."
+  },
+  {
+    "operation": "2026-12-12-t39-launch-provenance-01",
+    "type": "checkpoint",
+    "commit": "8f5b609a2fe34c85bd2e8a4d5ac8a9544a2c17b3",
+    "evidence": "Node CI 146/146 run 49003267027 job 150724785144 RESOURCE_SESSION y RESOURCE_COMPARISON. Rama idéntica, seis archivos y Plan/Estado releídos. P08 función validate literal de blob e315ed11f8e5efeeea64d51db4505b006bcf1acb ejecutada en V8, cero errores para alcance verificado y etapa nativa pendiente. Entorno local comprobado Node v22.16.0, sin Wayland, /dev/dri ni /sys/class/powercap; ps sin SmartBar/KWin.",
+    "next": "Instrumentación suficiente, no ampliar sin evidencia. Una muestra voluntaria nativa posterior a actualización, evaluación comparativa; T39 abierta."
   }
 ]
