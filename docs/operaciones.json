@@ -938,5 +938,12 @@
       "document"
     ],
     "next": "Clasificar error de metadatos o fallo de lanzamiento observado; revalidar solo acceso de volumen mediante lectura local, gate 5 s; sin lanzar applet al recuperar ni tocar otros accesos. Ensayar fixtures, preservar identidad y preferencias."
+  },
+  {
+    "operation": "2026-12-12-volume-access-recovery-01",
+    "type": "checkpoint",
+    "commit": "66fb216dbafa43df8650adc85f5ed9a7e3301ab8",
+    "evidence": "Tres archivos publicados, diff releído y rama idéntica; CI Node 48981730607 y Qt 48981730553 iniciadas. Revalidación solo de acceso local de volumen, sin lanzamiento ni reinicios. Sin gesto aún.",
+    "next": "Verificar CI Node/Qt por SHA exacto; corregir fallos; integrar gesto con identidad y anclaje preservados."
   }
 ]
