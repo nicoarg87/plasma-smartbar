@@ -75,7 +75,9 @@ SoLauncherPopup {
             ? host.launcherOpacity : host.soledadOpacity
         islandGradientEnabled: host.soledadGradientEnabled
         islandGradientDirection: host.soledadGradientDirection
-        islandBreathingFactor: host.gradientBreathingFactor
+        // The popup's visible property covers transitions, unlike opened.
+        // Do not propagate animation ticks to the closed visual tree.
+        islandBreathingFactor: popup.visible ? host.gradientBreathingFactor : 1
         outlineColor: host.displayOutlineSoColor
         outlineOpacity: host.outlineConfig.soledad.opacity
         outlineWidth: host.outlineConfig.soledad.width
@@ -93,7 +95,7 @@ SoLauncherPopup {
         selectionGlowSpread: host.soActivityGlowSpread
         selectionGlowIntensity: host.soActivityGlowIntensity
         selectionExternalPulse: host.sharedBreathingActive
-        selectionPhase: host.sharedBreathingPhase
+        selectionPhase: popup.visible ? host.sharedBreathingPhase : 0
         installedApplications: host.localAppCatalog
         catalogIsReal: host.localCatalogReady
         realLaunchEnabled: host.realAppLaunchEnabled
