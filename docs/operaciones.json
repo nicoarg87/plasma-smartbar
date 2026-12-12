@@ -1218,5 +1218,26 @@
     "operation": "2026-12-12-t39-outline-path-01",
     "type": "close",
     "progressId": "2026-12-12-t39-outline-path"
+  },
+  {
+    "operation": "2026-12-12-t39-executable-provenance-01",
+    "type": "start",
+    "task": "T39",
+    "scope": "huella del ejecutable medido; desbloqueo de escritura sin cambiar permisos",
+    "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+    "baseMain": "8191ec27e15fe751ac11ee79ceefe7716e88a028",
+    "baseExperimental": "b3fd09bda2ec43fadbe319b61d860745de802c23",
+    "requiredChecks": [
+      "ci",
+      "document"
+    ],
+    "next": "Ejecutar escritura concreta con SHA de blob, verificar huella de proceso real y rechazo de identidad obsoleta."
+  },
+  {
+    "operation": "2026-12-12-t39-executable-provenance-01",
+    "type": "checkpoint",
+    "commit": "1f47e9c587498610519927f92e9919c05760b30c",
+    "evidence": "GitHub aceptó 0903a82 y 1f47e9c; rama idéntica, archivos releídos. CI 144/144 run 48997565384 job 150706306737 RESOURCE_PROVENANCE. Plan blob 1eb8364936e347857111bf03cb43be198abb8d28 y Estado blob 36fa5f5a17fd7045c4a8c5ca18754d795dfe4d9f releídos. P08 Node local con validador blob e315ed11f8e5efeeea64d51db4505b006bcf1acb comprobado por git hash-object: 21 casos self-test y registro de cierre del alcance aprobados.",
+    "next": "Huella del ejecutable verificada en alcance automatizado. T39 abierta: procedencia fuente/QML, comparación automática y muestra nativa. No ampliar permisos ni pedir nueva autorización."
   }
 ]
