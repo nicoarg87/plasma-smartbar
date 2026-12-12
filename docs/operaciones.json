@@ -801,5 +801,12 @@
     "commit": "d1a45f0dca2c14eb51d4d8eb11d25e0ab097b03b",
     "evidence": "Salida del mantenedor 12/12: rama experimental alineada con origin; sin commits pendientes ni modificaciones rastreadas; cinco archivos no rastreados preservados. No acredita revisión del binario en ejecución.",
     "next": "Reiniciar exclusivamente SmartBar con probar_islas_juntas.sh; comprobar inventario real, anclajes y geometría; mantener #24 abierta."
+  },
+  {
+    "operation": "2026-12-09-tray-inventory-pins-01",
+    "type": "checkpoint",
+    "commit": "d1a45f0dca2c14eb51d4d8eb11d25e0ab097b03b",
+    "evidence": "Log nativo del mantenedor 12/12 01:35:10.816: 17 accesos disponibles, 0 metadatos no disponibles, 0 inválidos, 0 sin ejecutable; observador SNI de solo lectura habilitado. Recuperación del inventario comprobada (antes 3/17). SHA exacto del binario no acreditado; anclajes y geometría no confirmados.",
+    "next": "Determinar si persiste defecto de anclaje; si persiste aislar Settings y snapshot QML sin cambiar identidad. No repetir inventario aprobado."
   }
 ]
