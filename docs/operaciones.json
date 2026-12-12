@@ -820,5 +820,19 @@
     "operation": "2026-12-09-tray-inventory-pins-01",
     "type": "close",
     "progressId": "2026-12-12-tray-inventory-pins"
+  },
+  {
+    "operation": "2026-12-12-tray-recovery-native-01",
+    "type": "start",
+    "task": "#26",
+    "scope": "reconsulta manual acotada de proveedores propios red y Bluetooth ante error de detección",
+    "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+    "baseMain": "e5a500c4cb75c8b8e16db6f2640e6fc055df0648",
+    "baseExperimental": "d1a45f0dca2c14eb51d4d8eb11d25e0ab097b03b",
+    "requiredChecks": [
+      "ci",
+      "document"
+    ],
+    "next": "Exponer reconsulta asíncrona solo en detection_error, sin servicio externo ni acciones; bloquear simultaneidad y limitar frecuencia, ensayar bus privado con errores, ausencia, recuperación y rechazo. Integración visual y SNI/audio quedan para pasos posteriores."
   }
 ]
