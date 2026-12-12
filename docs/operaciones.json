@@ -912,5 +912,12 @@
       "document"
     ],
     "next": "Integrar aviso de error del observador SNI y despacho acotado, sin identidad persistible."
+  },
+  {
+    "operation": "2026-12-12-sni-recovery-ui-01",
+    "type": "checkpoint",
+    "commit": "d691c3e97129b2d440f178278c6a1a82f3c563e9",
+    "evidence": "Rama idéntica y diff releído; Node 135/135 run 48980419911 job 150651723795; sin ejecución gráfica. Aviso SNI! temporal no persistible, sin acciones remotas.",
+    "next": "Cerrar alcance automatizado con P08 tras releer documentación; aislar audio global separado."
   }
 ]
