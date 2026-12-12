@@ -1911,5 +1911,53 @@
       ],
       "next": "Revisar cierre del alcance de recuperación #26 y decisiones reservadas; retomar T39 según orden vigente y evidencia, sin modificar efectos visuales."
     }
+  },
+  {
+    "id": "2026-12-12-t39-hidden-breathing",
+    "kind": "progress",
+    "task": "T39",
+    "stage": "respiración redundante de Soledad recortada",
+    "evidence": {
+      "task": "T39",
+      "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+      "scope": "eliminar actividad del temporizador de respiración de Soledad recortada en host Malvina",
+      "acceptance": "CI Node ejecuta bindings y handler reales, baseline y reducción de ciclos simulados, equivalencia de fases visibles y preservación de vistas previas; documentación releída; no acreditar CPU/GPU ni Wayland",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "ci",
+        "document"
+      ],
+      "commits": [
+        "d2e0aeaa363b7f76ec33d30f453955ad7ff99748"
+      ],
+      "checks": [
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "Node 136/136 run 48984451495 job 150664584422; HIDDEN_BREATHING scheduled_ticks_per_minute_before=1200 after=0; hidden_phase_updates_before=1200 after=0; visible_phase_equivalence=pass (synthetic JS)."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Estado, Plan y diario releídos en fb05f394871b3e1b8986d639a10973e4f9d19247"
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "85ee4d86594055a6e32fdbdc68fea824ad8c69f3"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "ab427e81edd4ccf862eee89c8b824c1c3bc12ddf"
+        },
+        {
+          "path": "docs/operaciones.json",
+          "blob": "a4d96f66426fdb750a9d6c96a2e4c777c3537928"
+        }
+      ],
+      "next": "Identificar y medir actividad redundante de GIF y contorno del SO recortado; preservar previews y funciones. Medición nativa CPU/PSS/GPU/energía pendiente."
+    }
   }
 ]

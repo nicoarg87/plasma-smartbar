@@ -997,5 +997,10 @@
     "commit": "d2e0aeaa363b7f76ec33d30f453955ad7ff99748",
     "evidence": "Baseline V8 de bindings del corte 20d38e2: 1200 ticks/min teóricos; corrección y regresión publicada, rama idéntica, diff releído, CI 48984451495 en ejecución.",
     "next": "Acreditar CI Node final, corregir fallos y cerrar alcance automatizado; no declarar reducción CPU/GPU sin medición."
+  },
+  {
+    "operation": "2026-12-12-t39-hidden-breathing-01",
+    "type": "close",
+    "progressId": "2026-12-12-t39-hidden-breathing"
   }
 ]
