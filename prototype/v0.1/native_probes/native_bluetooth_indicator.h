@@ -6,6 +6,7 @@
 #include <QVariantMap>
 #include <QStringList>
 #include "bluetooth_detection_state.h"
+#include "manual_recovery_gate.h"
 
 class NativeBluetoothIndicator final : public QObject {
     Q_OBJECT
@@ -16,6 +17,7 @@ public:
     QVariantList entries() const { return m_entries; }
     QString detectionState() const { return SmartBarBluetooth::stateName(m_detectionState); }
     Q_INVOKABLE bool openSettings();
+    Q_INVOKABLE bool requestRecovery();
 signals:
     void entriesChanged();
     void detectionStateChanged();
@@ -33,4 +35,5 @@ private:
     quint64 m_generation = 0;
     QVariantList m_entries;
     QTimer m_debounce;
+    ManualRecoveryGate m_manualRecovery;
 };

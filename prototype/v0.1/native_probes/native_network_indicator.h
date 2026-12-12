@@ -6,6 +6,7 @@
 #include <QStringList>
 #include <QTimer>
 #include "network_detection_state.h"
+#include "manual_recovery_gate.h"
 class NativeNetworkIndicator final : public QObject {
     Q_OBJECT
     Q_PROPERTY(QVariantList entries READ entries NOTIFY entriesChanged)
@@ -15,6 +16,7 @@ public:
     QVariantList entries() const { return m_entries; }
     QString detectionState() const { return SmartBarNetwork::stateName(m_detectionState); }
     Q_INVOKABLE bool openSettings();
+    Q_INVOKABLE bool requestRecovery();
 signals:
     void entriesChanged();
     void detectionStateChanged();
@@ -31,4 +33,5 @@ private:
     quint64 m_generation = 0;
     QVariantList m_entries;
     QTimer m_debounce;
+    ManualRecoveryGate m_manualRecovery;
 };

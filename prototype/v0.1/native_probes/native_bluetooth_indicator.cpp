@@ -142,6 +142,19 @@ void NativeBluetoothIndicator::refresh() {
         });
 #endif
 }
+bool NativeBluetoothIndicator::requestRecovery() {
+#ifdef SMARTBAR_HAS_DBUS
+    if (!m_enabled || !m_manualRecovery.accept(
+            m_detectionState == SmartBarBluetooth::State::DetectionError,
+            m_busy || m_dirty || m_debounce.isActive())) return false;
+    qInfo() << "SmartBar Bluetooth: reconsulta manual solicitada";
+    refresh();
+    return true;
+#else
+    return false;
+#endif
+}
+
 bool NativeBluetoothIndicator::openSettings() {
     if (!m_enabled || m_entries.isEmpty()) return false;
     const auto program = QStandardPaths::findExecutable(QStringLiteral("kcmshell6"));

@@ -48,6 +48,8 @@ int main(int argc,char **argv) {
           bus.baseService()!=QDBusConnection::systemBus().baseService(),"conexiones independientes");
     FakeNetwork fake;
     check(bus.registerVirtualObject(path,&fake,QDBusConnection::SingleNode),"registrar objeto sintético");
+    NativeNetworkIndicator disabled(false);
+    check(!disabled.requestRecovery(),"rechazar recuperación deshabilitada");
     NativeNetworkIndicator indicator(true);
     auto state=[&](const char *expected) {
         until([&]{return indicator.detectionState()==QString::fromLatin1(expected) &&
@@ -68,6 +70,7 @@ int main(int argc,char **argv) {
         changed(fake.data);
     };
     state("service_unavailable");
+    check(!indicator.requestRecovery(),"rechazar servicio ausente");
     fake.data={{"State",20u},{"PrimaryConnectionType",QString("")}};
     check(bus.registerService(service),"adquirir nombre");
     state("present"); icon("network-disconnect");
@@ -87,6 +90,25 @@ int main(int argc,char **argv) {
         fake.mode=mode; changed(); state("detection_error");
         fake.mode=FakeNetwork::Valid; changed(); state("present"); icon("network-wireless");
     }
+    // Reconsulta manual real sin señal externa de recuperación.
+    check(!indicator.requestRecovery(),"rechazar proveedor sano");
+    fake.mode=FakeNetwork::Denied;
+    changed();
+    state("detection_error");
+    fake.mode=FakeNetwork::Valid;
+    const int manualBefore=fake.requests;
+    check(indicator.requestRecovery(),"aceptar reconsulta de error");
+    check(!indicator.requestRecovery(),"rechazar solicitud simultánea");
+    state("present");
+    check(fake.requests==manualBefore+1,"una sola reconsulta manual");
+    fake.mode=FakeNetwork::Denied;
+    changed();
+    state("detection_error");
+    check(!indicator.requestRecovery(),"rechazar reconsulta durante enfriamiento");
+    fake.mode=FakeNetwork::Valid;
+    changed();
+    state("present");
+    qInfo()<<"Reconsulta manual: error, recuperación sin señal, simultaneidad y enfriamiento aprobados.";
     fake.mode=FakeNetwork::NoReply;
     const int before=fake.requests;
     changed();

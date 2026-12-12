@@ -115,6 +115,19 @@ void NativeNetworkIndicator::refresh() {
 #endif
 }
 
+bool NativeNetworkIndicator::requestRecovery() {
+#ifdef SMARTBAR_HAS_DBUS
+    if (!m_enabled || !m_manualRecovery.accept(
+            m_detectionState == SmartBarNetwork::State::DetectionError,
+            m_busy || m_dirty || m_debounce.isActive())) return false;
+    qInfo() << "SmartBar redes: reconsulta manual solicitada";
+    refresh();
+    return true;
+#else
+    return false;
+#endif
+}
+
 bool NativeNetworkIndicator::openSettings() {
     if (!m_enabled || m_entries.isEmpty()) return false;
     const auto program = QStandardPaths::findExecutable(QStringLiteral("kcmshell6"));

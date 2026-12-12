@@ -58,6 +58,8 @@ int main(int argc,char **argv) {
           QDBusConnection::systemBus().baseService()!=bus.baseService(),"conexiones independientes");
     FakeBluez fake;
     check(bus.registerVirtualObject(QStringLiteral("/"),&fake,QDBusConnection::SingleNode),"registrar servicio sintético");
+    NativeBluetoothIndicator disabled(false);
+    check(!disabled.requestRecovery(),"rechazar recuperación deshabilitada");
     NativeBluetoothIndicator indicator(true);
     auto state=[&](const char *expected) {
         until([&]{return indicator.detectionState()==QString::fromLatin1(expected) &&
@@ -85,8 +87,10 @@ int main(int argc,char **argv) {
             {QVariant::fromValue(path),ifaces});
     };
     state("service_unavailable");
+    check(!indicator.requestRecovery(),"rechazar servicio ausente");
     check(bus.registerService(service),"adquirir nombre");
     state("absent");
+    check(!indicator.requestRecovery(),"rechazar ausencia confirmada de hardware");
     fake.objects[adapterPath][adapter]={{QStringLiteral("Powered"),false}};
     added(adapterPath,fake.objects.value(adapterPath));
     state("present"); icon("smartbar-bluetooth-off");
@@ -114,6 +118,25 @@ int main(int argc,char **argv) {
         changed(adapter,adapterPath,{{QStringLiteral("Powered"),true}});
         state("present");
     }
+    // Reconsulta manual real sin señal externa de recuperación.
+    check(!indicator.requestRecovery(),"rechazar proveedor sano");
+    fake.mode=FakeBluez::Denied;
+    changed(adapter,adapterPath,{{QStringLiteral("Powered"),true}});
+    state("detection_error");
+    fake.mode=FakeBluez::Valid;
+    const int manualBefore=fake.requests;
+    check(indicator.requestRecovery(),"aceptar reconsulta de error");
+    check(!indicator.requestRecovery(),"rechazar solicitud simultánea");
+    state("present");
+    check(fake.requests==manualBefore+1,"una sola reconsulta manual");
+    fake.mode=FakeBluez::Denied;
+    changed(adapter,adapterPath,{{QStringLiteral("Powered"),true}});
+    state("detection_error");
+    check(!indicator.requestRecovery(),"rechazar reconsulta durante enfriamiento");
+    fake.mode=FakeBluez::Valid;
+    changed(adapter,adapterPath,{{QStringLiteral("Powered"),true}});
+    state("present");
+    qInfo()<<"Reconsulta manual: error, recuperación sin señal, simultaneidad y enfriamiento aprobados.";
     // Perder el dueño durante una solicitud pendiente y recuperarlo.
     fake.mode=FakeBluez::NoReply;
     const int before=fake.requests;
