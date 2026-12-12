@@ -1075,5 +1075,10 @@
     "commit": "714e8c5aa37ebace62d993a93ba8634a310f4c71",
     "evidence": "139/139 run 48987291439 job 150673594842 GRAPHICS_ENERGY, fixtures 2 ms/2 J/2 W, muestra real Node sin soporte. Lectura de entorno local sin KDE/Wayland/DRM/powercap.",
     "next": "Cierre P08 de instrumento, simplificar muestra local voluntaria."
+  },
+  {
+    "operation": "2026-12-12-t39-graphics-energy-01",
+    "type": "close",
+    "progressId": "2026-12-12-t39-graphics-energy"
   }
 ]
