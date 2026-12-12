@@ -860,5 +860,12 @@
       "document"
     ],
     "next": "Integrar representación de error y clic en ambas zonas, sin alterar acciones sanas ni persistencia."
+  },
+  {
+    "operation": "2026-12-12-tray-recovery-ui-01",
+    "type": "checkpoint",
+    "commit": "e5ad6a271f29d2b1f5797050ea2545740251a1c1",
+    "evidence": "Integración de gesto en 383ebc0; primera CI Node 131/135, nueva prueba OK, cuatro contratos obsoletos detectados. Ajuste estricto en e5ad6a2, rama idéntica y diff releído; CI 48935520644 en ejecución al consultar. No ejecución QML nativa.",
+    "next": "Recuperar resultado de CI por SHA exacto y corregir fallos; evaluar recuperación audio/SNI después."
   }
 ]
