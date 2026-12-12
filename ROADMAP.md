@@ -1,5 +1,7 @@
 # Hoja de ruta de Plasma SmartBar Islands
 
+**Hito 02 — 12/12/2026:** [paquete e instalación experimental permanente reversible](docs/HITO_02_INSTALACION_EXPERIMENTAL.md), abierto en preparación; integridad de preferencias y paquete verificado antes del piloto, sin modificar panel KDE. **Ampliación posterior:** T52, correo web en Malvina, según [Manual Maestro](docs/MANUAL_MAESTRO.md); no implementada ni priorizada sobre el piloto.
+
 **Solicitudes 07/12/2026 (cola, sin reordenar prioridades):** paleta opcional extraída del wallpaper y clic central SO para minimizar/restaurar ventanas, con preservación de estados. Criterios y alcance pendientes de verificación técnica en [Manual](docs/MANUAL_MAESTRO.md). Separación temática/geométrica ratificada y filtro inicial aplicado; continuar según Estado.
 
 **Cierre verificado T04-A — 06/12/2026 (#25): 119/119, cero fallos.** [Evidencia completa](docs/PLAN_SANEAMIENTO.md). T04-A cerrada; T04-B pendiente en T50.
