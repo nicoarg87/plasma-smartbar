@@ -7,6 +7,7 @@ const {spawnSync}=require("node:child_process");
 const {performance}=require("node:perf_hooks");
 const {setTimeout:delay}=require("node:timers/promises");
 const {readDetail,summarizeDetail}=require("./resource_detail.cjs");
+const {readGraphics,summarizeGraphics,readEnergy,summarizeEnergy}=require("./resource_graphics_energy.cjs");
 const scenarios=new Set(["idle","launcher","tray","playback","fullscreen","startup","synthetic"]);
 const labels=new Set(["soledad","malvina","synthetic"]);
 function parseStat(text) {
@@ -59,7 +60,7 @@ function summarize(samples,hz,pageSize) {
         rssMeanBytes:Math.round(rss.reduce((a,b)=>a+b,0)/rss.length),
         rssPeakBytes:Math.max(...rss)};
 }
-async function sample(targets,scenario,{intervalMs=1000,count=6,read=readProcess,now=()=>performance.now(),sleep=delay,hz=getconf("CLK_TCK"),pageSize=getconf("PAGE_SIZE"),detailed=false,readExtra=pid=>readDetail(pid,parseStat)}={}) {
+async function sample(targets,scenario,{intervalMs=1000,count=6,read=readProcess,now=()=>performance.now(),sleep=delay,hz=getconf("CLK_TCK"),pageSize=getconf("PAGE_SIZE"),detailed=false,readExtra=pid=>readDetail(pid,parseStat),graphicsEnergy=false,readGpu=pid=>readGraphics(pid,readProcess),readPower=readEnergy}={}) {
     if(!scenarios.has(scenario)||!Array.isArray(targets)||!targets.length||targets.length>2||
        new Set(targets.map(t=>t.label)).size!==targets.length||new Set(targets.map(t=>t.pid)).size!==targets.length||
        !targets.every(t=>labels.has(t.label)&&Number.isSafeInteger(t.pid)&&t.pid>0)||
@@ -67,25 +68,34 @@ async function sample(targets,scenario,{intervalMs=1000,count=6,read=readProcess
        !Number.isSafeInteger(hz)||hz<=0||!Number.isSafeInteger(pageSize)||pageSize<=0) throw Error("parámetros inválidos");
     const series=targets.map(()=>[]);
     const details=targets.map(()=>[]);
+    const graphics=targets.map(()=>[]),energy=[];
     for(let i=0;i<count;i++){
         if(i) await sleep(intervalMs);
         for(const [j,t] of targets.entries()){
             const v=read(t.pid);
             series[j].push({...v,ms:now()});
             if(detailed){const extra=readExtra(t.pid);if(extra.start!==v.start)throw Error("identidad modificada");details[j].push(extra);}
+            if(graphicsEnergy){const gpu=readGpu(t.pid);if(gpu.start!==v.start)throw Error("identidad modificada");graphics[j].push(gpu);}
         }
+        if(graphicsEnergy)energy.push({...readPower(),ms:now()});
     }
-    return {schemaVersion:detailed?2:1,scenario,environment:{platform:process.platform,arch:process.arch,node:process.versions.node,clockTicksPerSecond:hz,pageSizeBytes:pageSize},
-        requestedIntervalMs:intervalMs,processes:targets.map((t,j)=>({label:t.label,...summarize(series[j],hz,pageSize),...(detailed?summarizeDetail(details[j],hz):{})})),
-        limitations:["CPU: porcentaje de un núcleo lógico, puede superar 100%.","RSS: memoria residente por proceso, no sumar como memoria física única.","Sin medición GPU, E/S, latencia de interfaz ni procesos hijos.",...(detailed?["PSS puede no estar disponible; no extrapolar muestras faltantes.","Hilos: hasta 256 por muestra, ocho principales por CPU acumulada; intervalos observados, sin sumar como CPU total. El muestreo detallado agrega coste de lectura."]:[])]};
+    return {schemaVersion:graphicsEnergy?3:detailed?2:1,scenario,environment:{platform:process.platform,arch:process.arch,node:process.versions.node,clockTicksPerSecond:hz,pageSizeBytes:pageSize},
+        requestedIntervalMs:intervalMs,processes:targets.map((t,j)=>({label:t.label,...summarize(series[j],hz,pageSize),...(detailed?summarizeDetail(details[j],hz):{}),...(graphicsEnergy?{gpu:summarizeGraphics(graphics[j])}:{})})),
+        ...(graphicsEnergy?{energy:summarizeEnergy(energy)}:{}),
+        limitations:["CPU: porcentaje de un núcleo lógico, puede superar 100%.","RSS: memoria residente por proceso, no sumar como memoria física única.",...(graphicsEnergy?["GPU: tiempo ocupado por motor/cliente DRM observado, no porcentaje global; no sumar motores o procesos como utilización única. Sin pares no hay estimación.","Energía: dominios package completos, NO consumo por PID ni de toda la máquina; no sumar zonas; omite caídas de contador (reinicio/vuelta indeterminados).","Sin medición E/S, latencia de interfaz ni procesos hijos."]:["Sin medición GPU, E/S, latencia de interfaz ni procesos hijos."]),...(detailed?["PSS puede no estar disponible; no extrapolar muestras faltantes.","Hilos: hasta 256 por muestra, ocho principales por CPU acumulada; intervalos observados, sin sumar como CPU total. El muestreo detallado agrega coste de lectura."]:[])]};
 }
 async function main(){
     const input=process.argv.slice(2);
-    const detailed=input[0]==="--detail";if(detailed)input.shift();
+    let detailed=false,graphicsEnergy=false;
+    while(input[0]==="--detail"||input[0]==="--graphics-energy"){
+        const option=input.shift();
+        if(option==="--detail"){if(detailed)throw Error("opción duplicada");detailed=true;}
+        else{if(graphicsEnergy)throw Error("opción duplicada");graphicsEnergy=true;}
+    }
     const [scenario,interval,count,...args]=input;
-    if(!args.length||args.some(x=>!/^(soledad|malvina|synthetic)=[1-9]\d*$/.test(x))) throw Error("Uso: node medir_recursos.cjs [--detail] escenario intervalo_ms muestras soledad=PID [malvina=PID]");
+    if(!args.length||args.some(x=>!/^(soledad|malvina|synthetic)=[1-9]\d*$/.test(x))) throw Error("Uso: node medir_recursos.cjs [--detail] [--graphics-energy] escenario intervalo_ms muestras soledad=PID [malvina=PID]");
     const targets=args.map(x=>{const [label,pid]=x.split("=");return {label,pid:Number(pid)};});
-    console.log(JSON.stringify(await sample(targets,scenario,{intervalMs:Number(interval),count:Number(count),detailed}),null,2));
+    console.log(JSON.stringify(await sample(targets,scenario,{intervalMs:Number(interval),count:Number(count),detailed,graphicsEnergy}),null,2));
 }
 if(require.main===module)main().catch(()=>{console.error("Muestreo no disponible o parámetros inválidos; no se publican resultados parciales.");process.exitCode=2;});
 module.exports={parseStat,readProcess,summarize,sample};
