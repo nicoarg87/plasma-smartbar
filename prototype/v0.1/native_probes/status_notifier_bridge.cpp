@@ -3,6 +3,7 @@
 // NO registra hosts/watchers, no ejecuta Activate ni ContextMenu, no toca KDE.
 #include "status_notifier_bridge.h"
 #include <QIcon>
+#include <QDebug>
 #include <QPixmap>
 #include <QPainter>
 #include <QPolygonF>
@@ -123,8 +124,9 @@ StatusNotifierBridge::StatusNotifierBridge(bool requested, QObject *parent)
     : QObject(parent) {
 #ifdef SMARTBAR_HAS_DBUS
     m_enabled = requested && QDBusConnection::sessionBus().isConnected();
+    if (requested) setDetectionState(m_enabled ? QStringLiteral("unknown") : QStringLiteral("service_unavailable"));
 #else
-    Q_UNUSED(requested);
+    if (requested) setDetectionState(QStringLiteral("dependency_missing"));
 #endif
     m_refreshTimer.setSingleShot(true);
     m_refreshTimer.setInterval(120);
@@ -153,6 +155,26 @@ StatusNotifierBridge::StatusNotifierBridge(bool requested, QObject *parent)
 #endif
 }
 
+void StatusNotifierBridge::setDetectionState(const QString &state) {
+    if (m_detectionState == state) return;
+    m_detectionState = state;
+    qInfo() << "SmartBar SNI: deteccion=" << state;
+    emit detectionStateChanged();
+}
+
+bool StatusNotifierBridge::requestRecovery() {
+#ifdef SMARTBAR_HAS_DBUS
+    if (!m_enabled || !m_manualRecovery.accept(
+            m_detectionState == QStringLiteral("detection_error"),
+            m_refreshing || m_refreshAgain || m_refreshTimer.isActive())) return false;
+    qInfo() << "SmartBar SNI: reconsulta manual solicitada";
+    refresh();
+    return true;
+#else
+    return false;
+#endif
+}
+
 void StatusNotifierBridge::scheduleRefresh() {
     if (m_enabled) m_refreshTimer.start();
 }
@@ -177,6 +199,7 @@ void StatusNotifierBridge::refresh() {
     m_refreshAgain = false;
     m_snapshotMembershipRevision = m_membershipRevision;
     m_snapshotAvailable = false;
+    m_watcherDetectionError = false;
     m_pendingItems.clear();
     m_nextItem = m_activeItems = 0;
     readWatcher(0);
@@ -185,20 +208,22 @@ void StatusNotifierBridge::refresh() {
 
 #ifdef SMARTBAR_HAS_DBUS
 void StatusNotifierBridge::readProperty(const QString &service, const QString &path,
-    const QString &iface, const QString &property, std::function<void(QVariant)> completed) {
+    const QString &iface, const QString &property, std::function<void(QVariant, QString)> completed) {
     // No introspección ni espera síncrona. Solo Properties.Get de los campos
     // conocidos; no se consulta GetAll, pixmaps ni estructuras compuestas.
     auto bus = QDBusConnection::sessionBus();
     auto message = QDBusMessage::createMethodCall(service, path,
         QStringLiteral("org.freedesktop.DBus.Properties"), QStringLiteral("Get"));
+    message.setAutoStartService(false);
     message << iface << property;
     auto *pending = new QDBusPendingCallWatcher(bus.asyncCall(message, 750), this);
     connect(pending, &QDBusPendingCallWatcher::finished, this,
             [completed = std::move(completed)](QDBusPendingCallWatcher *call) {
         QDBusPendingReply<QDBusVariant> reply = *call;
         const QVariant value = reply.isError() ? QVariant{} : reply.value().variant();
+        const QString errorName = reply.isError() ? reply.error().name() : QString();
         call->deleteLater();
-        completed(value);
+        completed(value, errorName);
     });
 }
 
@@ -211,9 +236,16 @@ void StatusNotifierBridge::readWatcher(int index) {
     const auto name = names.at(index);
     readProperty(name, QStringLiteral("/StatusNotifierWatcher"), name,
                  QStringLiteral("RegisteredStatusNotifierItems"),
-                 [this, index](const QVariant &value) {
+                 [this, index](const QVariant &value, const QString &errorName) {
         if (m_snapshotMembershipRevision != m_membershipRevision) { finishRefresh(); return; }
-        if (!value.isValid() || !value.canConvert<QStringList>()) { readWatcher(index + 1); return; }
+        if (value.metaType().id() != QMetaType::QStringList) {
+            // Only these explicit bus errors establish absence of a name.
+            if (errorName != QStringLiteral("org.freedesktop.DBus.Error.ServiceUnknown") &&
+                errorName != QStringLiteral("org.freedesktop.DBus.Error.NameHasNoOwner"))
+                m_watcherDetectionError = true;
+            readWatcher(index + 1);
+            return;
+        }
         m_snapshotAvailable = true;
         beginItems(value.toStringList());
     });
@@ -263,7 +295,7 @@ void StatusNotifierBridge::readItem(int index, int interfaceIndex) {
     item.remaining = fields.size();
     for (const auto &field : fields) {
         readProperty(item.service, item.path, iface, field,
-                     [this, index, interfaceIndex, field](const QVariant &value) {
+                     [this, index, interfaceIndex, field](const QVariant &value, const QString &) {
             auto &current = m_pendingItems[index];
             if (value.metaType().id() == QMetaType::QString)
                 current.fields.insert(field, value);
@@ -308,6 +340,8 @@ void StatusNotifierBridge::finishRefresh() {
         }
         ++m_revision;
         publishSnapshot(m_snapshotAvailable, next, desiredConnections);
+        setDetectionState(m_snapshotAvailable ? QStringLiteral("present") :
+            m_watcherDetectionError ? QStringLiteral("detection_error") : QStringLiteral("service_unavailable"));
     }
     m_pendingItems.clear();
     m_refreshing = false;

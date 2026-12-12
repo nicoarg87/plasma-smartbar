@@ -3,6 +3,9 @@
 #include "../status_notifier_bridge.h"
 #include <QCoreApplication>
 #include <QDBusConnection>
+#include <QDBusVirtualObject>
+#include <QDBusMessage>
+#include <QDBusVariant>
 #include <QElapsedTimer>
 #include <QProcess>
 #include <QThread>
@@ -149,6 +152,50 @@ static bool measure(unsigned delay) {
     return ok;
 }
 
+class RecoveryWatcher final : public QDBusVirtualObject {
+public:
+    enum Mode { Denied, WrongType, Empty } mode = Denied;
+    int requests = 0;
+    QString introspect(const QString &) const override { return {}; }
+    bool handleMessage(const QDBusMessage &msg, const QDBusConnection &bus) override {
+        if (msg.interface() != QStringLiteral("org.freedesktop.DBus.Properties") ||
+            msg.member() != QStringLiteral("Get")) return false;
+        ++requests;
+        if (mode == Denied)
+            return bus.send(msg.createErrorReply(QStringLiteral("org.freedesktop.DBus.Error.AccessDenied"), QStringLiteral("synthetic")));
+        const QVariant value = mode == WrongType ? QVariant(QStringLiteral("invalid")) : QVariant(QStringList{});
+        return bus.send(msg.createReply(QVariantList{QVariant::fromValue(QDBusVariant(value))}));
+    }
+};
+
+static bool recovery() {
+    auto bus = QDBusConnection::connectToBus(QString::fromUtf8(qgetenv("DBUS_SESSION_BUS_ADDRESS")), QStringLiteral("smartbar-test-recovery"));
+    const QString name = QStringLiteral("org.kde.StatusNotifierWatcher");
+    const QString alt = QStringLiteral("org.freedesktop.StatusNotifierWatcher");
+    const QString path = QStringLiteral("/StatusNotifierWatcher");
+    RecoveryWatcher watcher;
+    if (!bus.isConnected() || !bus.registerVirtualObject(path, &watcher, QDBusConnection::SingleNode)) return false;
+    StatusNotifierBridge disabled(false), bridge(true);
+    auto state = [&](const char *expected) { return waitUntil([&]{ return bridge.detectionState() == QString::fromLatin1(expected); }); };
+    bool ok = !disabled.requestRecovery() && state("service_unavailable") && !bridge.requestRecovery();
+    ok = ok && bus.registerService(name) && state("detection_error") && !bridge.available();
+    watcher.mode = RecoveryWatcher::Empty;
+    const int before = watcher.requests;
+    ok = ok && bridge.requestRecovery() && !bridge.requestRecovery() && state("present")
+        && bridge.available() && bridge.entries().isEmpty() && watcher.requests == before + 1 && !bridge.requestRecovery();
+    watcher.mode = RecoveryWatcher::WrongType;
+    QMetaObject::invokeMethod(&bridge, "refresh", Qt::DirectConnection);
+    ok = ok && state("detection_error") && !bridge.requestRecovery();
+    // A valid alternate watcher must override the failed first watcher.
+    // Release primary, establish alternate and then recover a valid empty list.
+    ok = ok && bus.unregisterService(name);
+    watcher.mode = RecoveryWatcher::Empty;
+    ok = ok && bus.registerService(alt) && state("present") && bridge.entries().isEmpty();
+    ok = ok && bus.unregisterService(alt) && state("service_unavailable") && !bridge.requestRecovery();
+    qInfo() << "SNI_RECOVERY classification_empty_absent_error_manual_throttle=" << ok;
+    return ok;
+}
+
 int main(int argc, char **argv) {
     QCoreApplication app(argc, argv);
     if (qgetenv("SMARTBAR_PRIVATE_DBUS_TEST") != "1" ||
@@ -159,7 +206,7 @@ int main(int argc, char **argv) {
     }
     if (app.arguments().size() == 3 && app.arguments().at(1) == QStringLiteral("--fixture"))
         return fixture(app, app.arguments().at(2).toUInt());
-    return measure(0) && measure(40) ? 0 : 1;
+    return measure(0) && measure(40) && recovery() ? 0 : 1;
 }
 
 #include "test_sni_refresh_latency.moc"
