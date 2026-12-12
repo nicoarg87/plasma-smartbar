@@ -1128,5 +1128,12 @@
       "document"
     ],
     "next": "Baseline V8 de handlers reales: 1200 solicitudes por fondo en 1200 ticks, incluso fondo oculto. Proteger solicitudes y onPaint por visibilidad efectiva; repintar al revelar, preservar código de dibujo, geometría y fase. Verificar handlers y trazas Canvas equivalentes visibles; no afirmar repintados físicos ni CPU."
+  },
+  {
+    "operation": "2026-12-12-t39-exclusive-surface-01",
+    "type": "checkpoint",
+    "commit": "6a3e49a1ba6c1b4c9375d72dbea4ae9ec1bf5ac1",
+    "evidence": "CI inicial 138/141, tres contratos adaptados; CI final 141/141 run 48990522232 job 150683748898, EXCLUSIVE_SO_SURFACE 1200→0, visibles 1200, 240 trazas equivalentes. Rama idéntica, diffs releídos.",
+    "next": "Cierre automatizado P08; consumidores ocultos de respiración."
   }
 ]
