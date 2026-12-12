@@ -1,7 +1,7 @@
 .pragma library
 // SPDX-License-Identifier: MIT
 // Presentation-only failure labels; never add to provider inventory or settings.
-function project(entries, enabled, networkState, bluetoothState) {
+function project(entries, enabled, networkState, bluetoothState, sniState) {
     const result = Array.from(entries || [])
     if (!enabled) return result
     for (const item of [
@@ -14,12 +14,18 @@ function project(entries, enabled, networkState, bluetoothState) {
             title: item[5] + ": error de detección. Reintentar consulta",
             iconSource: ""})
     }
+    // The observer is not an individual SNI item and has no persistent key.
+    if (sniState === "detection_error")
+        result.push({provider: "sni-observer-recovery", recoveryOnly: true,
+            recoveryLabel: "SNI!", title: "Bandeja SNI: error de consulta. Reintentar",
+            iconSource: ""})
     return result
 }
-function request(provider, enabled, fullscreen, network, bluetooth) {
+function request(provider, enabled, fullscreen, network, bluetooth, sni) {
     if (!enabled || fullscreen) return false
     const target = provider === "native-network" ? network :
-        provider === "native-bluetooth" ? bluetooth : null
+        provider === "native-bluetooth" ? bluetooth :
+        provider === "sni-observer-recovery" ? sni : null
     return !!target && target.detectionState === "detection_error" &&
         target.requestRecovery() === true
 }

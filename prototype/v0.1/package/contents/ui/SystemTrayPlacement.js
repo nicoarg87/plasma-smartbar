@@ -70,7 +70,8 @@ function partition(entries, preferences) {
         const hasKmix = role === "volume" && entry.provider === "native-applet" &&
             entries.some(e => !e.provider && defaultRole(e) === "volume")
         const pinned = key && (saved.$pinned || []).includes(key)
-        const target = pinned ? "primary" : key && saved[key] ? saved[key] :
+        const observerNotice = entry && entry.recoveryOnly === true && entry.provider === "sni-observer-recovery"
+        const target = observerNotice ? "primary" : pinned ? "primary" : key && saved[key] ? saved[key] :
             role && !hasKmix ? "primary" : "secondary"
         result[target].push(entry)
     }

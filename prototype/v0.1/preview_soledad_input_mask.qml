@@ -858,7 +858,7 @@ Window {
         placementController: trayPlacementStore
         menuReadEnabled: bar.realTrayMenuReadEnabled
         onRecoveryRequested: function(provider) {
-            TrayRecovery.request(provider, smartbarContinuousMode && traySecondary.visible, bar.realTrackedFullscreen, smartbarNativeNetwork, smartbarNativeBluetooth)
+            TrayRecovery.request(provider, smartbarContinuousMode && traySecondary.visible, bar.realTrackedFullscreen, smartbarNativeNetwork, smartbarNativeBluetooth, smartbarSni)
         }
         onNativeAppletRequested: function(pluginId) {
             if (smartbarContinuousMode && !bar.realTrackedFullscreen && smartbarNativeApplets.open(pluginId) && bar.autoCollapseTray === true) {
@@ -945,9 +945,9 @@ Window {
         useRealSystemTray: smartbarContinuousMode || smartbarRealTrayRequested
         realSystemTrayEntries: Array.from(smartbarSni.entries).concat(Array.from(smartbarNativeNetwork.entries), Array.from(smartbarNativeBluetooth.entries), Array.from(smartbarNativeClipboard.entries), Array.from(smartbarNativeApplets.entries))
         trayDisplayEntries: TrayRecovery.project(realSystemTrayEntries, smartbarContinuousMode && useRealSystemTray,
-            smartbarNativeNetwork.detectionState, smartbarNativeBluetooth.detectionState)
+            smartbarNativeNetwork.detectionState, smartbarNativeBluetooth.detectionState, smartbarSni.detectionState)
         onRequestTrayRecovery: function(provider) {
-            TrayRecovery.request(provider, smartbarContinuousMode && probe.visible && bar.useRealSystemTray, bar.realTrackedFullscreen, smartbarNativeNetwork, smartbarNativeBluetooth)
+            TrayRecovery.request(provider, smartbarContinuousMode && probe.visible && bar.useRealSystemTray, bar.realTrackedFullscreen, smartbarNativeNetwork, smartbarNativeBluetooth, smartbarSni)
         }
         onRequestNativeApplet: function(pluginId) {
             if (smartbarContinuousMode && !bar.realTrackedFullscreen && smartbarNativeApplets.open(pluginId)) bar.completeTraySelection()

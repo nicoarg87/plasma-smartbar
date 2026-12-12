@@ -214,9 +214,10 @@ Window {
                             useTileColor: true
                             tileColor: panel.appearanceHost.effectiveTrayButtonColor
                             tileOpacity: panel.appearanceHost.effectiveTrayButtonOpacity
-                            enabled: modelData.provider === "native-network" || modelData.provider === "native-bluetooth" || modelData.provider === "native-clipboard" || modelData.provider === "native-applet" || panel.menuReadEnabled || (panel.placementController !== null && panel.placementController.operational)
+                            enabled: modelData.provider === "native-network" || modelData.provider === "native-bluetooth" || modelData.provider === "native-clipboard" || modelData.provider === "native-applet" || panel.menuReadEnabled || (panel.placementController !== null && panel.placementController.operational) || modelData.recoveryOnly === true
                             focusPolicy: enabled ? Qt.StrongFocus : Qt.NoFocus
                             function requestMenu() {
+                                if (modelData.recoveryOnly) return
                                 if (!panel.visible || !panel.menuReadEnabled || (modelData.provider === "native-network" || modelData.provider === "native-bluetooth" || modelData.provider === "native-clipboard" || modelData.provider === "native-applet")) return
                                 const service = String(modelData.service || "")
                                 const path = String(modelData.objectPath || "")

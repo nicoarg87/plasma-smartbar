@@ -44,9 +44,10 @@ Repeater {
         outlineColor: realTray.trayOutlineColor
         outlineOpacity: realTray.trayOutlineOpacity
         // Solo el gesto contextual permite leer el menú, nunca ejecutar acciones.
-        enabled: trayItem.modelData.provider === "native-network" || trayItem.modelData.provider === "native-bluetooth" || trayItem.modelData.provider === "native-clipboard" || trayItem.modelData.provider === "native-applet" || realTray.menuReadEnabled || (realTray.placementController !== null && realTray.placementController.operational)
+        enabled: trayItem.modelData.provider === "native-network" || trayItem.modelData.provider === "native-bluetooth" || trayItem.modelData.provider === "native-clipboard" || trayItem.modelData.provider === "native-applet" || realTray.menuReadEnabled || (realTray.placementController !== null && realTray.placementController.operational) || modelData.recoveryOnly === true
         focusPolicy: enabled ? Qt.StrongFocus : Qt.NoFocus
         function requestReadOnlyMenu() {
+            if (modelData.recoveryOnly) return
             if (!realTray.menuReadEnabled || (modelData.provider === "native-network" || modelData.provider === "native-bluetooth" || modelData.provider === "native-clipboard" || modelData.provider === "native-applet")) return
             const service = String(modelData.service || "")
             const path = String(modelData.objectPath || "")
