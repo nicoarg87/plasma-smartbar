@@ -1002,5 +1002,19 @@
     "operation": "2026-12-12-t39-hidden-breathing-01",
     "type": "close",
     "progressId": "2026-12-12-t39-hidden-breathing"
+  },
+  {
+    "operation": "2026-12-12-t39-hidden-artwork-01",
+    "type": "start",
+    "task": "T39",
+    "scope": "evitar instancias de GIF y contorno de SO fuera de superficie Malvina",
+    "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+    "baseMain": "71923ee917ecc1d49ad2b9bb57e7451b95d9b224",
+    "baseExperimental": "d2e0aeaa363b7f76ec33d30f453955ad7ff99748",
+    "requiredChecks": [
+      "ci",
+      "document"
+    ],
+    "next": "Baseline ejecutado de condiciones de tres loaders. Conservar funciones/estado/snapshots y geometría, restringir únicamente instancias visuales recortadas; validar condiciones reales, transiciones visibles y previews."
   }
 ]
