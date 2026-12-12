@@ -84,6 +84,7 @@ function partition(entries, preferences) {
 }
 function move(entries, preferences, entry, target, beforeKey) {
     const saved = normalize(preferences)
+    if (entry && entry.recoveryOnly === true) return {ok: false, preferences: saved}
     if (target !== "primary" && target !== "secondary")
         return {ok: false, preferences: saved}
     if (!Array.isArray(entries) || !entries.includes(entry))
@@ -114,6 +115,7 @@ function pinnedEntries(entries, preferences) {
 }
 function setPinned(entries, preferences, entry, pinned) {
     const saved = normalize(preferences)
+    if (entry && entry.recoveryOnly === true) return {ok: false, preferences: saved}
     const key = uniqueIdentity(entries, entry)
     if (!key || !entries.includes(entry)) return {ok: false, preferences: saved}
     // Pinning is a visibility overlay, never a write to the placement or order.
