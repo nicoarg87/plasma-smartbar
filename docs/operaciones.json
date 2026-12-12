@@ -976,5 +976,19 @@
     "operation": "2026-12-12-volume-access-ui-01",
     "type": "close",
     "progressId": "2026-12-12-volume-access-ui"
+  },
+  {
+    "operation": "2026-12-12-t39-hidden-breathing-01",
+    "type": "start",
+    "task": "T39",
+    "scope": "respiración redundante de Soledad recortada por host Malvina",
+    "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+    "baseMain": "9080f79b01099ef16048f95cf3e072bbe3c01af6",
+    "baseExperimental": "20d38e22cacdf5a435abb4db56428d3656a78eb1",
+    "requiredChecks": [
+      "ci",
+      "document"
+    ],
+    "next": "Conservar superficies visibles y vistas previas, eliminar ciclos de respiración de Soledad fuera de ventana; validar expresiones reales y fase sin cambios visuales."
   }
 ]
