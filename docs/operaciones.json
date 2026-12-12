@@ -886,5 +886,12 @@
       "document"
     ],
     "next": "Distinguir respuesta válida incluso vacía, ausencia de ambos watchers y error de consulta; fallback válido prevalece, descartar snapshot obsoleto. Reutilizar gate 5 s, impedir autoarranque, probar bus privado y sin D-Bus; sin acciones SNI nuevas."
+  },
+  {
+    "operation": "2026-12-12-sni-recovery-01",
+    "type": "checkpoint",
+    "commit": "dc304530622aa4031b3988779ea20bab4b0b49af",
+    "evidence": "Clasificación y reconsulta nativa SNI publicada 4d06416; fixture de fallback real reforzado dc30453; diffs releídos, rama idéntica. Node inicial success 48978422771; CI final Node 48978475821 y Qt 48978475856 pendientes.",
+    "next": "Verificar CI final por SHA exacto, corregir fallos y luego integrar gesto del observador, sin atribuir error de audio global."
   }
 ]
