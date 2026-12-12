@@ -22,6 +22,11 @@ assert.equal(out.processes[0].drmBusyMsPerSecond[0].busyMsPerSecond.before,10);
 assert.equal(out.packageMeanWatts.after,2);
 assert.equal(out.provenance.before.exactExecutedRevision,null);
 assert.equal(out.provenance.before.checkoutRevision,"c".repeat(40));
+a.provenance.launch={artifactSha256:"a".repeat(64),checkoutRevision:"d".repeat(40),
+    scope:"launch_record_matched_to_pair_not_loaded_source"};
+assert.equal(compare(a,b).provenance.before.launchCheckoutRevision,"d".repeat(40));
+a.provenance.launch.artifactSha256="e".repeat(64);
+assert.equal(compare(a,b).provenance.before.launchCheckoutRevision,null);
 b.processes[1].pssSamples=2;b.processes[1].gpu.omittedFdinfoReads=1;b.energy.discontinuities=1;
 out=compare(a,b);
 assert.equal(out.combinedPssMeanBytes,null);assert.equal(out.processes[0].drmBusyMsPerSecond,null);
