@@ -1567,5 +1567,59 @@
       "reason": "Mantenedor solicita detener nuevas intervenciones y validar las correcciones en CachyOS; nueva regresión de inventario y anclajes comunicada mediante capturas. No se implementó recuperación manual.",
       "next": "Diagnosticar y corregir inventario y anclajes #24 antes de reanudar #26."
     }
+  },
+  {
+    "id": "2026-12-12-tray-inventory-pins",
+    "kind": "progress",
+    "task": "#24",
+    "stage": "recuperación nativa de inventario y anclaje",
+    "evidence": {
+      "task": "#24",
+      "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+      "scope": "regresión del inventario de applets y anclaje permanente de volumen",
+      "acceptance": "17 accesos sin rechazo en arranque nativo, regreso del icono anclado confirmado por mantenedor, CI Node y Qt y documentación releída; sin afirmar compatibilidad total",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "ci",
+        "native",
+        "document"
+      ],
+      "commits": [
+        "d1a45f0dca2c14eb51d4d8eb11d25e0ab097b03b"
+      ],
+      "checks": [
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "Node 134/134 run 48395896265 y Qt 18/18 run 48395896336; ambos success consultados por SHA exacto."
+        },
+        {
+          "kind": "native",
+          "result": "pass",
+          "evidence": "Log 12/12 01:35:10.816, 17 accesos, cero rechazos; mantenedor confirma que volvió el icono permanente. SHA del binario no acreditado."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Estado, Plan y diario releídos en 98649651f4a65f4d038214bdef57280c2b1aeb24"
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "232161cd5e24bf7ee2801fa6c6945e6eb5fdd3a8"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "0d5f3fa1034da88df7c0525c3e91fa425805a743"
+        },
+        {
+          "path": "docs/operaciones.json",
+          "blob": "a744a56715cd8ec2cb613ffe5f433ec0d3e9a29f"
+        }
+      ],
+      "next": "#26 recuperación manual acotada de bandeja ante fallo confirmado; T39 gráfico después."
+    }
   }
 ]
