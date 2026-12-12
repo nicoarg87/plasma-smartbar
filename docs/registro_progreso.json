@@ -2330,5 +2330,69 @@
       ],
       "next": "Analizar redundancia de trazado del contorno visible; mantener calidad y fases."
     }
+  },
+  {
+    "id": "2026-12-12-t39-outline-path",
+    "kind": "progress",
+    "task": "T39",
+    "stage": "trazado reutilizado de contorno",
+    "evidence": {
+      "task": "T39",
+      "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+      "scope": "reutilizar trazado idéntico de contorno visible",
+      "acceptance": "CI Node compara todos los strokes y estilos; Qt Quick Test compara píxeles contra fuente anterior exacta salvo temporizador congelado en fixture; casos límite, documentación releída; sin acreditar GPU/Wayland",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "ci",
+        "document"
+      ],
+      "commits": [
+        "b3fd09bda2ec43fadbe319b61d860745de802c23"
+      ],
+      "checks": [
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "143/143 Node run 48992096103 job 150688770941 OUTLINE_PATHS 750 casos, 1→1,2→1,10→9,10→9,12→9; Qt run 48992096178 job 150688771341 150 contornos+64 fondos, 6/6."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Estado, Plan y diario releídos en 903611ceb9ba5ae16d3dc868bc57873522811969"
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "a6351e3d612cb5764017995a0634a00b68e5abb7"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "0996091f46dca9161ceb6af7ab6589f79c8be5c7"
+        },
+        {
+          "path": "docs/operaciones.json",
+          "blob": "66bba34227995844a7ba6c71cd03f71671e87f4b"
+        }
+      ],
+      "next": "Medir consumo del par actualizado bajo condiciones comparables en sesión nativa, sin solicitar pruebas visuales repetitivas."
+    }
+  },
+  {
+    "id": "2026-12-12-t39-third-native-pending",
+    "kind": "progress",
+    "task": "T39",
+    "stage": "medición comparativa posterior pendiente",
+    "evidence": {
+      "task": "T39",
+      "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+      "status": "pending",
+      "scope": "comparación nativa posterior de recursos y validación integral Wayland",
+      "acceptance": "medición real posterior al corte, procedencia y condiciones acreditadas, distinguir energía no disponible y GPU observada; no inferir consumo de operaciones sintéticas",
+      "stage": "correcciones automatizadas y Qt software verificadas; falta medición del nuevo corte en sesión CachyOS",
+      "evidence": "Referencia nativa previa: Soledad 17,889% CPU, Malvina 0,032%, PSS conjunto 272,686 MiB; energía 0/61. Corte b3fd09bda2ec43fadbe319b61d860745de802c23 Node 143/143, Qt 214 casos de igualdad de píxeles en software. No acceso a sesión CachyOS del mantenedor; no medición posterior ni nueva prueba Wayland.",
+      "next": "Actualizar/reiniciar exclusivamente SmartBar cuando corresponda y obtener una muestra del par con --smartbar --detail --graphics-energy; no repetir por cada corrección ni exigir privilegios."
+    }
   }
 ]

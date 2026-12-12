@@ -1213,5 +1213,10 @@
     "commit": "b3fd09bda2ec43fadbe319b61d860745de802c23",
     "evidence": "143/143 Node run 48992096103 job 150688770941 OUTLINE_PATHS 750 casos; Qt run 48992096178 job 150688771341 150 contornos +64 fondos, 6/6. Rama idéntica y diff releído.",
     "next": "Cierre P08; conservar medición nativa posterior pendiente."
+  },
+  {
+    "operation": "2026-12-12-t39-outline-path-01",
+    "type": "close",
+    "progressId": "2026-12-12-t39-outline-path"
   }
 ]
