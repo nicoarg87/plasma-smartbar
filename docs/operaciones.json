@@ -1068,5 +1068,12 @@
       "document"
     ],
     "next": "Entorno disponible Debian 13, Node v22.16, sin qml/qmllint/kwin_wayland, WAYLAND_DISPLAY vacío, sin /dev/dri ni /sys/class/powercap visibles. No medir SmartBar nativo aquí. Instrumento actual schema1/2 excluye GPU/energía. Añadir opción explícita con formato anterior intacto, deduplicación DRM por cliente/dispositivo, discontinuidades y ausencia explícitas, energía por zona no por PID, no escribir sysfs ni pedir privilegios. Referencias kernel DRM https://docs.kernel.org/gpu/drm-usage-stats.html y powercap https://docs.kernel.org/power/powercap/powercap.html. Pruebas sintéticas y lectura real de proceso propio no gráfico, sin fingir hardware."
+  },
+  {
+    "operation": "2026-12-12-t39-graphics-energy-01",
+    "type": "checkpoint",
+    "commit": "714e8c5aa37ebace62d993a93ba8634a310f4c71",
+    "evidence": "139/139 run 48987291439 job 150673594842 GRAPHICS_ENERGY, fixtures 2 ms/2 J/2 W, muestra real Node sin soporte. Lectura de entorno local sin KDE/Wayland/DRM/powercap.",
+    "next": "Cierre P08 de instrumento, simplificar muestra local voluntaria."
   }
 ]
