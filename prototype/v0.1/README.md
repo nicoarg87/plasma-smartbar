@@ -79,3 +79,13 @@ La seguridad y acciones reales SNI/DBusMenu, las combinaciones de integración K
 ## Historial y trazabilidad
 
 La guía acumulativa anterior (14–21/11/2026) se conserva íntegra en [HISTORIAL_PRUEBAS.md](HISTORIAL_PRUEBAS.md). Sus comandos y declaraciones de estado **no son instrucciones vigentes**. No ejecutar procedimientos antiguos de ZIP, instalación o fijación de temas sin una tarea específica y revisión actual. Para resultados posteriores consultar el Estado del Proyecto. No repetir las pruebas históricas por defecto.
+
+### Medición voluntaria de recursos (T39)
+
+Con las dos islas experimentales ya ejecutándose desde este checkout, en Fish:
+
+```fish
+node ~/plasma-smartbar/prototype/v0.1/scripts/medir_recursos.cjs --smartbar --detail --graphics-energy idle 1000 61
+```
+
+El selector `--smartbar` identifica el par único del mismo ejecutable y los QML exactos; rechaza ambigüedades, procesos ajenos o reutilización de PID. Sin reinicio, instalación, sudo, cambios de configuración ni envío. `--detail` añade PSS/hilos; `--graphics-energy` agrega contadores DRM observados y energía por zona package si el kernel permite leerlos. La energía no se atribuye a SmartBar; la ausencia de contadores no equivale a consumo cero. El JSON no incluye PID, rutas, identificadores DRM ni comandos. La etiqueta `idle` describe el escenario elegido; no certifica por sí sola que el escritorio esté inactivo. Los valores nativos se comparan únicamente con condiciones equivalentes y revisión/binario acreditados por procedencia. No repetir mediciones por rutina.

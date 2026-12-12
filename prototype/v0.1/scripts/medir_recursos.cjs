@@ -8,6 +8,7 @@ const {performance}=require("node:perf_hooks");
 const {setTimeout:delay}=require("node:timers/promises");
 const {readDetail,summarizeDetail}=require("./resource_detail.cjs");
 const {readGraphics,summarizeGraphics,readEnergy,summarizeEnergy}=require("./resource_graphics_energy.cjs");
+const {discoverTargets}=require("./resource_targets.cjs");
 const scenarios=new Set(["idle","launcher","tray","playback","fullscreen","startup","synthetic"]);
 const labels=new Set(["soledad","malvina","synthetic"]);
 function parseStat(text) {
@@ -73,6 +74,7 @@ async function sample(targets,scenario,{intervalMs=1000,count=6,read=readProcess
         if(i) await sleep(intervalMs);
         for(const [j,t] of targets.entries()){
             const v=read(t.pid);
+            if(t.start!==undefined&&v.start!==t.start)throw Error("identidad modificada");
             series[j].push({...v,ms:now()});
             if(detailed){const extra=readExtra(t.pid);if(extra.start!==v.start)throw Error("identidad modificada");details[j].push(extra);}
             if(graphicsEnergy){const gpu=readGpu(t.pid);if(gpu.start!==v.start)throw Error("identidad modificada");graphics[j].push(gpu);}
@@ -86,16 +88,20 @@ async function sample(targets,scenario,{intervalMs=1000,count=6,read=readProcess
 }
 async function main(){
     const input=process.argv.slice(2);
-    let detailed=false,graphicsEnergy=false;
-    while(input[0]==="--detail"||input[0]==="--graphics-energy"){
+    let detailed=false,graphicsEnergy=false,smartbar=false;
+    while(["--detail","--graphics-energy","--smartbar"].includes(input[0])){
         const option=input.shift();
         if(option==="--detail"){if(detailed)throw Error("opción duplicada");detailed=true;}
-        else{if(graphicsEnergy)throw Error("opción duplicada");graphicsEnergy=true;}
+        else if(option==="--graphics-energy"){if(graphicsEnergy)throw Error("opción duplicada");graphicsEnergy=true;}
+        else{if(smartbar)throw Error("opción duplicada");smartbar=true;}
     }
     const [scenario,interval,count,...args]=input;
-    if(!args.length||args.some(x=>!/^(soledad|malvina|synthetic)=[1-9]\d*$/.test(x))) throw Error("Uso: node medir_recursos.cjs [--detail] [--graphics-energy] escenario intervalo_ms muestras soledad=PID [malvina=PID]");
-    const targets=args.map(x=>{const [label,pid]=x.split("=");return {label,pid:Number(pid)};});
-    console.log(JSON.stringify(await sample(targets,scenario,{intervalMs:Number(interval),count:Number(count),detailed,graphicsEnergy}),null,2));
+    if(smartbar?args.length!==0:!args.length||args.some(x=>!/^(soledad|malvina|synthetic)=[1-9]\d*$/.test(x)))
+        throw Error("Uso: node medir_recursos.cjs [--smartbar] [--detail] [--graphics-energy] escenario intervalo_ms muestras [soledad=PID malvina=PID]");
+    const targets=smartbar?discoverTargets(readProcess):args.map(x=>{const [label,pid]=x.split("=");return {label,pid:Number(pid)};});
+    const report=await sample(targets,scenario,{intervalMs:Number(interval),count:Number(count),detailed,graphicsEnergy});
+    if(smartbar)report.targetSelection="unique_smartbar_probe_pair_same_executable";
+    console.log(JSON.stringify(report,null,2));
 }
 if(require.main===module)main().catch(()=>{console.error("Muestreo no disponible o parámetros inválidos; no se publican resultados parciales.");process.exitCode=2;});
 module.exports={parseStat,readProcess,summarize,sample};
