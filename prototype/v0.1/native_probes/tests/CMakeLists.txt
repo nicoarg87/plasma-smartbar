@@ -129,3 +129,9 @@ add_executable(test_sni_no_dbus test_sni_no_dbus.cpp
 target_link_libraries(test_sni_no_dbus PRIVATE Qt6::Core Qt6::Gui Qt6::Quick)
 add_test(NAME sni_no_dbus COMMAND test_sni_no_dbus)
 set_tests_properties(sni_no_dbus PROPERTIES TIMEOUT 10)
+
+# T15/AC05: real Qt file reads in a private temporary directory.
+add_executable(test_appearance_profile_read test_appearance_profile_read.cpp ../appearance_profile_read.h)
+target_link_libraries(test_appearance_profile_read PRIVATE Qt6::Core)
+add_test(NAME appearance_profile_read COMMAND test_appearance_profile_read)
+set_tests_properties(appearance_profile_read PROPERTIES TIMEOUT 10)
