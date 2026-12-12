@@ -964,5 +964,12 @@
       "document"
     ],
     "next": "Integrar Vol! condicionado a error del acceso, conservar identidad de presentación sin persistir aviso."
+  },
+  {
+    "operation": "2026-12-12-volume-access-ui-01",
+    "type": "checkpoint",
+    "commit": "20d38e22cacdf5a435abb4db56428d3656a78eb1",
+    "evidence": "Cuatro archivos publicados, diff releído, rama idéntica. CI 48983245660 en curso. Vol! solo error confirmado del acceso local; conserva ubicación y anclaje previo, sin apertura de applet ni acciones SNI.",
+    "next": "Acreditar CI final, corregir si falla y cerrar alcance automatizado."
   }
 ]
