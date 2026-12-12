@@ -1028,5 +1028,19 @@
     "operation": "2026-12-12-t39-hidden-artwork-01",
     "type": "close",
     "progressId": "2026-12-12-t39-hidden-artwork"
+  },
+  {
+    "operation": "2026-12-12-t39-tray-index-01",
+    "type": "start",
+    "task": "T39",
+    "scope": "reducir validaciones redundantes de identidad en partición/anclajes de bandeja",
+    "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+    "baseMain": "63c0527f1dffe0d9d803e67088219605176669f5",
+    "baseExperimental": "9b121565981cf88ff52b3b647922f2b5cdbe3735",
+    "requiredChecks": [
+      "ci",
+      "document"
+    ],
+    "next": "Baseline real instrumentado V8, 32 SNI sintéticos + 17 applets catálogo + 3 proveedores; 52 entradas, 22 primarias/30 secundarias, 11 ancladas. partition 8056 identity/1 normalize; pinnedEntries 9222 identity/23 normalize. Precalcular identidades, multiplicidad, rango, pin y KMix una vez por llamada, sin cache persistente, sin modificar identidad/normalización/acciones. Comparar con implementación anterior y casos límites, preservar orden/duplicados/avisos."
   }
 ]
