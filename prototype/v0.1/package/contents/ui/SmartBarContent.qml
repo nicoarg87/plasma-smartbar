@@ -1540,12 +1540,13 @@ Item {
     // La maqueta explícita conserva la bandeja simulada; el host real no depende de disponibilidad.
     property bool useRealSystemTray: false
     property var realSystemTrayEntries: []
+    property var trayDisplayEntries: realSystemTrayEntries
     property var trayPlacementPreferences: ({})
     property var trayPlacementController: null
     readonly property var trayPlacement: SystemTrayPlacement.partition(
-        Array.from(realSystemTrayEntries || []), trayPlacementPreferences)
+        Array.from(trayDisplayEntries || []), trayPlacementPreferences)
     readonly property var trayPinnedEntries: SystemTrayPlacement.pinnedEntries(
-        Array.from(realSystemTrayEntries || []), trayPlacementPreferences)
+        Array.from(trayDisplayEntries || []), trayPlacementPreferences)
     readonly property real trayIslandWidth: systemIsland.width
     readonly property real trayIslandHeight: systemIsland.height
     readonly property real trayIslandLeft: x + systemIsland.x
@@ -1557,6 +1558,7 @@ Item {
     property bool trayMenuColorOverride: false
     property color trayMenuColor: "#172331"
     property bool realTrayMenuReadEnabled: false
+    signal requestTrayRecovery(string provider)
     signal requestNativeNetwork()
     signal requestNativeBluetooth()
     signal requestNativeClipboard()
@@ -2308,7 +2310,7 @@ Item {
                     for (let i = 0; i < primaryTrayView.count; ++i) {
                         const item = primaryTrayView.itemAt(i)
                         if (item && px + trayToggle.x < item.x + item.width / 2) {
-                            const key = SystemTrayPlacement.identity(item.modelData)
+                            const key = item.modelData.recoveryOnly ? "" : SystemTrayPlacement.identity(item.modelData)
                             if (key && key !== root.trayPlacementController.snapshot.identity) return key
                         }
                     }
@@ -2362,6 +2364,7 @@ Item {
                     pinnedEntries: root.useRealSystemTray ? root.trayPinnedEntries : []
                     expanded: root.trayExpanded && root.useRealSystemTray
                     menuReadEnabled: root.realTrayMenuReadEnabled && !root.realTrackedFullscreen
+                    onRecoveryRequested: function(provider) { root.requestTrayRecovery(provider) }
                     onNativeNetworkRequested: root.requestNativeNetwork()
                     onNativeBluetoothRequested: root.requestNativeBluetooth()
                     onNativeClipboardRequested: root.requestNativeClipboard()

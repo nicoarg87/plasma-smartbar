@@ -11,6 +11,7 @@ Repeater {
     property bool expanded: false
     property bool menuReadEnabled: false
     property var placementController: null
+    signal recoveryRequested(string provider)
     signal nativeNetworkRequested()
     signal nativeBluetoothRequested()
     signal nativeClipboardRequested()
@@ -30,7 +31,7 @@ Repeater {
         required property var modelData
         readonly property string itemTitle: String(modelData.title || modelData.iconName || "Indicador KDE")
         readonly property string itemIcon: String(modelData.iconSource || "")
-        text: itemIcon.length ? "" : "•"
+        text: modelData.recoveryOnly ? modelData.recoveryLabel : (itemIcon.length ? "" : "•")
         iconSource: itemIcon
         iconFitMode: "fit"
         preferredButtonWidth: 40
@@ -53,15 +54,16 @@ Repeater {
             const point = trayItem.mapToItem(null, trayItem.width / 2, trayItem.height / 2)
             realTray.menuReadRequested(service + path, itemTitle, point.x)
         }
+        onClicked: if (modelData.recoveryOnly) realTray.recoveryRequested(modelData.provider)
         SystemTrayDrag {
             anchors.fill: parent
-            controller: realTray.placementController
+            controller: trayItem.modelData.recoveryOnly ? null : realTray.placementController
             entry: trayItem.modelData
             zone: "primary"
             imageSource: trayItem.itemIcon
         }
         TapHandler {
-            enabled: trayItem.modelData.provider === "native-network" || trayItem.modelData.provider === "native-bluetooth" || trayItem.modelData.provider === "native-clipboard" || trayItem.modelData.provider === "native-applet"
+            enabled: !trayItem.modelData.recoveryOnly && (trayItem.modelData.provider === "native-network" || trayItem.modelData.provider === "native-bluetooth" || trayItem.modelData.provider === "native-clipboard" || trayItem.modelData.provider === "native-applet")
             acceptedButtons: Qt.LeftButton
             gesturePolicy: TapHandler.DragThreshold
             onTapped: {
@@ -82,7 +84,7 @@ Repeater {
                 event.accepted = true
             }
         }
-        Accessible.name: itemTitle + " (indicador KDE, solo lectura)"
+        Accessible.name: modelData.recoveryOnly ? itemTitle : itemTitle + " (indicador KDE, solo lectura)"
         QQC2.ToolTip.visible: false
     }
 }

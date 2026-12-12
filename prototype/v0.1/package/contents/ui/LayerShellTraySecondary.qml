@@ -13,6 +13,7 @@ Window {
     property var sourceEntries: []
     property var placementController: null
     property bool menuReadEnabled: false
+    signal recoveryRequested(string provider)
     signal nativeNetworkRequested()
     signal nativeBluetoothRequested()
     signal nativeClipboardRequested()
@@ -171,7 +172,7 @@ Window {
             beforeKeyAt: function(px, py) {
                 const index = TrayScroll.insertionIndex(Math.max(0, Math.min(secondaryList.width, px - secondaryList.x)), secondaryList.contentX, surface.cellSize, panel.sourceEntries.length)
                 for (let i = index; i < panel.sourceEntries.length; ++i) {
-                    const key = Placement.identity(panel.sourceEntries[i])
+                    const key = panel.sourceEntries[i].recoveryOnly ? "" : Placement.identity(panel.sourceEntries[i])
                     if (key && key !== panel.placementController.snapshot.identity) return key
                 }
                 return ""
@@ -207,7 +208,7 @@ Window {
                             anchors.centerIn: parent
                             preferredButtonWidth: 40
                             preferredButtonHeight: Math.min(34, parent.height)
-                            text: modelData.iconSource ? "" : "•"
+                            text: modelData.recoveryOnly ? modelData.recoveryLabel : (modelData.iconSource ? "" : "•")
                             iconSource: String(modelData.iconSource || "")
                             iconFitMode: "fit"
                             useTileColor: true
@@ -223,8 +224,9 @@ Window {
                                 const point = secondaryItem.mapToItem(null, secondaryItem.width / 2, secondaryItem.height / 2)
                                 panel.menuReadRequested(service + path, String(modelData.title || modelData.iconName || "Indicador KDE"), panel.leftOffset + point.x)
                             }
+                            onClicked: if (modelData.recoveryOnly) panel.recoveryRequested(modelData.provider)
                             TapHandler {
-                                enabled: modelData.provider === "native-network" || modelData.provider === "native-bluetooth" || modelData.provider === "native-clipboard" || modelData.provider === "native-applet"
+                                enabled: !modelData.recoveryOnly && (modelData.provider === "native-network" || modelData.provider === "native-bluetooth" || modelData.provider === "native-clipboard" || modelData.provider === "native-applet")
                                 acceptedButtons: Qt.LeftButton
                                 gesturePolicy: TapHandler.DragThreshold
                                 onTapped: {
@@ -247,7 +249,7 @@ Window {
                             }
                             SystemTrayDrag {
                                 anchors.fill: parent
-                                controller: panel.placementController
+                                controller: modelData.recoveryOnly ? null : panel.placementController
                                 entry: modelData
                                 zone: "secondary"
                                 imageSource: String(modelData.iconSource || "")

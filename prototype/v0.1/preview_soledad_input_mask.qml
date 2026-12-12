@@ -12,6 +12,7 @@ import "package/contents/ui/RealActiveWindow.js" as RealActiveWindow
 import "package/contents/ui/SoledadPositionProfiles.js" as SoledadPositionProfiles
 import "package/contents/ui/RuntimeAppearance.js" as RuntimeAppearance
 import "package/contents/ui/TaskAudioPolicy.js" as AudioPolicy
+import "package/contents/ui/TrayRecovery.js" as TrayRecovery
 import "package/contents/ui/SoledadQuickTaskCycle.js" as QuickCycle
 
 Window {
@@ -856,6 +857,9 @@ Window {
         liveAnchorX: bar.trayToggleCenterX
         placementController: trayPlacementStore
         menuReadEnabled: bar.realTrayMenuReadEnabled
+        onRecoveryRequested: function(provider) {
+            TrayRecovery.request(provider, smartbarContinuousMode && traySecondary.visible, bar.realTrackedFullscreen, smartbarNativeNetwork, smartbarNativeBluetooth)
+        }
         onNativeAppletRequested: function(pluginId) {
             if (smartbarContinuousMode && !bar.realTrackedFullscreen && smartbarNativeApplets.open(pluginId) && bar.autoCollapseTray === true) {
                 traySecondary.opened = false
@@ -940,6 +944,11 @@ Window {
         // ficticios. La disponibilidad solo determina las entradas reales.
         useRealSystemTray: smartbarContinuousMode || smartbarRealTrayRequested
         realSystemTrayEntries: Array.from(smartbarSni.entries).concat(Array.from(smartbarNativeNetwork.entries), Array.from(smartbarNativeBluetooth.entries), Array.from(smartbarNativeClipboard.entries), Array.from(smartbarNativeApplets.entries))
+        trayDisplayEntries: TrayRecovery.project(realSystemTrayEntries, smartbarContinuousMode && useRealSystemTray,
+            smartbarNativeNetwork.detectionState, smartbarNativeBluetooth.detectionState)
+        onRequestTrayRecovery: function(provider) {
+            TrayRecovery.request(provider, smartbarContinuousMode && probe.visible && bar.useRealSystemTray, bar.realTrackedFullscreen, smartbarNativeNetwork, smartbarNativeBluetooth)
+        }
         onRequestNativeApplet: function(pluginId) {
             if (smartbarContinuousMode && !bar.realTrackedFullscreen && smartbarNativeApplets.open(pluginId)) bar.completeTraySelection()
         }
