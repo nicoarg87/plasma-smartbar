@@ -2104,5 +2104,69 @@
       ],
       "next": "Simplificar adquisición voluntaria de muestra nativa y mantener pendientes de medición real."
     }
+  },
+  {
+    "id": "2026-12-12-t39-auto-targets",
+    "kind": "progress",
+    "task": "T39",
+    "stage": "selector automático de ambas islas",
+    "evidence": {
+      "task": "T39",
+      "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+      "scope": "selección automática voluntaria del par de islas",
+      "acceptance": "CI Node selector exacto, rechazo de duplicados/mismatch/PID reutilizado, CLI previo y documentación; no afirmar selección nativa positiva",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "ci",
+        "document"
+      ],
+      "commits": [
+        "7e430efbc2cac23d5d069a1ba2338208fc57fda2"
+      ],
+      "checks": [
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "Node 140/140 run 48987757768 job 150675061749; RESOURCE_TARGETS seis comprobaciones."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Estado, Plan y diario releídos por SHA d63a507737012b4fd1def426af8f0ede01866d49"
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "3b6e44e1b6bef39a7cd148fdaaf845289391b56f"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "c83ff292b738f6ff476f755a7e922a76938ffab5"
+        },
+        {
+          "path": "docs/operaciones.json",
+          "blob": "06c7ef57e80a1ed41666b08c4d8823fd53993ce5"
+        }
+      ],
+      "next": "T39 medir comparativamente en sesión nativa disponible; revisión de trabajo redundante restante solo con evidencia, sin degradar visuales."
+    }
+  },
+  {
+    "id": "2026-12-12-t39-native-pending",
+    "kind": "progress",
+    "task": "T39",
+    "stage": "medición nativa pendiente",
+    "evidence": {
+      "task": "T39",
+      "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+      "status": "pending",
+      "scope": "medición nativa comparativa de CPU/PSS/GPU/energía y equivalencia visual",
+      "acceptance": "medición de SmartBar real bajo condiciones comparables, revisión/binario acreditado, sin inferir consumo de ensayo sintético, validación gráfica",
+      "stage": "instrumento listo; entorno nativo no disponible",
+      "evidence": "0 procesos SmartBar propios; sin /dev/dri, /sys/class/powercap, WAYLAND_DISPLAY; Debian 13 sin KWin/QML. CI 140/140; adquisición optativa publicada 7e430efbc2cac23d5d069a1ba2338208fc57fda2",
+      "next": "Medición en sesión CachyOS del par real mediante --smartbar --detail --graphics-energy cuando esté disponible; conservar limitaciones y no requerir pruebas rutinarias."
+    }
   }
 ]

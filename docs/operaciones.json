@@ -1101,5 +1101,10 @@
     "commit": "7e430efbc2cac23d5d069a1ba2338208fc57fda2",
     "evidence": "140/140 run 48987757768 job 150675061749; exact_pair, ambiguity_rejected, foreign_checkout_rejected, different_binary_rejected, reused_pid_rejected, own_node_excluded; README experimental publicado. Entorno disponible sin procesos propios SmartBar ni DRM/powercap/Wayland.",
     "next": "Cerrar selector con P08; mantener medición nativa y equivalencia visual pendientes, sin falsas cifras."
+  },
+  {
+    "operation": "2026-12-12-t39-auto-targets-01",
+    "type": "close",
+    "progressId": "2026-12-12-t39-auto-targets"
   }
 ]
