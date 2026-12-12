@@ -1669,5 +1669,54 @@
       ],
       "next": "Integrar representación de error y clic en ambas zonas, sin alterar acciones sanas ni persistencia."
     }
+  },
+  {
+    "id": "2026-12-12-tray-recovery-ui",
+    "kind": "progress",
+    "task": "#26",
+    "stage": "proyección de error y despacho de recuperación",
+    "evidence": {
+      "task": "#26",
+      "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+      "scope": "integración de proyección de error y despacho de recuperación por clic red y Bluetooth",
+      "acceptance": "Pruebas Node de proyección, anclajes, despacho y contratos de seguridad; documentación releída. No acreditar ejecución gráfica Wayland.",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "ci",
+        "document"
+      ],
+      "commits": [
+        "383ebc0c1de3ad1eabb51102ef5e02f6fa9a282e",
+        "e5ad6a271f29d2b1f5797050ea2545740251a1c1"
+      ],
+      "checks": [
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "Node run 48935520644 job 150507788911 log 135/135; previa 131/135, contratos corregidos. Etapa nativa Qt anterior 18/18."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Estado, Plan y diario releídos en a95f7d26e725edd633b86cce741f0e5c77c178b0"
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "46cf17859e0f9ad70970c7f157f318ff5702db88"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "72a6f1a9477afceae82b6e30997a3cfedaca020f"
+        },
+        {
+          "path": "docs/operaciones.json",
+          "blob": "b181bbaeef1a69a8b666881326342e417a75f24f"
+        }
+      ],
+      "next": "Evaluar recuperación audio/SNI con estados explícitos de error; sin reiniciar servicios ni agregar indicadores ficticios."
+    }
   }
 ]
