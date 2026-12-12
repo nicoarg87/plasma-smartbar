@@ -1080,5 +1080,19 @@
     "operation": "2026-12-12-t39-graphics-energy-01",
     "type": "close",
     "progressId": "2026-12-12-t39-graphics-energy"
+  },
+  {
+    "operation": "2026-12-12-t39-auto-targets-01",
+    "type": "start",
+    "task": "T39",
+    "scope": "adquisición optativa de muestra nativa sin PID manual",
+    "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+    "baseMain": "bcbd4bb251759ef84557e960cf5a3cb62ae8f970",
+    "baseExperimental": "714e8c5aa37ebace62d993a93ba8634a310f4c71",
+    "requiredChecks": [
+      "ci",
+      "document"
+    ],
+    "next": "probar_islas_juntas.sh lanza el mismo smartbar_input_mask_probe con QML absoluto diferente por isla. Descubrir solo procesos propios con ejecutable exacto, QML exacto de este checkout, par único con mismo inode/dev de binario, inicio estable y sin publicar PID/ruta. Opción --smartbar, manual conservado, sin reinicio ni escritura; fixtures de ambigüedad/mismatch y lectura real negativa."
   }
 ]
