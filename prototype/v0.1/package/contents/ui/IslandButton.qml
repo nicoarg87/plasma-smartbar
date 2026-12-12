@@ -67,6 +67,8 @@ QQC2.Button {
     property url iconSource: ""
     property bool iconAnimated: false
     property bool iconAnimationEnabled: true
+    // Only a permanently cropped host opts out. Never change saved artwork.
+    property bool artworkSurfaceExposed: true
     // Fundido VISUAL del logo SO, sin duplicar botones ni modificar los temas
     // guardados. Las fichas de tareas nunca instancian estas capas.
     property bool previewArtworkEnabled: false
@@ -222,9 +224,9 @@ QQC2.Button {
             visible: control.customTextMode &&
                      control.customTextBackgroundImage.length > 0
             opacity: control.previewArtworkBaseOpacity
-            imageUrl: control.customTextBackgroundImage
+            imageUrl: control.artworkSurfaceExposed ? control.customTextBackgroundImage : ""
             animateGif: control.customTextBackgroundIsGif
-            animationAllowed: true
+            animationAllowed: control.artworkSurfaceExposed
             cropShape: control.effectiveImageShape
             fitMode: "crop"
         }
@@ -314,7 +316,7 @@ QQC2.Button {
             height: Math.max(14, control.height - 6)
             // No descargar ni reiniciar el AnimatedImage al mostrar el reloj:
             // el GIF sigue cargado y reproduciéndose debajo del texto.
-            active: control.iconSource.toString().length > 0
+            active: control.iconSource.toString().length > 0 && control.artworkSurfaceExposed
             sourceComponent: Component {
                 LogoArtwork {
                     width: iconLoader.width
@@ -337,7 +339,7 @@ QQC2.Button {
         Loader {
             id: themeArtworkLoader
             anchors.fill: parent
-            active: control.previewArtworkEnabled
+            active: control.previewArtworkEnabled && control.artworkSurfaceExposed
             sourceComponent: Component {
                 Item {
                     Repeater {
@@ -432,7 +434,7 @@ QQC2.Button {
             // Su visibilidad sigue gobernada solo por el efecto y
             // la política de ventanas configurada.
             active: control.activityActiveForState &&
-                    control.activityEffect !== "off"
+                    control.activityEffect !== "off" && control.artworkSurfaceExposed
             sourceComponent: Component {
                 SoActivityOutline {
                     width: activityOutlineLoader.width

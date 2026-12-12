@@ -17,6 +17,7 @@ IslandButton {
                     customTextBold: host.soTextBold
                     customTextBackgroundImage: host.soTextBackgroundImage
                     accent: true
+                    artworkSurfaceExposed: host.soledadSurfaceExposed
                     activityCount: host.soWindowCount
                     activityEffect: host.soActivityStyle
                     activityColor: host.displaySoActivityColor
