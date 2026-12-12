@@ -7,6 +7,7 @@ on:
     paths:
       - 'prototype/v0.1/package/contents/ui/SoledadIslandSurface.qml'
       - 'prototype/v0.1/package/contents/ui/SoledadTipBackground.qml'
+      - 'prototype/v0.1/package/contents/ui/SoActivityOutline.qml'
       - 'prototype/v0.1/tests/visual/**'
       - '.github/workflows/validar-superficies-qt.yml'
   workflow_dispatch:
@@ -35,11 +36,19 @@ jobs:
           set -eu
           dir="$RUNNER_TEMP/smartbar-visual"
           mkdir -p "$dir/current" "$dir/reference"
-          cp prototype/v0.1/tests/visual/tst_exclusive_surfaces.qml "$dir/"
-          for name in SoledadIslandSurface.qml SoledadTipBackground.qml; do
+          cp prototype/v0.1/tests/visual/tst_*.qml "$dir/"
+          for name in SoledadIslandSurface.qml SoledadTipBackground.qml SoActivityOutline.qml; do
             path="prototype/v0.1/package/contents/ui/$name"
             cp "$path" "$dir/current/$name"
             git show "7e430efbc2cac23d5d069a1ba2338208fc57fda2:$path" > "$dir/reference/$name"
+          done
+          # Freeze only the internal Timer in both isolated fixture copies.
+          # All path, stroke, phase and style code remains actual source.
+          for variant in current reference; do
+            file="$dir/$variant/SoActivityOutline.qml"
+            test "$(grep -Fc 'running: outline.moving && outline.visible' "$file")" = 1
+            sed -i 's/running: outline.moving \&\& outline.visible/running: false/' "$file"
+            test "$(grep -Fc 'running: false' "$file")" = 1
           done
       - name: Comparar píxeles de Qt real en software
         run: |

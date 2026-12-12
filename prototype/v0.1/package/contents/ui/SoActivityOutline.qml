@@ -259,7 +259,10 @@ Canvas {
                                   glows ? 0.05 + intensity * breathing * 0.95 :
                                   orbiting ? 0.32 : 0.92)
         ctx.lineWidth = stroke
-        traceShape(ctx, margin, marginY)
+        // The last halo already traces the core at t=0 unless clamped.
+        // Context2D.stroke() and style changes preserve the current path.
+        if (!(glows && intensity > 0 && margin >= 0.8 && marginY >= 0.8))
+            traceShape(ctx, margin, marginY)
         ctx.stroke()
 
         if (orbiting && allowMotion) {
@@ -271,12 +274,10 @@ Canvas {
                 ctx.strokeStyle = Qt.rgba(glowColor.r, glowColor.g,
                                           glowColor.b, intensity * 0.65)
                 ctx.lineWidth = stroke + 3
-                traceShape(ctx, margin, marginY)
                 ctx.stroke()
             }
             ctx.strokeStyle = accentColor
             ctx.lineWidth = Math.max(1, stroke)
-            traceShape(ctx, margin, marginY)
             ctx.stroke()
             ctx.setLineDash([])
         }
