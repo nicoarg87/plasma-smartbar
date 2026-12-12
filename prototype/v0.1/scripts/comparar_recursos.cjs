@@ -65,7 +65,11 @@ function energy(r,n){
     return z&&z.matchedIntervals===n-1&&validNumber(z.meanWatts)&&validNumber(z.energyJoules)&&
         validNumber(z.observedDurationMs)&&z.observedDurationMs>0?z.meanWatts:null;
 }
-function provenance(r){return {executableSha256:sha(r.provenance?.executableSha256,64),
+function provenance(r){
+    const executableSha256=sha(r.provenance?.executableSha256,64),launch=r.provenance?.launch;
+    return {executableSha256,
+    launchCheckoutRevision:executableSha256&&launch?.artifactSha256===executableSha256&&
+        launch.scope==="launch_record_matched_to_pair_not_loaded_source"?sha(launch.checkoutRevision,40):null,
     checkoutRevision:r.provenance?.checkoutScope==="clean_checkout_observed_at_sample_boundaries_not_loaded_source"?
         sha(r.provenance.checkoutRevision,40):null,exactExecutedRevision:null};}
 function compare(before,after){
