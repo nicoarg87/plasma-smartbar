@@ -1192,5 +1192,19 @@
     "operation": "2026-12-12-t39-qml-surface-render-01",
     "type": "close",
     "progressId": "2026-12-12-t39-qml-surface-render"
+  },
+  {
+    "operation": "2026-12-12-t39-outline-path-01",
+    "type": "start",
+    "task": "T39",
+    "scope": "reutilizar trazado idéntico dentro de un repintado del contorno SO",
+    "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+    "baseMain": "bbee5a93f876195f064c61c2c33cbdff7aac7dbd",
+    "baseExperimental": "97678e69e39a43cc42dc3250c9a0dc0764c2b098",
+    "requiredChecks": [
+      "ci",
+      "document"
+    ],
+    "next": "Baseline handler real V8 cápsula 100x60, márgenes 14/11, stroke=1, intensidad .7: steady 1, orbit 2, glow/breathe 10, orbitGlow 12 llamadas a beginPath y stroke. Qt Context2D stroke conserva path (https://doc.qt.io/qt-6/qml-qtquick-context2d.html). Reutilizar último halo solo si márgenes coinciden con core; conservar cada stroke, dash, color, alfa, fase, frecuencia. Probar comandos de trazado/estilo por stroke y comparación real de píxeles Qt software contra referencia exacta, con temporizador suspendido solo en fixture para fases deterministas; no declarar ahorro CPU."
   }
 ]
