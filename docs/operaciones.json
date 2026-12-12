@@ -893,5 +893,24 @@
     "commit": "dc304530622aa4031b3988779ea20bab4b0b49af",
     "evidence": "Clasificación y reconsulta nativa SNI publicada 4d06416; fixture de fallback real reforzado dc30453; diffs releídos, rama idéntica. Node inicial success 48978422771; CI final Node 48978475821 y Qt 48978475856 pendientes.",
     "next": "Verificar CI final por SHA exacto, corregir fallos y luego integrar gesto del observador, sin atribuir error de audio global."
+  },
+  {
+    "operation": "2026-12-12-sni-recovery-01",
+    "type": "close",
+    "progressId": "2026-12-12-sni-recovery"
+  },
+  {
+    "operation": "2026-12-12-sni-recovery-ui-01",
+    "type": "start",
+    "task": "#26",
+    "scope": "aviso y gesto de recuperación del observador SNI",
+    "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+    "baseMain": "014766b30f08b720d2d29e9ccabad6eb48eb7a6d",
+    "baseExperimental": "dc304530622aa4031b3988779ea20bab4b0b49af",
+    "requiredChecks": [
+      "ci",
+      "document"
+    ],
+    "next": "Integrar aviso de error del observador SNI y despacho acotado, sin identidad persistible."
   }
 ]

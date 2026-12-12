@@ -1718,5 +1718,54 @@
       ],
       "next": "Evaluar recuperación audio/SNI con estados explícitos de error; sin reiniciar servicios ni agregar indicadores ficticios."
     }
+  },
+  {
+    "id": "2026-12-12-sni-recovery",
+    "kind": "progress",
+    "task": "#26",
+    "stage": "clasificación y recuperación nativa SNI",
+    "evidence": {
+      "task": "#26",
+      "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+      "scope": "clasificación y reconsulta manual del watcher SNI",
+      "acceptance": "CI Node y Qt, ausencia/error/lista válida, fallback, concurrencia y throttle; documentación releída",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "ci",
+        "document"
+      ],
+      "commits": [
+        "4d06416a57887d3f11b8f6000dee43fdb50d4133",
+        "dc304530622aa4031b3988779ea20bab4b0b49af"
+      ],
+      "checks": [
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "Node 135/135 run 48978475821 job 150645378937; Qt 18/18 run 48978475856 job 150645378846; sni_refresh_latency 1,54 s."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Estado, Plan y diario releídos en 014766b30f08b720d2d29e9ccabad6eb48eb7a6d"
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "45711d1c5c63eaa8abf17f97b91a6dd91557f311"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "77533c1ff4e151ee2810643db296f6b4ac90c986"
+        },
+        {
+          "path": "docs/operaciones.json",
+          "blob": "a1067e4f493c774342c160121bf58ea90b42890e"
+        }
+      ],
+      "next": "Integrar aviso de error del observador SNI y despacho acotado, sin identidad persistible."
+    }
   }
 ]
