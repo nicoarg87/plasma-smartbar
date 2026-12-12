@@ -2233,5 +2233,53 @@
       ],
       "next": "Evaluar propagación de fase a popup y vistas ocultas, sin modificar apertura ni efectos."
     }
+  },
+  {
+    "id": "2026-12-12-t39-closed-launcher-phase",
+    "kind": "progress",
+    "task": "T39",
+    "stage": "respiración de launcher cerrado",
+    "evidence": {
+      "task": "T39",
+      "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+      "scope": "no propagar valores animados al launcher cerrado",
+      "acceptance": "CI Node expresiones reales, 4800 casos visibles equivalentes incluidas transiciones simuladas, 2400→0 valores cambiantes ocultos; documentación releída; no acreditar render",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "ci",
+        "document"
+      ],
+      "commits": [
+        "4de408037c7618768f5bad14dcbc6bfbeb670b22"
+      ],
+      "checks": [
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "142/142 run 48990936524 job 150685046910; CLOSED_LAUNCHER_PHASE 2400→0, 4800 casos."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Estado, Plan y diario releídos en 3b6e8f95a47401d6fcfaa53add29b82ce04655af"
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "fa2eaba6b82bea72c8933d0fadc75d5305011ece"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "7a83c703280388cdc364d105ae382ab7dfd1f332"
+        },
+        {
+          "path": "docs/operaciones.json",
+          "blob": "4ce88c54349b77504ae0aa93fe1920aa2bdda7ac"
+        }
+      ],
+      "next": "Prueba Qt real aislada de fondos de Soledad, luego diagnóstico de contorno sin cambiar estética."
+    }
   }
 ]
