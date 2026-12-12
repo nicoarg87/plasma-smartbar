@@ -1239,5 +1239,26 @@
     "commit": "1f47e9c587498610519927f92e9919c05760b30c",
     "evidence": "GitHub aceptó 0903a82 y 1f47e9c; rama idéntica, archivos releídos. CI 144/144 run 48997565384 job 150706306737 RESOURCE_PROVENANCE. Plan blob 1eb8364936e347857111bf03cb43be198abb8d28 y Estado blob 36fa5f5a17fd7045c4a8c5ca18754d795dfe4d9f releídos. P08 Node local con validador blob e315ed11f8e5efeeea64d51db4505b006bcf1acb comprobado por git hash-object: 21 casos self-test y registro de cierre del alcance aprobados.",
     "next": "Huella del ejecutable verificada en alcance automatizado. T39 abierta: procedencia fuente/QML, comparación automática y muestra nativa. No ampliar permisos ni pedir nueva autorización."
+  },
+  {
+    "operation": "2026-12-12-t39-report-comparison-01",
+    "type": "start",
+    "task": "T39",
+    "scope": "checkout observado y comparación local de informes",
+    "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+    "baseMain": "ad91c159e2aa55bf95975ac500e1f98d8c080b39",
+    "baseExperimental": "1f47e9c587498610519927f92e9919c05760b30c",
+    "requiredChecks": [
+      "ci",
+      "document"
+    ],
+    "next": "No afirmar revisión ejecutada; comparar cobertura y condiciones declaradas."
+  },
+  {
+    "operation": "2026-12-12-t39-report-comparison-01",
+    "type": "checkpoint",
+    "commit": "bc94f3038e95af9229ff2caf17613b1ed639f1f0",
+    "evidence": "CI Node 145/145 run 49000649410 job 150716328144 RESOURCE_COMPARISON; rama idéntica, archivos y Plan/Estado releídos. P08 función validate literal de blob e315ed11f8e5efeeea64d51db4505b006bcf1acb ejecutada en V8, cero errores en registro del alcance; no CLI Node local.",
+    "next": "Vincular evidencia de arranque al par de procesos; no afirmar revisión exacta QML. T39 abierta."
   }
 ]
