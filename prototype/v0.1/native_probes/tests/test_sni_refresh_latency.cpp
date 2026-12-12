@@ -155,15 +155,17 @@ static bool measure(unsigned delay) {
 class RecoveryWatcher final : public QDBusVirtualObject {
 public:
     enum Mode { Denied, WrongType, Empty } mode = Denied;
+    bool alternateValid = false;
     int requests = 0;
     QString introspect(const QString &) const override { return {}; }
     bool handleMessage(const QDBusMessage &msg, const QDBusConnection &bus) override {
         if (msg.interface() != QStringLiteral("org.freedesktop.DBus.Properties") ||
             msg.member() != QStringLiteral("Get")) return false;
         ++requests;
-        if (mode == Denied)
+        const bool alternate = alternateValid && msg.arguments().value(0).toString() == QStringLiteral("org.freedesktop.StatusNotifierWatcher");
+        if (mode == Denied && !alternate)
             return bus.send(msg.createErrorReply(QStringLiteral("org.freedesktop.DBus.Error.AccessDenied"), QStringLiteral("synthetic")));
-        const QVariant value = mode == WrongType ? QVariant(QStringLiteral("invalid")) : QVariant(QStringList{});
+        const QVariant value = mode == WrongType && !alternate ? QVariant(QStringLiteral("invalid")) : QVariant(QStringList{});
         return bus.send(msg.createReply(QVariantList{QVariant::fromValue(QDBusVariant(value))}));
     }
 };
@@ -186,12 +188,12 @@ static bool recovery() {
     watcher.mode = RecoveryWatcher::WrongType;
     QMetaObject::invokeMethod(&bridge, "refresh", Qt::DirectConnection);
     ok = ok && state("detection_error") && !bridge.requestRecovery();
-    // A valid alternate watcher must override the failed first watcher.
-    // Release primary, establish alternate and then recover a valid empty list.
-    ok = ok && bus.unregisterService(name);
-    watcher.mode = RecoveryWatcher::Empty;
-    ok = ok && bus.registerService(alt) && state("present") && bridge.entries().isEmpty();
-    ok = ok && bus.unregisterService(alt) && state("service_unavailable") && !bridge.requestRecovery();
+    // Both names present: the primary returns a malformed value, the
+    // alternate returns a valid empty list. Fallback must win.
+    watcher.alternateValid = true;
+    ok = ok && bus.registerService(alt) && state("present") && bridge.available() && bridge.entries().isEmpty();
+    ok = ok && bus.unregisterService(name) && bus.unregisterService(alt)
+        && state("service_unavailable") && !bridge.requestRecovery();
     qInfo() << "SNI_RECOVERY classification_empty_absent_error_manual_throttle=" << ok;
     return ok;
 }
