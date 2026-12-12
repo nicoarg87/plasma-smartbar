@@ -43,7 +43,7 @@ Item {
     Item {
         id: row
         x: 3
-        y: 60
+        y: 2
         width: 300
         height: 40
         Item { id: grip; x: 20; y: 4; width: 10; height: 30 }
@@ -114,7 +114,15 @@ Item {
                         const expected = grabImage(referenceBox)
                         compare(actual.width, 300)
                         compare(actual.height, 44)
-                        verify(actual.pixel(150, 22) !== currentBox.color, "empty reference region")
+                        verify(!Qt.colorEqual(actual.pixel(150, 22), currentBox.color),
+                               "empty reference region")
+                        // The tray/handle holes are exercised INSIDE the canvas.
+                        if (!tip) {
+                            compare(Qt.colorEqual(actual.pixel(58, 21), currentBox.color), !gradient,
+                                    "tray cutout must be present only for solid fill")
+                            compare(Qt.colorEqual(actual.pixel(28, 21), currentBox.color), !gradient,
+                                    "grip cutout must be present only for solid fill")
+                        }
                         verify(actual.equals(expected), "pixel mismatch: " + shape + " " + gradient + " " + direction)
                         cases++
                     }
