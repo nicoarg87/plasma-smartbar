@@ -225,6 +225,12 @@ env -u QT_WAYLAND_SHELL_INTEGRATION SMARTBAR_CONTINUOUS=1 \
     9>&- >"$SESSION_DIR/malvina.log" 2>&1 &
 MAL_PID=$!
 
+# Evidencia privada, opcional y no bloqueante; no afecta el arranque.
+if [[ -n "$BUILD_DIGEST" ]] && command -v node >/dev/null 2>&1; then
+    node "$HERE/scripts/resource_session.cjs" "$SESSION_DIR" "$BUILD_DIGEST" "$BUILD_CHECKOUT" "$SO_PID" "$MAL_PID" 9>&- ||
+        printf 'AVISO: procedencia de sesión no disponible.\n' >&2
+fi
+
 printf '\nIslas experimentales iniciadas (Soledad PID %s; Malvina PID %s).\n' "$SO_PID" "$MAL_PID"
 printf 'KDE y su panel inferior permanecen sin modificaciones.\n'
 printf 'Sin autocierre: mantené esta Konsole abierta o minimizada. Ctrl+C detiene ambas.\n'
