@@ -834,5 +834,12 @@
       "document"
     ],
     "next": "Exponer reconsulta asíncrona solo en detection_error, sin servicio externo ni acciones; bloquear simultaneidad y limitar frecuencia, ensayar bus privado con errores, ausencia, recuperación y rechazo. Integración visual y SNI/audio quedan para pasos posteriores."
+  },
+  {
+    "operation": "2026-12-12-tray-recovery-native-01",
+    "type": "checkpoint",
+    "commit": "0470f308647e4b14f2c0d1ffca672cd72fdf3bc2",
+    "evidence": "Siete archivos publicados, diff releído y rama idéntica; CI Node 48934615634 y Qt 48934615608 en ejecución por SHA exacto. Reconsulta limitada a detection_error y sin simultaneidad; límite 5 s. Sin integración de clic.",
+    "next": "Verificar CI Qt/Node y ensayos privados; corregir fallos; después integrar representación de error y clic en ambas zonas sin acciones normales nuevas."
   }
 ]
