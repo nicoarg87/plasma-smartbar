@@ -1114,5 +1114,19 @@
     "evidence": "JSON schema 3 del mantenedor, 61/61 por isla, CPU conjunta 31,045→17,921% de un núcleo lógico; Malvina 15,506→0,032%, Soledad 15,539→17,889%; PSS 285932158 B; DRM render Soledad 787,417176 ms, Malvina 0 ms, 300 intervalos por isla sin omisiones/regresiones; energía 0/61, 122 omisiones. CI 140/140 en 7e430efbc2cac23d5d069a1ba2338208fc57fda2; no acredita SHA del binario local ni igualdad de condiciones.",
     "next": "Diagnóstico de trabajo visible de Soledad con evidencia medible; no alterar efectos por hipótesis. Conservar límites de energía/procedencia y no repetir la prueba por rutina.",
     "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e"
+  },
+  {
+    "operation": "2026-12-12-t39-exclusive-surface-01",
+    "type": "start",
+    "task": "T39",
+    "scope": "evitar solicitudes de repintado en fondos mutuamente excluyentes de Soledad",
+    "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+    "baseMain": "3f7d0f22d4b80c7e163c2b6ab8c7a6f45a71fb2d",
+    "baseExperimental": "7e430efbc2cac23d5d069a1ba2338208fc57fda2",
+    "requiredChecks": [
+      "ci",
+      "document"
+    ],
+    "next": "Baseline V8 de handlers reales: 1200 solicitudes por fondo en 1200 ticks, incluso fondo oculto. Proteger solicitudes y onPaint por visibilidad efectiva; repintar al revelar, preservar código de dibujo, geometría y fase. Verificar handlers y trazas Canvas equivalentes visibles; no afirmar repintados físicos ni CPU."
   }
 ]
