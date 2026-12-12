@@ -1094,5 +1094,12 @@
       "document"
     ],
     "next": "probar_islas_juntas.sh lanza el mismo smartbar_input_mask_probe con QML absoluto diferente por isla. Descubrir solo procesos propios con ejecutable exacto, QML exacto de este checkout, par único con mismo inode/dev de binario, inicio estable y sin publicar PID/ruta. Opción --smartbar, manual conservado, sin reinicio ni escritura; fixtures de ambigüedad/mismatch y lectura real negativa."
+  },
+  {
+    "operation": "2026-12-12-t39-auto-targets-01",
+    "type": "checkpoint",
+    "commit": "7e430efbc2cac23d5d069a1ba2338208fc57fda2",
+    "evidence": "140/140 run 48987757768 job 150675061749; exact_pair, ambiguity_rejected, foreign_checkout_rejected, different_binary_rejected, reused_pid_rejected, own_node_excluded; README experimental publicado. Entorno disponible sin procesos propios SmartBar ni DRM/powercap/Wayland.",
+    "next": "Cerrar selector con P08; mantener medición nativa y equivalencia visual pendientes, sin falsas cifras."
   }
 ]
