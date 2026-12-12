@@ -1302,5 +1302,26 @@
     "commit": "66368dc953242711f6c896f2960f8f0f4f4c298a",
     "evidence": "61/61 muestras por isla; CPU 31,045→17,921→15,183%, PSS 272,686→268,016 MiB, DRM SO 12,554→12,030 ms/s; launch coincide, revisión exacta no acreditada, energía 0/61. Plan 2ec0bc9 y Estado 66368dc releídos. P08 función validate literal de blob e315ed11f8e5efeeea64d51db4505b006bcf1acb ejecutada en V8: cero errores de alcance verificado y pendiente integral.",
     "next": "Adquisición y comparación descriptiva idle completadas. No repetir por rutina ni alterar efectos. T39/T40 integrales abiertas; conservar límites y resolver continuidad antes de instalación permanente."
+  },
+  {
+    "operation": "2026-12-12-preinstall-audit-ac05-01",
+    "type": "start",
+    "task": "T15/AC05",
+    "scope": "auditoría preinstalación solicitada, riesgo de lectura/mezcla de perfil",
+    "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+    "baseMain": "793de2c594176fd20289779ce536b0d689a0de1e",
+    "baseExperimental": "8f5b609a2fe34c85bd2e8a4d5ac8a9544a2c17b3",
+    "requiredChecks": [
+      "ci",
+      "document"
+    ],
+    "next": "Diferenciar ausencia de perfil de error, proteger datos existentes, pruebas Qt aisladas y CI."
+  },
+  {
+    "operation": "2026-12-12-preinstall-audit-ac05-01",
+    "type": "checkpoint",
+    "commit": "3ea15a1ae64a7640e288714e523798bf13c990d5",
+    "evidence": "Node 146/146 run 49016917665 job 150769109568; Qt aislada 19/19 run 49016917674 job 150769109445 appearance_profile_read Passed. Rama idéntica y cuatro fuentes releídas. Auditoría 75e9bd3, Plan 1cea6bf, Estado dae5da4 releídos. P08 validate literal de blob e315ed11f8e5efeeea64d51db4505b006bcf1acb ejecutada en V8, cero errores de alcance AC05 y pendiente piloto; no prueba del puente completo.",
+    "next": "AC04 validación tipada y prueba puente antes de piloto permanente reversible. T39/T40 mantienen pendientes integrales; no repetir idle. No se instaló nada."
   }
 ]
