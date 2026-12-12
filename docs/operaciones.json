@@ -924,5 +924,19 @@
     "operation": "2026-12-12-sni-recovery-ui-01",
     "type": "close",
     "progressId": "2026-12-12-sni-recovery-ui"
+  },
+  {
+    "operation": "2026-12-12-volume-access-recovery-01",
+    "type": "start",
+    "task": "#26",
+    "scope": "recuperación local del acceso de volumen Plasma, no salud del hardware ni KMix",
+    "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+    "baseMain": "9b034904475bbd7af01ee264e44807305f7afb71",
+    "baseExperimental": "d691c3e97129b2d440f178278c6a1a82f3c563e9",
+    "requiredChecks": [
+      "ci",
+      "document"
+    ],
+    "next": "Clasificar error de metadatos o fallo de lanzamiento observado; revalidar solo acceso de volumen mediante lectura local, gate 5 s; sin lanzar applet al recuperar ni tocar otros accesos. Ensayar fixtures, preservar identidad y preferencias."
   }
 ]
