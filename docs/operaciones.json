@@ -1023,5 +1023,10 @@
     "commit": "9b121565981cf88ff52b3b647922f2b5cdbe3735",
     "evidence": "Node 137/137, 48986034777 job 150669597213, CROPPED_SO_ARTWORK 2→0, 3→0, 144 casos equivalentes; sin medición gráfica.",
     "next": "Cerrar con P08 y continuar con siguiente caso autorizado."
+  },
+  {
+    "operation": "2026-12-12-t39-hidden-artwork-01",
+    "type": "close",
+    "progressId": "2026-12-12-t39-hidden-artwork"
   }
 ]

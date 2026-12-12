@@ -1959,5 +1959,53 @@
       ],
       "next": "Identificar y medir actividad redundante de GIF y contorno del SO recortado; preservar previews y funciones. Medición nativa CPU/PSS/GPU/energía pendiente."
     }
+  },
+  {
+    "id": "2026-12-12-t39-hidden-artwork",
+    "kind": "progress",
+    "task": "T39",
+    "stage": "arte de SO recortado en Malvina",
+    "evidence": {
+      "task": "T39",
+      "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+      "scope": "evitar instancias de arte y contorno recortados de SO en Malvina",
+      "acceptance": "CI Node y bindings reales: 144 combinaciones visibles equivalentes, 2/3 loaders a cero, sin fuente GIF de texto; documentación releída; sin acreditación gráfica",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "ci",
+        "document"
+      ],
+      "commits": [
+        "9b121565981cf88ff52b3b647922f2b5cdbe3735"
+      ],
+      "checks": [
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "Node 137/137 run 48986034777 job 150669597213; CROPPED_SO_ARTWORK idle_loaders_before=2 after=0 transition_loaders_before=3 after=0 visible_equivalence_cases=144."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Estado, Plan y diario releídos por SHA 60a66f9e3985412d8104401aab43ead2d41c1ab7"
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "d0192f633db8e0fbe2e93535bc8b9c5fb0b1fb4c"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "28d731e3981789e69fbfc3c941408b5b01c5a13e"
+        },
+        {
+          "path": "docs/operaciones.json",
+          "blob": "262f32dfa81f2cf6c6551e9951d49dd7e312b5d6"
+        }
+      ],
+      "next": "Medir coste real de partición/anclajes y sort de bandeja, sin cambiar preferencias ni reglas."
+    }
   }
 ]
