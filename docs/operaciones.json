@@ -1281,5 +1281,26 @@
     "commit": "8f5b609a2fe34c85bd2e8a4d5ac8a9544a2c17b3",
     "evidence": "Node CI 146/146 run 49003267027 job 150724785144 RESOURCE_SESSION y RESOURCE_COMPARISON. Rama idéntica, seis archivos y Plan/Estado releídos. P08 función validate literal de blob e315ed11f8e5efeeea64d51db4505b006bcf1acb ejecutada en V8, cero errores para alcance verificado y etapa nativa pendiente. Entorno local comprobado Node v22.16.0, sin Wayland, /dev/dri ni /sys/class/powercap; ps sin SmartBar/KWin.",
     "next": "Instrumentación suficiente, no ampliar sin evidencia. Una muestra voluntaria nativa posterior a actualización, evaluación comparativa; T39 abierta."
+  },
+  {
+    "operation": "2026-12-12-t39-native-idle-03",
+    "type": "start",
+    "task": "T39",
+    "scope": "tercera muestra nativa idle y comparación descriptiva T39/T40",
+    "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+    "baseMain": "6fdeb84ecc13067c9fbd4cae840b5bd987969f57",
+    "baseExperimental": "8f5b609a2fe34c85bd2e8a4d5ac8a9544a2c17b3",
+    "requiredChecks": [
+      "native",
+      "document"
+    ],
+    "next": "Evaluar muestra real del mantenedor; distinguir cobertura, procedencia y causalidad."
+  },
+  {
+    "operation": "2026-12-12-t39-native-idle-03",
+    "type": "checkpoint",
+    "commit": "66368dc953242711f6c896f2960f8f0f4f4c298a",
+    "evidence": "61/61 muestras por isla; CPU 31,045→17,921→15,183%, PSS 272,686→268,016 MiB, DRM SO 12,554→12,030 ms/s; launch coincide, revisión exacta no acreditada, energía 0/61. Plan 2ec0bc9 y Estado 66368dc releídos. P08 función validate literal de blob e315ed11f8e5efeeea64d51db4505b006bcf1acb ejecutada en V8: cero errores de alcance verificado y pendiente integral.",
+    "next": "Adquisición y comparación descriptiva idle completadas. No repetir por rutina ni alterar efectos. T39/T40 integrales abiertas; conservar límites y resolver continuidad antes de instalación permanente."
   }
 ]
