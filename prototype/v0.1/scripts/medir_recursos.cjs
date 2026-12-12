@@ -131,15 +131,19 @@ async function main(){
     const targets=smartbar?discoverTargets(readProcess):args.map(x=>{const [label,pid]=x.split("=");return {label,pid:Number(pid)};});
     const executableSha256=smartbar?fingerprintPair(targets):null;
     const checkoutBefore=smartbar?cleanCheckout(path.resolve(__dirname,"..")):null;
+    const readSession=smartbar?require("./resource_session.cjs").readSession:null;
+    const launchBefore=smartbar?readSession(targets,executableSha256):null;
     const report=await sample(targets,scenario,{intervalMs:Number(interval),count:Number(count),detailed,graphicsEnergy});
     if(smartbar){
         if(fingerprintPair(targets)!==executableSha256)throw Error("ejecutable modificado durante muestreo");
         report.targetSelection="unique_smartbar_probe_pair_same_executable";
         const checkoutAfter=cleanCheckout(path.resolve(__dirname,".."));
+        const launchAfter=readSession(targets,executableSha256);
         report.provenance={executableSha256,sourceRevision:null,scope:"running_executable_only",
             checkoutRevision:checkoutBefore&&checkoutBefore===checkoutAfter?checkoutBefore:null,
-            checkoutScope:"clean_checkout_observed_at_sample_boundaries_not_loaded_source"};
-        report.limitations.push("SHA-256 identifica el ejecutable leído antes y después; no acredita revisión Git ni archivos QML cargados. checkoutRevision solo identifica el checkout limpio observado en ambos extremos, no el código ejecutado.");
+            checkoutScope:"clean_checkout_observed_at_sample_boundaries_not_loaded_source",
+            launch:launchBefore&&JSON.stringify(launchBefore)===JSON.stringify(launchAfter)?launchBefore:null};
+        report.limitations.push("SHA-256 identifica el ejecutable leído antes y después; no acredita revisión Git ni archivos QML cargados. checkoutRevision solo identifica el checkout limpio observado en ambos extremos, no el código ejecutado. launch identifica evidencia local de arranque coincidente con ambos procesos, no QML cargado.");
     }
     console.log(JSON.stringify(report,null,2));
 }
