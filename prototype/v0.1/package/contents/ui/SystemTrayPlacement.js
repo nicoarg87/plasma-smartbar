@@ -60,27 +60,41 @@ function defaultRole(entry) {
         (entry.status === "Active" || entry.status === "NeedsAttention")) return "microphone"
     return ""
 }
-function partition(entries, preferences) {
+// Build one transient index per calculation. Duplicate identities remain
+// ambiguous (never pinnable); original entry references and stable ties stay intact.
+function partitionIndexed(entries, preferences) {
     const result = {primary: [], secondary: []}
     if (!Array.isArray(entries)) return result
     const saved = normalize(preferences)
-    for (const entry of entries) {
-        const key = uniqueIdentity(entries, entry)
+    const keys = Array.from(entries, identity)
+    const counts = Object.create(null)
+    for (const key of keys)
+        if (key) counts[key] = (counts[key] || 0) + 1
+    const order = saved.$order || []
+    const ranks = Object.create(null)
+    for (let i = 0; i < order.length; ++i) ranks[order[i]] = i
+    const pins = new Set(saved.$pinned || [])
+    const hasKmix = entries.some(e => e && !e.provider && defaultRole(e) === "volume")
+    for (let i = 0; i < entries.length; ++i) {
+        const entry = entries[i]
+        const key = counts[keys[i]] === 1 ? keys[i] : ""
         const role = defaultRole(entry)
-        const hasKmix = role === "volume" && entry.provider === "native-applet" &&
-            entries.some(e => !e.provider && defaultRole(e) === "volume")
-        const pinned = key && (saved.$pinned || []).includes(key)
+        const secondaryVolume = role === "volume" && entry.provider === "native-applet" && hasKmix
+        const pinned = !!key && pins.has(key)
         const observerNotice = entry && entry.recoveryOnly === true && entry.provider === "sni-observer-recovery"
         const target = observerNotice ? "primary" : pinned ? "primary" : key && saved[key] ? saved[key] :
-            role && !hasKmix ? "primary" : "secondary"
-        result[target].push(entry)
+            role && !secondaryVolume ? "primary" : "secondary"
+        const rank = ranks[key] === undefined ? order.length : ranks[key]
+        result[target].push({entry, pinned, rank, index: i})
     }
-    const order = saved.$order || []
-    for (const zone of ["primary", "secondary"]) {
-        const rank = item => { const i = order.indexOf(uniqueIdentity(entries, item)); return i < 0 ? order.length : i }
-        result[zone].sort((a,b) => rank(a) - rank(b))
-    }
+    for (const zone of ["primary", "secondary"])
+        result[zone].sort((a,b) => a.rank - b.rank || a.index - b.index)
     return result
+}
+function partition(entries, preferences) {
+    const indexed = partitionIndexed(entries, preferences)
+    return {primary: indexed.primary.map(row => row.entry),
+        secondary: indexed.secondary.map(row => row.entry)}
 }
 function move(entries, preferences, entry, target, beforeKey) {
     const saved = normalize(preferences)
@@ -110,8 +124,7 @@ function isPinned(entries, preferences, entry) {
     return !!key && (normalize(preferences).$pinned || []).includes(key)
 }
 function pinnedEntries(entries, preferences) {
-    const groups = partition(entries, preferences)
-    return groups.primary.filter(e => isPinned(entries, preferences, e))
+    return partitionIndexed(entries, preferences).primary.filter(row => row.pinned).map(row => row.entry)
 }
 function setPinned(entries, preferences, entry, pinned) {
     const saved = normalize(preferences)
