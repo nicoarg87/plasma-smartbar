@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: MIT
+name: Validar superficies Qt aisladas
+on:
+  push:
+    branches:
+      - prototype/v0.1-islas-so
+    paths:
+      - 'prototype/v0.1/package/contents/ui/SoledadIslandSurface.qml'
+      - 'prototype/v0.1/package/contents/ui/SoledadTipBackground.qml'
+      - 'prototype/v0.1/tests/visual/**'
+      - '.github/workflows/validar-superficies-qt.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render-soledad:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      QT_QPA_PLATFORM: offscreen
+      QT_QUICK_BACKEND: software
+      QT_SCALE_FACTOR: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Instalar Qt Quick Test solo en CI
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qt6-declarative-dev-tools qml6-module-qttest qml6-module-qtquick qml6-module-qtquick-window qml6-module-qtqml qml6-module-qtqml-models qml6-module-qtqml-workerscript
+      - name: Preparar referencia exacta y fuentes actuales
+        run: |
+          set -eu
+          dir="$RUNNER_TEMP/smartbar-visual"
+          mkdir -p "$dir/current" "$dir/reference"
+          cp prototype/v0.1/tests/visual/tst_exclusive_surfaces.qml "$dir/"
+          for name in SoledadIslandSurface.qml SoledadTipBackground.qml; do
+            path="prototype/v0.1/package/contents/ui/$name"
+            cp "$path" "$dir/current/$name"
+            git show "7e430efbc2cac23d5d069a1ba2338208fc57fda2:$path" > "$dir/reference/$name"
+          done
+      - name: Comparar píxeles de Qt real en software
+        run: |
+          set -eu
+          /usr/lib/qt6/bin/qmltestrunner -input "$RUNNER_TEMP/smartbar-visual" -o -,txt
