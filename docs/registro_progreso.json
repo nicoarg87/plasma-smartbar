@@ -1863,5 +1863,53 @@
       ],
       "next": "Integrar Vol! condicionado a error del acceso, conservar identidad de presentación sin persistir aviso."
     }
+  },
+  {
+    "id": "2026-12-12-volume-access-ui",
+    "kind": "progress",
+    "task": "#26",
+    "stage": "aviso y gesto de recuperación del acceso local de volumen",
+    "evidence": {
+      "task": "#26",
+      "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+      "scope": "aviso y gesto del acceso local de volumen",
+      "acceptance": "Node proyección, conservación de identidad, anclaje y separación KMix, bloqueo de persistencia y lanzamiento, despacho condicionado; documentación releída; sin acreditar Wayland",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "ci",
+        "document"
+      ],
+      "commits": [
+        "20d38e22cacdf5a435abb4db56428d3656a78eb1"
+      ],
+      "checks": [
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "Node 135/135 run 48983245660 job 150660754612; Qt nativo previo 18/18 en 66fb216."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Estado, Plan y diario releídos en 88fa816b66c974415c76e7789fdc7ec701825890"
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "9e06f92bd0d558396e982595ea5df4a16d5a1f92"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "1aedcf80da63df6c06b8eaaaf4f4522ea9edf62e"
+        },
+        {
+          "path": "docs/operaciones.json",
+          "blob": "30d003baba59cc4d57c78a35b74f974f0f8bddc8"
+        }
+      ],
+      "next": "Revisar cierre del alcance de recuperación #26 y decisiones reservadas; retomar T39 según orden vigente y evidencia, sin modificar efectos visuales."
+    }
   }
 ]
