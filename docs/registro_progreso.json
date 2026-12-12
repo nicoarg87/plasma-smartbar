@@ -2007,5 +2007,54 @@
       ],
       "next": "Medir coste real de partición/anclajes y sort de bandeja, sin cambiar preferencias ni reglas."
     }
+  },
+  {
+    "id": "2026-12-12-t39-tray-index",
+    "kind": "progress",
+    "task": "T39",
+    "stage": "índice y proyección conjunta de bandeja",
+    "evidence": {
+      "task": "T39",
+      "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+      "scope": "indexar bandeja y compartir proyección de ubicación/anclajes",
+      "acceptance": "CI Node: conteos reales con baseline, 48 escenarios equivalentes, rechazo duplicados y avisos persistidos, revisión documental; no acreditar CPU o render",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "ci",
+        "document"
+      ],
+      "commits": [
+        "52fd4cd583814ad4cd79c60737c3d29bbf20e3ea",
+        "e3924f6acf9924ab902b42150e5f0594945bad23"
+      ],
+      "checks": [
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "Node 138/138 run 48986486646 job 150671045116; Node 138/138 run 48986679125 job 150671663941 TRAY_INDEX: identity 17278→52, normalize 24→1, cases 48."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Estado, Plan y diario releídos por SHA 955819de4b02e594f23f986643ced9dbed8571a8"
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "c62e6f40a8ec3f260b9fb096df8d90308ddbfd73"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "0390fb653fb9c36c66c9850e8431e4eba40799b9"
+        },
+        {
+          "path": "docs/operaciones.json",
+          "blob": "b300bf527d14d17fa3100a357fe9b1b7c7e917e3"
+        }
+      ],
+      "next": "Consolidar medición gráfica/energética y verificar condiciones de ejecución nativa, sin pedir pruebas redundantes."
+    }
   }
 ]

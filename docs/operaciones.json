@@ -1049,5 +1049,10 @@
     "commit": "e3924f6acf9924ab902b42150e5f0594945bad23",
     "evidence": "Node 138/138 en ambos cortes; 48986679125 job 150671663941 TRAY_INDEX, proyección 17278→52 y normalización 24→1, 48 escenarios. Rama idéntica y diff releído.",
     "next": "Cierre P08; consolidar instrumento de medición y revisar alcance nativo."
+  },
+  {
+    "operation": "2026-12-12-t39-tray-index-01",
+    "type": "close",
+    "progressId": "2026-12-12-t39-tray-index"
   }
 ]
