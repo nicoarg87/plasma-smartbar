@@ -10,6 +10,7 @@
 #include "local_file_actions.h"
 #include "task_audio.h"
 #include "sni_menu_reader.h"
+#include "appearance_profile_read.h"
 #include <QQuickImageProvider>
 #include <QGuiApplication>
 #include <QDesktopServices>
@@ -153,12 +154,9 @@ public:
                 return false;
         }
         QJsonObject current;
-        const QString raw = readAppearanceJson();
-        if (!raw.isEmpty()) {
-            const auto parsed = QJsonDocument::fromJson(raw.toUtf8(), &err);
-            if (err.error != QJsonParseError::NoError || !parsed.isObject())
-                return false; // No reescribir un perfil dañado.
-            current = parsed.object();
+        if (!readAppearanceForMerge(path, current)) {
+            qWarning() << "SmartBar apariencia: perfil existente ilegible o inválido, no se guardó";
+            return false;
         }
         for (auto it = patch.begin(); it != patch.end(); ++it)
             current.insert(it.key(), it.value());
