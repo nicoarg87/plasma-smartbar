@@ -1,0 +1,19 @@
+# Hito 02 — Preparación del paquete e instalación experimental permanente
+Fecha de apertura: 12/12/2026. Autoridad funcional: nicoarg87. Estado: en preparación, no cerrado. Continúa el [primer hito alfa](HITO_ESTABILIZACION_ALFA_2026-12-06.md) y la [auditoría de preinstalación](AUDITORIA_PREINSTALACION_2026-12-12.md). Base experimental verificada en auditoría: 3ea15a1ae64a7640e288714e523798bf13c990d5. Plantilla rectora main: c58cc896c7ab8898f33f79f3a4bf20e053494e6e.
+
+## Decisiones del mantenedor
+- El mantenedor expresa satisfacción con la visión estética y funcional alcanzada, y solicita reconocer esta transición como segundo hito. Abrir ahora el hito de preparación; cerrar únicamente al satisfacer sus criterios, no por anticipado.
+- La visión funcional completa orienta el diseño y evita reescrituras posteriores; distinguir anticipar contratos y requisitos de implementar simultáneamente todos los módulos. Consolidar por subsistema sin perder la proyección aprobada. No sacrificar estética, GIF, animaciones o funcionalidad al optimizar.
+- Priorizar eficiencia de Malvina para equipos modestos, especialmente memoria del árbol QML residente. Los valores medidos incluyen el estado de los efectos que realmente estuvieran activos en esa sesión, pero no aíslan el coste de GIF ni prueban el comportamiento en otro hardware.
+- Próxima ampliación funcional solicitada: accesos a correo web en Malvina, en el lugar del botón «Aplicaciones (maqueta)» de la navegación por Tab. Especificación y criterios en Manual/Plan T52; diferida hasta consolidar integridad y piloto. No implementar ahora.
+- La independencia del ciclo de vida de SmartBar respecto del panel no implica sustituir Plasma, KWin ni el escritorio. Los efectos y ajustes existentes deben seguir disponibles. No apagar, eliminar ni modificar el panel KDE para este piloto; una futura prueba de convivencia visual con panel oculto requeriría alcance y autorización separados. No iniciar desarrollo de un entorno gráfico completo ni efectos tipo Compiz por esta conversación exploratoria.
+
+## Criterios de salida
+1. Resolver AC04/T15 (contrato de preferencias) y verificar el puente completo incluyendo AC05, sin destruir preferencias históricas; resolver riesgos de integridad relevantes.
+2. T48: paquete experimental reproducible, artefacto versionado, manifiesto y licencias, dependencias declaradas, sin compilar en cada inicio, sin incluir datos privados del mantenedor.
+3. T49: instalación/desinstalación local de usuario, autoinicio reversible, instancia única, actualización explícita y retorno a revisión anterior; ensayos aislados de fallos/rollback, panel KDE intacto, sin privilegios ni descargas automáticas.
+4. Instalación real y arranque en sesión del mantenedor con evidencia mínima indispensable, sin rondas manuales redundantes. No confundir paquete generado con paquete instalado ni instalación personal con distribución estable.
+5. Publicar evidencia y cierre según P08. Mantener T39/T40 abiertos en alcance no acreditado (energía, escenarios controlados y equipos modestos); no repetir idle por rutina. No declarar beta/estable ni fusionar prototipo a main por el hito. T50 conserva auditoría integral.
+
+## Evidencia de entrada
+CPU conjunta idle 31,045→15,183% de un núcleo lógico (comparación descriptiva, no causal); PSS 268,016 MiB; Malvina 0,032% CPU y 113,85 MiB PSS. Energía no disponible. CI Node 146/146 y Qt aislada 19/19 del corte 3ea15a1; equivalencia gráfica anterior 214/214 en Qt software. No acredita instalación, compatibilidad integral ni consumo eléctrico.
