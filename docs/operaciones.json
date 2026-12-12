@@ -945,5 +945,24 @@
     "commit": "66fb216dbafa43df8650adc85f5ed9a7e3301ab8",
     "evidence": "Tres archivos publicados, diff releído y rama idéntica; CI Node 48981730607 y Qt 48981730553 iniciadas. Revalidación solo de acceso local de volumen, sin lanzamiento ni reinicios. Sin gesto aún.",
     "next": "Verificar CI Node/Qt por SHA exacto; corregir fallos; integrar gesto con identidad y anclaje preservados."
+  },
+  {
+    "operation": "2026-12-12-volume-access-recovery-01",
+    "type": "close",
+    "progressId": "2026-12-12-volume-access-recovery"
+  },
+  {
+    "operation": "2026-12-12-volume-access-ui-01",
+    "type": "start",
+    "task": "#26",
+    "scope": "proyección y gesto de recuperación del acceso de volumen",
+    "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+    "baseMain": "8d9c734c34cf79b04e49a9bcd1ae52f7595c1c79",
+    "baseExperimental": "66fb216dbafa43df8650adc85f5ed9a7e3301ab8",
+    "requiredChecks": [
+      "ci",
+      "document"
+    ],
+    "next": "Integrar Vol! condicionado a error del acceso, conservar identidad de presentación sin persistir aviso."
   }
 ]

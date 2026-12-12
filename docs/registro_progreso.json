@@ -1815,5 +1815,53 @@
       ],
       "next": "Aislar recuperación de acceso global de volumen ante fallo verificable, no reiniciar servicios ni inferir hardware ausente."
     }
+  },
+  {
+    "id": "2026-12-12-volume-access-recovery",
+    "kind": "progress",
+    "task": "#26",
+    "stage": "recuperación nativa de acceso de volumen",
+    "evidence": {
+      "task": "#26",
+      "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+      "scope": "revalidación local del acceso de volumen Plasma",
+      "acceptance": "CI Node y Qt, metadatos inválidos, fallo de lanzamiento, recuperación sin lanzamiento y conservación de otros accesos; documentación releída",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "ci",
+        "document"
+      ],
+      "commits": [
+        "66fb216dbafa43df8650adc85f5ed9a7e3301ab8"
+      ],
+      "checks": [
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "Node 135/135 run 48981730607 job 150655937147; Qt 18/18 run 48981730553 job 150655937038, native_applet_launch 0,07 s."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Estado, Plan y diario releídos en 8d9c734c34cf79b04e49a9bcd1ae52f7595c1c79"
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "fe83d069bcae89dcaba3e384700f4c59ae855216"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "329f9811aec5313622092ef2c8cc450b1f836328"
+        },
+        {
+          "path": "docs/operaciones.json",
+          "blob": "0b8f5128672f092ed1c4e10113be5325615eaa22"
+        }
+      ],
+      "next": "Integrar Vol! condicionado a error del acceso, conservar identidad de presentación sin persistir aviso."
+    }
   }
 ]
