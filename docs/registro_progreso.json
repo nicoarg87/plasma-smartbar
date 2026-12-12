@@ -1767,5 +1767,53 @@
       ],
       "next": "Integrar aviso de error del observador SNI y despacho acotado, sin identidad persistible."
     }
+  },
+  {
+    "id": "2026-12-12-sni-recovery-ui",
+    "kind": "progress",
+    "task": "#26",
+    "stage": "aviso y gesto de recuperación del observador SNI",
+    "evidence": {
+      "task": "#26",
+      "policyBlob": "9db464d7d9f875624d7dfea5e2e893efd3c9a5d9",
+      "scope": "aviso y despacho de recuperación del observador SNI",
+      "acceptance": "Node proyección, identidad no persistible, despacho y contratos; documentación releída; ejecución gráfica no acreditada",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "ci",
+        "document"
+      ],
+      "commits": [
+        "d691c3e97129b2d440f178278c6a1a82f3c563e9"
+      ],
+      "checks": [
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "Node 135/135 run 48980419911 job 150651723795; Qt nativo previo 18/18 en dc30453."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Estado, Plan y diario releídos en 4249e73f238ac55204def126107bfdd8b6551f95"
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "33111a931d131d7eeb8d207deffeb7169887d13f"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "66ac9b294bf9132bd882821eef2c8852a9eac708"
+        },
+        {
+          "path": "docs/operaciones.json",
+          "blob": "f15ba546cd6819f5b427426005f1b8de70a662b1"
+        }
+      ],
+      "next": "Aislar recuperación de acceso global de volumen ante fallo verificable, no reiniciar servicios ni inferir hardware ausente."
+    }
   }
 ]
