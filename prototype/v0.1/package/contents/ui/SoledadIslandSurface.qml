@@ -4,45 +4,48 @@ import QtQuick
 Canvas {
     id: canvas
     required property var host
+    // Only the exposed geometry needs a new texture. On reveal, paint
+    // the current state rather than replaying updates from the hidden shape.
+    function requestVisiblePaint() { if (visible) requestPaint() }
     required property var rowTarget
     required property var islandTarget
     required property var gripTarget
                 visible: host.soledadShape !== "leftTip"
-                onWidthChanged: requestPaint()
-                onHeightChanged: requestPaint()
-                onVisibleChanged: requestPaint()
+                onWidthChanged: requestVisiblePaint()
+                onHeightChanged: requestVisiblePaint()
+                onVisibleChanged: requestVisiblePaint()
                 Connections {
                     target: host
-                    function onSoledadColorChanged() { canvas.requestPaint() }
-                    function onDisplaySoledadColorChanged() { canvas.requestPaint() }
-                    function onDisplaySoledadGradientEndChanged() { canvas.requestPaint() }
-                    function onDisplaySoledadGradientThirdChanged() { canvas.requestPaint() }
-                    function onSoledadGradientEnabledChanged() { canvas.requestPaint() }
-                    function onSoledadGradientEndChanged() { canvas.requestPaint() }
-                    function onSoledadGradientThirdChanged() { canvas.requestPaint() }
-                    function onSoledadGradientColorCountChanged() { canvas.requestPaint() }
-                    function onSoledadGradientDirectionChanged() { canvas.requestPaint() }
+                    function onSoledadColorChanged() { canvas.requestVisiblePaint() }
+                    function onDisplaySoledadColorChanged() { canvas.requestVisiblePaint() }
+                    function onDisplaySoledadGradientEndChanged() { canvas.requestVisiblePaint() }
+                    function onDisplaySoledadGradientThirdChanged() { canvas.requestVisiblePaint() }
+                    function onSoledadGradientEnabledChanged() { canvas.requestVisiblePaint() }
+                    function onSoledadGradientEndChanged() { canvas.requestVisiblePaint() }
+                    function onSoledadGradientThirdChanged() { canvas.requestVisiblePaint() }
+                    function onSoledadGradientColorCountChanged() { canvas.requestVisiblePaint() }
+                    function onSoledadGradientDirectionChanged() { canvas.requestVisiblePaint() }
                     function onGradientBreathingFactorChanged() {
-                        if (host.soledadGradientEnabled) canvas.requestPaint()
+                        if (host.soledadGradientEnabled) canvas.requestVisiblePaint()
                     }
-                    function onSoledadOpacityChanged() { canvas.requestPaint() }
-                    function onSoledadShapeChanged() { canvas.requestPaint() }
-                    function onSoledadRadiusChanged() { canvas.requestPaint() }
-                    function onTrayExpandedChanged() { canvas.requestPaint() }
-                    function onSoExpandedChanged() { canvas.requestPaint() }
-                    function onTrayButtonColorOverrideChanged() { canvas.requestPaint() }
-                    function onGripButtonColorOverrideChanged() { canvas.requestPaint() }
+                    function onSoledadOpacityChanged() { canvas.requestVisiblePaint() }
+                    function onSoledadShapeChanged() { canvas.requestVisiblePaint() }
+                    function onSoledadRadiusChanged() { canvas.requestVisiblePaint() }
+                    function onTrayExpandedChanged() { canvas.requestVisiblePaint() }
+                    function onSoExpandedChanged() { canvas.requestVisiblePaint() }
+                    function onTrayButtonColorOverrideChanged() { canvas.requestVisiblePaint() }
+                    function onGripButtonColorOverrideChanged() { canvas.requestVisiblePaint() }
                 }
                 Connections {
                     target: rowTarget
-                    function onWidthChanged() { canvas.requestPaint() }
-                    function onXChanged() { canvas.requestPaint() }
+                    function onWidthChanged() { canvas.requestVisiblePaint() }
+                    function onXChanged() { canvas.requestVisiblePaint() }
                 }
                 onPaint: {
+                    if (width <= 0 || height <= 0 || !visible) return
                     const ctx = getContext("2d")
                     ctx.reset()
                     ctx.clearRect(0, 0, width, height)
-                    if (width <= 0 || height <= 0 || !visible) return
                     const tl = islandTarget.topLeftRadius
                     const tr = islandTarget.topRightRadius
                     const bl = islandTarget.bottomLeftRadius

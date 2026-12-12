@@ -4,28 +4,32 @@ import QtQuick
 Canvas {
     id: canvas
     required property var host
+    // Only the exposed geometry needs a new texture. On reveal, paint
+    // the current state rather than replaying updates from the hidden shape.
+    function requestVisiblePaint() { if (visible) requestPaint() }
                 visible: host.soledadShape === "leftTip"
-                onWidthChanged: requestPaint()
-                onHeightChanged: requestPaint()
-                onVisibleChanged: if (visible) requestPaint()
+                onWidthChanged: requestVisiblePaint()
+                onHeightChanged: requestVisiblePaint()
+                onVisibleChanged: if (visible) requestVisiblePaint()
                 Connections {
                     target: host
-                    function onSoledadColorChanged() { canvas.requestPaint() }
-                    function onDisplaySoledadColorChanged() { canvas.requestPaint() }
-                    function onDisplaySoledadGradientEndChanged() { canvas.requestPaint() }
-                    function onDisplaySoledadGradientThirdChanged() { canvas.requestPaint() }
-                    function onSoledadGradientEnabledChanged() { canvas.requestPaint() }
-                    function onSoledadGradientEndChanged() { canvas.requestPaint() }
-                    function onSoledadGradientThirdChanged() { canvas.requestPaint() }
-                    function onSoledadGradientColorCountChanged() { canvas.requestPaint() }
-                    function onSoledadGradientDirectionChanged() { canvas.requestPaint() }
+                    function onSoledadColorChanged() { canvas.requestVisiblePaint() }
+                    function onDisplaySoledadColorChanged() { canvas.requestVisiblePaint() }
+                    function onDisplaySoledadGradientEndChanged() { canvas.requestVisiblePaint() }
+                    function onDisplaySoledadGradientThirdChanged() { canvas.requestVisiblePaint() }
+                    function onSoledadGradientEnabledChanged() { canvas.requestVisiblePaint() }
+                    function onSoledadGradientEndChanged() { canvas.requestVisiblePaint() }
+                    function onSoledadGradientThirdChanged() { canvas.requestVisiblePaint() }
+                    function onSoledadGradientColorCountChanged() { canvas.requestVisiblePaint() }
+                    function onSoledadGradientDirectionChanged() { canvas.requestVisiblePaint() }
                     function onGradientBreathingFactorChanged() {
-                        if (host.soledadGradientEnabled) canvas.requestPaint()
+                        if (host.soledadGradientEnabled) canvas.requestVisiblePaint()
                     }
-                    function onSoledadOpacityChanged() { canvas.requestPaint() }
-                    function onSoledadShapeChanged() { canvas.requestPaint() }
+                    function onSoledadOpacityChanged() { canvas.requestVisiblePaint() }
+                    function onSoledadShapeChanged() { canvas.requestVisiblePaint() }
                 }
                 onPaint: {
+                    if (width <= 0 || height <= 0 || !visible) return
                     const ctx = getContext("2d")
                     ctx.reset()
                     ctx.beginPath()
