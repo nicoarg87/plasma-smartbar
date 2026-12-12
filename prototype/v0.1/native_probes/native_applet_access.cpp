@@ -15,8 +15,10 @@
 #include <QProcess>
 #include <QDebug>
 #include <QIcon>
+#include <QTimer>
 
 namespace {
+const QString volumeId = QStringLiteral("org.kde.plasma.volume");
 struct Spec { const char *id; const char *title; const char *icon; };
 const Spec specs[] = {
     {"org.kde.plasma.vault", "Bóvedas", "folder-encrypted"},
@@ -122,11 +124,21 @@ Metadata metadata(const QString &id) {
     return {{}, !rejection.isEmpty(), rejection};
 }
 }
-NativeAppletAccess::NativeAppletAccess(bool enabled, QObject *parent) : QObject(parent) {
-    if (!enabled) return;
+NativeAppletAccess::NativeAppletAccess(bool enabled, QObject *parent) : QObject(parent), m_enabled(enabled) {
+    if (enabled) scan(false);
+}
+void NativeAppletAccess::setVolumeState(const QString &state) {
+    if (m_volumeState == state) return;
+    m_volumeState = state;
+    qInfo() << "SmartBar acceso volumen: deteccion=" << state;
+    emit volumeDetectionStateChanged();
+}
+void NativeAppletAccess::scan(bool volumeOnly) {
     const auto config = configured();
     if (config.state != ConfigState::Available) {
         qInfo() << "SmartBar applets: configuracion=" << (config.state == ConfigState::Unavailable ? "unavailable" : "read_error");
+        setVolumeState(config.state == ConfigState::Unavailable ? QStringLiteral("service_unavailable") :
+            volumeOnly ? QStringLiteral("detection_error") : QStringLiteral("unknown"));
         return;
     }
     int unavailable = 0, invalid = 0, noExecutable = 0;
@@ -135,7 +147,13 @@ NativeAppletAccess::NativeAppletAccess(bool enabled, QObject *parent) : QObject(
     const auto contacts = QStandardPaths::findExecutable(QStringLiteral("merkuro-contact"));
     for (const auto &spec : specs) {
         const auto id = QString::fromLatin1(spec.id);
-        if (!config.ids.contains(id)) continue;
+        const bool volume = id == volumeId;
+        if (volumeOnly && !volume) continue;
+        if (volume && !volumeOnly) m_volumeIndex = m_entries.size();
+        if (!config.ids.contains(id)) {
+            if (volume) setVolumeState(QStringLiteral("not_configured"));
+            continue;
+        }
         const auto result = metadata(id);
         if (result.object.isEmpty()) {
             if (result.invalid) {
@@ -143,6 +161,7 @@ NativeAppletAccess::NativeAppletAccess(bool enabled, QObject *parent) : QObject(
                 // Only fixed catalog ID and a finite reason; no path or user data.
                 qInfo() << "SmartBar applets: rechazo=" << id << "causa=" << result.reason;
             } else ++unavailable;
+            if (volume) setVolumeState(result.invalid ? QStringLiteral("detection_error") : QStringLiteral("dependency_missing"));
             continue;
         }
         const auto &meta = result.object;
@@ -155,12 +174,16 @@ NativeAppletAccess::NativeAppletAccess(bool enabled, QObject *parent) : QObject(
         } else if (!windowed.isEmpty()) {
             command = QStringList{windowed, id};
         }
-        if (command.isEmpty()) { ++noExecutable; continue; }
+        if (command.isEmpty()) {
+            ++noExecutable;
+            if (volume) setVolumeState(QStringLiteral("dependency_missing"));
+            continue;
+        }
         auto icon = meta.value(QStringLiteral("Icon")).toString();
         static const QRegularExpression safe(QStringLiteral("^[A-Za-z0-9_+-][A-Za-z0-9_.+-]{0,127}$"));
         if (!safe.match(icon).hasMatch() || !QIcon::hasThemeIcon(icon)) icon = QString::fromLatin1(spec.icon);
         m_commands.insert(id, command);
-        m_entries.append(QVariantMap{
+        const QVariantMap entry{
             {QStringLiteral("provider"), QStringLiteral("native-applet")},
             {QStringLiteral("itemId"), id},
             {QStringLiteral("service"), QStringLiteral("smartbar.local.applet")},
@@ -169,16 +192,45 @@ NativeAppletAccess::NativeAppletAccess(bool enabled, QObject *parent) : QObject(
             {QStringLiteral("iconName"), icon},
             {QStringLiteral("iconSource"), QStringLiteral("image://smartbar-sni/")+icon},
             {QStringLiteral("status"), QStringLiteral("Access")}
-        });
+        };
+        if (volumeOnly) m_entries.insert(qMin(m_volumeIndex, m_entries.size()), entry);
+        else m_entries.append(entry);
+        if (volume) setVolumeState(QStringLiteral("present"));
+    }
+    if (volumeOnly) {
+        emit entriesChanged();
+        return;
     }
     qInfo() << "SmartBar applets: accesos disponibles=" << m_entries.size()
             << "metadata no disponible=" << unavailable << "metadata invalida=" << invalid
             << "sin ejecutable=" << noExecutable;
+}
+bool NativeAppletAccess::requestVolumeRecovery() {
+    if (!m_enabled || !m_volumeRecovery.accept(
+            m_volumeState == QStringLiteral("detection_error"), m_recovering)) return false;
+    m_recovering = true;
+    // Explicit local metadata recheck only. Defer outside the delegate's click.
+    QTimer::singleShot(0, this, [this] {
+        scan(true);
+        m_recovering = false;
+    });
+    return true;
 }
 bool NativeAppletAccess::open(const QString &id) {
     const auto command = m_commands.value(id);
     if (command.isEmpty()) return false;
     const bool started = QProcess::startDetached(command.first(), command.mid(1));
     qInfo() << "SmartBar applet: apertura solicitada" << id << started;
+    if (!started && id == volumeId) {
+        m_commands.remove(id);
+        for (qsizetype i = 0; i < m_entries.size(); ++i) {
+            if (m_entries.at(i).toMap().value(QStringLiteral("itemId")).toString() != id) continue;
+            m_volumeIndex = i;
+            m_entries.removeAt(i);
+            break;
+        }
+        setVolumeState(QStringLiteral("detection_error"));
+        emit entriesChanged();
+    }
     return started;
 }
