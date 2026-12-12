@@ -1166,5 +1166,19 @@
     "operation": "2026-12-12-t39-closed-launcher-phase-01",
     "type": "close",
     "progressId": "2026-12-12-t39-closed-launcher-phase"
+  },
+  {
+    "operation": "2026-12-12-t39-qml-surface-render-01",
+    "type": "start",
+    "task": "T39",
+    "scope": "validar fondos excluyentes con render Qt real aislado",
+    "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+    "baseMain": "a30fb1f95435ad88c43d96e36e46f8c4d62e1cf6",
+    "baseExperimental": "4de408037c7618768f5bad14dcbc6bfbeb670b22",
+    "requiredChecks": [
+      "ci",
+      "document"
+    ],
+    "next": "Qt Quick Test en Ubuntu 24.04 software/offscreen; comparar imágenes reales de ambos componentes actuales y fuentes exactas de 7e430ef mediante git show. Probar formas, gradientes, cambios mientras ocultos/reaparición y contenido no vacío. No instalar nada en CachyOS, no tocar producto ni panel; distinguir software de Wayland/GPU. Si falla ambiente, corregir causa/fixture sin rebajar aceptación."
   }
 ]
