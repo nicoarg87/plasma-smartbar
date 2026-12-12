@@ -86,6 +86,34 @@ async function sample(targets,scenario,{intervalMs=1000,count=6,read=readProcess
         ...(graphicsEnergy?{energy:summarizeEnergy(energy)}:{}),
         limitations:["CPU: porcentaje de un núcleo lógico, puede superar 100%.","RSS: memoria residente por proceso, no sumar como memoria física única.",...(graphicsEnergy?["GPU: tiempo ocupado por motor/cliente DRM observado, no porcentaje global; no sumar motores o procesos como utilización única. Sin pares no hay estimación.","Energía: dominios package completos, NO consumo por PID ni de toda la máquina; no sumar zonas; omite caídas de contador (reinicio/vuelta indeterminados).","Sin medición E/S, latencia de interfaz ni procesos hijos."]:["Sin medición GPU, E/S, latencia de interfaz ni procesos hijos."]),...(detailed?["PSS puede no estar disponible; no extrapolar muestras faltantes.","Hilos: hasta 256 por muestra, ocho principales por CPU acumulada; intervalos observados, sin sumar como CPU total. El muestreo detallado agrega coste de lectura."]:[])]};
 }
+// Fingerprint the executable actually mapped by the selected processes, not the checkout.
+function executableFingerprint(target,read=readProcess){
+    const file="/proc/"+target.pid+"/exe";
+    const before=read(target.pid);
+    if(before.start!==target.start)throw Error("identidad modificada");
+    const fd=fs.openSync(file,"r");
+    try{
+        const stat=fs.fstatSync(fd,{bigint:true});
+        if(!stat.isFile()||stat.size<1n||stat.size>268435456n)throw Error("ejecutable no medible");
+        const hash=require("node:crypto").createHash("sha256"),buf=Buffer.alloc(65536);
+        let size=0n,n;
+        while((n=fs.readSync(fd,buf,0,buf.length,null))>0){
+            size+=BigInt(n);
+            if(size>stat.size)throw Error("ejecutable modificado");
+            hash.update(buf.subarray(0,n));
+        }
+        const after=fs.fstatSync(fd,{bigint:true}),mapped=fs.statSync(file,{bigint:true});
+        if(size!==stat.size||after.size!==stat.size||after.mtimeNs!==stat.mtimeNs||
+           after.ctimeNs!==stat.ctimeNs||mapped.dev!==stat.dev||mapped.ino!==stat.ino||
+           read(target.pid).start!==target.start)throw Error("identidad modificada");
+        return hash.digest("hex");
+    }finally{fs.closeSync(fd);}
+}
+function fingerprintPair(targets){
+    const fingerprints=targets.map(t=>executableFingerprint(t));
+    if(fingerprints.length!==2||fingerprints[0]!==fingerprints[1])throw Error("binarios distintos");
+    return fingerprints[0];
+}
 async function main(){
     const input=process.argv.slice(2);
     let detailed=false,graphicsEnergy=false,smartbar=false;
@@ -99,9 +127,15 @@ async function main(){
     if(smartbar?args.length!==0:!args.length||args.some(x=>!/^(soledad|malvina|synthetic)=[1-9]\d*$/.test(x)))
         throw Error("Uso: node medir_recursos.cjs [--smartbar] [--detail] [--graphics-energy] escenario intervalo_ms muestras [soledad=PID malvina=PID]");
     const targets=smartbar?discoverTargets(readProcess):args.map(x=>{const [label,pid]=x.split("=");return {label,pid:Number(pid)};});
+    const executableSha256=smartbar?fingerprintPair(targets):null;
     const report=await sample(targets,scenario,{intervalMs:Number(interval),count:Number(count),detailed,graphicsEnergy});
-    if(smartbar)report.targetSelection="unique_smartbar_probe_pair_same_executable";
+    if(smartbar){
+        if(fingerprintPair(targets)!==executableSha256)throw Error("ejecutable modificado durante muestreo");
+        report.targetSelection="unique_smartbar_probe_pair_same_executable";
+        report.provenance={executableSha256,sourceRevision:null,scope:"running_executable_only"};
+        report.limitations.push("SHA-256 identifica el ejecutable leído antes y después; no acredita revisión Git ni archivos QML cargados.");
+    }
     console.log(JSON.stringify(report,null,2));
 }
 if(require.main===module)main().catch(()=>{console.error("Muestreo no disponible o parámetros inválidos; no se publican resultados parciales.");process.exitCode=2;});
-module.exports={parseStat,readProcess,summarize,sample};
+module.exports={parseStat,readProcess,summarize,sample,executableFingerprint,fingerprintPair};
