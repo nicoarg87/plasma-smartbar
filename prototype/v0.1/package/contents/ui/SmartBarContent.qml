@@ -983,8 +983,14 @@ Item {
     property real malvinaIndependentBreathingPhase: 0
     readonly property real soledadEffectiveBreathingIntensity:
         soledadGradientSyncIntensity ? soActivityPulseDepth : soledadGradientBreathingIntensity
+    // A dedicated host may crop the entire Soledad surface. Keep the
+    // common geometry and preferences, and keep previews/launchers animated.
+    property bool soledadSurfaceExposed: true
+    readonly property bool soledadSurfaceBreathingNeeded:
+        soledadSurfaceExposed || soledadSettings.visible ||
+        installedAppsPopup.visible || barColorPreviewActive
     readonly property bool soledadGradientBreathingActive:
-        root.visible && soledadGradientEnabled &&
+        root.visible && soledadSurfaceBreathingNeeded && soledadGradientEnabled &&
         soledadGradientBreathingEnabled && soledadEffectiveBreathingIntensity > 0
     readonly property bool malvinaGradientBreathingActive:
         root.visible && malvinaActuallyVisible && malvinaGradientEnabled &&

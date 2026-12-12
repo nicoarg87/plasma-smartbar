@@ -269,6 +269,8 @@ Window {
         malvinaHeight: 44
         soledadHeight: 44
         launcherIslandVisible: true
+        // Soledad belongs to the other window, not this cropped host.
+        soledadSurfaceExposed: false
         // La prueba breve mantiene Malvina visible. La sesión conjunta usa
         // el autoocultamiento de fábrica sin modificar KConfig del usuario.
         autoHideMalvina: smartbarContinuousMode
