@@ -1187,5 +1187,10 @@
     "commit": "97678e69e39a43cc42dc3250c9a0dc0764c2b098",
     "evidence": "Qt 6.4.2 software offscreen, run 48991545945 job 150687030251, 64 equivalencias exactas, 3/3; Node 142/142 run 48991545878 job 150687029836. Rama idéntica y diffs releídos.",
     "next": "Cierre P08, diagnóstico de contorno visible."
+  },
+  {
+    "operation": "2026-12-12-t39-qml-surface-render-01",
+    "type": "close",
+    "progressId": "2026-12-12-t39-qml-surface-render"
   }
 ]

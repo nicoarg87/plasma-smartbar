@@ -2281,5 +2281,54 @@
       ],
       "next": "Prueba Qt real aislada de fondos de Soledad, luego diagnóstico de contorno sin cambiar estética."
     }
+  },
+  {
+    "id": "2026-12-12-t39-qml-surface-render",
+    "kind": "progress",
+    "task": "T39",
+    "stage": "validación gráfica Qt aislada",
+    "evidence": {
+      "task": "T39",
+      "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+      "scope": "validación gráfica Qt real aislada de fondos excluyentes",
+      "acceptance": "CI Qt Quick Test compara píxeles de componentes reales con fuente exacta de referencia, no vacíos, 64 combinaciones, recortes y reaparición; Node sin regresión; documento releído; sin atribuir a Wayland o GPU",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "ci",
+        "document"
+      ],
+      "commits": [
+        "380925e8cf23bcf803c521da9b7af2eee43ebd56",
+        "97678e69e39a43cc42dc3250c9a0dc0764c2b098"
+      ],
+      "checks": [
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "Qt 6.4.2 offscreen/software run 48991545945 job 150687030251 SO_SURFACE_QT pixel_equivalence_cases=64, 3/3; Node 142/142 run 48991545878 job 150687029836."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Estado, Plan y diario releídos en ad778ea51ceaaf9f701b315ce975054db3595d91"
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "ae599979956344b8f5fe1c21cfab4e0f393e0c56"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "12dfca1a0b75edb9ad62f81b43743c9514692232"
+        },
+        {
+          "path": "docs/operaciones.json",
+          "blob": "b9d23dbe707765052f17a993610aead0d75fd654"
+        }
+      ],
+      "next": "Analizar redundancia de trazado del contorno visible; mantener calidad y fases."
+    }
   }
 ]
