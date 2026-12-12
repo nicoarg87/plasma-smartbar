@@ -446,7 +446,7 @@ Activa: AC04/T15, requisito de integridad del [hito 02](HITO_02_INSTALACION_EXPE
 
 | T51 | Mensaje de inicio desactualizado (A13) | Corregir mensaje de probar_islas_juntas.sh para distinguir miniaturas y wallpaper parcialmente validados de pendientes reales; comprobar sin modificar ejecución. | Pendiente |
 
-| T52 | Malvina: accesos a correo web | Sustituir Aplicaciones (maqueta) por accesos a correo web; apertura HTTPS con navegador configurado, teclado y clic, preservar Web/IA y geometría, sin cliente ni actividad en segundo plano. Ver Manual 12/12. | Diferida hasta consolidación del hito 02 |
+| T52 | Malvina: pestañas Web/IA/Correo | Sustituir Aplicaciones (maqueta) por selector compacto de tres categorías, una visible a la vez, organización horizontal y accesos seleccionables/anclables según Manual 12/12; preservar preferencias, búsqueda y permisos; correo HTTPS en navegador configurado, sin actividad periódica adicional. | Concepto aprobado; diferida hasta consolidación del hito 02 |
 
 ## Continuidad
 
