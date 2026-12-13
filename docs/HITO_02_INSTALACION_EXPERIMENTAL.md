@@ -18,5 +18,7 @@ Fecha de apertura: 12/12/2026. Autoridad funcional: nicoarg87. Estado: en prepar
 ## Avance 13/12/2026
 T15 escritura tipada y atómica resuelta en alcance aislado: 110 claves, validación previa al lock, transacción real de disco, preservación de datos históricos y compilación completa del puente. Node 146/146 en `b10a54e`; Qt 20/20 en `31371b1`, único delta posterior test Node. [Evidencia detallada](PLAN_SANEAMIENTO.md). No acredita guardado Wayland integral ni instalación. Siguiente T48.
 
+T48 completada en alcance de build/paquete verificables, [detalle](PAQUETE_EXPERIMENTAL_T48.md): CI paquete Ubuntu x86_64 y Node 147/147 en `9afec7a`. T49 activa, instalación reversible y prueba nativa aún pendientes. No incorporar archivos privados al paquete ni eliminar recursos personales. El hito 02 permanece abierto.
+
 ## Evidencia de entrada
 CPU conjunta idle 31,045→15,183% de un núcleo lógico (comparación descriptiva, no causal); PSS 268,016 MiB; Malvina 0,032% CPU y 113,85 MiB PSS. Energía no disponible. CI Node 146/146 y Qt aislada 19/19 del corte 3ea15a1; equivalencia gráfica anterior 214/214 en Qt software. No acredita instalación, compatibilidad integral ni consumo eléctrico.
