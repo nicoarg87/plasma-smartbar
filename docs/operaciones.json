@@ -1358,5 +1358,26 @@
     "commit": "b10a54ec8ab952a3b13c1af40021d2db8cb95513",
     "evidence": "Qt 20/20 run 49115071315 job 151083376857 SHA 31371b1, appearance_patch_policy passed 2,02s; compilación puente completo. Compare acredita único delta posterior test Node, Node final 146/146 run 49115202653 job 151083800707. Plan 6f09479, Estado 4b4954e, Hito 6caccdd publicados y releídos; P08 validate literal e315ed11 en V8 cero errores. Cierre T15 en alcance escritura tipada/atómica y puente completo, no Wayland integral.",
     "next": "T48 empaquetado experimental reproducible activo; T49 posterior, T52 diferida."
+  },
+  {
+    "operation": "2026-12-13-t48-package-01",
+    "type": "start",
+    "task": "T48",
+    "scope": "paquete local reproducible y supervisor precompilado",
+    "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+    "baseMain": "69f2371e646cc6fc15dde91f0496ed55e1b4fb2d",
+    "baseExperimental": "b10a54ec8ab952a3b13c1af40021d2db8cb95513",
+    "requiredChecks": [
+      "ci",
+      "document"
+    ],
+    "next": "Añadir modo prebuilt, constructor Git y verificación real CI."
+  },
+  {
+    "operation": "2026-12-13-t48-package-01",
+    "type": "checkpoint",
+    "commit": "9afec7a9798a2adf5c89bfb451891e4478388d3d",
+    "evidence": "Node 147/147 run 49116356277 job 151087405115; paquete CI 49116356769 job 151087406596 success; PACKAGE_ARCHIVE, cinco hashes autorizados, fuente comprometida, manifiesto y no sobrescritura. Artefacto 16677112432 SHA256 f019f61ebbbec399080222108e216a32fd0bde5da63fddb462d76e3f741ed5ec, 17876108 bytes ZIP, no binario validado CachyOS. Rama idéntica, cuatro fuentes releídas. Paquete doc 3384e8b, Plan f832a03, Estado 7debdfd, Hito 095bd27 releídos. P08 validate literal e315ed11 V8: cero errores de T48 verificada y T49 pendiente.",
+    "next": "T49 activa: instalador usuario, preservación de recursos personales, rollback y autoinicio reversible, pruebas aisladas y nativa. Sin instalar ni tocar KDE; T52 diferida."
   }
 ]
