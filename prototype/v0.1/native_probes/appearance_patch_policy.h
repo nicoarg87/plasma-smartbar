@@ -159,7 +159,7 @@ inline bool validValue(const QString &key, const QJsonValue &value)
 }
 inline bool validPatch(const QJsonObject &patch)
 {
-    if (patch.isEmpty() || patch.size() > 100) return false;
+    if (patch.isEmpty() || patch.size() > 110) return false;
     for (auto it = patch.constBegin(); it != patch.constEnd(); ++it)
         if (!validValue(it.key(), it.value())) return false;
     return true;
