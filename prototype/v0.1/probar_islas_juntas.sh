@@ -7,10 +7,16 @@ set -euo pipefail
 umask 077
 HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
+PREBUILT=0
 if [[ "${1:-}" == "--help" ]]; then
-    printf 'Uso: bash prototype/v0.1/probar_islas_juntas.sh\n'
+    printf 'Uso: bash prototype/v0.1/probar_islas_juntas.sh [--prebuilt]\n'
+    printf 'Con --prebuilt usa exclusivamente bin/smartbar_input_mask_probe del paquete.\n'
     printf 'Soledad + Malvina sobre KDE, panel habitual intacto. Ctrl+C para cerrar.\n'
     exit 0
+fi
+if (( $# == 1 )) && [[ "$1" == --prebuilt ]]; then
+    PREBUILT=1
+    shift
 fi
 if (( $# != 0 )); then
     printf 'Opción desconocida. Usá --help.\n' >&2
@@ -20,7 +26,13 @@ if [[ "${XDG_SESSION_TYPE:-}" != "wayland" || -z "${WAYLAND_DISPLAY:-}" ]]; then
     printf 'Este ensayo requiere KDE/KWin bajo Wayland. Sin cambios.\n' >&2
     exit 2
 fi
-if ! command -v cmake >/dev/null 2>&1 || ! command -v c++ >/dev/null 2>&1; then
+if (( PREBUILT == 1 )); then
+    BIN="$HERE/bin/smartbar_input_mask_probe"
+    if [[ ! -f "$BIN" || ! -x "$BIN" || -L "$BIN" ]] || ! command -v flock >/dev/null 2>&1; then
+        printf 'Paquete incompleto o falta flock; no se inicia ni se recompila.\n' >&2
+        exit 3
+    fi
+elif ! command -v cmake >/dev/null 2>&1 || ! command -v c++ >/dev/null 2>&1; then
     printf 'Faltan cmake o un compilador C++; no se instalará nada.\n' >&2
     exit 3
 fi
@@ -46,7 +58,10 @@ fi
 
 SESSION_DIR="$(mktemp -d "$LOG_ROOT/sesion-$(date +%Y%m%d-%H%M%S)-XXXXXXXX")"
 printf '%s\n' "$SESSION_DIR" > "$LOG_ROOT/ultima_sesion.txt"
-BUILD_DIR="$(mktemp -d "${TMPDIR:-/tmp}/smartbar-juntas.XXXXXXXX")"
+BUILD_DIR=""
+if (( PREBUILT == 0 )); then
+    BUILD_DIR="$(mktemp -d "${TMPDIR:-/tmp}/smartbar-juntas.XXXXXXXX")"
+fi
 SO_PID=""
 MAL_PID=""
 SESSION_END_REASON="unknown"
@@ -64,7 +79,7 @@ finish() {
     if [[ -n "$MAL_PID" ]]; then kill "$MAL_PID" 2>/dev/null || true; fi
     if [[ -n "$SO_PID" ]]; then wait "$SO_PID" 2>/dev/null || true; fi
     if [[ -n "$MAL_PID" ]]; then wait "$MAL_PID" 2>/dev/null || true; fi
-    if [[ -d "$BUILD_DIR" ]]; then rm -rf -- "$BUILD_DIR"; fi
+    if [[ -n "$BUILD_DIR" && -d "$BUILD_DIR" ]]; then rm -rf -- "$BUILD_DIR"; fi
     if (( CATALOG_CREATED == 1 )); then rm -f -- "$CATALOG_FILE"; fi
     # Al finalizar el ensayo SNI, mostrar únicamente sus mensajes nuevos.
     # No borra, resume ni reescribe los registros completos de la sesión.
@@ -125,33 +140,38 @@ if ! bash "$HERE/scripts/probe_kwin_highlight.sh" 9>&- >"$SESSION_DIR/kwin-highl
     printf '%s\n' 'SmartBar KWin: diagnóstico no completado' >>"$SESSION_DIR/kwin-highlight.log"
 fi
 
-BUILD_BEFORE=""
-if command -v node >/dev/null 2>&1; then
-    BUILD_BEFORE="$(node "$HERE/scripts/diagnostico_procedencia.cjs" checkout "$HERE" 9>&- 2>/dev/null)" || BUILD_BEFORE=""
-fi
-printf 'Compilando puente Qt en directorio temporal...\n'
-if cmake -S "$HERE/native_probes" -B "$BUILD_DIR" -DCMAKE_BUILD_TYPE=Release 9>&- >"$SESSION_DIR/compilacion.log" 2>&1; then
-    :
+if (( PREBUILT == 0 )); then
+    BUILD_BEFORE=""
+    if command -v node >/dev/null 2>&1; then
+        BUILD_BEFORE="$(node "$HERE/scripts/diagnostico_procedencia.cjs" checkout "$HERE" 9>&- 2>/dev/null)" || BUILD_BEFORE=""
+    fi
+    printf 'Compilando puente Qt en directorio temporal...\n'
+    if cmake -S "$HERE/native_probes" -B "$BUILD_DIR" -DCMAKE_BUILD_TYPE=Release 9>&- >"$SESSION_DIR/compilacion.log" 2>&1; then
+        :
+    else
+        SESSION_END_WAIT_STATUS=$?
+        SESSION_END_REASON="startup_failure"
+        SESSION_END_ISLAND="shared"
+        tail -n 60 "$SESSION_DIR/compilacion.log" >&2
+        exit 4
+    fi
+    if cmake --build "$BUILD_DIR" --parallel 2 9>&- >>"$SESSION_DIR/compilacion.log" 2>&1; then
+        :
+    else
+        SESSION_END_WAIT_STATUS=$?
+        SESSION_END_REASON="startup_failure"
+        SESSION_END_ISLAND="shared"
+        tail -n 60 "$SESSION_DIR/compilacion.log" >&2
+        exit 5
+    fi
+    
+    if [[ -n "$BUILD_BEFORE" ]]; then
+        BUILD_AFTER="$(node "$HERE/scripts/diagnostico_procedencia.cjs" checkout "$HERE" 9>&- 2>/dev/null)" || BUILD_AFTER=""
+        if [[ "$BUILD_BEFORE" == "$BUILD_AFTER" ]]; then BUILD_CHECKOUT="$BUILD_BEFORE"; fi
+    fi
+    BIN="$BUILD_DIR/smartbar_input_mask_probe"
 else
-    SESSION_END_WAIT_STATUS=$?
-    SESSION_END_REASON="startup_failure"
-    SESSION_END_ISLAND="shared"
-    tail -n 60 "$SESSION_DIR/compilacion.log" >&2
-    exit 4
-fi
-if cmake --build "$BUILD_DIR" --parallel 2 9>&- >>"$SESSION_DIR/compilacion.log" 2>&1; then
-    :
-else
-    SESSION_END_WAIT_STATUS=$?
-    SESSION_END_REASON="startup_failure"
-    SESSION_END_ISLAND="shared"
-    tail -n 60 "$SESSION_DIR/compilacion.log" >&2
-    exit 5
-fi
-
-if [[ -n "$BUILD_BEFORE" ]]; then
-    BUILD_AFTER="$(node "$HERE/scripts/diagnostico_procedencia.cjs" checkout "$HERE" 9>&- 2>/dev/null)" || BUILD_AFTER=""
-    if [[ "$BUILD_BEFORE" == "$BUILD_AFTER" ]]; then BUILD_CHECKOUT="$BUILD_BEFORE"; fi
+    printf 'Usando puente Qt precompilado del paquete.\n'
 fi
 
 # Generar solo el catálogo efímero ausente; no sobreescribir datos existentes.
@@ -198,7 +218,6 @@ if [[ ! -e "$APPEARANCE_FILE" ]]; then
     fi
 fi
 
-BIN="$BUILD_DIR/smartbar_input_mask_probe"
 if command -v node >/dev/null 2>&1; then
     BUILD_DIGEST="$(node "$HERE/scripts/diagnostico_procedencia.cjs" artifact "$BIN" 9>&- 2>/dev/null)" || BUILD_DIGEST=""
 fi
@@ -233,7 +252,11 @@ fi
 
 printf '\nIslas experimentales iniciadas (Soledad PID %s; Malvina PID %s).\n' "$SO_PID" "$MAL_PID"
 printf 'KDE y su panel inferior permanecen sin modificaciones.\n'
-printf 'Sin autocierre: mantené esta Konsole abierta o minimizada. Ctrl+C detiene ambas.\n'
+if (( PREBUILT == 0 )); then
+    printf 'Sin autocierre: mantené esta Konsole abierta o minimizada. Ctrl+C detiene ambas.\n'
+else
+    printf 'Sesión precompilada supervisada; INT o TERM detienen ambas islas.\n'
+fi
 printf 'Malvina se autooculta; acercá el cursor a la esquina superior izquierda.\n'
 printf 'Los perfiles de Soledad y las preferencias de Malvina siguen separados.\n'
 printf 'La apariencia visual se comparte localmente, sin tocar los temas originales.\n'
