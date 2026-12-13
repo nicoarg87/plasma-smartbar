@@ -15,5 +15,8 @@ Fecha de apertura: 12/12/2026. Autoridad funcional: nicoarg87. Estado: en prepar
 4. Instalación real y arranque en sesión del mantenedor con evidencia mínima indispensable, sin rondas manuales redundantes. No confundir paquete generado con paquete instalado ni instalación personal con distribución estable.
 5. Publicar evidencia y cierre según P08. Mantener T39/T40 abiertos en alcance no acreditado (energía, escenarios controlados y equipos modestos); no repetir idle por rutina. No declarar beta/estable ni fusionar prototipo a main por el hito. T50 conserva auditoría integral.
 
+## Avance 13/12/2026
+T15 escritura tipada y atómica resuelta en alcance aislado: 110 claves, validación previa al lock, transacción real de disco, preservación de datos históricos y compilación completa del puente. Node 146/146 en `b10a54e`; Qt 20/20 en `31371b1`, único delta posterior test Node. [Evidencia detallada](PLAN_SANEAMIENTO.md). No acredita guardado Wayland integral ni instalación. Siguiente T48.
+
 ## Evidencia de entrada
 CPU conjunta idle 31,045→15,183% de un núcleo lógico (comparación descriptiva, no causal); PSS 268,016 MiB; Malvina 0,032% CPU y 113,85 MiB PSS. Energía no disponible. CI Node 146/146 y Qt aislada 19/19 del corte 3ea15a1; equivalencia gráfica anterior 214/214 en Qt software. No acredita instalación, compatibilidad integral ni consumo eléctrico.
