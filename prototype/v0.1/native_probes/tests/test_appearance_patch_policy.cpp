@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
-#include "../appearance_patch_policy.h"
+#include "../appearance_profile_store.h"
+#include <QTemporaryDir>
 #include <QCoreApplication>
 #include <QFile>
 #include <QJsonDocument>
@@ -86,6 +87,41 @@ int main(int argc,char **argv) {
     record.insert("width",999);
     outline.insert("grip",record);
     if(AppearancePatch::validValue("demoOutlineConfig",outline))return fail("outline range");
+    // Use the same disk transaction as the production bridge, never a live profile.
+    QTemporaryDir temp;
+    if(!temp.isValid())return fail("temp profile");
+    const QString path=temp.filePath("appearance.json");
+    auto encode=[](const QJsonObject &obj){return QString::fromUtf8(QJsonDocument(obj).toJson(QJsonDocument::Compact));};
+    auto put=[&](const QString &raw){QFile f(path);const QByteArray b=raw.toUtf8();
+        return f.open(QIODevice::WriteOnly|QIODevice::Truncate)&&f.write(b)==b.size();};
+    if(!saveAppearanceProfilePatch(path,encode(defaults)))return fail("full valid write");
+    if(QJsonDocument::fromJson(read(path).toUtf8()).object()!=defaults)return fail("full roundtrip");
+    QJsonObject legacy=defaults;
+    legacy.insert("legacyUnmapped",QJsonObject{{"value",42}});
+    if(!put(encode(legacy)))return fail("legacy setup");
+    const QJsonObject partial{{"demoSoledadOpacity",0.6},{"demoAutoCollapseSO",false}};
+    if(!saveAppearanceProfilePatch(path,encode(partial)))return fail("partial save");
+    for(auto it=partial.begin();it!=partial.end();++it)legacy.insert(it.key(),it.value());
+    if(QJsonDocument::fromJson(read(path).toUtf8()).object()!=legacy)return fail("merge preservation");
+    const QString previous=read(path);
+    QJsonObject invalid=partial;invalid.insert("demoMalvinaAllowChatGpt",true);
+    if(saveAppearanceProfilePatch(path,encode(invalid))||read(path)!=previous)return fail("unknown mixed patch");
+    invalid=partial;invalid.insert("demoSoledadRadius",-2);
+    if(saveAppearanceProfilePatch(path,encode(invalid))||read(path)!=previous)return fail("range mixed patch");
+    if(saveAppearanceProfilePatch(path,"{broken")||read(path)!=previous)return fail("invalid patch JSON");
+    if(saveAppearanceProfilePatch(path,QString(40001,'x'))||read(path)!=previous)return fail("patch byte limit");
+    {
+        QLockFile held(path+".lock");
+        if(!held.tryLock(0))return fail("lock setup");
+        if(saveAppearanceProfilePatch(path,encode(partial))||read(path)!=previous)return fail("locked profile unchanged");
+    }
+    for(const QString &bad: {QString{},QString("{broken"),QString("[]"),QString(200001,'x')}) {
+        if(!put(bad)||saveAppearanceProfilePatch(path,encode(partial))||read(path)!=bad)return fail("corrupt profile unchanged");
+    }
+    const QString huge=encode(QJsonObject{{"legacyLarge",QString(199975,'x')}});
+    if(huge.toUtf8().size()>200000||!put(huge)||
+       saveAppearanceProfilePatch(path,encode(partial))||read(path)!=huge)return fail("merged byte limit");
+    qInfo()<<"APPEARANCE_PROFILE_STORE: full and partial roundtrip, legacy preservation, rejected changes, lock and size limits passed";
     qInfo()<<"APPEARANCE_PATCH_POLICY: producer keys and defaults="<<expected.size()<<"complete patch, unknown fields, types, ranges and outline passed";
     return 0;
 }
