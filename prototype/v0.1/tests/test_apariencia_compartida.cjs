@@ -168,7 +168,14 @@ assert(malvinaProbe.includes('validOrder(value, ["chatgpt","claude","gemini"])')
        "Validar prioridad IA recuperada");
 assert(native.includes("Q_INVOKABLE QString readAppearanceJson() const"));
 assert(native.includes("Q_INVOKABLE bool saveAppearancePatch("));
-assert(native.includes("QSaveFile out(path)"));
+const store=read("native_probes/appearance_profile_store.h");
+assert(native.includes('#include "appearance_profile_store.h"'));
+assert(native.includes('return saveAppearanceProfilePatch(qEnvironmentVariable("SMARTBAR_SHARED_APPEARANCE_PATH"), text);'));
+assert(store.includes("QSaveFile out(path)"));
+assert(store.includes("out.setDirectWriteFallback(false)"));
+assert(store.includes("out.commit()"));
+assert(store.indexOf("AppearancePatch::validPatch(patch)") < store.indexOf("QLockFile lock("));
+assert(store.indexOf("readAppearanceForMerge(path, current)") < store.indexOf("QSaveFile out(path)"));
 assert(native.includes('qEnvironmentVariable("SMARTBAR_SHARED_APPEARANCE_PATH")'));
 assert(reader.includes('saved.value("appearanceV1", "")'));
 assert(importer.includes('fs.writeFileSync(destination,json,'));
