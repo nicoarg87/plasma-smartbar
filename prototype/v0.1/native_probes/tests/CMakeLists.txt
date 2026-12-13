@@ -135,3 +135,14 @@ add_executable(test_appearance_profile_read test_appearance_profile_read.cpp ../
 target_link_libraries(test_appearance_profile_read PRIVATE Qt6::Core)
 add_test(NAME appearance_profile_read COMMAND test_appearance_profile_read)
 set_tests_properties(appearance_profile_read PROPERTIES TIMEOUT 10)
+
+# T15/AC04: compare the policy with the actual QML producer and compile the full bridge.
+add_executable(test_appearance_patch_policy test_appearance_patch_policy.cpp ../appearance_patch_policy.h)
+target_link_libraries(test_appearance_patch_policy PRIVATE Qt6::Core Qt6::Gui)
+add_test(NAME appearance_patch_policy COMMAND test_appearance_patch_policy
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../package/contents/ui/RuntimeAppearance.js"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../package/contents/ui/SmartBarContent.qml"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../appearance_patch_policy.h")
+set_tests_properties(appearance_patch_policy PROPERTIES TIMEOUT 10)
+add_subdirectory(".." "${CMAKE_CURRENT_BINARY_DIR}/full_bridge" EXCLUDE_FROM_ALL)
+add_dependencies(test_appearance_patch_policy smartbar_input_mask_probe)
