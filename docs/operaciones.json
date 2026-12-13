@@ -1323,5 +1323,33 @@
     "commit": "3ea15a1ae64a7640e288714e523798bf13c990d5",
     "evidence": "Node 146/146 run 49016917665 job 150769109568; Qt aislada 19/19 run 49016917674 job 150769109445 appearance_profile_read Passed. Rama idéntica y cuatro fuentes releídas. Auditoría 75e9bd3, Plan 1cea6bf, Estado dae5da4 releídos. P08 validate literal de blob e315ed11f8e5efeeea64d51db4505b006bcf1acb ejecutada en V8, cero errores de alcance AC05 y pendiente piloto; no prueba del puente completo.",
     "next": "AC04 validación tipada y prueba puente antes de piloto permanente reversible. T39/T40 mantienen pendientes integrales; no repetir idle. No se instaló nada."
+  },
+  {
+    "operation": "2026-12-13-t15-typed-patch-01",
+    "type": "start",
+    "task": "T15/AC04",
+    "scope": "contrato tipado y transacción atómica del perfil compartido, requisito del hito 02",
+    "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+    "baseMain": "00955cc71eb11b46b95e0cc53b9cbfa2c8c39bb5",
+    "baseExperimental": "3ea15a1ae64a7640e288714e523798bf13c990d5",
+    "requiredChecks": [
+      "ci",
+      "document"
+    ],
+    "next": "Validar claves reales del productor, tipos/rangos, puente completo y transacción aislada sin preferencias reales."
+  },
+  {
+    "operation": "2026-12-13-t15-typed-patch-01",
+    "type": "checkpoint",
+    "commit": "708e68bf0952113da2cb0b6b7cb3b559530a4e2e",
+    "evidence": "110 claves exactas RuntimeAppearance y valores predeterminados; límite anterior 100 corregido a 110; Node 146/146 run 49114644318 job 151082043916; Qt 20/20 run 49114644315 job 151082043809, appearance_patch_policy y build completo del puente aprobados.",
+    "next": "Probar transacción real de guardado con datos temporales, verificar regresiones."
+  },
+  {
+    "operation": "2026-12-13-t15-typed-patch-01",
+    "type": "checkpoint",
+    "commit": "b10a54ec8ab952a3b13c1af40021d2db8cb95513",
+    "evidence": "Transacción extraída a appearance_profile_store.h, conexión real, test de roundtrip y preservación; Node inicial 145/146 run 49115071283 por aserción estructural desactualizada de QSaveFile; corregida sin reducir garantía, Node final 146/146 run 49115202653 job 151083800707. Qt run 49115071315 job 151083376857 aún en curso al registrar, SHA 31371b1 y único delta posterior test_apariencia_compartida.cjs verificado por compare.",
+    "next": "Recuperar resultado Qt, sincronizar cierre según P08 y pasar a T48 si satisface alcance."
   }
 ]
