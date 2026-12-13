@@ -1351,5 +1351,12 @@
     "commit": "b10a54ec8ab952a3b13c1af40021d2db8cb95513",
     "evidence": "Transacción extraída a appearance_profile_store.h, conexión real, test de roundtrip y preservación; Node inicial 145/146 run 49115071283 por aserción estructural desactualizada de QSaveFile; corregida sin reducir garantía, Node final 146/146 run 49115202653 job 151083800707. Qt run 49115071315 job 151083376857 aún en curso al registrar, SHA 31371b1 y único delta posterior test_apariencia_compartida.cjs verificado por compare.",
     "next": "Recuperar resultado Qt, sincronizar cierre según P08 y pasar a T48 si satisface alcance."
+  },
+  {
+    "operation": "2026-12-13-t15-typed-patch-01",
+    "type": "checkpoint",
+    "commit": "b10a54ec8ab952a3b13c1af40021d2db8cb95513",
+    "evidence": "Qt 20/20 run 49115071315 job 151083376857 SHA 31371b1, appearance_patch_policy passed 2,02s; compilación puente completo. Compare acredita único delta posterior test Node, Node final 146/146 run 49115202653 job 151083800707. Plan 6f09479, Estado 4b4954e, Hito 6caccdd publicados y releídos; P08 validate literal e315ed11 en V8 cero errores. Cierre T15 en alcance escritura tipada/atómica y puente completo, no Wayland integral.",
+    "next": "T48 empaquetado experimental reproducible activo; T49 posterior, T52 diferida."
   }
 ]
