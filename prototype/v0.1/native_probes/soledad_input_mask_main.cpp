@@ -11,6 +11,7 @@
 #include "task_audio.h"
 #include "sni_menu_reader.h"
 #include "appearance_profile_read.h"
+#include "appearance_patch_policy.h"
 #include <QQuickImageProvider>
 #include <QGuiApplication>
 #include <QDesktopServices>
@@ -135,7 +136,11 @@ public:
         if (err.error != QJsonParseError::NoError || !incoming.isObject())
             return false;
         const QJsonObject patch = incoming.object();
-        if (patch.isEmpty() || patch.size() > 100) return false;
+        // Reject the entire patch before touching the profile or its lock.
+        if (!AppearancePatch::validPatch(patch)) {
+            qWarning() << "SmartBar apariencia: cambios inválidos, no se guardó";
+            return false;
+        }
         // Los dos procesos escriben sobre el mismo perfil. Un lock corto
         // protege el ciclo completo leer-mezclar-guardar de pérdida de
         // modificaciones por otro Aplicar simultáneo.
@@ -144,14 +149,6 @@ public:
         if (!lock.tryLock(2000)) {
             qWarning() << "SmartBar apariencia: perfil ocupado, no se guardó";
             return false;
-        }
-        // Lista concreta de claves visuales: el origen QML no puede escribir
-        // campos de sistema, autorizaciones IA, wallpaper ni perfiles KDE.
-        static const QRegularExpression onlyVisual(
-            QStringLiteral("^demo[A-Za-z][A-Za-z0-9]*$"));
-        for (auto it = patch.begin(); it != patch.end(); ++it) {
-            if (!onlyVisual.match(it.key()).hasMatch() || it.value().isNull())
-                return false;
         }
         QJsonObject current;
         if (!readAppearanceForMerge(path, current)) {
