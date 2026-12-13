@@ -1,0 +1,65 @@
+name: Construir paquete experimental local
+on:
+  push:
+    branches: ["prototype/v0.1-islas-so"]
+    paths:
+      - "prototype/v0.1/empaquetar_experimental.sh"
+      - "prototype/v0.1/probar_islas_juntas.sh"
+      - ".github/workflows/experimental-package.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Instalar dependencias de compilación de CI
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends qt6-base-dev qt6-declarative-dev libpulse-dev pkg-config binutils
+      - name: Construir desde el commit, no desde el árbol local
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          out="$RUNNER_TEMP/smartbar-package"
+          mkdir -p "$out"
+          printf 'private-local-fixture\n' > prototype/v0.1/package/contents/ui/.smartbar-private-fixture.json
+          printf '\n// uncommitted fixture\n' >> prototype/v0.1/package/contents/ui/SmartBarContent.qml
+          bash prototype/v0.1/empaquetar_experimental.sh "$out" "$GITHUB_SHA"
+          archive="$out/plasma-smartbar-experimental-${GITHUB_SHA:0:12}-$(uname -m).tar.gz"
+          mkdir "$out/unpacked"
+          tar -xzf "$archive" -C "$out/unpacked"
+          (
+            cd "$out/unpacked"
+            sha256sum -c --strict SHA256SUMS >/dev/null
+            test -x prototype/v0.1/bin/smartbar_input_mask_probe
+            test ! -e prototype/v0.1/package/contents/ui/.smartbar-private-fixture.json
+            test ! -e prototype/v0.1/native_probes
+            test ! -e .git
+            test ! -e prototype/v0.1/tests
+            test -f LICENSE
+            test -f docs/LICENCIAS_RECURSOS_GRAFICOS.md
+            test "$(find . -type f -name '*.gif' -o -type f -name '*.png' | wc -l)" -eq 5
+            node -e 'const info=require("./BUILD_INFO.json"); if(info.revision!==process.env.GITHUB_SHA || info.channel!=="experimental" || !info.needed.length)process.exit(1);console.log("PACKAGE_BUILD_INFO",JSON.stringify(info))'
+            bash -n prototype/v0.1/probar_islas_juntas.sh
+            bash prototype/v0.1/probar_islas_juntas.sh --help
+          )
+          git show "$GITHUB_SHA:prototype/v0.1/package/contents/ui/SmartBarContent.qml" | cmp - "$out/unpacked/prototype/v0.1/package/contents/ui/SmartBarContent.qml"
+          before="$(sha256sum "$archive")"
+          set +e
+          bash prototype/v0.1/empaquetar_experimental.sh "$out" "$GITHUB_SHA"
+          status=$?
+          set -e
+          test "$status" -eq 6
+          test "$before" = "$(sha256sum "$archive")"
+          printf 'PACKAGE_ARCHIVE: committed source, authorized assets, ELF, manifest, private exclusions, no overwrite verified\n'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: smartbar-ci-ubuntu-experimental
+          path: ${{ runner.temp }}/smartbar-package/*.tar.gz
+          if-no-files-found: error
+          retention-days: 7
