@@ -1423,5 +1423,12 @@
     "commit": "963f01914632441ac2ed3e59b0a2f8a3e5de2c5b",
     "evidence": "Mantenedor: build e instalación nativos exitosos; QML falla por FactoryNightTheme.js omitido, supervisor exit 3. Causa propia de empaquetado/cobertura. Tres módulos incluidos; import check y rechazo de paquetes incompletos con hashes correctos. Node 148/148 run 49219328917 job 151417068498; CI paquete real y retirada run 49219328870 job 151417068227 success. Rama idéntica, cuatro fuentes releídas. Procedimiento 6afeb8e, Plan 4046886, Estado dd3e374, Hito 4ba098e verificados. P08 validate literal e315ed11 en V8 cero errores de alcance CI y pendiente nativo.",
     "next": "Reintentar build/install/run de 963f019 en CachyOS, preservar datos, no autoiniciar todavía."
+  },
+  {
+    "operation": "2026-12-14-t49-install-pilot-01",
+    "type": "checkpoint",
+    "commit": "963f01914632441ac2ed3e59b0a2f8a3e5de2c5b",
+    "evidence": "Mantenedor confirma arranque tras comandos corregidos; CI runs 49219328917 y 49219328870 success; Plan 2bab95a, Estado 5b7a210, Hito 485569e, procedimiento e1b5b9e releídos. P08 validate literal e315ed11: cero errores cierre T49-R01 y pendiente autoinicio. Sin nueva identidad de ejecutable ni prueba de login.",
+    "next": "Habilitar autoinicio reversible tras detener sesión instalada; confirmar siguiente ingreso normal KDE; mantener hito abierto hasta evidencia."
   }
 ]
