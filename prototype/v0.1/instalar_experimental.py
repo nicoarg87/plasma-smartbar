@@ -21,6 +21,7 @@ import tempfile
 os.umask(0o077)
 P = Path("prototype/v0.1")
 ASSETS = P / "package/contents/ui/assets"
+THEME_MODULES = ("FactoryNightTheme.js", "FactorySunsetTheme.js", "FactoryDayTheme.js")
 PRIVATE = (".smartbar-atardecer-provisional.json", ".smartbar-runtime-theme-pack.json")
 CATALOG = P / "package/contents/ui/.smartbar-app-catalog-preview.json"
 BIN = P / "bin/smartbar_input_mask_probe"
@@ -130,14 +131,32 @@ def allowed(rel):
     if rel in (BIN, SUPERVISOR, P/"preview_soledad_input_mask.qml", P/"preview_malvina_input_mask.qml", P/"catalogo_aplicaciones.py"):
         return True
     if rel.is_relative_to(ASSETS):
-        return rel.relative_to(ASSETS).as_posix() in ("so-tropical.png","so-tropical.gif","wallpapers/day.png","wallpapers/sunset.png","wallpapers/night.png","wallpapers/manifest.json")
+        return rel.relative_to(ASSETS).as_posix() in (*THEME_MODULES,"so-tropical.png","so-tropical.gif","wallpapers/day.png","wallpapers/sunset.png","wallpapers/night.png","wallpapers/manifest.json")
     if rel.is_relative_to(P/"package"):
         return not any(x.startswith(".") for x in rel.parts) and (rel.suffix in (".qml",".js",".json",".xml") or rel.name=="qmldir")
     if rel.is_relative_to(P/"scripts"):
         return len(rel.parts)==4 and not rel.name.startswith(".") and rel.suffix in (".cjs",".js",".qml",".sh")
     return False
 
-def verify(root, private=None):
+def verify_local_imports(root, expected):
+    # Check local imports in the actual packaged QML/JS, not the source checkout.
+    # Module imports supplied by Qt/KDE still require the native runtime.
+    for rel in expected:
+        if rel.suffix not in (".qml", ".js"):
+            continue
+        source=read(root/rel, 2*1024*1024).decode("utf-8")
+        for name in re.findall(r'(?m)^\s*\.?import\s+["\']([^"\'\n]+)["\']', source):
+            target=(root/rel.parent/name).resolve()
+            if not target.is_relative_to(root.resolve()):
+                fail("Import local fuera del paquete: "+name)
+            path=target.relative_to(root.resolve())
+            if path in expected:
+                continue
+            if any(p.is_relative_to(path) and p!=path for p in expected) and target.is_dir():
+                continue
+            fail("Import local ausente: "+str(rel)+" -> "+name)
+
+def verify(root, private=None, *, removing=False):
     st = root.lstat()
     if not stat.S_ISDIR(st.st_mode) or st.st_uid != os.getuid() or st.st_mode & 0o077:
         fail("Directorio de revisión no seguro")
@@ -177,6 +196,10 @@ def verify(root, private=None):
             actual.add(rel)
     if actual != set(expected):
         fail("Faltan archivos del manifiesto")
+    if not removing:
+        if not {ASSETS/x for x in THEME_MODULES}.issubset(expected):
+            fail("Faltan módulos de temas requeridos")
+        verify_local_imports(root, expected)
     if private is not None:
         for name in PRIVATE:
             link = root/ASSETS/name
@@ -364,7 +387,7 @@ def main():
                 # Verify everything before removing any managed executable.
                 candidates=list(releases.iterdir())
                 for p in candidates:
-                    if not REV.fullmatch(p.name) or p.is_symlink() or verify(p,private)!=p.name:
+                    if not REV.fullmatch(p.name) or p.is_symlink() or verify(p,private,removing=True)!=p.name:
                         fail("Contenido no reconocido; se conserva")
                 if owned_desktop(desktop,manager):
                     desktop.unlink()
