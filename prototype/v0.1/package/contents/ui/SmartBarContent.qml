@@ -845,6 +845,8 @@ Item {
     property bool realTaskActivationEnabled: false
     // Native-only activation callback for SO wheel; no click-toggle semantics.
     property var quickTaskCycle: null
+    // Native-only middle-click callback; the preview never alters windows.
+    property var showDesktopToggle: null
     property bool realTaskActivationDispatched: false
     function activateRealTask(taskRow, appId, appName, taskActive, windowUuid) {
         selectRealTaskApp(appId, appName)

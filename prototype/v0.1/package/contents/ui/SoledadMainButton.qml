@@ -108,7 +108,7 @@ IslandButton {
                         id: soInput
                         anchors.fill: parent
                         z: 21
-                        acceptedButtons: Qt.RightButton
+                        acceptedButtons: Qt.RightButton | Qt.MiddleButton
                         hoverEnabled: true
                         scrollGestureEnabled: false
                         onExited: {
@@ -124,12 +124,18 @@ IslandButton {
                             }
                             event.accepted = quickWheel.item.handleWheel(event.angleDelta.y)
                         }
-                        onPressed: {
+                        onPressed: function(mouse) {
+                            if (mouse.button !== Qt.RightButton) return
                             host.soTooltipSuppressed = true
                             host.soLauncherOpenOnRightPress = launcherPopup.visible &&
                                 host.installedLauncherSource === "so"
                         }
-                        onClicked: {
+                        onClicked: function(mouse) {
+                            if (mouse.button === Qt.MiddleButton) {
+                                if (!button.down && host.showDesktopToggle !== null)
+                                    host.showDesktopToggle()
+                                return
+                            }
                             host.triggerSOButton(false, host.soLauncherOpenOnRightPress)
                             host.soLauncherOpenOnRightPress = false
                         }

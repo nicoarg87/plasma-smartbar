@@ -14,6 +14,7 @@ import "package/contents/ui/RuntimeAppearance.js" as RuntimeAppearance
 import "package/contents/ui/TaskAudioPolicy.js" as AudioPolicy
 import "package/contents/ui/TrayRecovery.js" as TrayRecovery
 import "package/contents/ui/SoledadQuickTaskCycle.js" as QuickCycle
+import "package/contents/ui/SoledadDesktopToggle.js" as DesktopToggle
 
 Window {
     id: probe
@@ -348,6 +349,62 @@ Window {
         }
     }
 
+    // Current scope is read from KDE, without changing the existing task models.
+    TaskManager.VirtualDesktopInfo { id: desktopToggleDesktop }
+    TaskManager.ActivityInfo { id: desktopToggleActivity }
+    property var desktopToggleSnapshots: ({})
+    Timer {
+        id: desktopToggleGuard
+        interval: 750
+        repeat: false
+    }
+
+    function desktopToggleScope() {
+        return DesktopToggle.scope(desktopToggleDesktop.currentDesktop,
+                                   desktopToggleActivity.currentActivity)
+    }
+
+    function toggleDesktopWindows() {
+        if (!smartbarContinuousMode || !probe.visible || bar.realTrackedFullscreen ||
+                desktopToggleGuard.running) return
+        const scope = desktopToggleScope()
+        if (!scope) return
+        const remembered = desktopToggleSnapshots[scope.key] || []
+        const rows = []
+        for (let i = 0; i < kdeWindowObservers.count; ++i) {
+            const item = kdeWindowObservers.itemAt(i)
+            if (item) rows.push(item.desktopToggleSnapshot(i))
+        }
+        const plan = DesktopToggle.plan(rows, scope, remembered)
+        if (!plan.targets.length && !remembered.length) return
+        desktopToggleGuard.restart()
+        const next = []
+        for (const target of plan.targets) {
+            const currentScope = desktopToggleScope()
+            if (!currentScope || currentScope.key !== scope.key ||
+                    !probe.visible || bar.realTrackedFullscreen) {
+                if (plan.restore) next.push(target.uuid)
+                continue
+            }
+            const current = kdeWindowObservers.itemAt(target.row)
+            if (!current || !DesktopToggle.matches(
+                    current.desktopToggleSnapshot(target.row), scope, target, plan.restore))
+                continue
+            try {
+                kdeWindows.requestToggleMinimized(kdeWindows.index(target.row, 0))
+                if (!plan.restore) next.push(target.uuid)
+            } catch (error) {
+                if (plan.restore) next.push(target.uuid)
+                console.warn("SmartBar SO escritorio: solicitud fallida", String(error))
+            }
+        }
+        if (next.length) desktopToggleSnapshots[scope.key] = next
+        else delete desktopToggleSnapshots[scope.key]
+        probe.lastSoActivatedUuid = ""
+        console.log("SmartBar SO escritorio: restaurar=", plan.restore,
+                    "solicitudes elegibles=", plan.targets.length)
+    }
+
     function audioForWindows(uuids) {
         const identities = []
         if (smartbarContinuousMode && uuids && uuids.length) {
@@ -381,6 +438,13 @@ Window {
             readonly property bool taskFullScreen: model.IsFullScreen === true
             // Rol oficial de KDE: -1 cuando el orden Wayland es desconocido.
             readonly property var taskStackingOrder: model.StackingOrder
+            function desktopToggleSnapshot(row) {
+                return { row: row, ids: Array.from(windowUuids, String),
+                    window: model.IsWindow, minimizable: model.IsMinimizable,
+                    minimized: model.IsMinimized, fullscreen: model.IsFullScreen,
+                    allDesktops: model.IsOnAllVirtualDesktops,
+                    desktops: model.VirtualDesktops, activities: model.Activities }
+            }
             function snapshot() {
                 return { appId: appId, appName: appName,
                     active: taskActive, maximized: taskMaximized,
@@ -938,6 +1002,7 @@ Window {
         demoWindowControlsEnabled: true
         realTaskModel: groupedKdeWindows
         quickTaskCycle: smartbarContinuousMode ? function(uuid, steps) { return probe.cycleQuickTask(uuid, steps) } : null
+        showDesktopToggle: smartbarContinuousMode ? function() { probe.toggleDesktopWindows() } : null
         taskAudioProvider: smartbarContinuousMode ? smartbarTaskAudio : null
         taskAudioResolver: function(ids) { return probe.audioForWindows(ids) }
         // La sesión continua nunca sustituye proveedores reales por iconos
