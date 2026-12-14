@@ -50,6 +50,7 @@ done
 # Only the five authorized original image files. No local .smartbar-* resources.
 A="$P/package/contents/ui/assets"
 assets=(
+    "$A/FactoryNightTheme.js" "$A/FactorySunsetTheme.js" "$A/FactoryDayTheme.js"
     "$A/so-tropical.png" "$A/so-tropical.gif"
     "$A/wallpapers/day.png" "$A/wallpapers/sunset.png" "$A/wallpapers/night.png"
     "$A/wallpapers/manifest.json"
