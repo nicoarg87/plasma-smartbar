@@ -138,6 +138,9 @@ def allowed(rel):
     return False
 
 def verify(root, private=None):
+    st = root.lstat()
+    if not stat.S_ISDIR(st.st_mode) or st.st_uid != os.getuid() or st.st_mode & 0o077:
+        fail("Directorio de revisión no seguro")
     manifest = read(root/"SHA256SUMS", 1024*1024).decode("ascii")
     expected = {}
     for line in manifest.splitlines():
@@ -222,10 +225,10 @@ def state_write(path, current, previous):
     atomic(path, (json.dumps({"current":current,"previous":previous})+"\n").encode())
 
 def desktop_arg(value):
-    if any(ord(c)<32 for c in value):
+    # A quoted argument permits spaces. Reject ambiguous Desktop Entry escapes.
+    if any(ord(c)<32 or c in '\\"$`%' for c in value):
         fail("Ruta no apta para autoinicio")
-    # Desktop Entry: escape literal percent field codes and quoted arguments.
-    return '"' + value.replace("\\","\\\\\\\\").replace('"','\\\"').replace('$','\\$').replace('`','\\`').replace('%','%%') + '"'
+    return '"' + value + '"'
 
 def desktop_bytes(manager):
     return ("[Desktop Entry]\nType=Application\nName=Plasma SmartBar Islands (experimental)\n"
@@ -237,7 +240,27 @@ def owned_desktop(path, manager):
         fail("Autoinicio existente no gestionado; no se modifica")
     return present(path)
 
-def run_release(root, revision, private):
+def process_identity(pid):
+    raw = Path("/proc") / str(pid) / "stat"
+    tail = raw.read_text().rsplit(")",1)[1].split()
+    return {"pid":pid,"start":tail[19],"boot":Path("/proc/sys/kernel/random/boot_id").read_text().strip()}
+
+def stop_release(record):
+    if not present(record):
+        fail("No hay sesión instalada identificada")
+    identity=json.loads(read(record,4096))
+    pid=identity.get("pid")
+    if type(pid) is not int or pid<=1 or not hasattr(os,"pidfd_open") or not hasattr(signal,"pidfd_send_signal"):
+        fail("No se puede identificar la sesión con seguridad")
+    with contextlib.ExitStack() as stack:
+        fd=os.pidfd_open(pid)
+        stack.callback(os.close,fd)
+        if process_identity(pid)!=identity:
+            fail("Identidad de sesión no coincide; no se envía señal")
+        signal.pidfd_send_signal(fd,signal.SIGTERM)
+    print("Se solicitó finalizar únicamente la sesión instalada de SmartBar")
+
+def run_release(root, revision, private, record):
     if verify(root,private)!=revision:
         fail("Revisión instalada no coincide")
     if os.environ.get("XDG_SESSION_TYPE")!="wayland" or not os.environ.get("WAYLAND_DISPLAY"):
@@ -251,8 +274,14 @@ def run_release(root, revision, private):
             proc.send_signal(sig)
     old={sig:signal.signal(sig,forward) for sig in (signal.SIGINT,signal.SIGTERM)}
     try:
+        atomic(record,(json.dumps(process_identity(os.getpid()))+"\n").encode())
         return proc.wait()
     finally:
+        if proc.poll() is None:
+            proc.terminate()
+            proc.wait()
+        if present(record):
+            record.unlink()
         for sig,handler in old.items():
             signal.signal(sig,handler)
 
@@ -262,7 +291,7 @@ def main():
     install=sub.add_parser("install")
     install.add_argument("archive",type=Path)
     install.add_argument("--source",type=Path,help="prototype/v0.1 del ensayo actual; copia solo dos JSON privados")
-    for action in ("status","run","rollback","enable-autostart","disable-autostart","uninstall"):
+    for action in ("status","run","stop","rollback","enable-autostart","disable-autostart","uninstall"):
         sub.add_parser(action)
     args=parser.parse_args()
     if os.getuid()==0:
@@ -273,16 +302,20 @@ def main():
     manager=root/"manager.py"
     state=root/"selection.json"
     desktop=xdg("XDG_CONFIG_HOME",".config")/"autostart/plasma-smartbar-experimental.desktop"
+    record=root/"running.json"
+    if args.action=="stop":
+        stop_release(record)
+        return 0
+    if args.action=="status":
+        print(json.dumps({**state_read(state),"autostart":owned_desktop(desktop,manager),"privateThemes":sum(present(private/n) for n in PRIVATE)}))
+        return 0
     with lock(root/"lifecycle.lock"):
         selected=state_read(state)
         current,previous=selected["current"],selected["previous"]
-        if args.action=="status":
-            print(json.dumps({**selected,"autostart":owned_desktop(desktop,manager),"privateThemes":sum(present(private/n) for n in PRIVATE)}))
-            return 0
         if args.action=="run":
             if current is None:
                 fail("No hay versión activa")
-            return run_release(releases/current,current,private)
+            return run_release(releases/current,current,private,record)
         session=private_dir(xdg("XDG_STATE_HOME",".local/state")/"plasma-smartbar"/"ensayos")
         with lock(session/".islas-juntas.lock"):
             if args.action=="install":
