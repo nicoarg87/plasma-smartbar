@@ -1,4 +1,6 @@
 # Hito 02 — Preparación del paquete e instalación experimental permanente
+
+**T49-R01 — confirmación nativa, 14/12/2026:** el mantenedor confirma que aplicó los comandos de actualización/construcción/instalación corregidos y SmartBar arrancó. Cierre del defecto de arranque por imports ausentes en el alcance comunicado; revisión prevista `963f01914632441ac2ed3e59b0a2f8a3e5de2c5b`, sin nueva salida de identidad ni auditoría visual integral. No repetir arranque manual ni mediciones. Siguiente: habilitar autoinicio reversible tras detener sesión instalada, comprobar siguiente ingreso normal a KDE; no reiniciar KDE ni eliminar recursos o revisión anterior. Hito 02 aún abierto para autoinicio. Plantilla `c58cc896c7ab8898f33f79f3a4bf20e053494e6e`.
 Fecha de apertura: 12/12/2026. Autoridad funcional: nicoarg87. Estado: en preparación, no cerrado. Continúa el [primer hito alfa](HITO_ESTABILIZACION_ALFA_2026-12-06.md) y la [auditoría de preinstalación](AUDITORIA_PREINSTALACION_2026-12-12.md). Base experimental verificada en auditoría: 3ea15a1ae64a7640e288714e523798bf13c990d5. Plantilla rectora main: c58cc896c7ab8898f33f79f3a4bf20e053494e6e.
 
 ## Decisiones del mantenedor
