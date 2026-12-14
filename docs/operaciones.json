@@ -1437,5 +1437,12 @@
     "commit": "963f01914632441ac2ed3e59b0a2f8a3e5de2c5b",
     "evidence": "Salida nativa del mantenedor: enable-autostart exitoso dos veces, run precompilado con Soledad PID 397105 y Malvina PID 397106. Supervisor informa KDE intacto. Plan 4d6948f, Estado 4c7a0e9, Hito a660d70 y procedimiento f51609e publicados y releídos. P08 validate literal e315ed11: cero errores de alcance habilitación/arranque manual y pendiente ejecución automática.",
     "next": "Confirmar arranque automático al próximo ingreso normal a KDE, sin repetir comandos ni reiniciar por rutina; hito 02 abierto hasta esa evidencia."
+  },
+  {
+    "operation": "2026-12-14-t49-install-pilot-01",
+    "type": "checkpoint",
+    "commit": "963f01914632441ac2ed3e59b0a2f8a3e5de2c5b",
+    "evidence": "Mantenedor confirma reinicio y arranque automático de SmartBar el 14/12. CI exacta Node 148/148 run 49219328917 job 151417068498 y PACKAGE_ARCHIVE/PACKAGE_INSTALL run 49219328870 job 151417068227 logs releídos. Hito 3619c5f, Plan 4a032c9, Estado aef2026, procedimiento 66b7444 y Roadmap a16449d publicados y releídos. P08 inicial rechazó un SHA documental mal transcrito; nueva lectura directa de blobs y ejecución validate literal e315ed11 sin errores. T49/hito 02 cerrados en alcance piloto personal; no certificar compatibilidad general, energía ni rollback nativo.",
+    "next": "T47 ampliación de compatibilidad Qt/Plasma. T52 elegible tras hito, según prioridad y diseño detallado; preservar T39/T40 y #26/T50 pendientes."
   }
 ]
