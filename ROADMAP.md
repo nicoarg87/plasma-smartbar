@@ -1,5 +1,7 @@
 # Hoja de ruta de Plasma SmartBar Islands
 
+**Excepción expresa 14/12/2026:** T53 clic central SO activo, publicado y verificado en CI; uso nativo pendiente. T52 pestañas compactas de Malvina inmediatamente después de resolver T53; T47 suspendida. Hito 02 cerrado. Consultar Estado y Plan.
+
 **Hito 02 — 12/12/2026:** [paquete e instalación experimental permanente reversible](docs/HITO_02_INSTALACION_EXPERIMENTAL.md), cerrado el 14/12/2026: integridad, paquete, instalación y arranque automático confirmados en alcance experimental personal, sin modificar panel KDE. Siguiente etapa: ampliación de compatibilidad T47. **Ampliación posterior:** T52, correo web en Malvina, según [Manual Maestro](docs/MANUAL_MAESTRO.md); concepto aprobado, no implementado; piloto consolidado, programación según orden vigente.
 
 **Solicitudes 07/12/2026 (cola, sin reordenar prioridades):** paleta opcional extraída del wallpaper y clic central SO para minimizar/restaurar ventanas, con preservación de estados. Criterios y alcance pendientes de verificación técnica en [Manual](docs/MANUAL_MAESTRO.md). Separación temática/geométrica ratificada y filtro inicial aplicado; continuar según Estado.

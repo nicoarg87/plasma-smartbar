@@ -1,5 +1,7 @@
 # Arquitectura modular y seguridad de Plasma SmartBar
 
+**T53 — clic central SO, 14/12/2026:** `SoledadDesktopToggle.js` contiene política pura de alcance e identidad; `SoledadMainButton` separa clic central de clic derecho y rueda; `SmartBarContent` expone callback nulo por defecto; host experimental reutiliza observadores individuales y snapshot temporal por escritorio/actividad. No polling adicional ni cambios de preferencias. CI 149/149, paquete/imports aislados verificados; ejecución Wayland pendiente. Ver Estado/Plan.
+
 **T43 — geometría explícita 08/12/2026:** RuntimeAppearance sincroniza alturas personales válidas independientemente de los temas; superficie y máscara de Soledad siguen su altura efectiva y contenido Malvina sigue fixedHeight. Se conservan defaults si faltan campos; sin cambiar panel ni perfiles por aplicación. Ver Plan: Node 134/134, sin validación Wayland.
 
 **T39 — observador SNI asíncrono (08/12/2026):** `StatusNotifierBridge` consulta únicamente Properties.Get con plazo 750 ms, máximo cuatro ítems activos y 16 peticiones pendientes, hasta 32 registros; conserva orden, campos y alternativas KDE/freedesktop. Una actualización activa, solicitudes agrupadas, descarte de instantánea ante cambio de membresía; publicación y señales permanecen en hilo Qt. Sin introspección síncrona, acciones directas ni cambios de presentación. CI Qt 18/18 y Node 133/133 en `f32084c2de3e562bd2803b2668e96c5469349ba6`; ver Plan para latencias y límites.
