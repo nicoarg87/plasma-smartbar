@@ -6,6 +6,9 @@ on:
       - "prototype/v0.1/empaquetar_experimental.sh"
       - "prototype/v0.1/probar_islas_juntas.sh"
       - "prototype/v0.1/instalar_experimental.py"
+      - "prototype/v0.1/package/**"
+      - "prototype/v0.1/tests/test_install_experimental.py"
+      - "prototype/v0.1/preview_*_input_mask.qml"
       - ".github/workflows/experimental-package.yml"
   workflow_dispatch:
 permissions:
@@ -49,6 +52,9 @@ jobs:
             test ! -e prototype/v0.1/native_probes
             test ! -e .git
             test ! -e prototype/v0.1/tests
+            for theme in Night Sunset Day; do
+              test -f "prototype/v0.1/package/contents/ui/assets/Factory${theme}Theme.js"
+            done
             test -f LICENSE
             test -f docs/LICENCIAS_RECURSOS_GRAFICOS.md
             test "$(find . -type f -name '*.gif' -o -type f -name '*.png' | wc -l)" -eq 5
@@ -84,7 +90,7 @@ jobs:
           python3 "$manager" uninstall
           test ! -e "$XDG_DATA_HOME/plasma-smartbar-experimental/releases/$GITHUB_SHA"
           test "$(cat "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc")" = 'KDE fixture'
-          printf 'PACKAGE_INSTALL: real CI archive, isolated install and uninstall, no KDE changes verified\n'
+          printf 'PACKAGE_INSTALL: real CI archive, local QML/JS imports checked by installer, isolated install and uninstall, no KDE changes verified\n'
       - uses: actions/upload-artifact@v4
         with:
           name: smartbar-ci-ubuntu-experimental
