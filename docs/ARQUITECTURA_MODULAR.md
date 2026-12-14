@@ -1,5 +1,7 @@
 # Arquitectura modular y seguridad de Plasma SmartBar
 
+**T53 — validación nativa 14/12/2026:** mantenedor confirma minimizar/restaurar con clic central sobre SO. Cierre limitado al alcance comunicado. T52 reutilizará componentes textuales actuales; importación local de imágenes opcionales propuesta, sin activos de marca distribuidos ni red automática. Ver Manual y Estado.
+
 **T53 — clic central SO, 14/12/2026:** `SoledadDesktopToggle.js` contiene política pura de alcance e identidad; `SoledadMainButton` separa clic central de clic derecho y rueda; `SmartBarContent` expone callback nulo por defecto; host experimental reutiliza observadores individuales y snapshot temporal por escritorio/actividad. No polling adicional ni cambios de preferencias. CI 149/149, paquete/imports aislados verificados; ejecución Wayland pendiente. Ver Estado/Plan.
 
 **T43 — geometría explícita 08/12/2026:** RuntimeAppearance sincroniza alturas personales válidas independientemente de los temas; superficie y máscara de Soledad siguen su altura efectiva y contenido Malvina sigue fixedHeight. Se conservan defaults si faltan campos; sin cambiar panel ni perfiles por aplicación. Ver Plan: Node 134/134, sin validación Wayland.
