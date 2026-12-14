@@ -22,10 +22,10 @@ and git pull --ff-only origin prototype/v0.1-islas-so
 Construir desde un SHA probado (véase Estado del Proyecto para el corte vigente). El constructor no incluye cambios locales. Instalar el archivo resultante con origen privado explícito:
 ```fish
 mkdir -p ~/smartbar-paquetes
-and bash ~/plasma-smartbar/prototype/v0.1/empaquetar_experimental.sh ~/smartbar-paquetes SHA_COMPLETO_VERIFICADO
-and python3 ~/plasma-smartbar/prototype/v0.1/instalar_experimental.py install ~/smartbar-paquetes/ARCHIVO_GENERADO.tar.gz --source ~/plasma-smartbar/prototype/v0.1
+and bash ~/plasma-smartbar/prototype/v0.1/empaquetar_experimental.sh ~/smartbar-paquetes f4ce623237a38a1673646f16218c607e9c229c1b
+and python3 ~/plasma-smartbar/prototype/v0.1/instalar_experimental.py install ~/smartbar-paquetes/plasma-smartbar-experimental-f4ce623237a3-x86_64.tar.gz --source ~/plasma-smartbar/prototype/v0.1
 ```
-Los marcadores SHA_COMPLETO_VERIFICADO y ARCHIVO_GENERADO deben sustituirse por valores reales. No se sobrescribe un archivo ya existente. No borrar un paquete anterior para repetir el comando: revisar su identidad o usar otro directorio.
+El ejemplo fija el corte verificado del 14/12 en arquitectura x86_64. Si la arquitectura es diferente, usar el nombre real impreso por el constructor. No se sobrescribe un archivo ya existente. No borrar un paquete anterior para repetir el comando: revisar su identidad o usar otro directorio.
 En instalación XDG predeterminada, iniciar desde una terminal:
 ```fish
 python3 ~/.local/share/plasma-smartbar-experimental/manager.py run
@@ -44,5 +44,5 @@ No actualizar o retirar una sesión en ejecución. El ensayo original se conserv
 
 ## Evidencia
 Primer gestor `cfa19c0c5394de6a6fef93756f20f50fd9535243`, pidfd `cd92cab444f3b1e01cb11f841252341391afba13`, prueba real aislada `32220241d65f2120a439a6adaf5ec84a2838f905`, integración Node `481516ffafc5bb772bf1cee5578148e54044d5de`: CI 148/148 run 49216291100 job 151407385369. CI de instalación de archivo real `c62120cd370a60473b2f00dc8e0d8f5277e1525f`: Node 148/148 run 49216356193 job 151407583670; paquete real Ubuntu, install/status/enable/disable/uninstall en HOME aislado, panel fixture intacto, run 49216356161 job 151407583380 success. No arranque Wayland.
-Refuerzo stop UID/argv `11064c95b18a968f2789a392cb958c74b2350bf3`, prueba proceso ajeno vivo `061431e16bee455dd08683e3ca735a86e7a2e268`, metadatos inválidos `84a5da44c15ff8a06c607d67ca8a7b2a56b2a7d3`: Node 148/148 run 49216645972 job 151408514043. CI de paquete de ese SHA falló ANTES de compilar (run 49216645936 job 151408514089, apt exit 100: HTTP 403 Microsoft ajeno al proyecto). No confundir con error de instalación. Se limita APT a Ubuntu oficial firmado en `f4ce623237a38a1673646f16218c607e9c229c1b`, sin omitir firmas ni cambiar configuración del mantenedor. Verificación de este corte pendiente al redactar.
+Refuerzo stop UID/argv `11064c95b18a968f2789a392cb958c74b2350bf3`, prueba proceso ajeno vivo `061431e16bee455dd08683e3ca735a86e7a2e268`, metadatos inválidos `84a5da44c15ff8a06c607d67ca8a7b2a56b2a7d3`: Node 148/148 run 49216645972 job 151408514043. CI de paquete de ese SHA falló ANTES de compilar (run 49216645936 job 151408514089, apt exit 100: HTTP 403 Microsoft ajeno al proyecto). No confundir con error de instalación. Se limita APT a Ubuntu oficial firmado en `f4ce623237a38a1673646f16218c607e9c229c1b`, sin omitir firmas ni cambiar configuración del mantenedor. Verificación final por SHA `f4ce623237a38a1673646f16218c607e9c229c1b`: Node 148/148 run 49216765373 job 151408897919, paquete real y retirada aislada run 49216765656 job 151408898927 success (PACKAGE_ARCHIVE y PACKAGE_INSTALL). Rama experimental idéntica y cinco fuentes releídas. Subtarea de implementación y CI cerrada; T49 integral abierta únicamente para piloto nativo y correcciones que surjan. Entorno local de asistencia: WAYLAND_DISPLAY y XDG_SESSION_TYPE ausentes, no KWin ni SmartBar, UID 0; no es el equipo del mantenedor. No ejecutar instalación aquí.
 T49 conserva prueba nativa real pendiente, autoinicio aún no activado en equipo del mantenedor. Hito 02 abierto, T52 diferida.
