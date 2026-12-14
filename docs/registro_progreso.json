@@ -2394,5 +2394,68 @@
       "evidence": "Referencia nativa previa: Soledad 17,889% CPU, Malvina 0,032%, PSS conjunto 272,686 MiB; energía 0/61. Corte b3fd09bda2ec43fadbe319b61d860745de802c23 Node 143/143, Qt 214 casos de igualdad de píxeles en software. No acceso a sesión CachyOS del mantenedor; no medición posterior ni nueva prueba Wayland.",
       "next": "Actualizar/reiniciar exclusivamente SmartBar cuando corresponda y obtener una muestra del par con --smartbar --detail --graphics-energy; no repetir por cada corrección ni exigir privilegios."
     }
+  },
+  {
+    "id": "2026-12-14-t53-native-close",
+    "kind": "progress",
+    "task": "T53",
+    "stage": "cierre nativo comunicado",
+    "evidence": {
+      "task": "T53",
+      "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+      "status": "verified",
+      "scope": "clic central SO, minimizar/restaurar en sesión nativa comunicada",
+      "acceptance": "CI de implementación y confirmación nativa del gesto; documentación publicada",
+      "outcome": "corrected",
+      "commits": [
+        "175565b5289e303fa141938f4db6d0ffd0bc94c5",
+        "b728bee72640341dd2e8dd9f81c105611fff2fa4"
+      ],
+      "requiredChecks": [
+        "ci",
+        "native",
+        "document"
+      ],
+      "checks": [
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "Node 149/149 run 49229956413, paquete run 49229767001; resultados por SHA comprobados"
+        },
+        {
+          "kind": "native",
+          "result": "pass",
+          "evidence": "Mantenedor confirma 14/12 que clic central minimiza y restaura como planteado; sin nueva identidad local ni prueba integral"
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "main ffa5e3058500107156a09a382d008a9a1c92a41f y cinco archivos releídos"
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "a4a1de60482c4feaa97662859328859501a2c2b0"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "47c511b76ac20f7bb89829722472b94189fbe1ae"
+        },
+        {
+          "path": "docs/MANUAL_MAESTRO.md",
+          "blob": "2e816ad880f901220ff187ef37a2b67554dea5f0"
+        },
+        {
+          "path": "ROADMAP.md",
+          "blob": "298bc1c627f3f9bdca796ae0d5b0912700035ca9"
+        },
+        {
+          "path": "docs/ARQUITECTURA_MODULAR.md",
+          "blob": "a57c90dbe7923c4360e2a448998e78da92644d61"
+        }
+      ],
+      "next": "T52 activa, diseño de pestañas y criterio textual/local; detalles de importación pendientes."
+    }
   }
 ]
