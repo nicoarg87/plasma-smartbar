@@ -245,7 +245,7 @@ def process_identity(pid):
     tail = raw.read_text().rsplit(")",1)[1].split()
     return {"pid":pid,"start":tail[19],"boot":Path("/proc/sys/kernel/random/boot_id").read_text().strip()}
 
-def stop_release(record):
+def stop_release(record, manager):
     if not present(record):
         fail("No hay sesión instalada identificada")
     identity=json.loads(read(record,4096))
@@ -255,8 +255,10 @@ def stop_release(record):
     with contextlib.ExitStack() as stack:
         fd=os.pidfd_open(pid)
         stack.callback(os.close,fd)
-        if process_identity(pid)!=identity:
-            fail("Identidad de sesión no coincide; no se envía señal")
+        proc=Path("/proc")/str(pid)
+        args=(proc/"cmdline").read_bytes().split(b"\0")
+        if process_identity(pid)!=identity or proc.stat().st_uid!=os.getuid() or args[-3:]!=[os.fsencode(manager),b"run",b""]:
+            fail("Identidad de sesión no coincide con el gestor instalado; no se envía señal")
         signal.pidfd_send_signal(fd,signal.SIGTERM)
     print("Se solicitó finalizar únicamente la sesión instalada de SmartBar")
 
@@ -304,7 +306,7 @@ def main():
     desktop=xdg("XDG_CONFIG_HOME",".config")/"autostart/plasma-smartbar-experimental.desktop"
     record=root/"running.json"
     if args.action=="stop":
-        stop_release(record)
+        stop_release(record,manager)
         return 0
     if args.action=="status":
         print(json.dumps({**state_read(state),"autostart":owned_desktop(desktop,manager),"privateThemes":sum(present(private/n) for n in PRIVATE)}))
@@ -313,6 +315,8 @@ def main():
         selected=state_read(state)
         current,previous=selected["current"],selected["previous"]
         if args.action=="run":
+            if sys.argv[0]!=str(manager):
+                fail("Ejecutá el gestor instalado por su ruta absoluta: "+str(manager))
             if current is None:
                 fail("No hay versión activa")
             return run_release(releases/current,current,private,record)
