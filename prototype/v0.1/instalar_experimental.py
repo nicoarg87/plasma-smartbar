@@ -183,7 +183,7 @@ def verify(root, private=None):
             if not link.is_symlink() or os.readlink(link) != str(private/name):
                 fail("Referencia privada ausente o alterada")
     info = json.loads(read(root/"BUILD_INFO.json", 65536))
-    if info.get("format")!=1 or info.get("channel")!="experimental" or not REV.fullmatch(str(info.get("revision",""))) or info.get("architecture")!=platform.machine():
+    if not isinstance(info,dict) or info.get("format")!=1 or info.get("channel")!="experimental" or not REV.fullmatch(str(info.get("revision",""))) or info.get("architecture")!=platform.machine():
         fail("Versión o arquitectura incompatible")
     if not os.access(root/BIN, os.X_OK) or read(root/BIN)[:4] != b"\x7fELF":
         fail("Ejecutable ELF no disponible")
@@ -217,7 +217,7 @@ def state_read(path):
     if not present(path):
         return {"current":None,"previous":None}
     obj=json.loads(read(path,4096))
-    if set(obj)!={"current","previous"} or any(v is not None and (not isinstance(v,str) or not REV.fullmatch(v)) for v in obj.values()):
+    if not isinstance(obj,dict) or set(obj)!={"current","previous"} or any(v is not None and (not isinstance(v,str) or not REV.fullmatch(v)) for v in obj.values()):
         fail("Estado de instalación inválido")
     return obj
 
@@ -249,6 +249,8 @@ def stop_release(record, manager):
     if not present(record):
         fail("No hay sesión instalada identificada")
     identity=json.loads(read(record,4096))
+    if not isinstance(identity,dict):
+        fail("Registro de sesión inválido")
     pid=identity.get("pid")
     if type(pid) is not int or pid<=1 or not hasattr(os,"pidfd_open") or not hasattr(signal,"pidfd_send_signal"):
         fail("No se puede identificar la sesión con seguridad")
