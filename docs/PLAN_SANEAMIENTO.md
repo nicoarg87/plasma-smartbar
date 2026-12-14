@@ -1,5 +1,7 @@
 # Plan obligatorio de saneamiento — 01/12/2026
 
+**Cierre T49 / Hito 02 — 14/12/2026:** el mantenedor confirma «reinicie e inicio smartbar» después de habilitar autoinicio. Arranque automático tras reinicio confirmado por el mantenedor en CachyOS, además de arranque manual previo de ambas islas desde ejecutable instalado. Corte previsto `963f01914632441ac2ed3e59b0a2f8a3e5de2c5b`, CI exacta Node 148/148 run 49219328917 job 151417068498 y paquete/imports/instalación/retirada aisladas run 49219328870 job 151417068227 success, logs releídos. T49 y Hito 02 resueltos en alcance piloto personal reversible; rollback/retirada probados en entorno aislado, no ejecutados sobre preferencias reales; no se acredita hash nuevo, compatibilidad general ni energía. Sin cambios funcionales ni reinstalación. Próxima etapa según prioridad rectora: ampliación de compatibilidad, T47 matriz de Qt/Plasma y pruebas por alcance; T52 queda elegible para programación posterior según orden vigente y diseño detallado pendiente. T39/T40, T50 y #26 conservan pendientes. Plantilla `c58cc896c7ab8898f33f79f3a4bf20e053494e6e`.
+
 **T49 — autoinicio habilitado, 14/12/2026:** mantenedor aporta salida de dos ejecuciones satisfactorias de enable-autostart y posterior run con puente precompilado, Soledad PID 397105 y Malvina PID 397106; supervisor informa panel KDE sin modificaciones y sesión privada registrada. Se confirma habilitación local y nuevo arranque manual, no ejecución automática al ingresar a KDE. No se solicita repetir comandos ni reiniciar por rutina. Pendiente único para cierre del hito 02: confirmar arranque automático en próximo ingreso normal. Conservar alcance experimental, datos y panel; T52 diferida. Plantilla `c58cc896c7ab8898f33f79f3a4bf20e053494e6e`.
 
 **T49-R01 — confirmación nativa, 14/12/2026:** el mantenedor confirma que aplicó los comandos de actualización/construcción/instalación corregidos y SmartBar arrancó. Cierre del defecto de arranque por imports ausentes en el alcance comunicado; revisión prevista `963f01914632441ac2ed3e59b0a2f8a3e5de2c5b`, sin nueva salida de identidad ni auditoría visual integral. No repetir arranque manual ni mediciones. Siguiente: habilitar autoinicio reversible tras detener sesión instalada, comprobar siguiente ingreso normal a KDE; no reiniciar KDE ni eliminar recursos o revisión anterior. Hito 02 aún abierto para autoinicio. Plantilla `c58cc896c7ab8898f33f79f3a4bf20e053494e6e`.
@@ -398,7 +400,7 @@ Una sola tarea activa dentro del desarrollo o auditoría autorizada. Estados: pe
 
 ## Cola vigente
 
-Activa: T49, instalación experimental reversible del [hito 02](HITO_02_INSTALACION_EXPERIMENTAL.md); T48 resuelta en alcance de build/paquete; T15 resuelta en alcance de escritura y puente; T39/T40 conservan pendientes de rendimiento no acreditados; #26 conserva decisiones reservadas y validación nativa pendientes. T04-A cerrada (119/119); T01–T03 resueltas; T04-B diferida; T05–T52 conservan sus estados según dependencia/riesgo. 5/52 cerradas.
+Activa: T47, ampliación de compatibilidad Qt/Plasma tras cierre de T49 y [hito 02](HITO_02_INSTALACION_EXPERIMENTAL.md); T48 resuelta en alcance de build/paquete; T15 resuelta en alcance de escritura y puente; T39/T40 conservan pendientes de rendimiento no acreditados; #26 conserva decisiones reservadas y validación nativa pendientes. T04-A cerrada (119/119); T01–T03 resueltas; T04-B diferida; T05–T52 conservan sus estados según dependencia/riesgo. 6/52 cerradas.
 
 **Cierre T01 — 01/12/2026:** el mantenedor confirma que actualizó el campo activo de instrucciones y ordena continuar. Lectura íntegra de main realizada en este turno, blob `f8f4f6d1f8f4302be7765296ede945b9cf022a07`; plantilla y arranque sincronizados por PR #41 (`cef17c2`). La confirmación humana acredita la instalación, no una inspección directa del campo ni una garantía técnica de cumplimiento futuro. Se conserva la obligación de consulta por turno. Issue #36: Node aprobado hasta `f69be75`, autocontracción SO false ratificada; discrepancia externa resuelta por confirmación del mantenedor. No se repiten pruebas funcionales. T02 pasa a activa tras verificar el cierre.
 
@@ -453,12 +455,12 @@ Activa: T49, instalación experimental reversible del [hito 02](HITO_02_INSTALAC
 | T46 | Licencias y terceros | Inventario SPDX/REUSE, versiones, atribuciones y modalidad de distribución (A11). | Pendiente |
 | T47 | Compatibilidad Qt/Plasma | Matriz soportada con pruebas y limitaciones explícitas. | Pendiente |
 | T48 | Empaquetado reproducible | Build y paquete verificables, sin promover prototipo sin autorización. | Resuelta (CI paquete; compatibilidad nativa T49/T47) |
-| T49 | Instalación y desinstalación | Validar en entorno aislado, proteger panel y preferencias. | Implementación/CI y arranque nativo confirmados; autoinicio habilitado, ejecución al ingresar pendiente |
+| T49 | Instalación y desinstalación | Validar en entorno aislado, proteger panel y preferencias. | Resuelta (CI aislada, instalación y autoinicio nativos confirmados) |
 | T50 | Auditoría integral final | Resolver todo hallazgo nuevo; verificar evidencias y ausencia de pendientes no autorizados; ejecutar y cerrar T04-B. | Pendiente |
 
 | T51 | Mensaje de inicio desactualizado (A13) | Corregir mensaje de probar_islas_juntas.sh para distinguir miniaturas y wallpaper parcialmente validados de pendientes reales; comprobar sin modificar ejecución. | Pendiente |
 
-| T52 | Malvina: pestañas Web/IA/Correo | Sustituir Aplicaciones (maqueta) por selector compacto de tres categorías, una visible a la vez, organización horizontal y accesos seleccionables/anclables según Manual 12/12; preservar preferencias, búsqueda y permisos; correo HTTPS en navegador configurado, sin actividad periódica adicional. | Concepto aprobado; diferida hasta consolidación del hito 02 |
+| T52 | Malvina: pestañas Web/IA/Correo | Sustituir Aplicaciones (maqueta) por selector compacto de tres categorías, una visible a la vez, organización horizontal y accesos seleccionables/anclables según Manual 12/12; preservar preferencias, búsqueda y permisos; correo HTTPS en navegador configurado, sin actividad periódica adicional. | Concepto aprobado; hito 02 cumplido, programación posterior según prioridad vigente |
 
 ## Continuidad
 
