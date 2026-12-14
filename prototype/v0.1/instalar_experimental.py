@@ -1,0 +1,343 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+"""Local experimental release manager. Never edits Plasma configuration."""
+import argparse
+import contextlib
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path, PurePosixPath
+import platform
+import re
+import shutil
+import signal
+import stat
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+os.umask(0o077)
+P = Path("prototype/v0.1")
+ASSETS = P / "package/contents/ui/assets"
+PRIVATE = (".smartbar-atardecer-provisional.json", ".smartbar-runtime-theme-pack.json")
+CATALOG = P / "package/contents/ui/.smartbar-app-catalog-preview.json"
+BIN = P / "bin/smartbar_input_mask_probe"
+SUPERVISOR = P / "probar_islas_juntas.sh"
+REV = re.compile(r"[0-9a-f]{40}")
+MAX_TOTAL = 256 * 1024 * 1024
+MAX_FILES = 4096
+
+def fail(message):
+    raise ValueError(message)
+
+def xdg(name, default):
+    value = os.environ.get(name)
+    p = Path(value) if value else Path.home() / default
+    if not p.is_absolute():
+        fail("Ruta XDG no absoluta")
+    return p
+
+def private_dir(p):
+    p.mkdir(parents=True, exist_ok=True, mode=0o700)
+    s = p.lstat()
+    if not stat.S_ISDIR(s.st_mode) or s.st_uid != os.getuid() or s.st_mode & 0o077:
+        fail("Directorio privado no seguro: " + str(p))
+    return p
+
+def regular(p, limit=MAX_TOTAL):
+    s = p.lstat()
+    if not stat.S_ISREG(s.st_mode) or s.st_uid != os.getuid() or s.st_size > limit:
+        fail("Archivo no regular, ajeno o excedido: " + str(p))
+    return p
+
+def present(p):
+    return p.exists() or p.is_symlink()
+
+def read(p, limit=MAX_TOTAL):
+    return regular(p, limit).read_bytes()
+
+def atomic(p, data, mode=0o600):
+    if present(p):
+        regular(p)
+    fd, tmp = tempfile.mkstemp(prefix=".write-", dir=p.parent)
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
+            f.flush()
+            os.fsync(f.fileno())
+            os.fchmod(f.fileno(), mode)
+        os.replace(tmp, p)
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+
+@contextlib.contextmanager
+def lock(p):
+    fd = os.open(p, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
+    try:
+        s = os.fstat(fd)
+        if not stat.S_ISREG(s.st_mode) or s.st_uid != os.getuid():
+            fail("Bloqueo no regular")
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            fail("SmartBar está en uso; cerrá la sesión antes de esta operación.")
+        yield
+    finally:
+        os.close(fd)
+
+def safe_name(name):
+    p = PurePosixPath(name)
+    if p.is_absolute() or ".." in p.parts or not re.fullmatch(r"[A-Za-z0-9_./+-]+", name):
+        fail("Ruta no admitida en el paquete")
+    return Path(*p.parts)
+
+def extract(archive, dest):
+    regular(archive, MAX_TOTAL)
+    total = count = 0
+    seen = set()
+    with tarfile.open(archive, "r:gz") as t:
+        for m in t:
+            count += 1
+            if count > MAX_FILES:
+                fail("Demasiadas entradas")
+            rel = safe_name(m.name)
+            if rel in seen:
+                fail("Entrada duplicada")
+            seen.add(rel)
+            target = dest / rel
+            if m.isdir():
+                target.mkdir(parents=True, exist_ok=True, mode=0o700)
+                continue
+            if not m.isfile() or m.size < 0 or m.mode & 0o7000:
+                fail("Entrada no regular en paquete")
+            total += m.size
+            if total > MAX_TOTAL:
+                fail("Paquete descomprimido excedido")
+            target.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+            with t.extractfile(m) as src, target.open("xb") as out:
+                shutil.copyfileobj(src, out, 1024 * 1024)
+            if target.stat().st_size != m.size:
+                fail("Archivo incompleto")
+            target.chmod(0o700 if m.mode & 0o111 else 0o600)
+
+def allowed(rel):
+    s = rel.as_posix()
+    if s in ("LICENSE", "BUILD_INFO.json", "README-PILOTO.txt", "docs/LICENCIAS_RECURSOS_GRAFICOS.md"):
+        return True
+    if rel in (BIN, SUPERVISOR, P/"preview_soledad_input_mask.qml", P/"preview_malvina_input_mask.qml", P/"catalogo_aplicaciones.py"):
+        return True
+    if rel.is_relative_to(ASSETS):
+        return rel.relative_to(ASSETS).as_posix() in ("so-tropical.png","so-tropical.gif","wallpapers/day.png","wallpapers/sunset.png","wallpapers/night.png","wallpapers/manifest.json")
+    if rel.is_relative_to(P/"package"):
+        return not any(x.startswith(".") for x in rel.parts) and (rel.suffix in (".qml",".js",".json",".xml") or rel.name=="qmldir")
+    if rel.is_relative_to(P/"scripts"):
+        return len(rel.parts)==4 and not rel.name.startswith(".") and rel.suffix in (".cjs",".js",".qml",".sh")
+    return False
+
+def verify(root, private=None):
+    manifest = read(root/"SHA256SUMS", 1024*1024).decode("ascii")
+    expected = {}
+    for line in manifest.splitlines():
+        m = re.fullmatch(r"([0-9a-f]{64})  (\./[A-Za-z0-9_./+-]+)", line)
+        if not m:
+            fail("Manifiesto inválido")
+        rel = safe_name(m[2])
+        if rel in expected or not allowed(rel):
+            fail("Recurso no admitido en manifiesto")
+        expected[rel] = m[1]
+    required = {BIN,SUPERVISOR,P/"preview_soledad_input_mask.qml",P/"preview_malvina_input_mask.qml",P/"package/metadata.json",Path("LICENSE"),Path("BUILD_INFO.json"),Path("docs/LICENCIAS_RECURSOS_GRAFICOS.md")}
+    required.update(ASSETS/x for x in ("so-tropical.png","so-tropical.gif","wallpapers/day.png","wallpapers/sunset.png","wallpapers/night.png","wallpapers/manifest.json"))
+    if not required.issubset(expected):
+        fail("Paquete incompleto")
+    actual = set()
+    for directory, dirs, files in os.walk(root, followlinks=False):
+        for d in dirs:
+            if (Path(directory)/d).is_symlink():
+                fail("Directorio enlazado no permitido")
+        for name in files:
+            file = Path(directory)/name
+            rel = file.relative_to(root)
+            if rel == Path("SHA256SUMS"):
+                continue
+            if private is not None and rel in {ASSETS/x for x in PRIVATE}:
+                if not file.is_symlink() or os.readlink(file) != str(private/name):
+                    fail("Referencia privada alterada")
+                continue
+            if private is not None and rel == CATALOG:
+                regular(file)
+                continue
+            if rel not in expected or hashlib.sha256(read(file)).hexdigest() != expected[rel]:
+                fail("Integridad del paquete incorrecta: " + str(rel))
+            actual.add(rel)
+    if actual != set(expected):
+        fail("Faltan archivos del manifiesto")
+    if private is not None:
+        for name in PRIVATE:
+            link = root/ASSETS/name
+            if not link.is_symlink() or os.readlink(link) != str(private/name):
+                fail("Referencia privada ausente o alterada")
+    info = json.loads(read(root/"BUILD_INFO.json", 65536))
+    if info.get("format")!=1 or info.get("channel")!="experimental" or not REV.fullmatch(str(info.get("revision",""))) or info.get("architecture")!=platform.machine():
+        fail("Versión o arquitectura incompatible")
+    if not os.access(root/BIN, os.X_OK) or read(root/BIN)[:4] != b"\x7fELF":
+        fail("Ejecutable ELF no disponible")
+    return info["revision"]
+
+def import_private(source, private):
+    if source is None:
+        return
+    source = source.resolve(strict=True)
+    if not (source/"package/contents/ui/SmartBarContent.qml").is_file():
+        fail("Origen de temas no corresponde a prototype/v0.1")
+    pending = []
+    for name in PRIVATE:
+        src = source/"package/contents/ui/assets"/name
+        if not present(src):
+            continue
+        raw = read(src, 200000)
+        obj = json.loads(raw)
+        if not isinstance(obj, dict) or obj.get("version") != 1:
+            fail("Tema local inválido; original conservado")
+        dst = private/name
+        if present(dst):
+            if read(dst,200000)!=raw:
+                fail("Tema privado ya existe y difiere; no se sobrescribe: "+name)
+        else:
+            pending.append((dst,raw))
+    for dst, raw in pending:
+        atomic(dst,raw)
+
+def state_read(path):
+    if not present(path):
+        return {"current":None,"previous":None}
+    obj=json.loads(read(path,4096))
+    if set(obj)!={"current","previous"} or any(v is not None and (not isinstance(v,str) or not REV.fullmatch(v)) for v in obj.values()):
+        fail("Estado de instalación inválido")
+    return obj
+
+def state_write(path, current, previous):
+    atomic(path, (json.dumps({"current":current,"previous":previous})+"\n").encode())
+
+def desktop_arg(value):
+    if any(ord(c)<32 for c in value):
+        fail("Ruta no apta para autoinicio")
+    # Desktop Entry: escape literal percent field codes and quoted arguments.
+    return '"' + value.replace("\\","\\\\\\\\").replace('"','\\\"').replace('$','\\$').replace('`','\\`').replace('%','%%') + '"'
+
+def desktop_bytes(manager):
+    return ("[Desktop Entry]\nType=Application\nName=Plasma SmartBar Islands (experimental)\n"
+            +"Exec="+desktop_arg(sys.executable)+" "+desktop_arg(str(manager))+" run\n"
+            +"Terminal=false\nOnlyShowIn=KDE;\nX-SmartBar-Managed=true\n").encode()
+
+def owned_desktop(path, manager):
+    if present(path) and read(path,16384)!=desktop_bytes(manager):
+        fail("Autoinicio existente no gestionado; no se modifica")
+    return present(path)
+
+def run_release(root, revision, private):
+    if verify(root,private)!=revision:
+        fail("Revisión instalada no coincide")
+    if os.environ.get("XDG_SESSION_TYPE")!="wayland" or not os.environ.get("WAYLAND_DISPLAY"):
+        fail("Se requiere KDE/Wayland")
+    for tool in ("bash","flock","node","python3"):
+        if not shutil.which(tool):
+            fail("Falta dependencia: "+tool)
+    proc=subprocess.Popen(["bash",str(root/SUPERVISOR),"--prebuilt"])
+    def forward(sig,_frame):
+        if proc.poll() is None:
+            proc.send_signal(sig)
+    old={sig:signal.signal(sig,forward) for sig in (signal.SIGINT,signal.SIGTERM)}
+    try:
+        return proc.wait()
+    finally:
+        for sig,handler in old.items():
+            signal.signal(sig,handler)
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    sub=parser.add_subparsers(dest="action",required=True)
+    install=sub.add_parser("install")
+    install.add_argument("archive",type=Path)
+    install.add_argument("--source",type=Path,help="prototype/v0.1 del ensayo actual; copia solo dos JSON privados")
+    for action in ("status","run","rollback","enable-autostart","disable-autostart","uninstall"):
+        sub.add_parser(action)
+    args=parser.parse_args()
+    if os.getuid()==0:
+        fail("No ejecutar como root")
+    root=private_dir(xdg("XDG_DATA_HOME",".local/share")/"plasma-smartbar-experimental")
+    releases=private_dir(root/"releases")
+    private=private_dir(root/"private")
+    manager=root/"manager.py"
+    state=root/"selection.json"
+    desktop=xdg("XDG_CONFIG_HOME",".config")/"autostart/plasma-smartbar-experimental.desktop"
+    with lock(root/"lifecycle.lock"):
+        selected=state_read(state)
+        current,previous=selected["current"],selected["previous"]
+        if args.action=="status":
+            print(json.dumps({**selected,"autostart":owned_desktop(desktop,manager),"privateThemes":sum(present(private/n) for n in PRIVATE)}))
+            return 0
+        if args.action=="run":
+            if current is None:
+                fail("No hay versión activa")
+            return run_release(releases/current,current,private)
+        session=private_dir(xdg("XDG_STATE_HOME",".local/state")/"plasma-smartbar"/"ensayos")
+        with lock(session/".islas-juntas.lock"):
+            if args.action=="install":
+                with tempfile.TemporaryDirectory(prefix=".stage-",dir=root) as temp:
+                    staging=Path(temp)
+                    extract(args.archive,staging)
+                    revision=verify(staging)
+                    destination=releases/revision
+                    if present(destination):
+                        if verify(destination,private)!=revision or read(destination/"SHA256SUMS")!=read(staging/"SHA256SUMS"):
+                            fail("Revisión ya instalada con otro contenido; no se sobrescribe")
+                    import_private(args.source,private)
+                    if not present(destination):
+                        for name in PRIVATE:
+                            (staging/ASSETS/name).symlink_to(private/name)
+                        verify(staging,private)
+                        os.rename(staging,destination)
+                    atomic(manager,Path(__file__).read_bytes(),0o700)
+                    if revision!=current:
+                        state_write(state,revision,current)
+                    print("Instalado (sin autoinicio ni arranque): "+revision)
+            elif args.action=="rollback":
+                if current is None or previous is None or verify(releases/previous,private)!=previous:
+                    fail("No hay revisión anterior verificada")
+                state_write(state,previous,current)
+                print("Revisión activa: "+previous)
+            elif args.action=="enable-autostart":
+                if current is None or verify(releases/current,private)!=current:
+                    fail("No hay versión activa verificada")
+                regular(manager)
+                desktop.parent.mkdir(parents=True,exist_ok=True)
+                if not owned_desktop(desktop,manager):
+                    atomic(desktop,desktop_bytes(manager))
+                print("Autoinicio habilitado para el próximo ingreso a KDE")
+            elif args.action=="disable-autostart":
+                if owned_desktop(desktop,manager):
+                    desktop.unlink()
+                print("Autoinicio deshabilitado")
+            elif args.action=="uninstall":
+                # Verify everything before removing any managed executable.
+                candidates=list(releases.iterdir())
+                for p in candidates:
+                    if not REV.fullmatch(p.name) or p.is_symlink() or verify(p,private)!=p.name:
+                        fail("Contenido no reconocido; se conserva")
+                if owned_desktop(desktop,manager):
+                    desktop.unlink()
+                state_write(state,None,None)
+                for p in candidates:
+                    shutil.rmtree(p)
+                print("Aplicación retirada; preferencias, temas privados y logs conservados")
+    return 0
+
+if __name__=="__main__":
+    try:
+        sys.exit(main())
+    except (ValueError,OSError,tarfile.TarError) as error:
+        print("SmartBar: "+str(error),file=sys.stderr)
+        sys.exit(2)
