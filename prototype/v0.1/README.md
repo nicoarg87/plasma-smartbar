@@ -1,8 +1,8 @@
 # Plasma SmartBar Islands — Guía vigente del prototipo experimental v0.1
 
-**Corte documental: 29/11/2026. Rama:** `prototype/v0.1-islas-so`.
+**Corte documental: 14/12/2026 (instalador experimental; validación nativa pendiente). Rama:** `prototype/v0.1-islas-so`.
 
-Este prototipo Qt 6/QML/C++ ya tiene funciones ensayadas en CachyOS con KDE Plasma 6 y KWin/Wayland. **No es una versión estable instalable ni un reemplazo del panel KDE.** La maqueta inicial con ventanas ficticias es solamente uno de sus modos de ensayo; no describe el estado general actual.
+Este prototipo Qt 6/QML/C++ ya tiene funciones ensayadas en CachyOS con KDE Plasma 6 y KWin/Wayland. **Hay un paquete e instalador experimental de usuario en preparación de piloto; no es una versión estable ni un reemplazo del panel KDE.** La maqueta inicial con ventanas ficticias es solamente uno de sus modos de ensayo; no describe el estado general actual.
 
 ## Autoridad y entorno
 
@@ -89,3 +89,8 @@ node ~/plasma-smartbar/prototype/v0.1/scripts/medir_recursos.cjs --smartbar --de
 ```
 
 El selector `--smartbar` identifica el par único del mismo ejecutable y los QML exactos; rechaza ambigüedades, procesos ajenos o reutilización de PID. Sin reinicio, instalación, sudo, cambios de configuración ni envío. `--detail` añade PSS/hilos; `--graphics-energy` agrega contadores DRM observados y energía por zona package si el kernel permite leerlos. La energía no se atribuye a SmartBar; la ausencia de contadores no equivale a consumo cero. El JSON no incluye PID, rutas, identificadores DRM ni comandos. La etiqueta `idle` describe el escenario elegido; no certifica por sí sola que el escritorio esté inactivo. Los valores nativos se comparan únicamente con condiciones equivalentes y revisión/binario acreditados por procedencia. No repetir mediciones por rutina.
+
+
+## Piloto permanente experimental (hito 02 / T49)
+
+Consultar [procedimiento vigente y límites](../../docs/INSTALACION_EXPERIMENTAL_T49.md) en main. El constructor local `empaquetar_experimental.sh` toma un commit de Git y crea un tar.gz verificable; el gestor `instalar_experimental.py` instala solo para el usuario, con revisión activa/anterior, recursos privados separados y el mismo bloqueo de sesión que el ensayo. No usar un artefacto Ubuntu de CI como binario CachyOS sin comprobar compatibilidad. No borrar el checkout, los respaldos ni imágenes personales: las rutas originales se conservan. No habilitar autoinicio antes del primer arranque nativo comprobado. No instalar dependencias automáticamente, no cambiar panel ni usar sudo.
