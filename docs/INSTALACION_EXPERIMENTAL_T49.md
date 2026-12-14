@@ -1,0 +1,48 @@
+# T49 — Instalación experimental permanente reversible
+Fecha: 14/12/2026. Hito 02. Plantilla rectora main: `c58cc896c7ab8898f33f79f3a4bf20e053494e6e`.
+
+## Alcance
+El gestor local `prototype/v0.1/instalar_experimental.py` instala un paquete construido con T48 para la arquitectura actual, sin root, sin red, sin dependencias automáticas y sin modificar el panel KDE. La instalación no activa el arranque ni autoinicio. Usa Python 3.9+ en Linux, pidfd para detención dirigida, Bash y flock del supervisor. No constituye una versión estable ni una instalación del plasmoide.
+
+- Versiones separadas bajo `$XDG_DATA_HOME/plasma-smartbar-experimental/releases/<SHA>` (por defecto ~/.local/share), selección activa/anterior escrita atómicamente, gestor persistente manager.py. Instalar el mismo contenido es idempotente; no sobrescribe una revisión con otros bytes.
+- Extracción privada acotada a archivos regulares/directorios, rechazo de rutas ascendentes/absolutas, entradas duplicadas, enlaces, exceso de tamaño y manifiesto incompleto o inconsistente; comprobación ELF/arquitectura y manifiesto en instalación/arranque/rollback/retirada. Los hashes comprueban integridad, no autenticidad de un paquete de origen desconocido; usar solo el constructor del repositorio oficial. No es firma de distribución ni auditoría total de seguridad.
+- Instalación, rollback, autoinicio y retirada requieren que no esté ejecutándose la sesión instalada ni el ensayo conjunto; lock compartido con el supervisor de desarrollo. El arranque de la versión elegida no recompila. Stop usa pidfd, boot ID, inicio del proceso, UID y argumentos exactos del gestor instalado; no usa killall/pkill ni reinicia Plasma. Se requiere el gestor por ruta absoluta para run.
+- Preferencias vigentes se conservan en Qt/KDE y en el mismo directorio XDG_STATE_HOME/plasma-smartbar/ensayos (apariencia, diagnósticos). No reiniciar defaults. Con --source se copian exclusivamente los dos JSON privados de temas del ensayo (provisional Atardecer y pack runtime) a un directorio privado separado; cada revisión los referencia. No se reemplazan si difieren de una copia previa. Catálogo de aplicaciones se genera por sesión, no se importa como configuración.
+- Se preservan literalmente las rutas de imágenes propias, incluidos GIF y respaldos originales; **no se trasladan ni se borran esos archivos**. No eliminar/mover checkout anterior, respaldos o imágenes que aún sean referenciados. No se certifica que todos los recursos privados reales estén disponibles; comprobarlo en uso normal del piloto. No se publica contenido privado.
+- Rollback intercambia activa/anterior, no revierte preferencias. Autoinicio KDE es un único archivo .desktop de usuario, se crea solo por orden explícita y se rechaza una entrada ajena. Desinstalar retira versiones verificadas y autoinicio propio; conserva gestor, datos privados, registros y preferencias. Si una versión se alteró o contiene archivos no reconocidos, no se borra automáticamente. No efectuar limpieza destructiva.
+- No usar el artefacto Ubuntu de CI como binario CachyOS. Construir localmente con Qt y dependencias compatibles. No afirmar equivalencia visual o energética nativa hasta evidencia.
+
+## Primer piloto real (Fish)
+Cerrar el ensayo anterior con Ctrl+C en su terminal. Desde una copia existente, verificar rama y actualizar sin forzar ni borrar archivos locales:
+```fish
+cd ~/plasma-smartbar
+and test (git branch --show-current) = prototype/v0.1-islas-so
+and git pull --ff-only origin prototype/v0.1-islas-so
+```
+Construir desde un SHA probado (véase Estado del Proyecto para el corte vigente). El constructor no incluye cambios locales. Instalar el archivo resultante con origen privado explícito:
+```fish
+mkdir -p ~/smartbar-paquetes
+and bash ~/plasma-smartbar/prototype/v0.1/empaquetar_experimental.sh ~/smartbar-paquetes SHA_COMPLETO_VERIFICADO
+and python3 ~/plasma-smartbar/prototype/v0.1/instalar_experimental.py install ~/smartbar-paquetes/ARCHIVO_GENERADO.tar.gz --source ~/plasma-smartbar/prototype/v0.1
+```
+Los marcadores SHA_COMPLETO_VERIFICADO y ARCHIVO_GENERADO deben sustituirse por valores reales. No se sobrescribe un archivo ya existente. No borrar un paquete anterior para repetir el comando: revisar su identidad o usar otro directorio.
+En instalación XDG predeterminada, iniciar desde una terminal:
+```fish
+python3 ~/.local/share/plasma-smartbar-experimental/manager.py run
+```
+Si XDG_DATA_HOME tiene otro valor, usar el gestor de ese directorio, siempre ruta absoluta. Uso normal, comunicar únicamente si ambas islas arrancan y si hay defecto. Mantener panel KDE. Si falla, conservar logs y resultado; no habilitar autoinicio.
+
+## Operaciones posteriores
+Con gestor instalado en XDG_DATA_HOME (por defecto ~/.local/share), ejecutar python3 con su ruta absoluta y uno de:
+- status: selección y autoinicio, no cambia revisión.
+- stop: solicita TERM solo al gestor identificado; esperar cierre real antes de otra operación.
+- enable-autostart: únicamente después de confirmar primer arranque satisfactorio. Próximo ingreso KDE, no arranca inmediatamente.
+- disable-autostart: desactiva entrada propia tras cerrar sesión instalada.
+- rollback: volver a la revisión anterior verificada, si existe.
+- uninstall: retirar versiones y entrada propia, preservar datos, sin modificar panel KDE.
+No actualizar o retirar una sesión en ejecución. El ensayo original se conserva como alternativa reversible. No repetir mediciones de recursos por rutina.
+
+## Evidencia
+Primer gestor `cfa19c0c5394de6a6fef93756f20f50fd9535243`, pidfd `cd92cab444f3b1e01cb11f841252341391afba13`, prueba real aislada `32220241d65f2120a439a6adaf5ec84a2838f905`, integración Node `481516ffafc5bb772bf1cee5578148e54044d5de`: CI 148/148 run 49216291100 job 151407385369. CI de instalación de archivo real `c62120cd370a60473b2f00dc8e0d8f5277e1525f`: Node 148/148 run 49216356193 job 151407583670; paquete real Ubuntu, install/status/enable/disable/uninstall en HOME aislado, panel fixture intacto, run 49216356161 job 151407583380 success. No arranque Wayland.
+Refuerzo stop UID/argv `11064c95b18a968f2789a392cb958c74b2350bf3`, prueba proceso ajeno vivo `061431e16bee455dd08683e3ca735a86e7a2e268`, metadatos inválidos `84a5da44c15ff8a06c607d67ca8a7b2a56b2a7d3`: Node 148/148 run 49216645972 job 151408514043. CI de paquete de ese SHA falló ANTES de compilar (run 49216645936 job 151408514089, apt exit 100: HTTP 403 Microsoft ajeno al proyecto). No confundir con error de instalación. Se limita APT a Ubuntu oficial firmado en `f4ce623237a38a1673646f16218c607e9c229c1b`, sin omitir firmas ni cambiar configuración del mantenedor. Verificación de este corte pendiente al redactar.
+T49 conserva prueba nativa real pendiente, autoinicio aún no activado en equipo del mantenedor. Hito 02 abierto, T52 diferida.
