@@ -1,5 +1,7 @@
 # T49 — Instalación experimental permanente reversible
 
+**T49 — autoinicio habilitado, 14/12/2026:** mantenedor aporta salida de dos ejecuciones satisfactorias de enable-autostart y posterior run con puente precompilado, Soledad PID 397105 y Malvina PID 397106; supervisor informa panel KDE sin modificaciones y sesión privada registrada. Se confirma habilitación local y nuevo arranque manual, no ejecución automática al ingresar a KDE. No se solicita repetir comandos ni reiniciar por rutina. Pendiente único para cierre del hito 02: confirmar arranque automático en próximo ingreso normal. Conservar alcance experimental, datos y panel; T52 diferida. Plantilla `c58cc896c7ab8898f33f79f3a4bf20e053494e6e`.
+
 **T49-R01 — confirmación nativa, 14/12/2026:** el mantenedor confirma que aplicó los comandos de actualización/construcción/instalación corregidos y SmartBar arrancó. Cierre del defecto de arranque por imports ausentes en el alcance comunicado; revisión prevista `963f01914632441ac2ed3e59b0a2f8a3e5de2c5b`, sin nueva salida de identidad ni auditoría visual integral. No repetir arranque manual ni mediciones. Siguiente: habilitar autoinicio reversible tras detener sesión instalada, comprobar siguiente ingreso normal a KDE; no reiniciar KDE ni eliminar recursos o revisión anterior. Hito 02 aún abierto para autoinicio. Plantilla `c58cc896c7ab8898f33f79f3a4bf20e053494e6e`.
 Fecha: 14/12/2026. Hito 02. Plantilla rectora main: `c58cc896c7ab8898f33f79f3a4bf20e053494e6e`.
 
