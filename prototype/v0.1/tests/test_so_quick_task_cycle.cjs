@@ -67,7 +67,7 @@ assert.match(button,/host.triggerSOButton\(false,/);
 assert.match(button,/host.openInstalledLauncher\("so"\)/);
 assert.match(bar,/property var quickTaskCycle: null/);
 assert.match(host,/id: quickTaskGroups\s*model: groupedKdeWindows/);
-const cycle=host.slice(host.indexOf("function cycleQuickTask"),host.indexOf("function audioForWindows"));
+const cycle=host.slice(host.indexOf("function cycleQuickTask"),host.indexOf("    // Current scope is read from KDE"));
 assert.match(cycle,/if \(bar.positionMode === "right"\) groups.reverse\(\)/);
 assert.match(cycle,/String\(current.windowUuids\[0\]\) !== target.uuid/);
 assert.match(cycle,/kdeWindows.requestActivate\(kdeWindows.index\(target.row, 0\)\)/);
