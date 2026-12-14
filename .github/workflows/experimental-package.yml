@@ -5,6 +5,7 @@ on:
     paths:
       - "prototype/v0.1/empaquetar_experimental.sh"
       - "prototype/v0.1/probar_islas_juntas.sh"
+      - "prototype/v0.1/instalar_experimental.py"
       - ".github/workflows/experimental-package.yml"
   workflow_dispatch:
 permissions:
@@ -57,6 +58,26 @@ jobs:
           test "$status" -eq 6
           test "$before" = "$(sha256sum "$archive")"
           printf 'PACKAGE_ARCHIVE: committed source, authorized assets, ELF, manifest, private exclusions, no overwrite verified\n'
+      - name: Instalar y retirar el paquete real en HOME aislado
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/smartbar-package/plasma-smartbar-experimental-${GITHUB_SHA:0:12}-$(uname -m).tar.gz"
+          sandbox="$(mktemp -d "$RUNNER_TEMP/smartbar-install.XXXXXXXX")"
+          export HOME="$sandbox" XDG_DATA_HOME="$sandbox/data" XDG_CONFIG_HOME="$sandbox/config" XDG_STATE_HOME="$sandbox/state"
+          mkdir -p "$XDG_CONFIG_HOME"
+          printf 'KDE fixture\n' > "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc"
+          python3 prototype/v0.1/instalar_experimental.py install "$archive"
+          manager="$XDG_DATA_HOME/plasma-smartbar-experimental/manager.py"
+          python3 "$manager" status
+          test -x "$XDG_DATA_HOME/plasma-smartbar-experimental/releases/$GITHUB_SHA/prototype/v0.1/bin/smartbar_input_mask_probe"
+          test ! -e "$XDG_CONFIG_HOME/autostart/plasma-smartbar-experimental.desktop"
+          python3 "$manager" enable-autostart
+          python3 "$manager" disable-autostart
+          python3 "$manager" uninstall
+          test ! -e "$XDG_DATA_HOME/plasma-smartbar-experimental/releases/$GITHUB_SHA"
+          test "$(cat "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc")" = 'KDE fixture'
+          printf 'PACKAGE_INSTALL: real CI archive, isolated install and uninstall, no KDE changes verified\n'
       - uses: actions/upload-artifact@v4
         with:
           name: smartbar-ci-ubuntu-experimental
