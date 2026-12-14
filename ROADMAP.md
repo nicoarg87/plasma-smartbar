@@ -1,6 +1,6 @@
 # Hoja de ruta de Plasma SmartBar Islands
 
-**Excepción expresa 14/12/2026:** T53 clic central SO cerrado en alcance comunicado; T52 activa, pestañas Web/IA/Correo con inicial tipográfica o imagen local más nombre editable, sin etiquetas comerciales de fábrica, editor de encuadre y almacenamiento privado; T47 suspendida. Hito 02 cerrado. Consultar Estado y Plan.
+**Excepción expresa 14/12/2026:** T53 clic central SO cerrado en alcance comunicado; T52 activa, pestañas Web/IA/Correo con tres modos por proveedor (icono y nombre por defecto; solo icono o solo nombre), inicial tipográfica o imagen local, sin etiquetas comerciales de fábrica, editor de encuadre y almacenamiento privado; T47 suspendida. Hito 02 cerrado. Consultar Estado y Plan.
 
 **Hito 02 — 12/12/2026:** [paquete e instalación experimental permanente reversible](docs/HITO_02_INSTALACION_EXPERIMENTAL.md), cerrado el 14/12/2026: integridad, paquete, instalación y arranque automático confirmados en alcance experimental personal, sin modificar panel KDE. Siguiente etapa: ampliación de compatibilidad T47. **Ampliación posterior:** T52, correo web en Malvina, según [Manual Maestro](docs/MANUAL_MAESTRO.md); concepto aprobado, no implementado; piloto consolidado, programación según orden vigente.
 
