@@ -121,6 +121,16 @@ def main():
             if proc.poll() is None:proc.terminate();proc.wait(timeout=5)
             proc.communicate()
         cmd("stop",ok=False,installed=True)
+        # A record matching another live process is not sufficient to signal it.
+        unrelated=subprocess.Popen(["sleep","10"],env=env)
+        try:
+            tail=Path("/proc",str(unrelated.pid),"stat").read_text().rsplit(")",1)[1].split()
+            record.write_text(json.dumps({"pid":unrelated.pid,"start":tail[19],"boot":Path("/proc/sys/kernel/random/boot_id").read_text().strip()}))
+            cmd("stop",ok=False,installed=True)
+            assert unrelated.poll() is None
+            record.unlink()
+        finally:
+            unrelated.terminate();unrelated.wait(timeout=5)
         # Corrupted target prevents rollback and is not removed.
         target=managed/"releases"/rb/"LICENSE";original=target.read_bytes()
         target.write_bytes(b"bad")
