@@ -1379,5 +1379,27 @@
     "commit": "9afec7a9798a2adf5c89bfb451891e4478388d3d",
     "evidence": "Node 147/147 run 49116356277 job 151087405115; paquete CI 49116356769 job 151087406596 success; PACKAGE_ARCHIVE, cinco hashes autorizados, fuente comprometida, manifiesto y no sobrescritura. Artefacto 16677112432 SHA256 f019f61ebbbec399080222108e216a32fd0bde5da63fddb462d76e3f741ed5ec, 17876108 bytes ZIP, no binario validado CachyOS. Rama idéntica, cuatro fuentes releídas. Paquete doc 3384e8b, Plan f832a03, Estado 7debdfd, Hito 095bd27 releídos. P08 validate literal e315ed11 V8: cero errores de T48 verificada y T49 pendiente.",
     "next": "T49 activa: instalador usuario, preservación de recursos personales, rollback y autoinicio reversible, pruebas aisladas y nativa. Sin instalar ni tocar KDE; T52 diferida."
+  },
+  {
+    "operation": "2026-12-14-t49-install-pilot-01",
+    "type": "start",
+    "task": "T49",
+    "scope": "gestor de instalación local reversible, protección de datos y piloto nativo",
+    "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+    "baseMain": "83fcfd7ad4af36be738eb49d6729a6c30023e798",
+    "baseExperimental": "9afec7a9798a2adf5c89bfb451891e4478388d3d",
+    "requiredChecks": [
+      "ci",
+      "document",
+      "native"
+    ],
+    "next": "Implementar gestor y pruebas aisladas, construir paquete real CI, luego piloto CachyOS."
+  },
+  {
+    "operation": "2026-12-14-t49-install-pilot-01",
+    "type": "checkpoint",
+    "commit": "f4ce623237a38a1673646f16218c607e9c229c1b",
+    "evidence": "Node final 148/148 run 49216765373 job 151408897919; PACKAGE_ARCHIVE y PACKAGE_INSTALL run 49216765656 job 151408898927 success. Stop acotado a identidad/UID/argv, proceso ajeno probado. APT 403 externo run 49216645936 job 151408514089 corregido limitando fuentes oficiales firmadas. Rama idéntica, cinco fuentes releídas. Procedimiento 103cceb, Plan 9fc8c6f, Estado 54cdaca, Hito 85c307b releídos. P08 validate literal e315ed11 en V8: cero errores de alcance implementación/CI verificada y piloto pendiente; entorno local UID 0 sin Wayland/KWin/SmartBar.",
+    "next": "T49 abierta para piloto nativo: cerrar ensayo, actualizar sin forzar, construir/instalar f4ce623 localmente y arrancar gestor según procedimiento. No activar autoinicio hasta confirmar. No borrar checkout/recursos ni tocar KDE. T52 diferida."
   }
 ]
