@@ -1,5 +1,7 @@
 # Arquitectura modular y seguridad de Plasma SmartBar
 
+**T52 — diseño 14/12/2026:** reutilizar `LogoArtwork.qml` (fit/crop/stretch, zoom y pan; forma cuadrada/circular) y controles extraíbles de `SoledadLogoPage.qml` activa. `LogoEditor.qml` es legado, no reactivar ni duplicar ventana. Política de identidad y almacenamiento de imágenes privada independiente de temas, con inicial tipográfica ante ausencia/error; nombres y URL separados, sin etiquetas comerciales de fábrica, sin red automática, conservar preferencias existentes. Sin cambios de código aún; ver Manual/Plan.
+
 **T53 — validación nativa 14/12/2026:** mantenedor confirma minimizar/restaurar con clic central sobre SO. Cierre limitado al alcance comunicado. T52 reutilizará componentes textuales actuales; importación local de imágenes opcionales propuesta, sin activos de marca distribuidos ni red automática. Ver Manual y Estado.
 
 **T53 — clic central SO, 14/12/2026:** `SoledadDesktopToggle.js` contiene política pura de alcance e identidad; `SoledadMainButton` separa clic central de clic derecho y rueda; `SmartBarContent` expone callback nulo por defecto; host experimental reutiliza observadores individuales y snapshot temporal por escritorio/actividad. No polling adicional ni cambios de preferencias. CI 149/149, paquete/imports aislados verificados; ejecución Wayland pendiente. Ver Estado/Plan.
