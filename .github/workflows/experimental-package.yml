@@ -93,8 +93,10 @@ jobs:
             if(literal.startsWith("(")&&literal.endsWith(")")) literal=literal.slice(1,-1);
             patch[runtime.savedKey(name)]=JSON.parse(literal);
           }
-          const pack={version:1,packId:"pack-1",themesSequence:["day","sunset","night","sunset"],themes:{day:patch,sunset:{...patch,demoSoledadOpacity:1.5},night:patch}};
+          const pack={version:1,packId:"pack-1",themesSequence:["day","sunset","night","sunset"],themes:{day:{...patch,demoShowBackground:"true"},sunset:{...patch,demoSoledadOpacity:1.5},night:{...patch,demoShowBackground:"false"}}};
           fs.writeFileSync(process.argv[2],JSON.stringify(pack));
+          const invalid={...pack,themesSequence:["night"],themes:{night:{...patch,demoShowBackground:"invalid"}}};
+          fs.writeFileSync(process.argv[2]+".invalid",JSON.stringify(invalid));
           NODE
           set +e
           "$out/unpacked/prototype/v0.1/bin/smartbar_input_mask_probe" --diagnose-theme-pack "$out/diagnostic-pack.json" >"$out/diagnostic.log" 2>&1
@@ -105,6 +107,13 @@ jobs:
           test "$(grep -c 'resultado= valido' "$out/diagnostic.log")" -eq 2
           test "$(grep -c 'etapa=' "$out/diagnostic.log")" -eq 4
           printf 'THEME_PACK_DIAGNOSTICS: real binary, exact projection, repeated slots, rejected field and valid slots verified\n'
+          set +e
+          "$out/unpacked/prototype/v0.1/bin/smartbar_input_mask_probe" --diagnose-theme-pack "$out/diagnostic-pack.json.invalid" >"$out/invalid.log" 2>&1
+          invalid_status=$?
+          set -e
+          test "$invalid_status" -eq 1
+          grep -q 'campo rechazado=.*demoShowBackground' "$out/invalid.log"
+          printf 'THEME_LEGACY_BACKGROUND: true/false strings restored; arbitrary string rejected by native validator\n'
           pack_before="$(sha256sum "$out/diagnostic-pack.json")"
           bash -n prototype/v0.1/scripts/diagnosticar_pack_local.sh
           set +e

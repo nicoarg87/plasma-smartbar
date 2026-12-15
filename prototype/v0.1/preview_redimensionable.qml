@@ -246,7 +246,7 @@ Window {
             const value = previewWindow[key]
             values[key] = key === "demoOutlineConfig"
                 ? JSON.parse(JSON.stringify(value))
-                : (key.endsWith("Color") || key.endsWith("Background") || key.endsWith("GradientEnd") || key.endsWith("GradientThird") ||
+                : (key.endsWith("Color") || key === "demoSoTextBackground" || key.endsWith("GradientEnd") || key.endsWith("GradientThird") ||
                    key === "demoSoClockTextColor" ? String(value) : value)
         }
         return JSON.stringify(values)

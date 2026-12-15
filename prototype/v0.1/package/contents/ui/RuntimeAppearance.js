@@ -181,6 +181,11 @@ var persistentThemeOpacityKeys = [
 function withThemeOpacity(patch, packId) {
     if (!patch || typeof patch !== "object" || Array.isArray(patch)) return null
     const updated = Object.assign({}, patch)
+    // appearanceV1 del visor histórico convertía todo sufijo Background
+    // a texto, incluso demoShowBackground (bool). Restaurar su tipo exacto
+    // solo en la copia aplicada; otros valores siguen sujetos al validador.
+    if (updated.demoShowBackground === "false") updated.demoShowBackground = false
+    else if (updated.demoShowBackground === "true") updated.demoShowBackground = true
     if (packId === "playa-24hs") {
         for (const name of persistentThemeOpacityKeys)
             updated[savedKey(name)] = 0.6
