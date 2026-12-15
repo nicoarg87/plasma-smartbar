@@ -135,6 +135,7 @@ Item {
             MalvinaSearch {
                 id: malvinaSearch
                 optionsViewportWidthOverride: host.malvinaOptionsViewportWidth
+                optionsLeftOffset: host.malvinaShape === "leftTip" ? -27 : -5
                 gearButtonShape: host.malvinaGearButtonShape
                 searchButtonShape: host.malvinaSearchButtonShape
                 islandShape: host.malvinaShape

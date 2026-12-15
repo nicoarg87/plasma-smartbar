@@ -4,11 +4,11 @@
 .import "MalvinaUrlPolicy.js" as UrlPolicy
 
 // Preferencias del anfitrión nativo. No escribir ni acceder a la red aquí.
-// Los nombres de fábrica son descriptivos; el dominio real permanece en URL.
+// El mantenedor restableció etiquetas reconocibles; no se distribuyen logotipos.
 function defaults() {
     return {version:1,
-        names:["Buscador web 3","Buscador web 1","Buscador web 2",
-               "Asistente IA 1","Asistente IA 3","Asistente IA 2"],
+        names:["Google","DuckDuckGo","Yahoo","ChatGPT","Gemini","Claude"],
+        factoryLabelsRestored:true,
         urls:["https://www.google.com/search?q={query}","https://duckduckgo.com/?q={query}",
               "https://search.yahoo.com/search?p={query}","https://chatgpt.com/",
               "https://gemini.google.com/app","https://claude.ai/new"],
@@ -52,7 +52,20 @@ function read(raw) {
     if (typeof raw !== "string" || raw.length > 131072) return {ok:false,data:defaults()}
     let data
     try { data=JSON.parse(raw) } catch (error) { return {ok:false,data:defaults()} }
-    return valid(data) ? {ok:true,data:data} : {ok:false,data:defaults()}
+    if (!valid(data)) return {ok:false,data:defaults()}
+    // Proyección no destructiva: solo el par exacto de etiqueta genérica y
+    // URL de fábrica de la versión anterior. Los personalizados se conservan.
+    // El marcador se guarda recién en la siguiente escritura explícita.
+    if (data.factoryLabelsRestored !== true) {
+        const previous = ["Buscador web 3","Buscador web 1","Buscador web 2",
+                          "Asistente IA 1","Asistente IA 3","Asistente IA 2"]
+        const factory = defaults()
+        data = Object.assign({},data,{factoryLabelsRestored:true,
+            names:data.names.map((name,index)=>
+                name === previous[index] && data.urls[index] === factory.urls[index]
+                    ? factory.names[index] : name)})
+    }
+    return {ok:true,data:data}
 }
 function write(raw,patch) {
     const old=read(raw)

@@ -88,14 +88,30 @@ Item {
     // El ensayo provee el ancho disponible de pantalla por separado.
     // Valor 0 mantiene INTACTO el cálculo tradicional del visor/panel.
     property real optionsViewportWidthOverride: 0
-    readonly property real fullOptionsWidth: Math.max(396,Math.min(
-        optionsViewportWidthOverride > 0
-            ? Math.max(360, optionsViewportWidthOverride - 26)
-            : (search.Window.window ? Math.max(360, search.Window.window.width - 26) : 970),
-        92 + 96 * Math.max(orderedWebIds.length, compactAi ? 0 : orderedAiIds.length,orderedMailIds.length)))
-    readonly property real optionsWidth: compactAi
-        ? Math.max(396, Math.min(fullOptionsWidth, 92 + 96 * orderedWebIds.length))
-        : fullOptionsWidth
+    // Alinear el panel al borde de la isla; usar ancho natural de la fila
+    // activa, no una estimación por cantidad de fichas.
+    property real optionsLeftOffset: 0
+    readonly property real optionsAvailableWidth: optionsViewportWidthOverride > 0
+        ? Math.max(1, optionsViewportWidthOverride - 26)
+        : (search.Window.window ? Math.max(1, search.Window.window.width - 26) : 970)
+    readonly property real optionsWidth: Math.min(optionsAvailableWidth,
+        Math.max(implicitWidth + Math.abs(optionsLeftOffset), providersRow.implicitWidth + 16))
+    function ensureProviderVisible() {
+        if (!options.visible || !providerScroll.visible || navigationSection === 0) return
+        const item = providerRepeater.itemAt(navigationIndex)
+        const flick = providerScroll.contentItem
+        if (!item || !flick) return
+        const left = item.x, right = left + item.width
+        if (left < flick.contentX) flick.contentX = left
+        else if (right > flick.contentX + providerScroll.availableWidth)
+            flick.contentX = Math.max(0, right - providerScroll.availableWidth)
+    }
+    onNavigationIndexChanged: if (options.visible) Qt.callLater(ensureProviderVisible)
+    onNavigationSectionChanged: if (options.visible) Qt.callLater(ensureProviderVisible)
+    onVisibleSectionChanged: if (options.visible) Qt.callLater(function() {
+        if (providerScroll.contentItem) providerScroll.contentItem.contentX = 0
+        search.ensureProviderVisible()
+    })
     property string taskFrameShape: "rounded"
     property color taskFrameColor: "#ffffff"
     property real taskFrameOpacity: 0.12
@@ -678,7 +694,7 @@ Item {
     QQC2.Popup {
         id: options
         parent: search
-        x: 0
+        x: search.optionsLeftOffset
         y: search.desiredEditorHeight + 6
         width: search.optionsWidth
         // No dejar una fila vacía si el usuario quitó todos los Web o IA.
@@ -727,6 +743,8 @@ Item {
                         required property int modelData
                         required property int index
                         Layout.fillWidth: true
+                        Layout.minimumWidth: 0
+                        Layout.preferredWidth: 1
                         Layout.preferredHeight: 44
                         category: modelData
                         selected: search.visibleSection === modelData
@@ -768,17 +786,18 @@ Item {
             QQC2.ScrollView {
                 id: providerScroll
                 Layout.fillWidth: true
-                Layout.preferredHeight: 39
+                Layout.preferredHeight: 30
                 visible: search.visibleProviderIds.length > 0
                 clip: true
                 contentWidth: providersRow.implicitWidth
                 contentHeight: 30
-                QQC2.ScrollBar.horizontal.policy: QQC2.ScrollBar.AsNeeded
+                QQC2.ScrollBar.horizontal.policy: QQC2.ScrollBar.AlwaysOff
                 QQC2.ScrollBar.vertical.policy: QQC2.ScrollBar.AlwaysOff
                 Row {
                     id: providersRow
                     spacing: 4
                     Repeater {
+                        id: providerRepeater
                         model: search.visibleProviderIds
                         delegate: IslandButton {
                             id: providerButton
@@ -796,7 +815,13 @@ Item {
                                     search.iconBackend.providerIconUrl(artwork.imageKey) : ""
                             property real dragX: 0
                             width: presentation.mode === "icon" ? 42 :
-                                Math.max(80, Math.min(220, implicitWidth))
+                                Math.max(72, Math.min(220, Math.ceil(providerLabelMetrics.advanceWidth) +
+                                    (presentation.showIcon ? 42 : 14)))
+                            TextMetrics {
+                                id: providerLabelMetrics
+                                text: providerButton.text
+                                font.pixelSize: 13
+                            }
                             height: 30
                             text: search.nameFor(modelData)
                             enabled: search.enabledFor(modelData)

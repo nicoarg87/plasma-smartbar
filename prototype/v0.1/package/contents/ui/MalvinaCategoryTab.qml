@@ -23,7 +23,10 @@ QQC2.Button {
         border.width: tab.selected ? 2 : 1
         border.color: tab.selected ? tab.selectionColor : "#406b8499"
     }
-    contentItem: ColumnLayout {
+    contentItem: Item {
+        ColumnLayout {
+        anchors.centerIn: parent
+        width: parent.width
         spacing: 1
         Canvas {
             id: pictogram
@@ -74,6 +77,7 @@ QQC2.Button {
             font.pixelSize: 12
             font.bold: tab.selected
             horizontalAlignment: Text.AlignHCenter
+        }
         }
     }
     transform: Translate { x: tab.dragOffset }
