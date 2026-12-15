@@ -1,0 +1,27 @@
+// SPDX-License-Identifier: MIT
+"use strict";
+const assert=require("node:assert/strict"), fs=require("node:fs"), path=require("node:path"), vm=require("node:vm");
+const read=p=>fs.readFileSync(path.join(__dirname,"..",p),"utf8");
+const cpp=read("native_probes/native_battery_indicator.cpp");
+assert(cpp.includes("/org/freedesktop/UPower/devices/DisplayDevice"));
+assert(cpp.includes("message.setAutoStartService(false)"));
+assert(cpp.includes("asyncCall(message, 3000)"));
+assert(cpp.includes('state = QStringLiteral("absent"); return {};'));
+assert(cpp.includes("!std::isfinite(p) || p < 0 || p > 100"));
+assert(cpp.includes("generation == m_generation"));
+assert(cpp.includes("QDBusServiceWatcher::WatchForOwnerChange"));
+assert(cpp.includes('QStringLiteral("kcm_powerdevilprofilesconfig")'));
+const host=read("preview_soledad_input_mask.qml");
+assert(host.includes('filter(item => !(item.provider === "native-applet" && item.itemId === "org.kde.plasma.battery")).concat(Array.from(smartbarNativeBattery.entries))'));
+assert.equal((host.match(/smartbarNativeBattery\.openSettings\(\)/g)||[]).length,2);
+assert(read("native_probes/CMakeLists.txt").includes("native_battery_indicator.cpp"));
+assert(read("native_probes/soledad_input_mask_main.cpp").includes('setContextProperty("smartbarNativeBattery", &nativeBattery)'));
+const policy={};vm.runInNewContext(read("package/contents/ui/SystemTrayPlacement.js").replace(/^\.pragma library\s*/,""),policy);
+const legacy={provider:"native-applet",itemId:"org.kde.plasma.battery",objectPath:"/"};
+const live={...legacy,title:"Batería: 52 % — descargando",status:"Active"};
+assert.equal(policy.identity(legacy),policy.identity(live));
+assert.equal(policy.partition([live],{}).primary[0],live);
+const saved=policy.move([legacy],{},legacy,"secondary");
+assert(saved.ok);
+assert.equal(policy.partition([live],saved.preferences).secondary[0],live);
+console.log("OK: contrato batería UPower, identidad histórica y colocación; sin prueba nativa.");

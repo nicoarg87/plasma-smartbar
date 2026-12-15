@@ -29,6 +29,8 @@ target_sources(smartbar_input_mask_probe PRIVATE
     native_clipboard_indicator.h
     native_bluetooth_indicator.cpp
     native_bluetooth_indicator.h
+    native_battery_indicator.cpp
+    native_battery_indicator.h
     native_network_indicator.cpp
     native_network_indicator.h
     status_notifier_bridge.cpp

@@ -925,7 +925,7 @@ Window {
             TrayRecovery.request(provider, smartbarContinuousMode && traySecondary.visible, bar.realTrackedFullscreen, smartbarNativeNetwork, smartbarNativeBluetooth, smartbarSni, smartbarNativeApplets)
         }
         onNativeAppletRequested: function(pluginId) {
-            if (smartbarContinuousMode && !bar.realTrackedFullscreen && smartbarNativeApplets.open(pluginId) && bar.autoCollapseTray === true) {
+            if (smartbarContinuousMode && !bar.realTrackedFullscreen && (pluginId === "org.kde.plasma.battery" ? smartbarNativeBattery.openSettings() : smartbarNativeApplets.open(pluginId)) && bar.autoCollapseTray === true) {
                 traySecondary.opened = false
                 bar.completeTraySelection()
             }
@@ -1008,7 +1008,7 @@ Window {
         // La sesión continua nunca sustituye proveedores reales por iconos
         // ficticios. La disponibilidad solo determina las entradas reales.
         useRealSystemTray: smartbarContinuousMode || smartbarRealTrayRequested
-        realSystemTrayEntries: Array.from(smartbarSni.entries).concat(Array.from(smartbarNativeNetwork.entries), Array.from(smartbarNativeBluetooth.entries), Array.from(smartbarNativeClipboard.entries), Array.from(smartbarNativeApplets.entries))
+        realSystemTrayEntries: Array.from(smartbarSni.entries).concat(Array.from(smartbarNativeNetwork.entries), Array.from(smartbarNativeBluetooth.entries), Array.from(smartbarNativeClipboard.entries), Array.from(smartbarNativeApplets.entries)).filter(item => !(item.provider === "native-applet" && item.itemId === "org.kde.plasma.battery")).concat(Array.from(smartbarNativeBattery.entries))
         trayDisplayEntries: TrayRecovery.project(realSystemTrayEntries, smartbarContinuousMode && useRealSystemTray,
             smartbarNativeNetwork.detectionState, smartbarNativeBluetooth.detectionState, smartbarSni.detectionState,
             smartbarNativeApplets.volumeDetectionState)
@@ -1016,7 +1016,7 @@ Window {
             TrayRecovery.request(provider, smartbarContinuousMode && probe.visible && bar.useRealSystemTray, bar.realTrackedFullscreen, smartbarNativeNetwork, smartbarNativeBluetooth, smartbarSni, smartbarNativeApplets)
         }
         onRequestNativeApplet: function(pluginId) {
-            if (smartbarContinuousMode && !bar.realTrackedFullscreen && smartbarNativeApplets.open(pluginId)) bar.completeTraySelection()
+            if (smartbarContinuousMode && !bar.realTrackedFullscreen && (pluginId === "org.kde.plasma.battery" ? smartbarNativeBattery.openSettings() : smartbarNativeApplets.open(pluginId))) bar.completeTraySelection()
         }
         onRequestNativeClipboard: {
             if (smartbarContinuousMode && !bar.realTrackedFullscreen) smartbarNativeClipboard.openPopup()

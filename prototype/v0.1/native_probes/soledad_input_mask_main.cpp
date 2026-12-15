@@ -2,6 +2,7 @@
 // Ensayo diagnóstico nativo: ventana LayerShellQt FIJA + región de entrada.
 // NO instala plasmoides, no modifica ventanas externas ni guarda preferencias.
 #include "status_notifier_bridge.h"
+#include "native_battery_indicator.h"
 #include "native_network_indicator.h"
 #include "native_bluetooth_indicator.h"
 #include "native_clipboard_indicator.h"
@@ -388,6 +389,7 @@ int main(int argc, char *argv[]) {
         QFileInfo(QString::fromLocal8Bit(argv[1])).fileName() ==
             QStringLiteral("preview_soledad_input_mask.qml");
     StatusNotifierBridge sni(enableRealTray, &app);
+    NativeBatteryIndicator nativeBattery(enableRealTray, &app);
     NativeNetworkIndicator nativeNetwork(enableRealTray, &app);
     NativeAppletAccess nativeApplets(enableRealTray, &app);
     NativeClipboardIndicator nativeClipboard(enableRealTray, &app);
@@ -405,6 +407,7 @@ int main(int argc, char *argv[]) {
     engine.addImageProvider(QStringLiteral("smartbar-sni"), createStatusNotifierIconProvider());
     engine.rootContext()->setContextProperty("smartbarRealTrayRequested", enableRealTray);
     engine.rootContext()->setContextProperty("smartbarSni", &sni);
+    engine.rootContext()->setContextProperty("smartbarNativeBattery", &nativeBattery);
     engine.rootContext()->setContextProperty("smartbarNativeNetwork", &nativeNetwork);
     TaskAudio taskAudio(qEnvironmentVariableIntValue("SMARTBAR_CONTINUOUS")==1 &&
         QFileInfo(QString::fromLocal8Bit(argv[1])).fileName()=="preview_soledad_input_mask.qml", &app);
