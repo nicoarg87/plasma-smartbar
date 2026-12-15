@@ -74,6 +74,7 @@ Item {
     // Estado de presentación independiente de temas y permisos. La integración
     // de almacenamiento y editor se realiza en el anfitrión.
     property string providerPresentation: ""
+    property var iconBackend: null
     property string extraMail: "[]"
     property int mailIndex: -1
     readonly property var mailExtras: Slots.extras("mail",extraMail)
@@ -786,6 +787,13 @@ Item {
                             readonly property int section: search.visibleSection
                             readonly property var presentation: Presentation.display(search.providerPresentation,
                                 modelData, search.nameFor(modelData), false)
+                            readonly property var artwork: Presentation.artworkFor(search.providerPresentation,modelData)
+                            readonly property bool inViewport: options.visible && providerScroll.visible &&
+                                x + width > providerScroll.contentItem.contentX &&
+                                x < providerScroll.contentItem.contentX + providerScroll.availableWidth
+                            readonly property url privateImageUrl: inViewport && presentation.showIcon &&
+                                artwork.imageKey && search.iconBackend ?
+                                    search.iconBackend.providerIconUrl(artwork.imageKey) : ""
                             property real dragX: 0
                             width: presentation.mode === "icon" ? 42 :
                                 Math.max(80, Math.min(220, implicitWidth))
@@ -822,9 +830,27 @@ Item {
                                         Layout.preferredHeight: 23
                                         Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
                                         color: "#407f9db6"
-                                        radius: 2
+                                        radius: providerButton.artwork.shape === "circle" ? width/2 : 2
+                                        Loader {
+                                            id: providerArtwork
+                                            anchors.fill: parent
+                                            active: providerButton.inViewport && providerButton.presentation.showIcon &&
+                                                providerButton.privateImageUrl.toString().length > 0
+                                            sourceComponent: LogoArtwork {
+                                                imageUrl: providerButton.privateImageUrl
+                                                cropShape: providerButton.artwork.shape
+                                                fitMode: providerButton.artwork.fit
+                                                zoom: providerButton.artwork.zoom
+                                                panX: providerButton.artwork.panX
+                                                panY: providerButton.artwork.panY
+                                                minimumZoom: 0.5
+                                                allowUnderfillPan: true
+                                                maximumDecodedSize: 256
+                                            }
+                                        }
                                         Text {
                                             anchors.centerIn: parent
+                                            visible: !providerArtwork.item || !providerArtwork.item.ready
                                             text: providerButton.presentation.initial
                                             color: "#ffffff"
                                             font.pixelSize: 14

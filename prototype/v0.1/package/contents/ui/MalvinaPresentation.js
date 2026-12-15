@@ -10,6 +10,16 @@ function validId(id) {
     return typeof id === "string" && /^[a-z][a-z0-9-]{0,63}$/.test(id)
         && id !== "constructor" && id !== "prototype"
 }
+function artworkDefaults() { return {imageKey:"",shape:"square",fit:"fit",zoom:1,panX:0,panY:0} }
+function validArtwork(entry) {
+    return (entry.imageKey === undefined || (typeof entry.imageKey === "string" &&
+                (entry.imageKey === "" || /^[a-f0-9]{64}$/.test(entry.imageKey)))) &&
+        (entry.shape === undefined || ["square","circle"].includes(entry.shape)) &&
+        (entry.fit === undefined || ["fit","crop","stretch"].includes(entry.fit)) &&
+        (entry.zoom === undefined || (Number.isFinite(entry.zoom) && entry.zoom >= 0.5 && entry.zoom <= 4)) &&
+        (entry.panX === undefined || (Number.isFinite(entry.panX) && Math.abs(entry.panX) <= 1)) &&
+        (entry.panY === undefined || (Number.isFinite(entry.panY) && Math.abs(entry.panY) <= 1))
+}
 function read(serialized) {
     if (serialized === undefined || serialized === null || serialized === "")
         return {ok:true, entries:[]}
@@ -23,7 +33,7 @@ function read(serialized) {
             data.entries.length > 64) return {ok:false, entries:[]}
     const used = new Set()
     for (const entry of data.entries) {
-        if (!entry || !validId(entry.id) || !validMode(entry.mode) ||
+        if (!entry || !validId(entry.id) || !validMode(entry.mode) || !validArtwork(entry) ||
                 used.has(entry.id)) return {ok:false, entries:[]}
         used.add(entry.id)
     }
@@ -73,5 +83,34 @@ function removeMode(serialized,id) {
     if (!parsed.entries.some(item => item.id === id)) return {ok:true,value:serialized || ""}
     const value = JSON.stringify(Object.assign({},parsed.data,
         {entries:parsed.entries.filter(item => item.id !== id)}))
+    return {ok:true,value:value}
+}
+
+function artworkFor(serialized,id) {
+    const parsed=read(serialized), result=artworkDefaults()
+    if (!parsed.ok || !validId(id)) return result
+    const entry=parsed.entries.find(item=>item.id===id)
+    if (entry) for (const key of Object.keys(result))
+        if (entry[key] !== undefined) result[key]=entry[key]
+    return result
+}
+function changeArtwork(serialized,id,patch,availableIds) {
+    if (!validId(id) || !Array.isArray(availableIds) || !availableIds.includes(id) ||
+        !patch || typeof patch !== "object" || Array.isArray(patch)) return {ok:false}
+    const fields=Object.keys(artworkDefaults())
+    if (Object.keys(patch).some(key=>!fields.includes(key))) return {ok:false}
+    const parsed=read(serialized)
+    if (!parsed.ok) return {ok:false}
+    const entries=parsed.entries.slice()
+    const at=entries.findIndex(item=>item.id===id)
+    const next=Object.assign({},at>=0 ? entries[at] : {id:id,mode:"both"},patch)
+    if (!validArtwork(next)) return {ok:false}
+    if (at>=0) entries[at]=next
+    else {
+        if (entries.length>=64) return {ok:false}
+        entries.push(next)
+    }
+    const value=JSON.stringify(Object.assign({},parsed.data||{version:1},{entries:entries}))
+    if (value.length>16384) return {ok:false}
     return {ok:true,value:value}
 }

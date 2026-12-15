@@ -604,7 +604,14 @@ QQC2.ScrollView {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
                 color: "#ddd6e8"
-                text: "Sin imagen personalizada se utiliza la inicial. La importación de imágenes está pendiente. Los modos son independientes por proveedor."
+                text: "Sin imagen personalizada se utiliza la inicial. Los modos y el encuadre son independientes por proveedor."
+            }
+            MalvinaProviderArtworkEditor {
+                Layout.fillWidth: true
+                settingsTarget: panel.settingsTarget
+                providerId: String(presentationProvider.currentValue || "")
+                providerName: presentationProvider.currentText
+                availableIds: panel.providerChoices().map(p=>p.id)
             }
             QQC2.Label {
                 Layout.fillWidth: true

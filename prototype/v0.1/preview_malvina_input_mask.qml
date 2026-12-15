@@ -11,6 +11,7 @@ import org.kde.taskmanager 0.1 as TaskManager
 import "package/contents/ui" as SmartBar
 import "package/contents/ui/MalvinaSlots.js" as Slots
 import "package/contents/ui/MalvinaExtended.js" as Extended
+import "package/contents/ui/MalvinaPresentation.js" as Presentation
 import "package/contents/ui/MalvinaProviderStore.js" as ProviderStore
 
 Window {
@@ -324,12 +325,23 @@ Window {
         // Antes faltaba este receptor: el gesto emitía una señal sin
         // actualizar la lista en este visor aislado.
         malvinaExtendedSettingsAvailable: true
+        malvinaIconBackend: smartbarContinuousMode ? soledadInputMask : null
         malvinaPresentation: probe.testExtendedModel.presentation
         malvinaExtraMail: probe.testExtendedModel.mail
         onRequestMalvinaExtendedChange: function(presentation,mailJson) {
             bar.malvinaExtendedWriteOk=false
             const result=Extended.write(probe.testExtendedRaw,presentation,mailJson)
             if (!result.ok) return
+            const previous=Presentation.read(probe.testExtendedModel.presentation).entries
+            const incoming=Presentation.read(presentation).entries
+            // Only explicitly selected new image keys can be committed. Keep
+            // an old missing image reference (renders initial) until user changes it.
+            for (const entry of incoming) {
+                const old=previous.find(item=>item.id===entry.id)
+                if (entry.imageKey && (!old || old.imageKey!==entry.imageKey)) {
+                    if (!smartbarContinuousMode || !soledadInputMask.commitProviderIcon(entry.imageKey)) return
+                }
+            }
             if (smartbarContinuousMode) {
                 malvinaProviderSettings.setValue("extendedV1",result.value)
                 malvinaProviderSettings.sync()

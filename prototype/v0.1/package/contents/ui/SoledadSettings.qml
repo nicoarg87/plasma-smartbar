@@ -972,6 +972,7 @@ Window {
     property string malvinaExtraWeb: "[]"
     property string malvinaExtraAi: "[]"
     property bool malvinaExtendedSettingsAvailable: false
+    property var malvinaIconBackend: null
     property string malvinaPresentation: ""
     property string malvinaExtraMail: "[]"
     property bool malvinaExtendedSaveOk: true

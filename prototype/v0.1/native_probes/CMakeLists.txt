@@ -57,3 +57,9 @@ if(TARGET Qt6::DBus)
     target_link_libraries(smartbar_sni_readonly_probe PRIVATE
         Qt6::Core Qt6::DBus)
 endif()
+
+# Native local image-store verification; excluded from the distributed payload.
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_provider_icon_store.cpp")
+    add_executable(smartbar_provider_icon_store_test EXCLUDE_FROM_ALL tests/test_provider_icon_store.cpp)
+    target_link_libraries(smartbar_provider_icon_store_test PRIVATE Qt6::Core Qt6::Gui)
+endif()

@@ -12,6 +12,11 @@ Item {
     property string cropShape: "square" // square, circle, diamond, heart, star
     property string fitMode: "fit" // fit=encajar, crop=recortar, stretch=estirar/deformar
     property real zoom: 1.0
+    // SO conserva exactamente su mínimo y desplazamiento históricos.
+    property real minimumZoom: 1.0
+    property bool allowUnderfillPan: false
+    property int maximumDecodedSize: 0
+    readonly property bool ready: animateGif ? animatedSource.status === Image.Ready : staticSource.status === Image.Ready
     property real panX: 0.0 // -1 a 1
     property real panY: 0.0
     property real imageRotation: 0.0 // grados, no modifica el archivo de origen
@@ -35,29 +40,35 @@ Item {
             rotation: artwork.imageRotation
             source: !artwork.animateGif ? artwork.imageUrl : ""
             visible: !artwork.animateGif
-            width: imageStage.width * Math.max(1, artwork.zoom)
-            height: imageStage.height * Math.max(1, artwork.zoom)
+            width: imageStage.width * Math.max(artwork.minimumZoom, artwork.zoom)
+            height: imageStage.height * Math.max(artwork.minimumZoom, artwork.zoom)
             x: (imageStage.width - width) / 2 +
-               artwork.panX * Math.max(0, width - imageStage.width) / 2
+               artwork.panX * (artwork.allowUnderfillPan ? Math.abs(width - imageStage.width) : Math.max(0, width - imageStage.width)) / 2
             y: (imageStage.height - height) / 2 +
-               artwork.panY * Math.max(0, height - imageStage.height) / 2
+               artwork.panY * (artwork.allowUnderfillPan ? Math.abs(height - imageStage.height) : Math.max(0, height - imageStage.height)) / 2
             fillMode: artwork.fitMode === "stretch" ? Image.Stretch :
                 (artwork.fitMode === "fit" ? Image.PreserveAspectFit : Image.PreserveAspectCrop)
             smooth: true
             asynchronous: true
         }
 
+        Binding {
+            target: staticSource
+            property: "sourceSize"
+            when: artwork.maximumDecodedSize > 0
+            value: Qt.size(artwork.maximumDecodedSize,artwork.maximumDecodedSize)
+        }
         AnimatedImage {
             id: animatedSource
             rotation: artwork.imageRotation
             source: artwork.animateGif ? artwork.imageUrl : ""
             visible: artwork.animateGif
-            width: imageStage.width * Math.max(1, artwork.zoom)
-            height: imageStage.height * Math.max(1, artwork.zoom)
+            width: imageStage.width * Math.max(artwork.minimumZoom, artwork.zoom)
+            height: imageStage.height * Math.max(artwork.minimumZoom, artwork.zoom)
             x: (imageStage.width - width) / 2 +
-               artwork.panX * Math.max(0, width - imageStage.width) / 2
+               artwork.panX * (artwork.allowUnderfillPan ? Math.abs(width - imageStage.width) : Math.max(0, width - imageStage.width)) / 2
             y: (imageStage.height - height) / 2 +
-               artwork.panY * Math.max(0, height - imageStage.height) / 2
+               artwork.panY * (artwork.allowUnderfillPan ? Math.abs(height - imageStage.height) : Math.max(0, height - imageStage.height)) / 2
             fillMode: artwork.fitMode === "stretch" ? Image.Stretch :
                 (artwork.fitMode === "fit" ? Image.PreserveAspectFit : Image.PreserveAspectCrop)
             smooth: true

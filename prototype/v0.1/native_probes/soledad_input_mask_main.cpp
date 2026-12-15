@@ -11,6 +11,7 @@
 #include "task_audio.h"
 #include "sni_menu_reader.h"
 #include "appearance_profile_store.h"
+#include "provider_icon_store.h"
 #include <QQuickImageProvider>
 #include <QGuiApplication>
 #include <QDesktopServices>
@@ -50,6 +51,12 @@ public:
     explicit InputMaskBridge(QObject *parent = nullptr) : QObject(parent) {}
 
     void attach(QQuickWindow *window) { m_window = window; }
+
+    Q_INVOKABLE QVariantMap stageProviderIcon(const QUrl &source) { return m_providerIcons.stage(source); }
+    Q_INVOKABLE QUrl previewProviderIconUrl(const QString &key) const { return m_providerIcons.preview(key); }
+    Q_INVOKABLE QUrl providerIconUrl(const QString &key) const { return m_providerIcons.installed(key); }
+    Q_INVOKABLE bool commitProviderIcon(const QString &key) const { return m_providerIcons.commit(key); }
+    Q_INVOKABLE void discardProviderIconStages() { m_providerIcons.discard(); }
 
     // Selección EXCLUSIVA del ensayo nativo de Malvina: los nombres y las
     // rutas de ejecutables son fijos. El usuario nunca introduce comandos.
@@ -320,6 +327,7 @@ private:
         qInfo() << "SmartBar: wallpaper de tema aplicado/restaurado" << action;
         return true;
     }
+    ProviderIconStore m_providerIcons;
     QQuickWindow *m_window = nullptr; // propiedad del motor QQmlApplicationEngine
 };
 

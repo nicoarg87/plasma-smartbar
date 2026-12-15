@@ -7,6 +7,7 @@ on:
       - "prototype/v0.1/probar_islas_juntas.sh"
       - "prototype/v0.1/instalar_experimental.py"
       - "prototype/v0.1/package/**"
+      - "prototype/v0.1/native_probes/**"
       - "prototype/v0.1/tests/test_install_experimental.py"
       - "prototype/v0.1/preview_*_input_mask.qml"
       - ".github/workflows/experimental-package.yml"
@@ -31,6 +32,13 @@ jobs:
           apt_options=(-o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=-)
           sudo apt-get "${apt_options[@]}" update
           sudo apt-get "${apt_options[@]}" install -y --no-install-recommends qt6-base-dev qt6-declarative-dev libpulse-dev pkg-config binutils
+      - name: Verificar importación privada de iconos Qt
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmake -S prototype/v0.1/native_probes -B "$RUNNER_TEMP/provider-icons-test"
+          cmake --build "$RUNNER_TEMP/provider-icons-test" --target smartbar_provider_icon_store_test --parallel 2
+          "$RUNNER_TEMP/provider-icons-test/smartbar_provider_icon_store_test"
       - name: Construir desde el commit, no desde el árbol local
         shell: bash
         run: |

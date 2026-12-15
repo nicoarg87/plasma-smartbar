@@ -170,6 +170,7 @@ Item {
                 extraWeb: host.malvinaExtraWeb
                 extraAi: host.malvinaExtraAi
                 providerPresentation: host.malvinaPresentation
+                iconBackend: host.malvinaIconBackend
                 extraMail: host.malvinaExtraMail
                 onRequestMailListChange: function(mailJson) {
                     host.malvinaExtendedWriteOk = false

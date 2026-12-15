@@ -81,6 +81,7 @@ Item {
     property string malvinaExtraWeb: "[]"
     property string malvinaExtraAi: "[]"
     property bool malvinaExtendedSettingsAvailable: false
+    property var malvinaIconBackend: null
     property string malvinaPresentation: ""
     property string malvinaExtraMail: "[]"
     property bool malvinaExtendedWriteOk: false
@@ -1997,6 +1998,8 @@ Item {
         // Al cerrar el editor, ejecutar enseguida la franja vigente si el
         // usuario eligió Playa 24hs automático; no esperar al siguiente tick.
         onVisibleChanged: {
+            if (!visible && root.malvinaIconBackend)
+                root.malvinaIconBackend.discardProviderIconStages()
             if (!visible && root.activeThemeScheduleEnabled && root.themeScheduleRuntimeEnabled)
                 Qt.callLater(function() { root.checkThemeSchedule() })
         }
