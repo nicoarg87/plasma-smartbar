@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Window
 import org.kde.kirigami as Kirigami
 import "SniMenuIcons.js" as SniMenuIcons
+import "TrayIconLabel.js" as TrayIconLabel
 import QtQuick.Controls as QQC2
 import org.kde.layershell 1.0 as LayerShell
 
@@ -61,9 +62,21 @@ Window {
         else console.log("SmartBar SNI: consulta de menú de solo lectura iniciada")
     }
 
+    function menuArtworkAvailable(id) {
+        for (const item of sourceEntries || []) {
+            if (String(item.service || "") + String(item.objectPath || "") === id)
+                return TrayIconLabel.menuAllowed(item)
+        }
+        return false
+    }
+
     function openFor(id, title, x) {
         if (selecting || !runtimeActive || !reader || !reader.available || !stillRegistered(id))
             return
+        if (!menuArtworkAvailable(id)) {
+            console.warn("SmartBar SNI: menú bloqueado temporalmente; icono no disponible")
+            return
+        }
         if (requestedId === id) {
             closeMenu()
             return
@@ -116,7 +129,7 @@ Window {
     }
 
     onRuntimeActiveChanged: if (!runtimeActive) closeMenu()
-    onSourceEntriesChanged: if (requested && !stillRegistered(requestedId)) closeMenu()
+    onSourceEntriesChanged: if (requested && (!stillRegistered(requestedId) || !menuArtworkAvailable(requestedId))) closeMenu()
     onActiveChanged: {
         if (active && requested) wasActive = true
         else if (!active && wasActive) closeMenu()

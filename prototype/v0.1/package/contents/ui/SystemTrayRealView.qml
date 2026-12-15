@@ -49,6 +49,10 @@ Repeater {
         focusPolicy: enabled ? Qt.StrongFocus : Qt.NoFocus
         function requestReadOnlyMenu() {
             if (modelData.recoveryOnly) return
+            if (!TrayIconLabel.menuAllowed(modelData)) {
+                console.warn("SmartBar SNI: menú bloqueado temporalmente; icono no disponible")
+                return
+            }
             if (!realTray.menuReadEnabled || (modelData.provider === "native-network" || modelData.provider === "native-bluetooth" || modelData.provider === "native-clipboard" || modelData.provider === "native-applet")) return
             const service = String(modelData.service || "")
             const path = String(modelData.objectPath || "")

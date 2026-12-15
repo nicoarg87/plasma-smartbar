@@ -17,11 +17,18 @@ assert(h.includes("qFromBigEndian<quint32>"));
 assert(h.includes("data:image/png;base64,"));
 const ui="package/contents/ui/";
 const sandbox={};vm.runInNewContext(read(ui+"TrayIconLabel.js").replace(/^\.pragma library\s*/,""),sandbox);
-assert.equal(sandbox.fallback({title:"Steam"}),"ST");
-assert.equal(sandbox.fallback({itemId:"KMix"}),"KM");
+assert.equal(sandbox.fallback({title:"Steam"}),"?");
+assert.equal(sandbox.fallback({itemId:"KMix"}),"?");
+assert.equal(sandbox.fallback({title:"B1"}),"?");
+assert.equal(sandbox.menuAllowed({title:"B1",iconSource:""}),false);
+assert.equal(sandbox.menuAllowed({iconSource:"image://smartbar-sni/audio-volume-high"}),true);
+assert.equal(sandbox.menuAllowed({iconSource:"data:image/png;base64,AAA"}),true);
+assert.equal(sandbox.menuAllowed({recoveryOnly:true,iconSource:"test"}),false);
 assert.equal(sandbox.fallback({title:""}),"?");
 for(const file of ["SystemTrayRealView.qml","LayerShellTraySecondary.qml"]){
     assert(read(ui+file).includes("TrayIconLabel.fallback(modelData)"));
     assert(!read(ui+file).includes('"•"'));
+    assert(read(ui+file).includes("if (!TrayIconLabel.menuAllowed(modelData))"));
 }
-console.log("OK: alternativa IconPixmap acotada y etiqueta de identidad real; no prueba renderizada.");
+assert(read(ui+"LayerShellSniMenu.qml").includes("if (!menuArtworkAvailable(id))"));
+console.log("OK: alternativa IconPixmap, signo de pregunta y contención de menú sin icono; no prueba renderizada.");
