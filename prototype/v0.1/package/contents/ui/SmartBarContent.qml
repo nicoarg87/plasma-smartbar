@@ -171,6 +171,7 @@ Item {
     // Confirmación sincrónica del helper nativo del ensayo LayerShell.
     // Sin wallpaper reconocido, los snapshots personales no inventan fondo.
     property bool runtimeWallpaperLastOk: false
+    property double runtimeWallpaperRetryAt: 0
     signal requestRuntimeWallpaperThemeChange(string themeName)
     signal requestRuntimeWallpaperUndo()
 
@@ -208,10 +209,13 @@ Item {
         const now = clock || new Date()
         const slot = runtimeScheduleSelection(now)
         const key = runtimeScheduleKey(now)
-        if (!slot || !key || key === lastScheduledSlotKey) return false
-        // Un intento por franja; no repetir D-Bus cada 15 s ante un bloqueo.
-        lastScheduledSlotKey = key
-        return applyRuntimeTheme(slot.index)
+        if (!slot || !key || key === lastScheduledSlotKey || runtimeWallpaperRetryAt > Date.now()) return false
+        // Un intento por franja ante error definitivo. Solo un fundido todavía
+        // activo devuelve el plazo de reintento y no consume la franja.
+        runtimeWallpaperRetryAt=0
+        const success=applyRuntimeTheme(slot.index)
+        if (success || runtimeWallpaperRetryAt <= Date.now()) lastScheduledSlotKey = key
+        return success
     }
     function applyRuntimeTheme(requestedIndex) {
         if (!runtimeThemeSwitchAvailable) {

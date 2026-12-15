@@ -1211,6 +1211,8 @@ Window {
         }
         onRequestRuntimeWallpaperThemeChange: function(theme) {
             bar.runtimeWallpaperLastOk = soledadInputMask.applyThemeWallpaper(theme, bar.themeColorsDurationMs)
+            const retry=soledadInputMask.themeWallpaperRetryMs()
+            bar.runtimeWallpaperRetryAt=retry>0 ? Date.now()+retry : 0
         }
         onRequestRuntimeWallpaperUndo: soledadInputMask.undoThemeWallpaper()
         onRequestLaunchDesktopEntry: function(desktopId) {

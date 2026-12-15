@@ -39,7 +39,9 @@ fs.cpSync(source,destination,{recursive:true,errorOnExist:true,force:false});
     ok("night","30000");
     assert.deepEqual(JSON.parse(read(desktop).groups[id].TransitionRequest),{theme:"night",durationMs:30000});
     assert.ok(read(backup).fadeUntil>Date.now());
-    assert.equal(run("sunset","30000").status,3);
+    const busy=run("sunset","30000");
+    assert.equal(busy.status,3);
+    assert.match(busy.stderr,/fundido en curso; reintento_ms=[1-9][0-9]*/);
     ok("night","30000"); // duplicate must not destroy undo
     ok("undo");
     assert.deepEqual(JSON.parse(read(desktop).groups[id].TransitionRequest),{theme:"day",durationMs:0});

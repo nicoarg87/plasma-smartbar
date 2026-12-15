@@ -168,6 +168,7 @@ public:
             theme != QLatin1String("night")) return false;
         return invokeThemeWallpaperHelper(theme, durationMs);
     }
+    Q_INVOKABLE int themeWallpaperRetryMs() const { return m_wallpaperRetryMs; }
     Q_INVOKABLE bool undoThemeWallpaper() const {
         return invokeThemeWallpaperHelper(QStringLiteral("undo"));
     }
@@ -320,6 +321,7 @@ private:
         return candidates;
     }
     bool invokeThemeWallpaperHelper(const QString &action, int durationMs = -1) const {
+        m_wallpaperRetryMs=0;
         const QString helper=qEnvironmentVariable("SMARTBAR_WALLPAPER_HELPER_PATH");
         const QString node=QStandardPaths::findExecutable(QStringLiteral("node"));
         if (helper.isEmpty() || node.isEmpty() ||
@@ -345,7 +347,15 @@ private:
             // Clasificar exclusivamente textos fijos conocidos; nunca volcar stderr.
             const QByteArray error=process.readAllStandardError();
             const char *reason="no-clasificado";
-            if (error.contains("Qt D-Bus de KDE no")) reason="dbus-ausente";
+            const QRegularExpression busy(QStringLiteral("fundido en curso; reintento_ms=([0-9]{1,8})(?:\\s|$)"));
+            const auto match=busy.match(QString::fromUtf8(error));
+            if (match.hasMatch()) {
+                bool ok=false;
+                const int remaining=match.captured(1).toInt(&ok);
+                if(ok && remaining>0 && remaining<=86400000) m_wallpaperRetryMs=remaining;
+                reason="fundido-en-curso";
+            }
+            else if (error.contains("Qt D-Bus de KDE no")) reason="dbus-ausente";
             else if (error.contains("Plasma 6 no respondió")) reason="dbus-sin-respuesta";
             else if (error.contains("un único escritorio activo")) reason="escritorio-o-plugin-no-compatible";
             else if (error.contains("el usuario cambió el fondo")) reason="wallpaper-modificado-externamente";
@@ -359,6 +369,7 @@ private:
         qInfo() << "SmartBar: wallpaper de tema aplicado/restaurado" << action;
         return true;
     }
+    mutable int m_wallpaperRetryMs=0;
     ProviderIconStore m_providerIcons;
     QQuickWindow *m_window = nullptr; // propiedad del motor QQmlApplicationEngine
 };

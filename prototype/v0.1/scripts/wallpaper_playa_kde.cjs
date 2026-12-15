@@ -283,8 +283,9 @@ function run() {
     } else if(state.lastApplied && current.image!==state.lastApplied) {
         stop("el usuario cambió el fondo fuera de SmartBar; no se sobrescribirá");
     }
-    if(current.plugin===Fade.ID&&current.image!==desired&&Number(state.fadeUntil||0)>Date.now())
-        stop("fundido en curso; no se inició otra transición");
+    const remaining=Number(state.fadeUntil||0)-Date.now();
+    if(current.plugin===Fade.ID&&current.image!==desired&&remaining>0)
+        stop("fundido en curso; reintento_ms="+Math.min(86400000,Math.ceil(remaining)));
     if(current.image===desired){
         // No destruir el undo de un fundido en curso por una solicitud duplicada.
         if(current.plugin===Fade.ID&&Number(state.fadeUntil||0)>Date.now()) return;
