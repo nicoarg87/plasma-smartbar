@@ -250,18 +250,18 @@ for (const required of [
     "search.activeEditorFocus()"
 ]) assert(search.includes(required),
           "Reordenar, elegir y soltar deben devolver foco: " + required);
-assert(search.includes("if (Keyboard.enterAction(navigationSection) === \"confirm\")") &&
+assert(search.includes("if (Keyboard.enterAction(navigationSection) !== \"confirm\" || confirmCandidate())") &&
        search.includes("confirmCandidate()") &&
        search.includes("openSelected()"),
-       "Enter: primera pulsación confirma, segunda ejecuta búsqueda");
+       "Enter confirma y ejecuta en un gesto");
 
 // El flujo acordado después de un arrastre es:
-// Tab → Web/IA, primer Enter CONFIRMA, segundo Enter ABRE la URL.
+// Tab → Web/IA, Enter confirma y abre la URL.
 // Ejecutar funciones reales del QML con un editor enfocado simulado.
 let searchCalls = 0;
 const doubleEnter = new Function(
     "search", "fieldPopup", "queryInput", "Qt", "Keyboard",
-    "enabledFor", "webIdAt", "aiIdAt", "openSelected",
+    "enabledFor", "webIdAt", "aiIdAt", "openSelected", "enabledIndices",
     qmlFunction("restoreEditorFocusAfterLayout") + "\n" +
     qmlFunction("activeEditorFocus") + "\n" +
     "let webIndex = 0, aiIndex = 0, currentSection = 1;" +
@@ -284,7 +284,7 @@ const doubleEnter = new Function(
     {enterAction(section) {return section === 0 ? "search" : "confirm";}},
     () => true, index => ["duck","google","yahoo"][index],
     index => ["chatgpt","gemini","claude"][index],
-    () => {searchCalls++;}
+    () => {searchCalls++;}, () => [0,1,2]
 );
 fakeSearch.restoreEditorFocusAfterLayout =
     doubleEnter.restoreEditorFocusAfterLayout;
@@ -295,11 +295,11 @@ assert.equal(doubleEnter.getNavigation(),0,
              "Primer Enter confirma el proveedor y vuelve al campo");
 assert.equal(doubleEnter.getWebIndex(),0,
              "El primer proveedor luego del orden es DuckDuckGo");
-assert.equal(searchCalls,0,"Primer Enter NO abre URL");
-const secondEnter = {key:13,modifiers:0,isAutoRepeat:false,accepted:false};
-doubleEnter.press(secondEnter);
-assert.equal(secondEnter.accepted,true,"Segundo Enter procesado");
-assert.equal(searchCalls,1,"Segundo Enter abre la consulta, sin otro clic");
+assert.equal(searchCalls,1,"Primer Enter abre la consulta, sin otro clic");
+const repeatedEnter = {key:13,modifiers:0,isAutoRepeat:true,accepted:false};
+doubleEnter.press(repeatedEnter);
+assert.equal(repeatedEnter.accepted,true,"Autorrepetición procesada");
+assert.equal(searchCalls,1,"Autorrepetición no vuelve a abrir");
 
 assert.equal((qml.match(/\bWindow\s*\{/g) || []).length, 1,
     "Una sola ventana Malvina, no banda duplicada");
