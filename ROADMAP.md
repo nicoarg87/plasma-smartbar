@@ -1,5 +1,7 @@
 # Hoja de ruta de Plasma SmartBar Islands
 
+**T52 — 15/12/2026:** uso nativo confirmado del editor Mail; cuadrícula de tres columnas y acceso directo de iconos Web/IA publicados, Node 154/154 y paquete aprobados. Reapertura Alacritty y tema Soledad en diagnóstico local; búsqueda Mail pendiente.
+
 **T52 — 15/12/2026:** revisión de interfaz en uso nativo comunicada; ajustes publicados de panel, nombres reconocibles, Mail configurable y diagnóstico de temas. Validación nativa y búsqueda real Mail pendientes; ver Estado y Plan.
 
 **T52 — implementación publicada 15/12/2026:** corte experimental `7e52006ef41d96ca1a50475e60eed2b339dd1a6d`. Pista horizontal Web/IA/Mail, pictogramas originales, selección doble, prioridad izquierda y orden independiente persistido; Mail tercera hasta comprobar búsqueda. Modos icono y nombre / solo icono / solo nombre, inicial cuadrada o circular, editor de imagen local integrado. Nombres y URLs editables y proveedores adicionales guardados en el anfitrión experimental continuo. Mail admite proveedores HTTPS definidos por usuario: Enter con campo vacío abre su URL, con texto no transmite y comunica limitación. Búsqueda autenticada real por proveedor pendiente; no se da T52 por cerrada. Sin intervención sobre panel KDE o proyecto-editor. Pendiente instalación del nuevo corte en el equipo y validación cotidiana nativa.
