@@ -29,6 +29,17 @@ assert(host.indexOf("host.closeInstalledLauncher()",host.indexOf("onLaunchDeskto
        host.indexOf("host.requestLaunchDesktopEntry(desktopId)"));
 const cpp=read("native_probes/soledad_input_mask_main.cpp");
 const native=cpp.slice(cpp.indexOf("Q_INVOKABLE bool launchDesktopEntry"),cpp.indexOf("// Perfil visual compartido"));
+// Arch usa kioclient sin sufijo. La alternativa se resuelve ANTES de
+// despachar, nunca repitiendo la solicitud si KDE ya aceptó el proceso.
+const explicit6=native.indexOf('QStandardPaths::findExecutable(QStringLiteral("kioclient6"))');
+const generic=native.indexOf('QStandardPaths::findExecutable(QStringLiteral("kioclient"))');
+const dispatch=native.indexOf("QProcess::startDetached(");
+assert(explicit6>=0 && generic>explicit6 && dispatch>generic);
+assert(native.slice(explicit6,generic).includes("if (kioclient.isEmpty())"));
+assert(native.slice(generic,dispatch).includes("if (kioclient.isEmpty())"));
+assert.equal(native.match(/QProcess::startDetached\(/g).length,1);
+assert(native.includes("kioclient6/kioclient no disponibles"));
+assert(native.includes('<< "cliente=" << QFileInfo(kioclient).fileName()'));
 assert(native.includes("QProcess::startDetached("));
 assert(native.includes('QStringLiteral("exec"), entry.absoluteFilePath()'));
 assert(native.includes("QString(), &clientPid"));
