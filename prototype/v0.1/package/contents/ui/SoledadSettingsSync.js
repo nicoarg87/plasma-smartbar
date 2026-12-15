@@ -18,6 +18,8 @@ function sync(host, settings) {
             settings.themeScheduleSlots3Json = host.themeScheduleSlots3Json
             settings.themeScheduleSlots4Json = host.themeScheduleSlots4Json
         settings.barThemeTransitionEnabled = host.barThemeTransitionEnabled
+        settings.runtimeThemeHost = host.runtimeAppearanceEnabled === true
+        settings.runtimeThemeClockAvailable = host.runtimeThemeClockAvailable === true
         settings.wallpaperFadeAmount = host.wallpaperFadeAmount
         settings.wallpaperFadeUnit = host.wallpaperFadeUnit
         settings.thematicWallpaperEnabled = host.thematicWallpaperEnabled

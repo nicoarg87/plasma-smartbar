@@ -144,6 +144,9 @@ Window {
     // La selección predeterminada del pack no abre su configuración visual.
     // Solo una elección explícita del pack habilita el submenú; no es persistente.
     property bool packOptionsVisible: false
+    // Capacidad del host, no es una preferencia ni se guarda en temas.
+    property bool runtimeThemeHost: false
+    property bool runtimeThemeClockAvailable: false
     property int wallpaperFadeAmount: 3
     property string wallpaperFadeUnit: "seconds"
     property string wallpaperFadeError: ""

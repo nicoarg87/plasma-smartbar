@@ -300,7 +300,9 @@ QQC2.ScrollView {
                             Layout.fillWidth: true
                             wrapMode: Text.WordWrap
                             color: "#b7c7d9"
-                            text: "Duración por transición (3 segundos inicialmente), tanto en horario automático como al elegir un tema o probar el fondo."
+                            text: settings.runtimeThemeHost
+                                ? "La duración se guarda. El fundido real de KDE aún no admite el tiempo elegido por SmartBar."
+                                : "Duración por transición (3 segundos inicialmente), tanto en horario automático como al elegir un tema o probar el fondo."
                         }
                         QQC2.Label {
                             Layout.fillWidth: true
@@ -322,7 +324,9 @@ QQC2.ScrollView {
                             Layout.fillWidth: true
                             wrapMode: Text.WordWrap
                             color: "#b7c7d9"
-                            text: "Usa el mismo tiempo del fundido del wallpaper para los colores y contornos de Soledad y Malvina. Se puede desactivar sin modificar los temas."
+                            text: settings.runtimeThemeHost
+                                ? "La preferencia se guarda; la transición sincronizada de ambas islas aún no está integrada en el modo instalado."
+                                : "Usa el mismo tiempo del fundido del wallpaper para los colores y contornos de Soledad y Malvina. Se puede desactivar sin modificar los temas."
                         }
                         // Cuatro franjas diarias de fábrica; tres como alternativa.
                         // No hay botones para aplicar/guardar horarios: cada valor válido persiste.
@@ -336,6 +340,7 @@ QQC2.ScrollView {
                             Layout.fillWidth: true
                             text: "Activar cambio automático de tema"
                             checked: settings.themeScheduleEnabled
+                            enabled: !settings.runtimeThemeHost || settings.runtimeThemeClockAvailable
                             onToggled: settings.setScheduleEnabled(checked)
                         }
                         RowLayout {

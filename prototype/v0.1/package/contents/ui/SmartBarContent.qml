@@ -175,14 +175,21 @@ Item {
     signal requestRuntimeWallpaperUndo()
 
     function passToNextRuntimeTheme() {
+        const key = runtimeThemeClockAvailable && themeScheduleEnabled ? runtimeScheduleKey(new Date()) : ""
         const success = applyRuntimeTheme(-1)
-        if (success && runtimeThemeClockAvailable && themeScheduleEnabled)
-            lastScheduledSlotKey = runtimeScheduleKey(new Date())
+        if (success && key) lastScheduledSlotKey = key
         return success
     }
-    function runtimeScheduleSelection(clock) {
+    function runtimeScheduleSlots() {
         const json = themeScheduleSlotCount === 3 ? themeScheduleSlots3Json : themeScheduleSlots4Json
-        return ThemeSchedule.activeNow(json, themeScheduleSlotCount, clock)
+        try {
+            const slots = JSON.parse(json)
+            return ThemeSchedule.valid(slots, themeScheduleSlotCount) ? slots : null
+        } catch (_) { return null }
+    }
+    function runtimeScheduleSelection(clock) {
+        const slots = runtimeScheduleSlots()
+        return slots ? ThemeSchedule.current(slots, clock.getHours(), clock.getMinutes()) : null
     }
     function runtimeScheduleKey(clock) {
         const slot = runtimeScheduleSelection(clock)
@@ -190,8 +197,8 @@ Item {
     }
     function runtimeThemeSequence(data) {
         if (runtimeThemeClockAvailable && data.packId === "playa-24hs") {
-            const json = themeScheduleSlotCount === 3 ? themeScheduleSlots3Json : themeScheduleSlots4Json
-            return ThemeSchedule.read(json, themeScheduleSlotCount).map(function(slot) { return slot.theme })
+            const slots = runtimeScheduleSlots()
+            if (slots) return slots.map(function(slot) { return slot.theme })
         }
         return data.themesSequence
     }
