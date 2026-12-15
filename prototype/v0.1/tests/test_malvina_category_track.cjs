@@ -21,14 +21,21 @@ assert(s.includes("categoryOrder: webFirst ? [1,2,3] : [2,1,3]"));
 assert(s.includes("model: search.visibleProviderIds"));
 assert(s.includes("selected: search.visibleSection === modelData"));
 assert(s.includes("taskDisplayMode: presentation.mode"));
-assert(s.includes("providersRow.implicitWidth + 16"));
-assert(s.includes("compactAi && visibleSection === 2 ? optionsBaseWidth"));
-assert(s.includes("Math.max(implicitWidth + Math.abs(optionsLeftOffset)"));
+assert(s.includes("providerColumns: 3"));
+assert(s.includes("Math.ceil(visibleProviderIds.length / providerColumns)"));
+assert(s.includes("Math.min(optionsAvailableWidth, optionsBaseWidth)"));
 assert(s.includes("x: search.optionsLeftOffset"));
-assert(s.includes("QQC2.ScrollBar.horizontal.policy: QQC2.ScrollBar.AlwaysOff"));
-assert(!s.includes("QQC2.ScrollBar.horizontal.policy: QQC2.ScrollBar.AsNeeded"));
+assert(!s.includes("id: providerScroll"));
+assert(s.includes("(categoryTrack.width - 2 * categoryTrack.spacing) / 3"));
+assert(s.includes("(providersRow.width - 2 * providersRow.spacing) / 3"));
+assert(s.includes("anchors.centerIn: parent"));
+assert(s.includes("providerRows ? search.providerGridHeight"));
+assert(s.includes("const d = x*x + y*y"));
 assert(s.includes("providerLabelMetrics.advanceWidth"));
-assert(s.includes("Layout.preferredWidth: 1"));
+for(let n=0;n<=10;n++) {
+    const rows=Math.ceil(n/3);
+    assert.equal(rows, n===0?0:n<=3?1:n<=6?2:n<=9?3:4);
+}
 assert(tab.includes("anchors.centerIn: parent"));
 assert(!s.includes('text: "Aplicaciones (maqueta)"'));
 assert(tab.includes("property bool canReorder"));

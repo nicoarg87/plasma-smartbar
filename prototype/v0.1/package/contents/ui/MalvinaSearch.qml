@@ -88,32 +88,20 @@ Item {
     // El ensayo provee el ancho disponible de pantalla por separado.
     // Valor 0 mantiene INTACTO el cálculo tradicional del visor/panel.
     property real optionsViewportWidthOverride: 0
-    // Alinear el panel al borde de la isla; usar ancho natural de la fila
-    // activa, no una estimación por cantidad de fichas.
+    // Tres columnas compartidas con la pista superior. El panel crece
+    // hacia abajo, nunca cambia el grosor de la isla ni necesita scroll.
     property real optionsLeftOffset: 0
     readonly property real optionsAvailableWidth: optionsViewportWidthOverride > 0
         ? Math.max(1, optionsViewportWidthOverride - 26)
         : (search.Window.window ? Math.max(1, search.Window.window.width - 26) : 970)
     readonly property real optionsBaseWidth: implicitWidth + Math.abs(optionsLeftOffset)
-    readonly property real optionsWidth: Math.min(optionsAvailableWidth,
-        Math.max(implicitWidth + Math.abs(optionsLeftOffset),
-                 compactAi && visibleSection === 2 ? optionsBaseWidth : providersRow.implicitWidth + 16))
-    function ensureProviderVisible() {
-        if (!options.visible || !providerScroll.visible || navigationSection === 0) return
-        const item = providerRepeater.itemAt(navigationIndex)
-        const flick = providerScroll.contentItem
-        if (!item || !flick) return
-        const left = item.x, right = left + item.width
-        if (left < flick.contentX) flick.contentX = left
-        else if (right > flick.contentX + providerScroll.availableWidth)
-            flick.contentX = Math.max(0, right - providerScroll.availableWidth)
-    }
-    onNavigationIndexChanged: if (options.visible) Qt.callLater(ensureProviderVisible)
-    onNavigationSectionChanged: if (options.visible) Qt.callLater(ensureProviderVisible)
-    onVisibleSectionChanged: if (options.visible) Qt.callLater(function() {
-        if (providerScroll.contentItem) providerScroll.contentItem.contentX = 0
-        search.ensureProviderVisible()
-    })
+    readonly property real optionsWidth: Math.min(optionsAvailableWidth, optionsBaseWidth)
+    readonly property int providerColumns: 3
+    readonly property int providerRows: Math.ceil(visibleProviderIds.length / providerColumns)
+    readonly property int providerCellHeight: 30
+    readonly property int providerGap: 4
+    readonly property real providerGridHeight: providerRows > 0
+        ? providerRows * providerCellHeight + (providerRows - 1) * providerGap : 0
     property string taskFrameShape: "rounded"
     property color taskFrameColor: "#ffffff"
     property real taskFrameOpacity: 0.12
@@ -699,8 +687,9 @@ Item {
         x: search.optionsLeftOffset
         y: search.desiredEditorHeight + 6
         width: search.optionsWidth
-        // No dejar una fila vacía si el usuario quitó todos los Web o IA.
-        height: search.visibleSection === 3 && search.orderedMailIds.length ? 128 : 106
+        // Padding + pestañas + separación + cuadrícula (o aviso vacío).
+        height: 16 + 44 + 4 + (search.providerRows ? search.providerGridHeight : 35) +
+            (search.visibleSection === 3 && search.providerRows ? 22 : 0)
         padding: 8
         modal: false
         focus: false
@@ -733,21 +722,19 @@ Item {
         }
         contentItem: ColumnLayout {
             spacing: 4
-            RowLayout {
+            Row {
                 id: categoryTrack
                 Layout.fillWidth: true
                 Layout.preferredHeight: 44
-                spacing: 4
+                spacing: search.providerGap
                 Repeater {
                     model: search.categoryOrder
                     delegate: MalvinaCategoryTab {
                         id: categoryTab
                         required property int modelData
                         required property int index
-                        Layout.fillWidth: true
-                        Layout.minimumWidth: 0
-                        Layout.preferredWidth: 1
-                        Layout.preferredHeight: 44
+                        width: Math.max(1,(categoryTrack.width - 2 * categoryTrack.spacing) / 3)
+                        height: 44
                         category: modelData
                         selected: search.visibleSection === modelData
                         selectionColor: Qt.lighter(search.islandOutlineColor, 1.7)
@@ -785,19 +772,13 @@ Item {
                 font.pixelSize: 11
                 elide: Text.ElideRight
             }
-            QQC2.ScrollView {
-                id: providerScroll
+            Grid {
+                id: providersRow
                 Layout.fillWidth: true
-                Layout.preferredHeight: 30
-                visible: search.visibleProviderIds.length > 0
-                clip: true
-                contentWidth: providersRow.implicitWidth
-                contentHeight: 30
-                QQC2.ScrollBar.horizontal.policy: QQC2.ScrollBar.AlwaysOff
-                QQC2.ScrollBar.vertical.policy: QQC2.ScrollBar.AlwaysOff
-                Row {
-                    id: providersRow
-                    spacing: 4
+                Layout.preferredHeight: search.providerGridHeight
+                visible: search.providerRows > 0
+                columns: search.providerColumns
+                spacing: search.providerGap
                     Repeater {
                         id: providerRepeater
                         model: search.visibleProviderIds
@@ -809,22 +790,19 @@ Item {
                             readonly property var presentation: Presentation.display(search.providerPresentation,
                                 modelData, search.nameFor(modelData), false)
                             readonly property var artwork: Presentation.artworkFor(search.providerPresentation,modelData)
-                            readonly property bool inViewport: options.visible && providerScroll.visible &&
-                                x + width > providerScroll.contentItem.contentX &&
-                                x < providerScroll.contentItem.contentX + providerScroll.availableWidth
+                            readonly property bool inViewport: options.visible && providersRow.visible
                             readonly property url privateImageUrl: inViewport && presentation.showIcon &&
                                 artwork.imageKey && search.iconBackend ?
                                     search.iconBackend.providerIconUrl(artwork.imageKey) : ""
                             property real dragX: 0
-                            width: presentation.mode === "icon" ? 42 :
-                                Math.max(72, Math.min(220, Math.ceil(providerLabelMetrics.advanceWidth) +
-                                    (presentation.showIcon ? 42 : 14)))
+                            property real dragY: 0
+                            width: Math.max(1,(providersRow.width - 2 * providersRow.spacing) / 3)
                             TextMetrics {
                                 id: providerLabelMetrics
                                 text: providerButton.text
                                 font.pixelSize: 13
                             }
-                            height: 30
+                            height: search.providerCellHeight
                             text: search.nameFor(modelData)
                             enabled: search.enabledFor(modelData)
                             inheritIslandFill: true
@@ -847,9 +825,12 @@ Item {
                             // temas KDE ni del proveedor. La inicial es tipografía propia.
                             contentItem: Item {
                                 RowLayout {
-                                    anchors.fill: parent
-                                    anchors.leftMargin: 5
-                                    anchors.rightMargin: 5
+                                    anchors.centerIn: parent
+                                    width: Math.max(0, Math.min(parent.width - 10,
+                                        (providerButton.presentation.showIcon ? 23 : 0) +
+                                        (providerButton.presentation.showName ? providerLabelMetrics.advanceWidth : 0) +
+                                        (providerButton.presentation.showIcon && providerButton.presentation.showName ? 5 : 0)))
+                                    height: parent.height
                                     spacing: 5
                                     Rectangle {
                                         visible: providerButton.presentation.showIcon
@@ -896,7 +877,7 @@ Item {
                                 }
                             }
                             z: dragControl.active ? 10 : 0
-                            transform: Translate { x: providerButton.dragX }
+                            transform: Translate { x: providerButton.dragX; y: providerButton.dragY }
                             QQC2.ToolTip.visible: hovered
                             QQC2.ToolTip.text: search.nameFor(modelData) + " · Arrastrá para cambiar prioridad"
                             onClicked: search.chooseProvider(section,index)
@@ -904,25 +885,29 @@ Item {
                                 id: dragControl
                                 target: null
                                 xAxis.enabled: true
-                                yAxis.enabled: false
-                                onTranslationChanged: if (active) providerButton.dragX = translation.x
+                                yAxis.enabled: true
+                                onTranslationChanged: if (active) {
+                                    providerButton.dragX = translation.x
+                                    providerButton.dragY = translation.y
+                                }
                                 onActiveChanged: {
                                     if (!active) {
-                                        const delta = providerButton.dragX
+                                        const dx = providerButton.dragX, dy = providerButton.dragY
                                         providerButton.dragX = 0
-                                        if (Math.abs(delta) > 18) {
-                                            // Las fichas de solo icono y nombres largos pueden
-                                            // tener anchos distintos: usar centros reales.
-                                            const center = providerButton.x + providerButton.width/2 + delta
+                                        providerButton.dragY = 0
+                                        if (Math.abs(dx) > 18 || Math.abs(dy) > 12) {
+                                            const centerX = providerButton.x + providerButton.width/2 + dx
+                                            const centerY = providerButton.y + providerButton.height/2 + dy
                                             let dest = index
                                             let distance = Infinity
-                                            for (let i=0; i<providersRow.children.length; i++) {
-                                                const child = providersRow.children[i]
-                                                if (child.modelData === undefined) continue
-                                                const d = Math.abs(child.x + child.width/2 - center)
-                                                if (d < distance) { distance = d; dest = child.index }
+                                            for (let i=0; i<providerRepeater.count; i++) {
+                                                const child = providerRepeater.itemAt(i)
+                                                if (!child) continue
+                                                const x = child.x + child.width/2 - centerX
+                                                const y = child.y + child.height/2 - centerY
+                                                const d = x*x + y*y
+                                                if (d < distance) { distance = d; dest = i }
                                             }
-                                            if (Math.abs(delta) < providerButton.width/2) dest = index
                                             search.reorderProvider(providerButton.section,index,dest)
                                         }
                                         search.activeEditorFocus()
@@ -931,7 +916,6 @@ Item {
                             }
                         }
                     }
-                }
             }
         }
     }
