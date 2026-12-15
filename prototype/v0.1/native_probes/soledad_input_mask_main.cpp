@@ -110,11 +110,17 @@ public:
             // Mantener la búsqueda confinada a una entrada directa de la raíz.
             // Enlaces simbólicos legítimos de Flatpak son resueltos por KDE.
             if (entry.fileName() != desktopId) continue;
+            qint64 clientPid = 0;
             if (!QProcess::startDetached(
-                    kioclient, QStringList{QStringLiteral("exec"), entry.absoluteFilePath()})) {
-                qWarning() << "SmartBar: el lanzador KDE no pudo iniciarse";
+                    kioclient, QStringList{QStringLiteral("exec"), entry.absoluteFilePath()},
+                    QString(), &clientPid)) {
+                qWarning() << "SmartBar launcher: despacho KDE fallido" << desktopId;
                 return false;
             }
+            // El PID corresponde a kioclient, no a la aplicación solicitada.
+            // No asumir que KDE abrió una ventana ni reintentar automáticamente.
+            qInfo() << "SmartBar launcher: despacho KDE aceptado" << desktopId
+                    << "pid intermediario=" << clientPid;
             return true;
         }
         qWarning() << "SmartBar: entrada .desktop no encontrada" << desktopId;

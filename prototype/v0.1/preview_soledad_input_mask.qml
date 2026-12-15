@@ -1200,9 +1200,9 @@ Window {
         onRequestRuntimeWallpaperUndo: soledadInputMask.undoThemeWallpaper()
         onRequestLaunchDesktopEntry: function(desktopId) {
             if (soledadInputMask.launchDesktopEntry(desktopId))
-                console.log("SmartBar SO: aplicación KDE iniciada por ID", desktopId)
+                console.log("SmartBar SO: solicitud de inicio KDE despachada por ID", desktopId)
             else
-                console.warn("SmartBar SO: no se pudo iniciar ID", desktopId)
+                console.warn("SmartBar SO: no se pudo despachar ID", desktopId)
         }
         realTrackedAppId: probe.trackedAppId
         realTrackedAppName: probe.trackedAppName

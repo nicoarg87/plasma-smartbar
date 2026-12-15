@@ -317,9 +317,9 @@ Window {
         }
         onRequestLaunchDesktopEntry: function(desktopId) {
             if (soledadInputMask.launchDesktopEntry(desktopId))
-                console.log("SmartBar Malvina: aplicación KDE iniciada por ID", desktopId)
+                console.log("SmartBar Malvina: solicitud de inicio KDE despachada por ID", desktopId)
             else
-                console.warn("SmartBar Malvina: no se pudo iniciar ID", desktopId)
+                console.warn("SmartBar Malvina: no se pudo despachar ID", desktopId)
         }
         // Aplicar inmediatamente la reordenación existente de Malvina.
         // Antes faltaba este receptor: el gesto emitía una señal sin
