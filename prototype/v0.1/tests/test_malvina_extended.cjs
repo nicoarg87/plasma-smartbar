@@ -43,4 +43,9 @@ assert(page.includes('{id:5,name:"Mail"}'));
 assert(page.includes('Habilitado · autorizar apertura del correo'));
 assert(page.includes('sourceComponent: MalvinaProviderArtworkEditor'));
 assert(page.includes('Cargar Gmail, Yahoo Mail y Proton Mail'));
+for (const id of ["google","duck","yahoo","chatgpt","claude","gemini"]) {
+    assert(page.includes('providerId: "'+id+'"'));
+    assert(page.includes('panel.artworkProviderId === "'+id+'"'));
+}
+assert(page.includes("panel.sectionIndex === 3 || panel.sectionIndex === 5"));
 console.log("OK: correo HTTPS manual sin transmisión, preferencias extendidas separadas y versionadas, limpieza de identidad.");

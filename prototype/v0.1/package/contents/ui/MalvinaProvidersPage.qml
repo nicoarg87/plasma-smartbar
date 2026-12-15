@@ -10,6 +10,7 @@ QQC2.ScrollView {
     id: panel
     property var settingsTarget
     property string feedback: ""
+    property string artworkProviderId: ""
     property int sectionIndex: 0 // 0 General, 1 Web, 2 IA, 3 personalizados, 4 presentación, 5 Mail.
     property int customKind: 0 // 0 = Web, 1 = IA; ambas categorías conservan sus valores.
     property int customEditorIndex: 0 // Solo un formulario personalizado visible por vez.
@@ -99,6 +100,7 @@ QQC2.ScrollView {
                     text: modelData.name
                     highlighted: panel.sectionIndex === modelData.id
                     onClicked: {
+                        panel.artworkProviderId = ""
                         panel.sectionIndex = modelData.id
                         if (modelData.id === 5) { panel.customKind = 2; panel.customEditorIndex = 0 }
                         else if (modelData.id === 3 && panel.customKind === 2) { panel.customKind = 0; panel.customEditorIndex = 0 }
@@ -215,6 +217,22 @@ QQC2.ScrollView {
             checked: panel.settingsTarget.malvinaWebGoogleEnabled
             onToggled: panel.settingsTarget.malvinaWebGoogleEnabled = checked
         }
+        QQC2.Button {
+            visible: panel.settingsTarget.malvinaExtendedSettingsAvailable
+            Layout.fillWidth: true
+            text: panel.artworkProviderId === "google" ? "Ocultar editor de icono" : "Personalizar icono de " + panel.settingsTarget.malvinaGoogleName
+            onClicked: panel.artworkProviderId = panel.artworkProviderId === "google" ? "" : "google"
+        }
+        Loader {
+            Layout.fillWidth: true
+            active: panel.settingsTarget.malvinaExtendedSettingsAvailable && panel.sectionIndex === 1 && panel.artworkProviderId === "google"
+            sourceComponent: MalvinaProviderArtworkEditor {
+                settingsTarget: panel.settingsTarget
+                providerId: "google"
+                providerName: panel.settingsTarget.malvinaGoogleName
+                availableIds: panel.providerChoices().map(p=>p.id)
+            }
+        }
         QQC2.CheckBox {
             text: panel.isHidden("web","duck") ? "Restaurar DuckDuckGo en el selector" : "Mostrar DuckDuckGo en el selector"
             checked: !panel.isHidden("web","duck")
@@ -235,6 +253,22 @@ QQC2.ScrollView {
             checked: panel.settingsTarget.malvinaWebDuckEnabled
             onToggled: panel.settingsTarget.malvinaWebDuckEnabled = checked
         }
+        QQC2.Button {
+            visible: panel.settingsTarget.malvinaExtendedSettingsAvailable
+            Layout.fillWidth: true
+            text: panel.artworkProviderId === "duck" ? "Ocultar editor de icono" : "Personalizar icono de " + panel.settingsTarget.malvinaDuckName
+            onClicked: panel.artworkProviderId = panel.artworkProviderId === "duck" ? "" : "duck"
+        }
+        Loader {
+            Layout.fillWidth: true
+            active: panel.settingsTarget.malvinaExtendedSettingsAvailable && panel.sectionIndex === 1 && panel.artworkProviderId === "duck"
+            sourceComponent: MalvinaProviderArtworkEditor {
+                settingsTarget: panel.settingsTarget
+                providerId: "duck"
+                providerName: panel.settingsTarget.malvinaDuckName
+                availableIds: panel.providerChoices().map(p=>p.id)
+            }
+        }
         QQC2.CheckBox {
             text: panel.isHidden("web","yahoo") ? "Restaurar Yahoo en el selector" : "Mostrar Yahoo en el selector"
             checked: !panel.isHidden("web","yahoo")
@@ -254,6 +288,22 @@ QQC2.ScrollView {
             text: "Habilitar búsquedas con Yahoo"
             checked: panel.settingsTarget.malvinaWebYahooEnabled
             onToggled: panel.settingsTarget.malvinaWebYahooEnabled = checked
+        }
+        QQC2.Button {
+            visible: panel.settingsTarget.malvinaExtendedSettingsAvailable
+            Layout.fillWidth: true
+            text: panel.artworkProviderId === "yahoo" ? "Ocultar editor de icono" : "Personalizar icono de " + panel.settingsTarget.malvinaYahooName
+            onClicked: panel.artworkProviderId = panel.artworkProviderId === "yahoo" ? "" : "yahoo"
+        }
+        Loader {
+            Layout.fillWidth: true
+            active: panel.settingsTarget.malvinaExtendedSettingsAvailable && panel.sectionIndex === 1 && panel.artworkProviderId === "yahoo"
+            sourceComponent: MalvinaProviderArtworkEditor {
+                settingsTarget: panel.settingsTarget
+                providerId: "yahoo"
+                providerName: panel.settingsTarget.malvinaYahooName
+                availableIds: panel.providerChoices().map(p=>p.id)
+            }
         }
         }
         ColumnLayout {
@@ -337,6 +387,22 @@ QQC2.ScrollView {
                     checked: panel.settingsTarget.malvinaAllowChatGpt
                     onToggled: panel.settingsTarget.malvinaAllowChatGpt = checked
                 }
+                QQC2.Button {
+                    visible: panel.settingsTarget.malvinaExtendedSettingsAvailable
+                    Layout.fillWidth: true
+                    text: panel.artworkProviderId === "chatgpt" ? "Ocultar editor de icono" : "Personalizar icono de " + panel.settingsTarget.malvinaChatGptName
+                    onClicked: panel.artworkProviderId = panel.artworkProviderId === "chatgpt" ? "" : "chatgpt"
+                }
+                Loader {
+                    Layout.fillWidth: true
+                    active: panel.settingsTarget.malvinaExtendedSettingsAvailable && panel.sectionIndex === 2 && panel.artworkProviderId === "chatgpt"
+                    sourceComponent: MalvinaProviderArtworkEditor {
+                        settingsTarget: panel.settingsTarget
+                        providerId: "chatgpt"
+                        providerName: panel.settingsTarget.malvinaChatGptName
+                        availableIds: panel.providerChoices().map(p=>p.id)
+                    }
+                }
             }
         }
         Rectangle {
@@ -388,6 +454,22 @@ QQC2.ScrollView {
                     checked: panel.settingsTarget.malvinaAllowClaude
                     onToggled: panel.settingsTarget.malvinaAllowClaude = checked
                 }
+                QQC2.Button {
+                    visible: panel.settingsTarget.malvinaExtendedSettingsAvailable
+                    Layout.fillWidth: true
+                    text: panel.artworkProviderId === "claude" ? "Ocultar editor de icono" : "Personalizar icono de " + panel.settingsTarget.malvinaClaudeName
+                    onClicked: panel.artworkProviderId = panel.artworkProviderId === "claude" ? "" : "claude"
+                }
+                Loader {
+                    Layout.fillWidth: true
+                    active: panel.settingsTarget.malvinaExtendedSettingsAvailable && panel.sectionIndex === 2 && panel.artworkProviderId === "claude"
+                    sourceComponent: MalvinaProviderArtworkEditor {
+                        settingsTarget: panel.settingsTarget
+                        providerId: "claude"
+                        providerName: panel.settingsTarget.malvinaClaudeName
+                        availableIds: panel.providerChoices().map(p=>p.id)
+                    }
+                }
             }
         }
         Rectangle {
@@ -438,6 +520,22 @@ QQC2.ScrollView {
                     text: "Permiso para Gemini (sin envío disponible todavía)"
                     checked: panel.settingsTarget.malvinaAllowGemini
                     onToggled: panel.settingsTarget.malvinaAllowGemini = checked
+                }
+                QQC2.Button {
+                    visible: panel.settingsTarget.malvinaExtendedSettingsAvailable
+                    Layout.fillWidth: true
+                    text: panel.artworkProviderId === "gemini" ? "Ocultar editor de icono" : "Personalizar icono de " + panel.settingsTarget.malvinaGeminiName
+                    onClicked: panel.artworkProviderId = panel.artworkProviderId === "gemini" ? "" : "gemini"
+                }
+                Loader {
+                    Layout.fillWidth: true
+                    active: panel.settingsTarget.malvinaExtendedSettingsAvailable && panel.sectionIndex === 2 && panel.artworkProviderId === "gemini"
+                    sourceComponent: MalvinaProviderArtworkEditor {
+                        settingsTarget: panel.settingsTarget
+                        providerId: "gemini"
+                        providerName: panel.settingsTarget.malvinaGeminiName
+                        availableIds: panel.providerChoices().map(p=>p.id)
+                    }
                 }
             }
         }
@@ -581,8 +679,10 @@ QQC2.ScrollView {
                         }
                         Loader {
                             Layout.fillWidth: true
-                            active: panel.sectionIndex === 5 && extraEditor.visible &&
-                                extraEditor.modelData.id.indexOf("mail-") === 0 &&
+                            active: (panel.sectionIndex === 3 || panel.sectionIndex === 5) &&
+                                extraEditor.visible &&
+                                (panel.sectionIndex === 5 ? extraEditor.modelData.id.indexOf("mail-") === 0 :
+                                 extraEditor.modelData.id.indexOf(panel.customKind === 0 ? "web-" : "ai-") === 0) &&
                                 panel.settingsTarget.malvinaExtendedSettingsAvailable
                             sourceComponent: MalvinaProviderArtworkEditor {
                                 settingsTarget: panel.settingsTarget
