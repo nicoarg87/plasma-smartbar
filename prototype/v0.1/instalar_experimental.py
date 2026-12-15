@@ -314,6 +314,13 @@ def run_release(root, revision, private, record):
         for sig,handler in old.items():
             signal.signal(sig,handler)
 
+def fade_active(session):
+    backup=session/"wallpaper-playa24hs-original.json"
+    if not present(backup):
+        return False
+    data=json.loads(read(backup,200000))
+    return isinstance(data,dict) and bool(data.get("fadeNativeImage"))
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     sub=parser.add_subparsers(dest="action",required=True)
@@ -371,6 +378,8 @@ def main():
             elif args.action=="rollback":
                 if current is None or previous is None or verify(releases/previous,private)!=previous:
                     fail("No hay revisión anterior verificada")
+                if fade_active(session) and not (releases/previous/P/"scripts/wallpaper_fade_package.cjs").is_file():
+                    fail("Desactivá primero el fundido con wallpaper_playa_kde.cjs disable-fade; la revisión anterior no lo admite")
                 state_write(state,previous,current)
                 print("Revisión activa: "+previous)
             elif args.action=="enable-autostart":
@@ -386,6 +395,8 @@ def main():
                     desktop.unlink()
                 print("Autoinicio deshabilitado")
             elif args.action=="uninstall":
+                if fade_active(session):
+                    fail("Desactivá primero el fundido con wallpaper_playa_kde.cjs disable-fade y restaurá el fondo original")
                 # Verify everything before removing any managed executable.
                 candidates=list(releases.iterdir())
                 for p in candidates:

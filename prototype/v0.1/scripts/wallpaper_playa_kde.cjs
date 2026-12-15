@@ -160,9 +160,20 @@ function changePlugin(current,enable,theme){
 }
 function originals(){return Object.fromEntries(Fade.THEMES.map(theme=>[theme,wallpaperSource(theme)]));}
 function switchFade(current,state,enable){
+    // Recuperación de una interrupción entre cambio de plugin y escritura del backup.
+    if(!enable&&state&&state.fadeNativeImage&&current.plugin==="org.kde.image"&&current.image===state.fadeNativeImage){
+        const next={...state,lastApplied:current.image,previousImage:"",lastTheme:""};
+        delete next.fadeNativeImage;delete next.fadeUntil;
+        saveState(next,false);
+        console.log("Respaldo de fundido reconciliado; KDE ya usa el plugin original.");
+        return;
+    }
     if(!state||state.lastApplied!==current.image) stop("el usuario cambió el fondo fuera de SmartBar; no se sobrescribirá");
     if(enable){
-        if(current.plugin===Fade.ID){Fade.verify(path.join(here,"wallpaper-fade"),originals());return;}
+        if(current.plugin===Fade.ID){
+            if(state.fadeNativeImage!==current.nativeImage) stop("el escritorio cambió desde el respaldo; no se modificó nada");
+            Fade.verify(path.join(here,"wallpaper-fade"),originals());return;
+        }
         if(state.fadeNativeImage) stop("respaldo de fundido pendiente de recuperación");
         if(!["0","2"].includes(current.fillMode)) stop("el fundido admite inicialmente imagen estirada o recortada, no se cambió FillMode");
         const sources=originals(), theme=Fade.matchingTheme(current.image,sources);
