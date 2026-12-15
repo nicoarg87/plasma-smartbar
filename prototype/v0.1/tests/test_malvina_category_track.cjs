@@ -52,5 +52,7 @@ let state=new Function("firstEnabledWebIndex","orderedAiIds","orderedMailIds","e
 state.selectCategory(2); assert.deepEqual(state.get(),[2,0,1,0,0]);
 state.selectCategory(1); assert.deepEqual(state.get(),[1,1,1,0,0]);
 state.selectCategory(3); assert.deepEqual(state.get(),[3,1,1,0,0]);
-assert(s.includes('if (query.length || !id || !enabledFor(id)) return'));
+assert(s.includes('if (!id || !enabledFor(id)) return'));
+assert(s.includes('requestOpenUrl(url)'));
+assert(!s.includes('if (query.length || !id'));
 console.log("OK: pista horizontal, prioridad izquierda, inicial, Mail tercera sin envío.");
