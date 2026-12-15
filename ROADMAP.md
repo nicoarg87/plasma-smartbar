@@ -1,5 +1,7 @@
 # Hoja de ruta de Plasma SmartBar Islands
 
+**T52 — 15/12/2026:** Mail multiproveedor, persistencia de iconos comprobada en almacén aislado, navegación Tab/flechas y retirada de tooltips recortados publicados; CI Node 155/155 y paquete de código equivalente aprobados. Uso nativo pendiente.
+
 **T52 — 15/12/2026:** uso nativo confirmado del editor Mail; cuadrícula de tres columnas y acceso directo de iconos Web/IA publicados, Node 154/154 y paquete aprobados. Reapertura Alacritty y tema Soledad en diagnóstico local; búsqueda Mail pendiente.
 
 **T52 — 15/12/2026:** revisión de interfaz en uso nativo comunicada; ajustes publicados de panel, nombres reconocibles, Mail configurable y diagnóstico de temas. Validación nativa y búsqueda real Mail pendientes; ver Estado y Plan.
