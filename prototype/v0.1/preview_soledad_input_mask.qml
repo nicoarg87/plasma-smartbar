@@ -1210,7 +1210,7 @@ Window {
             bar.runtimeLastAppearanceCommitOk = appearanceBridge.commitPatch(json)
         }
         onRequestRuntimeWallpaperThemeChange: function(theme) {
-            bar.runtimeWallpaperLastOk = soledadInputMask.applyThemeWallpaper(theme)
+            bar.runtimeWallpaperLastOk = soledadInputMask.applyThemeWallpaper(theme, bar.themeColorsDurationMs)
         }
         onRequestRuntimeWallpaperUndo: soledadInputMask.undoThemeWallpaper()
         onRequestLaunchDesktopEntry: function(desktopId) {

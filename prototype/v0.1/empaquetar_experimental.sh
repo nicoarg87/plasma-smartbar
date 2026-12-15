@@ -40,7 +40,7 @@ runtime=(
     "$P/catalogo_aplicaciones.py"
 )
 for script in probe_kwin_highlight.sh leer_apariencia_playa.qml importar_apariencia_conjunta.cjs \
-    wallpaper_playa_kde.cjs leer_menu_sni_seguro.cjs sni_dbusmenu_reader.js \
+    wallpaper_playa_kde.cjs wallpaper_fade_package.cjs leer_menu_sni_seguro.cjs sni_dbusmenu_reader.js \
     informe_supervisor.cjs diagnostico_informe.cjs diagnostico_metadatos.cjs \
     diagnostico_procedencia.cjs diagnostico_proveedores.cjs revisar_informe_local.cjs \
     ver_diagnostico_local.cjs decidir_informe_local.cjs medir_recursos.cjs \
@@ -55,6 +55,7 @@ assets=(
     "$A/wallpapers/day.png" "$A/wallpapers/sunset.png" "$A/wallpapers/night.png"
     "$A/wallpapers/manifest.json"
 )
+runtime+=("$P/wallpaper-fade/metadata.json" "$P/wallpaper-fade/contents/config/main.xml" "$P/wallpaper-fade/contents/ui/main.qml" "$P/wallpaper-fade/contents/ui/FadeSurface.qml")
 required=(LICENSE docs/LICENCIAS_RECURSOS_GRAFICOS.md "$P/package/metadata.json" "${runtime[@]}" "${assets[@]}")
 declare -A selected=()
 for file in "${required[@]}"; do selected["$file"]=required; done

@@ -161,11 +161,12 @@ public:
     // "Pasar al tema siguiente" del ensayo de Soledad. El helper confirma
     // pantalla/actividad/plugin, verifica SHA de las imágenes y respalda antes.
     // Sin shell, sin permisos de administrador y sin modificar paneles.
-    Q_INVOKABLE bool applyThemeWallpaper(const QString &theme) const {
+    Q_INVOKABLE bool applyThemeWallpaper(const QString &theme, int durationMs) const {
+        if (durationMs < 0 || durationMs > 86400000) return false;
         if (theme != QLatin1String("day") &&
             theme != QLatin1String("sunset") &&
             theme != QLatin1String("night")) return false;
-        return invokeThemeWallpaperHelper(theme);
+        return invokeThemeWallpaperHelper(theme, durationMs);
     }
     Q_INVOKABLE bool undoThemeWallpaper() const {
         return invokeThemeWallpaperHelper(QStringLiteral("undo"));
@@ -318,7 +319,7 @@ private:
         };
         return candidates;
     }
-    bool invokeThemeWallpaperHelper(const QString &action) const {
+    bool invokeThemeWallpaperHelper(const QString &action, int durationMs = -1) const {
         const QString helper=qEnvironmentVariable("SMARTBAR_WALLPAPER_HELPER_PATH");
         const QString node=QStandardPaths::findExecutable(QStringLiteral("node"));
         if (helper.isEmpty() || node.isEmpty() ||
@@ -328,7 +329,9 @@ private:
         }
         QProcess process;
         process.setProgram(node);
-        process.setArguments(QStringList{helper,action});
+        QStringList arguments{helper,action};
+        if (durationMs >= 0) arguments.append(QString::number(durationMs));
+        process.setArguments(arguments);
         process.start();
         if (!process.waitForStarted(2000)) return false;
         if (!process.waitForFinished(12000)) {

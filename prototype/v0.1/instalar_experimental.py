@@ -134,6 +134,8 @@ def allowed(rel):
         return rel.relative_to(ASSETS).as_posix() in (*THEME_MODULES,"so-tropical.png","so-tropical.gif","wallpapers/day.png","wallpapers/sunset.png","wallpapers/night.png","wallpapers/manifest.json")
     if rel.is_relative_to(P/"package"):
         return not any(x.startswith(".") for x in rel.parts) and (rel.suffix in (".qml",".js",".json",".xml") or rel.name=="qmldir")
+    if rel.is_relative_to(P/"wallpaper-fade"):
+        return rel.relative_to(P/"wallpaper-fade").as_posix() in ("metadata.json","contents/config/main.xml","contents/ui/main.qml","contents/ui/FadeSurface.qml")
     if rel.is_relative_to(P/"scripts"):
         return len(rel.parts)==4 and not rel.name.startswith(".") and rel.suffix in (".cjs",".js",".qml",".sh")
     return False
