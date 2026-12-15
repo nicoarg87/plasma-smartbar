@@ -29,7 +29,7 @@ assert.match(qml,/IslandPopupSurface\s*\{/);
 assert.match(qml,/gradientEnabled: !menu.solidBackground && menu.appearanceHost.soledadGradientEnabled/);
 assert.match(qml,/baseOpacity: menu.solidBackground \? 1 : menu.appearanceHost.soledadOpacity/);
 assert.match(qml,/onRuntimeActiveChanged: if \(!runtimeActive\) closeMenu\(\)/);
-assert.match(qml,/onSourceEntriesChanged: if \(requested && !stillRegistered\(requestedId\)\) closeMenu\(\)/);
+assert.match(qml,/onSourceEntriesChanged: if \(requested && \(!stillRegistered\(requestedId\) \|\| !menuArtworkAvailable\(requestedId\)\)\) closeMenu\(\)/);
 assert.match(qml,/Keys.onEscapePressed: menu.closeMenu\(\)/);
 assert.match(view,/acceptedButtons: Qt.RightButton/);
 assert.match(view,/Qt.Key_Menu/);
@@ -63,17 +63,23 @@ function extract(name) {
 }
 const a=":1.54/StatusNotifierItem", b=":1.55/StatusNotifierItem";
 const state={runtimeActive:true,sourceEntries:[
-    {service:":1.54",objectPath:"/StatusNotifierItem"},
-    {service:":1.55",objectPath:"/StatusNotifierItem"}
+    {service:":1.54",objectPath:"/StatusNotifierItem",iconSource:"image://smartbar-sni/audio-volume-high"},
+    {service:":1.55",objectPath:"/StatusNotifierItem",iconSource:"image://smartbar-sni/application-x-executable"}
 ], requestedId:"",waiting:false,loading:false,selecting:false,rows:[],wasActive:false,centerX:0,itemTitle:""};
 const requests=[];
 let cancels=0;
 state.reader={available:true,busy:false,readMenu(id){requests.push(id);this.busy=true;return true;},cancel(){if(this.busy)cancels++;}};
 Object.defineProperty(state,"requested",{get(){return this.requestedId.length>0;}});
+state.TrayIconLabel={};
+vm.runInNewContext(read("package/contents/ui/TrayIconLabel.js").replace(/^\.pragma library\s*/,""),state.TrayIconLabel);
 vm.createContext(state);
-for(const name of ["stillRegistered","closeMenu","startWaiting","openFor","acceptResult","displayLabel","eligibleRow","selectRow"])
+for(const name of ["stillRegistered","closeMenu","startWaiting","menuArtworkAvailable","openFor","acceptResult","displayLabel","eligibleRow","selectRow"])
     vm.runInContext(extract(name),state);
 const data={entries:[{id:7,visible:true,label:"<b>texto literal</b>"},{id:8,visible:false}]};
+state.sourceEntries.push({service:":1.56",objectPath:"/StatusNotifierItem",title:"B1",iconSource:""});
+state.openFor(":1.56/StatusNotifierItem","B1",100);
+assert.equal(state.requestedId,"");
+assert.equal(requests.length,0);
 state.openFor(a,"KMix",100);
 assert.equal(state.requestedId,a);
 assert.deepEqual(requests,[a]);
@@ -106,7 +112,7 @@ state.sourceEntries=[];
 state.openFor(a,"KMix",100);
 assert.equal(requests.length,3);
 state.runtimeActive=false;
-state.sourceEntries=[{service:":1.54",objectPath:"/StatusNotifierItem"}];
+state.sourceEntries=[{service:":1.54",objectPath:"/StatusNotifierItem",iconSource:"image://smartbar-sni/audio-volume-high"}];
 state.openFor(a,"KMix",100);
 assert.equal(requests.length,3);
 state.runtimeActive=true;
