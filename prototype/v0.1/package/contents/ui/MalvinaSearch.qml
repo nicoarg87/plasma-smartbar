@@ -81,6 +81,8 @@ Item {
     readonly property var orderedMailIds: mailExtras.map(item => item.id)
     signal requestMailListChange(string mailJson)
     readonly property var categoryOrder: webFirst ? [1,2,3] : [2,1,3]
+    // Dorado y mayor grosor distinguen selección de edición sin animación.
+    readonly property color providerSelectionColor: navigationSection !== 0 ? "#ffd27a" : Qt.lighter(islandOutlineColor, 1.7)
     readonly property int visibleSection: navigationSection !== 0 ? navigationSection : (currentSection || categoryOrder[0])
     readonly property var visibleProviderIds: visibleSection === 1 ? orderedWebIds : visibleSection === 2 ? orderedAiIds : orderedMailIds
     // En una capa LayerShell de tamaño ajustado al Popup, calcular
@@ -395,11 +397,13 @@ Item {
     }
     function moveSection(backwards) {
         if (!options.visible) options.open()
-        // La categoría ya resaltada es el punto de partida. Tab no repite
-        // la primera pestaña ni pasa por una fila de foco invisible.
-        navigationSection = Keyboard.nextSection(categoryOrder,visibleSection,backwards)
+        // Primer Tab: entrar en la categoría ya visible sin saltarla.
+        // Los siguientes recorren las pestañas en el orden configurado.
+        const entering = navigationSection === 0
+        navigationSection = entering ? visibleSection : Keyboard.nextSection(categoryOrder,visibleSection,backwards)
         const enabled = enabledIndices(navigationSection)
-        navigationIndex = enabled.length ? enabled[0] : -1
+        const selected = navigationSection === 1 ? webIndex : navigationSection === 2 ? aiIndex : mailIndex
+        navigationIndex = entering && enabled.indexOf(selected) >= 0 ? selected : (enabled.length ? enabled[0] : -1)
         queryInput.forceActiveFocus()
     }
     function moveCandidate(delta) {
@@ -620,8 +624,8 @@ Item {
                     // Sólo un margen interior para el icono, no una columna.
                     rightPadding: 25
                     selectByMouse: true
-                    placeholderText: search.currentSection === 3 ? "Mail: Enter sin texto abre el correo" :
-                        "Tab: cambiar pestaña · flechas: elegir · Enter: confirmar/buscar…"
+                    placeholderText: search.visibleSection === 3 ? "Mail: Enter sin texto abre el correo" :
+                        "Tab: elegir proveedor · flechas: recorrer · Enter: confirmar/buscar…"
                     cursorVisible: activeFocus && search.navigationSection === 0
                     Keys.priority: Keys.BeforeItem
                     Keys.onTabPressed: function(event) {
@@ -717,7 +721,7 @@ Item {
                         height: 44
                         category: modelData
                         selected: search.visibleSection === modelData
-                        selectionColor: Qt.lighter(search.islandOutlineColor, 1.7)
+                        selectionColor: search.providerSelectionColor
                         canReorder: modelData !== 3
                         z: dragging ? 10 : 0
                         onClicked: search.selectCategory(modelData)
@@ -797,8 +801,8 @@ Item {
                                  (section === 1 ? search.webIndex : section === 2 ? search.aiIndex : search.mailIndex) === index)
                             taskActiveGlowEnabled: false
                             taskActiveDoubleBorderEnabled: true
-                            taskActiveBorderColor: Qt.lighter(search.islandOutlineColor, 1.7)
-                            taskActiveBorderWidth: 2
+                            taskActiveBorderColor: search.providerSelectionColor
+                            taskActiveBorderWidth: search.navigationSection === section ? 2.5 : 2
                             taskActiveBorderOpacity: 1
                             Accessible.name: text
                             // Reutilizar marco de IslandButton, pero no pedir iconos de
