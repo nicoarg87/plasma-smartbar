@@ -4,6 +4,6 @@
 function fallback(entry) {
     if (!entry) return "?"
     const raw = String(entry.title || entry.itemId || "").trim()
-    const letters = raw.match(/[\p{L}\p{N}]/gu)
+    const letters = Array.from(raw).filter(ch => /[0-9]/.test(ch) || ch.toLowerCase() !== ch.toUpperCase())
     return letters && letters.length ? letters.slice(0,2).join("").toUpperCase() : "?"
 }

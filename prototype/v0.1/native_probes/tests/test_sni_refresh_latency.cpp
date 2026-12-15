@@ -6,6 +6,8 @@
 #include <QDBusVirtualObject>
 #include <QDBusMessage>
 #include <QDBusVariant>
+#include <QDBusMetaType>
+#include <QImage>
 #include <QElapsedTimer>
 #include <QProcess>
 #include <QThread>
@@ -15,6 +17,16 @@
 #include <functional>
 #include <QVariantMap>
 
+struct TestPixmap { int width; int height; QByteArray bytes; };
+using TestPixmaps = QList<TestPixmap>;
+Q_DECLARE_METATYPE(TestPixmap)
+Q_DECLARE_METATYPE(TestPixmaps)
+QDBusArgument &operator<<(QDBusArgument &arg, const TestPixmap &p) {
+    arg.beginStructure(); arg << p.width << p.height << p.bytes; arg.endStructure(); return arg;
+}
+const QDBusArgument &operator>>(const QDBusArgument &arg, TestPixmap &p) {
+    arg.beginStructure(); arg >> p.width >> p.height >> p.bytes; arg.endStructure(); return arg;
+}
 class Watcher final : public QObject {
     Q_OBJECT
     Q_CLASSINFO("D-Bus Interface", "org.kde.StatusNotifierWatcher")
@@ -33,12 +45,14 @@ class Item final : public QObject {
     Q_PROPERTY(QString Title READ title)
     Q_PROPERTY(QString Status READ status)
     Q_PROPERTY(QString IconName READ icon)
+    Q_PROPERTY(TestPixmaps IconPixmap READ pixmaps)
 public:
-    explicit Item(unsigned delay) : m_delay(delay) {}
+    explicit Item(unsigned delay, bool pixmap) : m_delay(delay), m_pixmap(pixmap) {}
     QString id() const { return value("test-item"); }
     QString title() const { return value("Synthetic item"); }
     QString status() const { return value("Active"); }
-    QString icon() const { return value("application-x-executable"); }
+    QString icon() const { return value(m_pixmap ? "" : "application-x-executable"); }
+    TestPixmaps pixmaps() const { return {{1, 1, QByteArray::fromHex("ff336699")}, {129, 1, QByteArray(516, char(0))}}; }
 signals:
     void NewIcon();
     void NewAttentionIcon();
@@ -50,12 +64,13 @@ private:
         return QString::fromLatin1(s);
     }
     unsigned m_delay;
+    bool m_pixmap;
 };
 
-static int fixture(QCoreApplication &app, unsigned delay) {
+static int fixture(QCoreApplication &app, unsigned delay, bool pixmap) {
     auto bus = QDBusConnection::sessionBus();
     Watcher watcher;
-    Item item(delay);
+    Item item(delay, pixmap);
     const auto flags = QDBusConnection::ExportAllProperties | QDBusConnection::ExportAllSignals;
     if (!bus.registerService(QStringLiteral("org.kde.StatusNotifierWatcher")) ||
         !bus.registerService(QStringLiteral("org.smartbar.TestItem")) ||
@@ -74,10 +89,10 @@ static bool waitUntil(const std::function<bool()> &predicate, int timeout = 4000
     }
     return predicate();
 }
-static bool startFixture(QProcess &child, unsigned delay) {
+static bool startFixture(QProcess &child, unsigned delay, bool pixmap = false) {
     child.setProcessChannelMode(QProcess::MergedChannels);
     child.start(QCoreApplication::applicationFilePath(),
-                {QStringLiteral("--fixture"), QString::number(delay)});
+                {QStringLiteral("--fixture"), QString::number(delay), pixmap ? QStringLiteral("pixmap") : QStringLiteral("named")});
     bool ok = child.waitForStarted(3000);
     QByteArray output;
     QElapsedTimer wait;
@@ -99,9 +114,9 @@ static void stopFixture(QProcess &child) {
         child.waitForFinished(2000);
     }
 }
-static bool measure(unsigned delay) {
+static bool measure(unsigned delay, bool pixmap = false) {
     QProcess child;
-    bool ok = startFixture(child, delay);
+    bool ok = startFixture(child, delay, pixmap);
     if (ok) {
         StatusNotifierBridge bridge(true);
         ok = waitUntil([&]{ return bridge.available() && bridge.entries().size() == 1; });
@@ -123,12 +138,18 @@ static bool measure(unsigned delay) {
             const int heartbeats = beats - previousBeats;
             const auto entries = bridge.entries();
             const auto row = entries.isEmpty() ? QVariantMap{} : entries.first().toMap();
+            const auto source = row.value(QStringLiteral("iconSource")).toString();
+            const auto prefix = QStringLiteral("data:image/png;base64,");
+            const auto image = pixmap && source.startsWith(prefix)
+                ? QImage::fromData(QByteArray::fromBase64(source.mid(prefix.size()).toLatin1()), "PNG") : QImage();
+            const bool validIcon = pixmap ? !image.isNull() && image.pixel(0, 0) == qRgb(0x33, 0x66, 0x99)
+                : source.startsWith(QStringLiteral("image://smartbar-sni/"));
             ok = invoked && delivered && bridge.enabled() && bridge.available() && entries.size() == 1
                 && row.value(QStringLiteral("itemId")).toString() == QStringLiteral("test-item")
                 && row.value(QStringLiteral("title")).toString() == QStringLiteral("Synthetic item")
                 && row.value(QStringLiteral("status")).toString() == QStringLiteral("Active")
-                && row.value(QStringLiteral("iconName")).toString() == QStringLiteral("application-x-executable")
-                && row.value(QStringLiteral("iconSource")).toString().startsWith(QStringLiteral("image://smartbar-sni/"))
+                && row.value(QStringLiteral("iconName")).toString() == (pixmap ? QString() : QStringLiteral("application-x-executable"))
+                && validIcon
                 && us < 50000 && (delay == 0 || (deliveryUs >= qint64(delay) * 4 * 1000 && heartbeats >= 2));
             qInfo().nospace() << "SNI_LATENCY delay_per_property_ms=" << delay
                 << " sample=" << sample + 1 << " refresh_us=" << us
@@ -206,9 +227,13 @@ int main(int argc, char **argv) {
         qCritical("Private bus wrapper required");
         return 1;
     }
-    if (app.arguments().size() == 3 && app.arguments().at(1) == QStringLiteral("--fixture"))
-        return fixture(app, app.arguments().at(2).toUInt());
-    return measure(0) && measure(40) && recovery() ? 0 : 1;
+    qDBusRegisterMetaType<TestPixmap>();
+    qDBusRegisterMetaType<TestPixmaps>();
+    if (app.arguments().size() == 4 && app.arguments().at(1) == QStringLiteral("--fixture"))
+        return fixture(app, app.arguments().at(2).toUInt(), app.arguments().at(3) == QStringLiteral("pixmap"));
+    const bool icons = measure(0, true);
+    qInfo() << "SNI_PIXMAP private_bus_argb_and_invalid_size=" << icons;
+    return icons && measure(0) && measure(40) && recovery() ? 0 : 1;
 }
 
 #include "test_sni_refresh_latency.moc"
