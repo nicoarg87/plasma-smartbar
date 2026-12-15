@@ -12,6 +12,7 @@
 #include "task_audio.h"
 #include "sni_menu_reader.h"
 #include "appearance_profile_store.h"
+#include "theme_pack_diagnostics.h"
 #include "provider_icon_store.h"
 #include <QQuickImageProvider>
 #include <QGuiApplication>
@@ -360,6 +361,10 @@ private:
 };
 
 int main(int argc, char *argv[]) {
+    if (argc == 3 && QByteArray(argv[1]) == "--diagnose-theme-pack") {
+        QCoreApplication app(argc, argv);
+        return diagnoseThemePack(QString::fromLocal8Bit(argv[2]));
+    }
     // Evidencia de la biblioteca Qt realmente cargada, antes de inicializar GUI.
     if (qEnvironmentVariableIntValue("SMARTBAR_CONTINUOUS") == 1) {
         std::fprintf(stderr, "SmartBar Qt runtime: %s\n", qVersion());

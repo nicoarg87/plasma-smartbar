@@ -77,6 +77,33 @@ jobs:
             bash prototype/v0.1/probar_islas_juntas.sh --help
           )
           git show "$GITHUB_SHA:prototype/v0.1/package/contents/ui/SmartBarContent.qml" | cmp - "$out/unpacked/prototype/v0.1/package/contents/ui/SmartBarContent.qml"
+          # Offline check using the packaged binary, actual JS and native validator.
+          node - "$out/diagnostic-pack.json" <<'NODE'
+          const fs=require("node:fs"),vm=require("node:vm");
+          const ui="prototype/v0.1/package/contents/ui/";
+          const runtime={};
+          vm.runInNewContext(fs.readFileSync(ui+"RuntimeAppearance.js","utf8").replace(/^\.pragma library\s*/,""),runtime);
+          const host=fs.readFileSync(ui+"SmartBarContent.qml","utf8");
+          const patch={};
+          for(const name of runtime.visualKeys){
+            const match=host.match(new RegExp("^\\s*property \\w+ "+name+": ([^\\n]+)","m"));
+            if(!match) throw Error(name);
+            let literal=match[1].split(" //")[0].trim();
+            if(literal.startsWith("(")&&literal.endsWith(")")) literal=literal.slice(1,-1);
+            patch[runtime.savedKey(name)]=JSON.parse(literal);
+          }
+          const pack={version:1,packId:"pack-1",themesSequence:["day","sunset","night","sunset"],themes:{day:patch,sunset:{...patch,demoSoledadOpacity:1.5},night:patch}};
+          fs.writeFileSync(process.argv[2],JSON.stringify(pack));
+          NODE
+          set +e
+          "$out/unpacked/prototype/v0.1/bin/smartbar_input_mask_probe" --diagnose-theme-pack "$out/diagnostic-pack.json" >"$out/diagnostic.log" 2>&1
+          status=$?
+          set -e
+          test "$status" -eq 1
+          test "$(grep -c 'campo rechazado=.*demoSoledadOpacity' "$out/diagnostic.log")" -eq 2
+          test "$(grep -c 'resultado= valido' "$out/diagnostic.log")" -eq 2
+          test "$(grep -c 'etapa=' "$out/diagnostic.log")" -eq 4
+          printf 'THEME_PACK_DIAGNOSTICS: real binary, exact projection, repeated slots, rejected field and valid slots verified\n'
           before="$(sha256sum "$archive")"
           set +e
           bash prototype/v0.1/empaquetar_experimental.sh "$out" "$GITHUB_SHA"
