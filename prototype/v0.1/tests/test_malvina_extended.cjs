@@ -10,7 +10,7 @@ function load(file,params,values,exports) {
 const Url=load("MalvinaUrlPolicy.js",[],[],["validHttpsUrl"]);
 const Slots=load("MalvinaSlots.js",["UrlPolicy"],[Url],["add","remove","extras","order","canonical"]);
 const P=load("MalvinaPresentation.js",[],[],["read","changeMode","modeFor","removeMode"]);
-const E=load("MalvinaExtended.js",["Presentation","Slots"],[P,Slots],["read","write","validMail"]);
+const E=load("MalvinaExtended.js",["Presentation","Slots"],[P,Slots],["read","write","validMail","suggestedMail"]);
 assert.deepEqual(Slots.canonical("mail"),[]);
 assert.equal(Slots.add("unknown","[]","N","https://example.com/","").ok,false);
 assert.equal(Slots.add("mail","[]","N","https://example.com/search?q={query}","").ok,false);
@@ -32,4 +32,14 @@ assert.equal(E.validMail(JSON.stringify([{id:"mail-1",name:"M",url:"https://exam
 const opaque=JSON.stringify({...JSON.parse(saved.value),future:42});
 assert.equal(JSON.parse(E.write(opaque,presentation.value,b.value).value).future,42);
 assert.equal(E.read("").ok,true);
+const defaults=Slots.extras("mail",E.read("").mail);
+assert.deepEqual(defaults.map(x=>x.name),["Gmail","Yahoo Mail","Proton Mail"]);
+assert(defaults.every(x=>x.enabled===false));
+assert(E.validMail(E.suggestedMail()));
+const empty=E.write("","","[]");assert.equal(E.read(empty.value).mail,"[]");
+const page=fs.readFileSync(path.join(ui,"MalvinaProvidersPage.qml"),"utf8");
+assert(page.includes('{id:5,name:"Mail"}'));
+assert(page.includes('Habilitado · autorizar apertura del correo'));
+assert(page.includes('sourceComponent: MalvinaProviderArtworkEditor'));
+assert(page.includes('Cargar Gmail, Yahoo Mail y Proton Mail'));
 console.log("OK: correo HTTPS manual sin transmisión, preferencias extendidas separadas y versionadas, limpieza de identidad.");

@@ -16,9 +16,17 @@ function validMail(serialized) {
         item.id === list[index].id && item.name === list[index].name &&
         item.url === list[index].url && item.enabled === list[index].enabled)
 }
+// Suggested webmail destinations only; disabled until explicitly enabled.
+function suggestedMail() {
+    return JSON.stringify([
+        {id:"mail-1",name:"Gmail",url:"https://mail.google.com/",enabled:false},
+        {id:"mail-2",name:"Yahoo Mail",url:"https://mail.yahoo.com/",enabled:false},
+        {id:"mail-3",name:"Proton Mail",url:"https://mail.proton.me/",enabled:false}
+    ])
+}
 function read(raw) {
     const fallback = {ok:false,presentation:"",mail:"[]"}
-    if (raw === "") return {ok:true,presentation:"",mail:"[]",data:{version:1}}
+    if (raw === "") return {ok:true,presentation:"",mail:suggestedMail(),data:{version:1}}
     if (typeof raw !== "string" || raw.length > 65536) return fallback
     let data
     try { data = JSON.parse(raw) } catch (error) { return fallback }

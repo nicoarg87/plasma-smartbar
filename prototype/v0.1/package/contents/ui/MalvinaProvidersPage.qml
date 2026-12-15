@@ -4,12 +4,13 @@ import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import "MalvinaSlots.js" as Slots
 import "MalvinaPresentation.js" as Presentation
+import "MalvinaExtended.js" as Extended
 
 QQC2.ScrollView {
     id: panel
     property var settingsTarget
     property string feedback: ""
-    property int sectionIndex: 0 // General, Web, IA, personalizados: no altera proveedores guardados.
+    property int sectionIndex: 0 // 0 General, 1 Web, 2 IA, 3 personalizados, 4 presentación, 5 Mail.
     property int customKind: 0 // 0 = Web, 1 = IA; ambas categorías conservan sus valores.
     property int customEditorIndex: 0 // Solo un formulario personalizado visible por vez.
     function extraKey(section) {
@@ -89,15 +90,20 @@ QQC2.ScrollView {
             spacing: 6
             Repeater {
                 model: panel.settingsTarget.malvinaExtendedSettingsAvailable ?
-                    ["General", "Web", "IA", "Personalizados", "Presentación"] :
-                    ["General", "Web", "IA", "Personalizados"]
+                    [{id:0,name:"General"},{id:1,name:"Web"},{id:2,name:"IA"},
+                     {id:5,name:"Mail"},{id:3,name:"Personalizados"},{id:4,name:"Presentación"}] :
+                    [{id:0,name:"General"},{id:1,name:"Web"},{id:2,name:"IA"},{id:3,name:"Personalizados"}]
                 delegate: QQC2.Button {
-                    required property int index
-                    required property string modelData
+                    required property var modelData
                     Layout.fillWidth: true
-                    text: modelData
-                    highlighted: panel.sectionIndex === index
-                    onClicked: { panel.sectionIndex = index; panel.contentItem.contentY = 0 }
+                    text: modelData.name
+                    highlighted: panel.sectionIndex === modelData.id
+                    onClicked: {
+                        panel.sectionIndex = modelData.id
+                        if (modelData.id === 5) { panel.customKind = 2; panel.customEditorIndex = 0 }
+                        else if (modelData.id === 3 && panel.customKind === 2) { panel.customKind = 0; panel.customEditorIndex = 0 }
+                        panel.contentItem.contentY = 0
+                    }
                 }
             }
         }
@@ -437,18 +443,21 @@ QQC2.ScrollView {
         }
         }
         ColumnLayout {
-            visible: panel.sectionIndex === 3
+            visible: panel.sectionIndex === 3 || (panel.sectionIndex === 5 && panel.settingsTarget.malvinaExtendedSettingsAvailable)
             Layout.fillWidth: true
             spacing: 9
         QQC2.Label {
-            text: "Proveedores personalizados (hasta 10 por categoría)"
+            text: panel.sectionIndex === 5 ? "Servicios de correo electrónico" : "Proveedores personalizados (hasta 10 por categoría)"
             font.bold: true; color: "white"
         }
         QQC2.Label {
-            text: "Los agregados por el usuario tienen nombre y URL propios. En Web, la URL debe ser HTTPS e incluir {query}. Las IA nuevas y Mail solo abren su página; Mail no recibe el texto de búsqueda. Quitar los originales los oculta y se pueden restaurar."
+            text: panel.sectionIndex === 5 ?
+                "Elegí un servicio, editá el nombre y la dirección HTTPS, y marcá Habilitado para autorizar la apertura. Mail abre la bandeja con Enter sin texto; todavía no envía consultas. Actualizar prepara los campos; Aplicar guarda los cambios y la imagen." :
+                "Los agregados por el usuario tienen nombre y URL propios. En Web, la URL debe ser HTTPS e incluir {query}. Las IA nuevas solo abren su página. Quitar los originales los oculta y se pueden restaurar."
             color: "#ddd6e8"; Layout.fillWidth: true; wrapMode: Text.WordWrap
         }
         RowLayout {
+            visible: panel.sectionIndex === 3
             Layout.fillWidth: true
             spacing: 6
             QQC2.Button {
@@ -463,19 +472,34 @@ QQC2.ScrollView {
                 highlighted: panel.customKind === 1
                 onClicked: { panel.customKind = 1; panel.customEditorIndex = 0; panel.contentItem.contentY = 0 }
             }
-            QQC2.Button {
-                visible: panel.settingsTarget.malvinaExtendedSettingsAvailable
-                Layout.fillWidth: true
-                text: "Personalizados Mail"
-                highlighted: panel.customKind === 2
-                onClicked: { panel.customKind = 2; panel.customEditorIndex = 0; panel.contentItem.contentY = 0 }
+        }
+        QQC2.Button {
+            visible: panel.sectionIndex === 5 && panel.extrasFor("mail").length === 0
+            Layout.fillWidth: true
+            text: "Cargar Gmail, Yahoo Mail y Proton Mail"
+            onClicked: {
+                // Acción explícita para una lista existente vacía. No reemplazar
+                // servicios personalizados ni reutilizar imágenes de IDs borrados.
+                if (panel.extrasFor("mail").length !== 0) return
+                const list=Slots.extras("mail",Extended.suggestedMail())
+                let presentation=panel.settingsTarget.malvinaPresentation
+                for (const entry of list) {
+                    const result=Presentation.removeMode(presentation,entry.id)
+                    if (!result.ok) { panel.feedback="Presentación ilegible; no se modificó."; return }
+                    presentation=result.value
+                }
+                panel.settingsTarget.malvinaPresentation=presentation
+                panel.settingsTarget.malvinaExtraMail=Extended.suggestedMail()
+                panel.customEditorIndex=0
+                panel.feedback="Servicios preparados, deshabilitados hasta tu autorización. Pulsá Aplicar."
             }
         }
         Repeater {
             model: panel.settingsTarget.malvinaExtendedSettingsAvailable ? ["web","ai","mail"] : ["web","ai"]
             delegate: ColumnLayout {
                 required property string modelData
-                visible: modelData === (panel.customKind === 0 ? "web" : panel.customKind === 1 ? "ai" : "mail")
+                visible: panel.sectionIndex === 5 ? modelData === "mail" :
+                    panel.sectionIndex === 3 && modelData === (panel.customKind === 0 ? "web" : "ai")
                 Layout.fillWidth: true
                 spacing: 5
                 QQC2.Label {
@@ -538,7 +562,8 @@ QQC2.ScrollView {
                         QQC2.CheckBox {
                             id: extraEnabled
                             checked: extraEditor.modelData.enabled
-                            text: "Habilitado"
+                            text: extraEditor.modelData.id.indexOf("mail-") === 0 ?
+                                "Habilitado · autorizar apertura del correo" : "Habilitado"
                         }
                         RowLayout {
                             QQC2.Button {
@@ -552,6 +577,18 @@ QQC2.ScrollView {
                                 onClicked: panel.deleteExtra(
                                     extraEditor.modelData.id.split("-")[0],
                                     extraEditor.modelData.id)
+                            }
+                        }
+                        Loader {
+                            Layout.fillWidth: true
+                            active: panel.sectionIndex === 5 && extraEditor.visible &&
+                                extraEditor.modelData.id.indexOf("mail-") === 0 &&
+                                panel.settingsTarget.malvinaExtendedSettingsAvailable
+                            sourceComponent: MalvinaProviderArtworkEditor {
+                                settingsTarget: panel.settingsTarget
+                                providerId: extraEditor.modelData.id
+                                providerName: editName.text
+                                availableIds: panel.providerChoices().map(p=>p.id)
                             }
                         }
                     }
