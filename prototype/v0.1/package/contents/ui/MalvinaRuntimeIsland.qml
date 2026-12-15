@@ -151,6 +151,7 @@ Item {
                 islandGradientColorCount: host.malvinaGradientColorCount
                 islandGradientDirection: host.malvinaGradientDirection
                 islandOutlineColor: host.displayOutlineMalvinaColor
+                providerFocusColor: host.displaySoActivityGlowColor
                 islandOutlineOpacity: host.outlineConfig.malvina.opacity
                 islandOutlineWidth: host.outlineConfig.malvina.width
                 islandOutlineStyle: host.outlineConfig.malvina.style
