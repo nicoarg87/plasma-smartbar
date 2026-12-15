@@ -113,12 +113,12 @@ QQC2.ScrollView {
             spacing: 9
         QQC2.Label { text: "Buscador Malvina"; font.bold: true; color: "white" }
         QQC2.CheckBox {
-            text: "IA: mostrar lista recortada con desplazamiento horizontal"
+            text: "IA: limitar la fila al ancho del buscador"
             checked: panel.settingsTarget.malvinaCompactAi
             onToggled: panel.settingsTarget.malvinaCompactAi = checked
         }
         QQC2.Label {
-            text: "Las fichas de la categoría elegida ocupan una sola fila desplazable. La opción de IA compacta conserva el límite de anchura anterior. La isla no aumenta su grosor."
+            text: "El panel se alinea con Malvina y se amplía según las fichas visibles. Si no caben en la pantalla, o si elegís IA compacta, la fila se desplaza sin barra visible. La isla no aumenta su grosor."
             color: "#ddd6e8"; Layout.fillWidth: true; wrapMode: Text.WordWrap
         }
 

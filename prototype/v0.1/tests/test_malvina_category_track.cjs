@@ -22,6 +22,7 @@ assert(s.includes("model: search.visibleProviderIds"));
 assert(s.includes("selected: search.visibleSection === modelData"));
 assert(s.includes("taskDisplayMode: presentation.mode"));
 assert(s.includes("providersRow.implicitWidth + 16"));
+assert(s.includes("compactAi && visibleSection === 2 ? optionsBaseWidth"));
 assert(s.includes("Math.max(implicitWidth + Math.abs(optionsLeftOffset)"));
 assert(s.includes("x: search.optionsLeftOffset"));
 assert(s.includes("QQC2.ScrollBar.horizontal.policy: QQC2.ScrollBar.AlwaysOff"));

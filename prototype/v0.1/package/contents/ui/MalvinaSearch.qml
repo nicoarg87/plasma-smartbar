@@ -94,8 +94,10 @@ Item {
     readonly property real optionsAvailableWidth: optionsViewportWidthOverride > 0
         ? Math.max(1, optionsViewportWidthOverride - 26)
         : (search.Window.window ? Math.max(1, search.Window.window.width - 26) : 970)
+    readonly property real optionsBaseWidth: implicitWidth + Math.abs(optionsLeftOffset)
     readonly property real optionsWidth: Math.min(optionsAvailableWidth,
-        Math.max(implicitWidth + Math.abs(optionsLeftOffset), providersRow.implicitWidth + 16))
+        Math.max(implicitWidth + Math.abs(optionsLeftOffset),
+                 compactAi && visibleSection === 2 ? optionsBaseWidth : providersRow.implicitWidth + 16))
     function ensureProviderVisible() {
         if (!options.visible || !providerScroll.visible || navigationSection === 0) return
         const item = providerRepeater.itemAt(navigationIndex)
