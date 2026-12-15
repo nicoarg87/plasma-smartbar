@@ -60,6 +60,13 @@ if(TARGET Qt6::DBus)
         Qt6::Core Qt6::DBus)
 endif()
 
+# Native battery policy verification, without reading real hardware or launching KDE.
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_native_battery_indicator.cpp")
+    add_executable(smartbar_battery_test EXCLUDE_FROM_ALL
+        tests/test_native_battery_indicator.cpp native_battery_indicator.cpp native_battery_indicator.h)
+    target_link_libraries(smartbar_battery_test PRIVATE Qt6::Core Qt6::Gui)
+endif()
+
 # Native local image-store verification; excluded from the distributed payload.
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_provider_icon_store.cpp")
     add_executable(smartbar_provider_icon_store_test EXCLUDE_FROM_ALL tests/test_provider_icon_store.cpp)

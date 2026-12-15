@@ -39,6 +39,12 @@ jobs:
           cmake -S prototype/v0.1/native_probes -B "$RUNNER_TEMP/provider-icons-test"
           cmake --build "$RUNNER_TEMP/provider-icons-test" --target smartbar_provider_icon_store_test --parallel 2
           "$RUNNER_TEMP/provider-icons-test/smartbar_provider_icon_store_test"
+      - name: Verificar interpretación de batería en Qt real
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmake --build "$RUNNER_TEMP/provider-icons-test" --target smartbar_battery_test --parallel 2
+          QT_QPA_PLATFORM=offscreen "$RUNNER_TEMP/provider-icons-test/smartbar_battery_test"
       - name: Construir desde el commit, no desde el árbol local
         shell: bash
         run: |
