@@ -29,12 +29,12 @@ const move=new Function("webFirst","webOrder","aiOrder","applyOrder",
     method("reorderCategory")+"\nreturn reorderCategory;")(true,"a","b",(...args)=>calls.push(args));
 move(3,0); move(1,2); move(1,0); assert.equal(calls.length,0);
 move(2,0); assert.deepEqual(calls,[[false,"a","b"]]);
-let state=new Function("firstEnabledWebIndex","orderedAiIds","enabledFor","activeEditorFocus",
-    "let currentSection=0, webIndex=0, aiIndex=0,navigationSection=1,navigationIndex=2;\n"+
+let state=new Function("firstEnabledWebIndex","orderedAiIds","orderedMailIds","enabledFor","activeEditorFocus",
+    "let currentSection=0, webIndex=0, aiIndex=0,mailIndex=-1,navigationSection=1,navigationIndex=2;\n"+
     method("selectCategory")+"\nreturn {selectCategory,get:()=>[currentSection,webIndex,aiIndex,navigationSection,navigationIndex]};")(
-    ()=>1,["a","b"],id=>id==="b",()=>{});
+    ()=>1,["a","b"],["m"],id=>id==="b" || id==="m",()=>{});
 state.selectCategory(2); assert.deepEqual(state.get(),[2,0,1,0,0]);
 state.selectCategory(1); assert.deepEqual(state.get(),[1,1,1,0,0]);
 state.selectCategory(3); assert.deepEqual(state.get(),[3,1,1,0,0]);
-assert(s.includes('console.warn("Malvina: búsqueda de correo aún no disponible")'));
+assert(s.includes('if (query.length || !id || !enabledFor(id)) return'));
 console.log("OK: pista horizontal, prioridad izquierda, inicial, Mail tercera sin envío.");

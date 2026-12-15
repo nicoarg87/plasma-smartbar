@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import "MalvinaSlots.js" as Slots
+import "MalvinaPresentation.js" as Presentation
 
 QQC2.ScrollView {
     id: panel
@@ -11,9 +12,26 @@ QQC2.ScrollView {
     property int sectionIndex: 0 // General, Web, IA, personalizados: no altera proveedores guardados.
     property int customKind: 0 // 0 = Web, 1 = IA; ambas categorías conservan sus valores.
     property int customEditorIndex: 0 // Solo un formulario personalizado visible por vez.
+    function extraKey(section) {
+        return section === "web" ? "malvinaExtraWeb" : section === "ai" ? "malvinaExtraAi" : "malvinaExtraMail"
+    }
     function extrasFor(section) {
-        return Slots.extras(section,section === "web" ?
-                            settingsTarget.malvinaExtraWeb : settingsTarget.malvinaExtraAi)
+        return Slots.extras(section,settingsTarget[extraKey(section)])
+    }
+    function providerChoices() {
+        const st=settingsTarget
+        if (!st) return []
+        return [{id:"google",name:st.malvinaGoogleName},{id:"duck",name:st.malvinaDuckName},
+            {id:"yahoo",name:st.malvinaYahooName},{id:"chatgpt",name:st.malvinaChatGptName},
+            {id:"gemini",name:st.malvinaGeminiName},{id:"claude",name:st.malvinaClaudeName}]
+            .concat(extrasFor("web"),extrasFor("ai"),extrasFor("mail"))
+    }
+    function forgetPresentation(id) {
+        if (!settingsTarget.malvinaExtendedSettingsAvailable) return true
+        const result=Presentation.removeMode(settingsTarget.malvinaPresentation,id)
+        if (!result.ok) { feedback="Preferencias de presentación ilegibles; no se modificaron."; return false }
+        settingsTarget.malvinaPresentation=result.value
+        return true
     }
     function isHidden(section,id) {
         const hidden=section === "web" ? settingsTarget.malvinaHiddenWeb : settingsTarget.malvinaHiddenAi
@@ -26,10 +44,11 @@ QQC2.ScrollView {
         settingsTarget[key]=list.join(",")
     }
     function addExtra(section,name,url) {
-        const key=section === "web" ? "malvinaExtraWeb" : "malvinaExtraAi"
-        const hidden=section === "web" ? settingsTarget.malvinaHiddenWeb : settingsTarget.malvinaHiddenAi
+        const key=extraKey(section)
+        const hidden=section === "mail" ? "" : section === "web" ? settingsTarget.malvinaHiddenWeb : settingsTarget.malvinaHiddenAi
         const result=Slots.add(section,settingsTarget[key],name,url,hidden)
         if (result.ok) {
+            if (!forgetPresentation(result.id)) return false
             settingsTarget[key]=result.value
             customEditorIndex = Math.max(0, extrasFor(section).length - 1)
             feedback="Proveedor agregado. Pulsá Aplicar para guardarlo."
@@ -37,7 +56,7 @@ QQC2.ScrollView {
         return result.ok
     }
     function updateExtra(section,id,name,url,enabled) {
-        const key=section === "web" ? "malvinaExtraWeb" : "malvinaExtraAi"
+        const key=extraKey(section)
         const result=Slots.update(section,settingsTarget[key],id,name,url,enabled)
         if (result.ok) {
             settingsTarget[key]=result.value
@@ -45,7 +64,8 @@ QQC2.ScrollView {
         } else feedback=result.reason
     }
     function deleteExtra(section,id) {
-        const key=section === "web" ? "malvinaExtraWeb" : "malvinaExtraAi"
+        const key=extraKey(section)
+        if (!forgetPresentation(id)) return
         settingsTarget[key]=Slots.remove(section,settingsTarget[key],id)
         customEditorIndex = 0
         feedback="Proveedor quitado. Pulsá Aplicar."
@@ -61,7 +81,9 @@ QQC2.ScrollView {
             Layout.fillWidth: true
             spacing: 6
             Repeater {
-                model: ["General", "Web", "IA", "Personalizados"]
+                model: panel.settingsTarget.malvinaExtendedSettingsAvailable ?
+                    ["General", "Web", "IA", "Personalizados", "Presentación"] :
+                    ["General", "Web", "IA", "Personalizados"]
                 delegate: QQC2.Button {
                     required property int index
                     required property string modelData
@@ -83,7 +105,7 @@ QQC2.ScrollView {
             onToggled: panel.settingsTarget.malvinaCompactAi = checked
         }
         QQC2.Label {
-            text: "Sin marcar (predeterminado), todas las IA aparecen en una fila horizontal completa; las fichas se adaptan al ancho disponible. Con la casilla marcada, la lista se recorta y se desplaza horizontalmente. La isla no aumenta su grosor."
+            text: "Las fichas de la categoría elegida ocupan una sola fila desplazable. La opción de IA compacta conserva el límite de anchura anterior. La isla no aumenta su grosor."
             color: "#ddd6e8"; Layout.fillWidth: true; wrapMode: Text.WordWrap
         }
 
@@ -92,13 +114,13 @@ QQC2.ScrollView {
             font.bold: true; color: "white"
         }
         QQC2.Label {
-            text: "La fila de arriba tiene prioridad: la primera opción habilitada de izquierda a derecha se usa por defecto al abrir una nueva búsqueda. En el selector podés arrastrar Web/IA verticalmente y cada proveedor horizontalmente. También podés invertir las filas acá."
+            text: "La pestaña de la izquierda y su primer proveedor habilitado tienen prioridad. Arrastrá las pestañas Web/IA y los proveedores horizontalmente. Mail permanece tercera hasta verificar búsqueda de mensajes."
             color: "#ddd6e8"; Layout.fillWidth: true; wrapMode: Text.WordWrap
         }
         QQC2.Button {
             Layout.fillWidth: true
-            text: panel.settingsTarget.malvinaWebFirst ? "Arriba: Web · Abajo: IA — Invertir" :
-                                                          "Arriba: IA · Abajo: Web — Invertir"
+            text: panel.settingsTarget.malvinaWebFirst ? "Izquierda: Web · Después: IA — Invertir" :
+                                                          "Izquierda: IA · Después: Web — Invertir"
             onClicked: panel.settingsTarget.malvinaWebFirst = !panel.settingsTarget.malvinaWebFirst
         }
         QQC2.Label {
@@ -412,11 +434,11 @@ QQC2.ScrollView {
             Layout.fillWidth: true
             spacing: 9
         QQC2.Label {
-            text: "Proveedores personalizados (hasta 10 visibles en Web y 10 en IA)"
+            text: "Proveedores personalizados (hasta 10 por categoría)"
             font.bold: true; color: "white"
         }
         QQC2.Label {
-            text: "Los agregados por el usuario tienen nombre y URL propios. En Web, la URL debe ser HTTPS e incluir {query}. Las IA nuevas solo abren su página, sin enviar automáticamente el texto. Quitar los originales los oculta y se pueden restaurar."
+            text: "Los agregados por el usuario tienen nombre y URL propios. En Web, la URL debe ser HTTPS e incluir {query}. Las IA nuevas y Mail solo abren su página; Mail no recibe el texto de búsqueda. Quitar los originales los oculta y se pueden restaurar."
             color: "#ddd6e8"; Layout.fillWidth: true; wrapMode: Text.WordWrap
         }
         RowLayout {
@@ -434,16 +456,23 @@ QQC2.ScrollView {
                 highlighted: panel.customKind === 1
                 onClicked: { panel.customKind = 1; panel.customEditorIndex = 0; panel.contentItem.contentY = 0 }
             }
+            QQC2.Button {
+                visible: panel.settingsTarget.malvinaExtendedSettingsAvailable
+                Layout.fillWidth: true
+                text: "Personalizados Mail"
+                highlighted: panel.customKind === 2
+                onClicked: { panel.customKind = 2; panel.customEditorIndex = 0; panel.contentItem.contentY = 0 }
+            }
         }
         Repeater {
-            model: ["web","ai"]
+            model: panel.settingsTarget.malvinaExtendedSettingsAvailable ? ["web","ai","mail"] : ["web","ai"]
             delegate: ColumnLayout {
                 required property string modelData
-                visible: modelData === (panel.customKind === 0 ? "web" : "ai")
+                visible: modelData === (panel.customKind === 0 ? "web" : panel.customKind === 1 ? "ai" : "mail")
                 Layout.fillWidth: true
                 spacing: 5
                 QQC2.Label {
-                    text: modelData === "web" ? "Añadir buscador Web" : "Añadir IA"
+                    text: modelData === "web" ? "Añadir buscador Web" : modelData === "ai" ? "Añadir IA" : "Añadir correo web"
                     color: "white"; font.bold: true
                 }
                 QQC2.TextField {
@@ -460,7 +489,7 @@ QQC2.ScrollView {
                 }
                 QQC2.Button {
                     Layout.fillWidth: true
-                    text: "Agregar a " + (modelData === "web" ? "Web" : "IA")
+                    text: "Agregar a " + (modelData === "web" ? "Web" : modelData === "ai" ? "IA" : "Mail")
                     onClicked: {
                         if (panel.addExtra(modelData,extraName.text,extraUrl.text)) {
                             extraName.text=""
@@ -508,13 +537,13 @@ QQC2.ScrollView {
                             QQC2.Button {
                                 text: "Actualizar"
                                 onClicked: panel.updateExtra(
-                                    extraEditor.modelData.id.startsWith("web-") ? "web" : "ai",
+                                    extraEditor.modelData.id.split("-")[0],
                                     extraEditor.modelData.id,editName.text,editUrl.text,extraEnabled.checked)
                             }
                             QQC2.Button {
                                 text: "Quitar"
                                 onClicked: panel.deleteExtra(
-                                    extraEditor.modelData.id.startsWith("web-") ? "web" : "ai",
+                                    extraEditor.modelData.id.split("-")[0],
                                     extraEditor.modelData.id)
                             }
                         }
@@ -528,9 +557,61 @@ QQC2.ScrollView {
             color: "#ffe29a"; Layout.fillWidth: true; wrapMode: Text.WordWrap
         }
         QQC2.Label {
-            text: "Tab selecciona Web y después IA. Las flechas cambian proveedor. Super + Espacio global en Wayland queda pendiente."
+            text: "Tab recorre las categorías disponibles según su prioridad. Las flechas cambian proveedor; Enter confirma y después ejecuta."
             color: "#ddd6e8"; Layout.fillWidth: true; wrapMode: Text.WordWrap
         }
+        }
+        ColumnLayout {
+            visible: panel.sectionIndex === 4 && panel.settingsTarget.malvinaExtendedSettingsAvailable
+            Layout.fillWidth: true
+            spacing: 8
+            QQC2.Label {
+                text: "Presentación de proveedores"
+                font.bold: true
+                color: "white"
+            }
+            QQC2.ComboBox {
+                id: presentationProvider
+                Layout.fillWidth: true
+                model: panel.providerChoices()
+                textRole: "name"
+                valueRole: "id"
+            }
+            QQC2.ComboBox {
+                Layout.fillWidth: true
+                model: ["Icono y nombre (predeterminado)","Solo icono","Solo nombre"]
+                currentIndex: Math.max(0,["both","icon","text"].indexOf(Presentation.modeFor(
+                    panel.settingsTarget.malvinaPresentation,presentationProvider.currentValue)))
+                enabled: presentationProvider.currentIndex >= 0
+                onActivated: function(index) {
+                    const result = Presentation.changeMode(panel.settingsTarget.malvinaPresentation,
+                        presentationProvider.currentValue,["both","icon","text"][index],
+                        panel.providerChoices().map(p=>p.id))
+                    if (result.ok) {
+                        panel.settingsTarget.malvinaPresentation=result.value
+                        panel.feedback="Presentación preparada. Pulsá Aplicar."
+                    } else panel.feedback="No se pudo editar la presentación guardada."
+                }
+            }
+            QQC2.Label {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                color: "#ddd6e8"
+                text: "Sin imagen personalizada se utiliza la inicial. La importación de imágenes está pendiente. Los modos son independientes por proveedor."
+            }
+            QQC2.Label {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                color: "#ddd6e8"
+                text: "Plasma SmartBar Islands es un proyecto independiente y no está afiliado a los proveedores de servicios disponibles."
+            }
+            QQC2.Label {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                color: "#ffe29a"
+                text: panel.feedback
+                visible: panel.feedback.length > 0
+            }
         }
     }
 }

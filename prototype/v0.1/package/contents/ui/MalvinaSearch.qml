@@ -74,9 +74,14 @@ Item {
     // Estado de presentación independiente de temas y permisos. La integración
     // de almacenamiento y editor se realiza en el anfitrión.
     property string providerPresentation: ""
+    property string extraMail: "[]"
+    property int mailIndex: -1
+    readonly property var mailExtras: Slots.extras("mail",extraMail)
+    readonly property var orderedMailIds: mailExtras.map(item => item.id)
+    signal requestMailListChange(string mailJson)
     readonly property var categoryOrder: webFirst ? [1,2,3] : [2,1,3]
     readonly property int visibleSection: navigationSection !== 0 ? navigationSection : (currentSection || categoryOrder[0])
-    readonly property var visibleProviderIds: visibleSection === 1 ? orderedWebIds : visibleSection === 2 ? orderedAiIds : []
+    readonly property var visibleProviderIds: visibleSection === 1 ? orderedWebIds : visibleSection === 2 ? orderedAiIds : orderedMailIds
     // En una capa LayerShell de tamaño ajustado al Popup, calcular
     // optionsWidth desde Window.width formaría una dependencia circular.
     // El ensayo provee el ancho disponible de pantalla por separado.
@@ -86,7 +91,7 @@ Item {
         optionsViewportWidthOverride > 0
             ? Math.max(360, optionsViewportWidthOverride - 26)
             : (search.Window.window ? Math.max(360, search.Window.window.width - 26) : 970),
-        92 + 96 * Math.max(orderedWebIds.length, compactAi ? 0 : orderedAiIds.length)))
+        92 + 96 * Math.max(orderedWebIds.length, compactAi ? 0 : orderedAiIds.length,orderedMailIds.length)))
     readonly property real optionsWidth: compactAi
         ? Math.max(396, Math.min(fullOptionsWidth, 92 + 96 * orderedWebIds.length))
         : fullOptionsWidth
@@ -105,11 +110,11 @@ Item {
             google: googleName, duck: duckName, yahoo: yahooName,
             chatgpt: chatGptName, gemini: geminiName, claude: claudeName
         }
-        const extra=webExtras.concat(aiExtras).find(x=>x.id===id)
+        const extra=webExtras.concat(aiExtras,mailExtras).find(x=>x.id===id)
         return extra ? extra.name : (names[id] || id)
     }
     function enabledFor(id) {
-        const extra=webExtras.concat(aiExtras).find(x=>x.id===id)
+        const extra=webExtras.concat(aiExtras,mailExtras).find(x=>x.id===id)
         if(extra) return extra.enabled
         return id === "google" ? webGoogleEnabled :
                id === "duck" ? webDuckEnabled :
@@ -120,7 +125,7 @@ Item {
             google: googleTemplate, duck: duckTemplate, yahoo: yahooTemplate,
             chatgpt: chatGptUrl, gemini: geminiUrl, claude: claudeUrl
         }
-        const extra=webExtras.concat(aiExtras).find(x=>x.id===id)
+        const extra=webExtras.concat(aiExtras,mailExtras).find(x=>x.id===id)
         return extra ? extra.url : (urls[id] || "")
     }
     function aiIndexFor(id) { return ["chatgpt", "gemini", "claude"].indexOf(id) }
@@ -138,6 +143,8 @@ Item {
             : (firstAi >= 0 ? 2 : (firstWeb >= 0 ? 1 : 0))
         webIndex = Math.max(0, firstWeb)
         aiIndex = Math.max(0, firstAi)
+        mailIndex = orderedMailIds.findIndex(id => enabledFor(id))
+        if (currentSection === 0 && mailIndex >= 0) currentSection = 3
         navigationSection = 0
         navigationIndex = 0
     }
@@ -158,6 +165,7 @@ Item {
         currentSection = section
         if (section === 1) webIndex = firstEnabledWebIndex()
         else if (section === 2) aiIndex = orderedAiIds.findIndex(id => enabledFor(id))
+        else mailIndex = orderedMailIds.findIndex(id => enabledFor(id))
         navigationSection = 0
         navigationIndex = 0
         activeEditorFocus()
@@ -170,6 +178,16 @@ Item {
         if (firstWeb !== webFirst) applyOrder(firstWeb, webOrder, aiOrder)
     }
     function reorderProvider(section, fromIndex, destinationIndex) {
+        if (section === 3) {
+            const list = mailExtras.slice()
+            if (fromIndex === destinationIndex || fromIndex < 0 || destinationIndex < 0 ||
+                fromIndex >= list.length || destinationIndex >= list.length) return
+            list.splice(destinationIndex,0,list.splice(fromIndex,1)[0])
+            requestMailListChange(JSON.stringify(list))
+            selectCategory(3)
+            return
+        }
+        if (section !== 1 && section !== 2) return
         const size=section === 1 ? orderedWebIds.length : orderedAiIds.length
         if (fromIndex === destinationIndex || fromIndex < 0 || destinationIndex < 0 ||
             fromIndex >= size || destinationIndex >= size) return
@@ -256,8 +274,13 @@ Item {
         const query = queryText.trim()
         const isAi = currentSection === 2
         if (currentSection === 3) {
-            // Sin integración de correo verificada, jamás redirigir el texto.
-            console.warn("Malvina: búsqueda de correo aún no disponible")
+            // Mail solo abre la URL fija elegida; no transmitir texto hasta
+            // disponer de un mecanismo de búsqueda comprobado por proveedor.
+            const id = orderedMailIds[mailIndex]
+            if (query.length || !id || !enabledFor(id)) return
+            const url = urlFor(id)
+            if (UrlPolicy.validHttpsUrl(url) && url.indexOf("{query}") < 0)
+                requestOpenUrl(url)
             return
         }
         if (currentSection === 0) {
@@ -355,7 +378,7 @@ Item {
         }
     }
     function enabledIndices(section) {
-        const ids = section === 1 ? orderedWebIds : orderedAiIds
+        const ids = section === 1 ? orderedWebIds : section === 2 ? orderedAiIds : orderedMailIds
         const valid = []
         for (let i = 0; i < ids.length; ++i)
             if (enabledFor(ids[i])) valid.push(i)
@@ -371,12 +394,13 @@ Item {
             if (enabledIndices(2).length) sections.push(2)
             if (enabledIndices(1).length) sections.push(1)
         }
+        if (enabledIndices(3).length) sections.push(3)
         const current = Math.max(0, sections.indexOf(navigationSection))
         const step = backwards ? -1 : 1
         navigationSection = sections[(current + step + sections.length) % sections.length]
         if (navigationSection !== 0) {
             const enabled = enabledIndices(navigationSection)
-            const stored = navigationSection === 1 ? webIndex : aiIndex
+            const stored = navigationSection === 1 ? webIndex : navigationSection === 2 ? aiIndex : mailIndex
             navigationIndex = enabled.indexOf(stored) >= 0 ? stored : enabled[0]
         }
         queryInput.forceActiveFocus()
@@ -404,6 +428,10 @@ Item {
             webIndex = index
         }
         else if (section === 2) aiIndex = index
+        else if (section === 3) {
+            if (!orderedMailIds[index] || !enabledFor(orderedMailIds[index])) return
+            mailIndex = index
+        } else return
         currentSection = section
         navigationSection = 0
         activeEditorFocus()
@@ -602,8 +630,8 @@ Item {
                     // Sólo un margen interior para el icono, no una columna.
                     rightPadding: 25
                     selectByMouse: true
-                    placeholderText: search.currentSection === 3 ? "Correo: búsqueda aún no disponible" :
-                        "Tab: Web/IA · Enter: elegir, Enter: buscar…"
+                    placeholderText: search.currentSection === 3 ? "Mail: Enter sin texto abre el correo" :
+                        "Tab: Web/IA/Mail · Enter: elegir, Enter: buscar…"
                     cursorVisible: activeFocus && search.navigationSection === 0
                     Keys.priority: Keys.BeforeItem
                     Keys.onTabPressed: function(event) {
@@ -653,7 +681,7 @@ Item {
         y: search.desiredEditorHeight + 6
         width: search.optionsWidth
         // No dejar una fila vacía si el usuario quitó todos los Web o IA.
-        height: 106
+        height: search.visibleSection === 3 && search.orderedMailIds.length ? 128 : 106
         padding: 8
         modal: false
         focus: false
@@ -719,11 +747,21 @@ Item {
                 Layout.preferredHeight: 35
                 visible: search.visibleProviderIds.length === 0
                 text: search.visibleSection === 3
-                    ? "Mail · búsqueda de correo pendiente de integración"
+                    ? "Añadí proveedores Mail en Configuración"
                     : "No hay proveedores visibles en esta categoría"
                 color: "#eaf7ff"
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
+                elide: Text.ElideRight
+            }
+            QQC2.Label {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 18
+                visible: search.visibleSection === 3 && search.orderedMailIds.length > 0
+                text: search.queryText.trim().length ? "La búsqueda de mensajes aún no está disponible; no se envía texto." :
+                      "Enter abre el correo elegido · sin búsqueda de mensajes"
+                color: "#ffe29a"
+                font.pixelSize: 11
                 elide: Text.ElideRight
             }
             QQC2.ScrollView {
@@ -763,7 +801,7 @@ Item {
                             taskIsActive: (search.navigationSection === section &&
                                            search.navigationIndex === index) ||
                                 (search.navigationSection === 0 && search.currentSection === section &&
-                                 (section === 1 ? search.webIndex : search.aiIndex) === index)
+                                 (section === 1 ? search.webIndex : section === 2 ? search.aiIndex : search.mailIndex) === index)
                             taskActiveGlowEnabled: false
                             taskActiveDoubleBorderEnabled: true
                             taskActiveBorderColor: Qt.lighter(search.islandOutlineColor, 1.7)
@@ -827,7 +865,7 @@ Item {
                                             let distance = Infinity
                                             for (let i=0; i<providersRow.children.length; i++) {
                                                 const child = providersRow.children[i]
-                                                if (child === providerButton || child.modelData === undefined) continue
+                                                if (child.modelData === undefined) continue
                                                 const d = Math.abs(child.x + child.width/2 - center)
                                                 if (d < distance) { distance = d; dest = child.index }
                                             }

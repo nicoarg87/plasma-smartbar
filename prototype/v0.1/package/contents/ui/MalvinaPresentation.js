@@ -63,3 +63,15 @@ function display(serialized, id, name, imageAvailable) {
         iconKind:mode === "text" ? "none" : (imageAvailable === true ? "image" : "initial"),
         initial:initial(name), accessibleName:typeof name === "string" ? name : ""}
 }
+
+// Quitar solamente el registro de un proveedor eliminado o un slot reutilizado.
+// No tocar datos de otros IDs ni reinterpretar versiones futuras.
+function removeMode(serialized,id) {
+    if (!validId(id)) return {ok:false}
+    const parsed = read(serialized)
+    if (!parsed.ok) return {ok:false}
+    if (!parsed.entries.some(item => item.id === id)) return {ok:true,value:serialized || ""}
+    const value = JSON.stringify(Object.assign({},parsed.data,
+        {entries:parsed.entries.filter(item => item.id !== id)}))
+    return {ok:true,value:value}
+}

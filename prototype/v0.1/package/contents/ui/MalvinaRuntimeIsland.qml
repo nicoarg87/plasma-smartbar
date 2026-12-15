@@ -169,6 +169,12 @@ Item {
                 claudeName: host.malvinaClaudeName
                 extraWeb: host.malvinaExtraWeb
                 extraAi: host.malvinaExtraAi
+                providerPresentation: host.malvinaPresentation
+                extraMail: host.malvinaExtraMail
+                onRequestMailListChange: function(mailJson) {
+                    host.malvinaExtendedWriteOk = false
+                    host.requestMalvinaExtendedChange(host.malvinaPresentation,mailJson)
+                }
                 hiddenWeb: host.malvinaHiddenWeb
                 hiddenAi: host.malvinaHiddenAi
                 compactAi: host.malvinaCompactAi

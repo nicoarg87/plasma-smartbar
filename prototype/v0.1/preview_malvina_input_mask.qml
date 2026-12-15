@@ -9,6 +9,9 @@ import QtCore as QtCore
 import org.kde.layershell 1.0 as LayerShell
 import org.kde.taskmanager 0.1 as TaskManager
 import "package/contents/ui" as SmartBar
+import "package/contents/ui/MalvinaSlots.js" as Slots
+import "package/contents/ui/MalvinaExtended.js" as Extended
+import "package/contents/ui/MalvinaProviderStore.js" as ProviderStore
 
 Window {
     id: probe
@@ -32,6 +35,29 @@ Window {
             if (entries.indexOf(required[i]) < 0) return false
         return new Set(entries).size === required.length
     }
+    // Preferencias propias del proceso Malvina, independientes de apariencia,
+    // tema, Soledad y consentimiento IA. No migrar escribiendo al arrancar.
+    QtCore.Settings {
+        id: malvinaProviderSettings
+        category: "plasma-smartbar-v01-malvina-layer-probe-providers"
+    }
+    property string testProviderRaw: smartbarContinuousMode
+        ? String(malvinaProviderSettings.value("providersV1", "")) : ""
+    readonly property var testProviderModel: ProviderStore.read(testProviderRaw).data
+    property string testExtendedRaw: smartbarContinuousMode
+        ? String(malvinaProviderSettings.value("extendedV1", "")) : ""
+    readonly property var testExtendedModel: Extended.read(testExtendedRaw)
+    function updateProviderRecord(patch) {
+        const result=ProviderStore.write(testProviderRaw,patch)
+        if (!result.ok) { console.warn("SmartBar MALVINA: preferencias de proveedor inválidas; conservadas"); return false }
+        if (smartbarContinuousMode) {
+            malvinaProviderSettings.setValue("providersV1",result.value)
+            malvinaProviderSettings.sync()
+            if (String(malvinaProviderSettings.value("providersV1", "")) !== result.value) return false
+        }
+        testProviderRaw=result.value
+        return true
+    }
     property bool testWebFirst: smartbarContinuousMode
         ? String(malvinaOrderSettings.value("webFirstV1", true)).toLowerCase() === "true"
         : true
@@ -39,12 +65,16 @@ Window {
         const value = smartbarContinuousMode
             ? String(malvinaOrderSettings.value("webOrderV1", "duck,yahoo,google"))
             : "duck,yahoo,google"
+        if (typeof testProviderModel !== "undefined" && testProviderModel.fullWebOrder)
+            return testProviderModel.fullWebOrder
         return validOrder(value, ["duck","yahoo","google"]) ? value : "duck,yahoo,google"
     }
     property string testAiOrder: {
         const value = smartbarContinuousMode
             ? String(malvinaOrderSettings.value("aiOrderV1", "chatgpt,claude,gemini"))
             : "chatgpt,claude,gemini"
+        if (typeof testProviderModel !== "undefined" && testProviderModel.fullAiOrder)
+            return testProviderModel.fullAiOrder
         return validOrder(value, ["chatgpt","claude","gemini"]) ? value : "chatgpt,claude,gemini"
     }
     // Visibilidad y habilitación Web: preferencias independientes del orden.
@@ -293,6 +323,42 @@ Window {
         // Aplicar inmediatamente la reordenación existente de Malvina.
         // Antes faltaba este receptor: el gesto emitía una señal sin
         // actualizar la lista en este visor aislado.
+        malvinaExtendedSettingsAvailable: true
+        malvinaPresentation: probe.testExtendedModel.presentation
+        malvinaExtraMail: probe.testExtendedModel.mail
+        onRequestMalvinaExtendedChange: function(presentation,mailJson) {
+            bar.malvinaExtendedWriteOk=false
+            const result=Extended.write(probe.testExtendedRaw,presentation,mailJson)
+            if (!result.ok) return
+            if (smartbarContinuousMode) {
+                malvinaProviderSettings.setValue("extendedV1",result.value)
+                malvinaProviderSettings.sync()
+                if (String(malvinaProviderSettings.value("extendedV1", "")) !== result.value) return
+            }
+            probe.testExtendedRaw=result.value
+            bar.malvinaExtendedWriteOk=true
+        }
+        malvinaGoogleName: probe.testProviderModel.names[0]
+        malvinaDuckName: probe.testProviderModel.names[1]
+        malvinaYahooName: probe.testProviderModel.names[2]
+        malvinaChatGptName: probe.testProviderModel.names[3]
+        malvinaGeminiName: probe.testProviderModel.names[4]
+        malvinaClaudeName: probe.testProviderModel.names[5]
+        malvinaGoogleUrl: probe.testProviderModel.urls[0]
+        malvinaDuckUrl: probe.testProviderModel.urls[1]
+        malvinaYahooUrl: probe.testProviderModel.urls[2]
+        malvinaChatGptUrl: probe.testProviderModel.urls[3]
+        malvinaGeminiUrl: probe.testProviderModel.urls[4]
+        malvinaClaudeUrl: probe.testProviderModel.urls[5]
+        malvinaExtraWeb: probe.testProviderModel.web
+        malvinaExtraAi: probe.testProviderModel.ai
+        malvinaCompactAi: probe.testProviderModel.compact
+        onRequestMalvinaNamesChange: function(google,duck,yahoo,chatGpt,gemini,claude) {
+            probe.updateProviderRecord({names:[google,duck,yahoo,chatGpt,gemini,claude]})
+        }
+        onRequestMalvinaProvidersChange: function(google,duck,yahoo,chatGpt,gemini,claude) {
+            probe.updateProviderRecord({urls:[google,duck,yahoo,chatGpt,gemini,claude]})
+        }
         malvinaWebFirst: probe.testWebFirst
         malvinaWebOrder: probe.testWebOrder
         malvinaAiOrder: probe.testAiOrder
@@ -315,9 +381,13 @@ Window {
             }
         }
         onRequestMalvinaExtrasChange: function(webJson, aiJson, hiddenWeb, hiddenAi, compactAi) {
-            // En este ensayo únicamente se integran los controles de
-            // visibilidad canónicos. No sobrescribir opciones personalizadas
-            // ni afirmar que están persistidas.
+            // Conservar orden completo (incluidos ocultos) al agregar/quitar.
+            const nextWebOrder=Slots.order("web",webJson,probe.testWebOrder,"").join(",")
+            const nextAiOrder=Slots.order("ai",aiJson,probe.testAiOrder,"").join(",")
+            if (!probe.updateProviderRecord({web:webJson,ai:aiJson,compact:compactAi,
+                fullWebOrder:nextWebOrder,fullAiOrder:nextAiOrder})) return
+            probe.testWebOrder=nextWebOrder
+            probe.testAiOrder=nextAiOrder
             const nextWeb = probe.sanitizeHidden(hiddenWeb, ["google","duck","yahoo"])
             const nextAi = probe.sanitizeHidden(hiddenAi, ["chatgpt","claude","gemini"])
             probe.testHiddenWeb = nextWeb
@@ -353,11 +423,13 @@ Window {
             console.log("SmartBar MALVINA navegador guardado:", browserId)
         }
         onRequestMalvinaOrderChange: function(firstWeb, webOrder, aiOrder) {
-            if (!probe.validOrder(webOrder, ["duck","yahoo","google"]) ||
-                !probe.validOrder(aiOrder, ["chatgpt","claude","gemini"])) {
+            const webIds=probe.testProviderModel ? Slots.ids("web",probe.testProviderModel.web) : ["duck","yahoo","google"]
+            const aiIds=probe.testProviderModel ? Slots.ids("ai",probe.testProviderModel.ai) : ["chatgpt","claude","gemini"]
+            if (!probe.validOrder(webOrder, webIds) || !probe.validOrder(aiOrder, aiIds)) {
                 console.warn("SmartBar MALVINA: prioridad inválida, no se guardó")
                 return
             }
+            if (probe.testProviderModel && !probe.updateProviderRecord({fullWebOrder:webOrder,fullAiOrder:aiOrder})) return
             probe.testWebFirst = firstWeb
             probe.testWebOrder = webOrder
             probe.testAiOrder = aiOrder
@@ -365,8 +437,8 @@ Window {
                 // El arrastre de fichas es una elección explícita: guardar
                 // inmediatamente igual que la selección de navegador.
                 malvinaOrderSettings.setValue("webFirstV1", firstWeb)
-                malvinaOrderSettings.setValue("webOrderV1", webOrder)
-                malvinaOrderSettings.setValue("aiOrderV1", aiOrder)
+                malvinaOrderSettings.setValue("webOrderV1", webOrder.split(",").filter(id=>["duck","yahoo","google"].indexOf(id)>=0).join(","))
+                malvinaOrderSettings.setValue("aiOrderV1", aiOrder.split(",").filter(id=>["chatgpt","claude","gemini"].indexOf(id)>=0).join(","))
                 malvinaOrderSettings.sync()
                 console.log("SmartBar MALVINA orden guardado:",
                             "Web=", webOrder, "IA=", aiOrder,

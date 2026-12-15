@@ -131,6 +131,9 @@ function unmappedChanges(editor) {
     const baseline = editor.lastAppliedSettings || ({})
     const missing = []
     for (const source of editor.editableSettingsKeys) {
+        // Confirmadas mediante almacenamiento propio, nunca se incluyen en temas.
+        if (editor.malvinaExtendedSettingsAvailable && editor.malvinaExtendedSaveOk &&
+            (source === "malvinaPresentation" || source === "malvinaExtraMail")) continue
         if (used.has(source) || !hasOwn(baseline,source) ||
             editor[source] === undefined) continue
         const next = editor.preferenceCopy(source,editor[source])

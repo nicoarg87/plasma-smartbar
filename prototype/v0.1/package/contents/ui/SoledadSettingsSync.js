@@ -54,6 +54,9 @@ function sync(host, settings) {
         settings.malvinaAiOrder = host.malvinaAiOrder
         settings.malvinaExtraWeb = host.malvinaExtraWeb
         settings.malvinaExtraAi = host.malvinaExtraAi
+        settings.malvinaExtendedSettingsAvailable = host.malvinaExtendedSettingsAvailable === true
+        settings.malvinaPresentation = host.malvinaPresentation || ""
+        settings.malvinaExtraMail = host.malvinaExtraMail || "[]"
         settings.malvinaHiddenWeb = host.malvinaHiddenWeb
         settings.malvinaHiddenAi = host.malvinaHiddenAi
         settings.malvinaCompactAi = host.malvinaCompactAi

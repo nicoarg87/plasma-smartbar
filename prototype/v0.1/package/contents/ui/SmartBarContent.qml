@@ -80,6 +80,11 @@ Item {
     property string malvinaAiOrder: "chatgpt,claude,gemini"
     property string malvinaExtraWeb: "[]"
     property string malvinaExtraAi: "[]"
+    property bool malvinaExtendedSettingsAvailable: false
+    property string malvinaPresentation: ""
+    property string malvinaExtraMail: "[]"
+    property bool malvinaExtendedWriteOk: false
+    signal requestMalvinaExtendedChange(string presentation, string mailJson)
     property string malvinaHiddenWeb: ""
     property string malvinaHiddenAi: ""
     property bool malvinaCompactAi: false
@@ -2086,6 +2091,13 @@ Item {
         }
         onSaveMalvinaExtrasRequested: function(webJson, aiJson, hiddenWeb, hiddenAi, compactAi) {
             root.requestMalvinaExtrasChange(webJson, aiJson, hiddenWeb, hiddenAi, compactAi)
+        }
+        onSaveMalvinaExtendedRequested: function(presentation, mailJson, changedPresentation, changedMail) {
+            root.malvinaExtendedWriteOk = false
+            // No revertir el orden de Mail si el editor solo modificó la presentación.
+            root.requestMalvinaExtendedChange(changedPresentation ? presentation : root.malvinaPresentation,
+                changedMail ? mailJson : root.malvinaExtraMail)
+            soledadSettings.malvinaExtendedSaveOk = root.malvinaExtendedWriteOk
         }
         onSaveMalvinaOrderRequested: function(firstWeb, webOrder, aiOrder) {
             root.requestMalvinaOrderChange(firstWeb, webOrder, aiOrder)

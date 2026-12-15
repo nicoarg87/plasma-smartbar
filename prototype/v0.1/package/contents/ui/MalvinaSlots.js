@@ -3,9 +3,17 @@
 .pragma library
 .import "MalvinaUrlPolicy.js" as UrlPolicy
 function canonical(section) {
-    return section === "web" ? ["google","duck","yahoo"] : ["chatgpt","gemini","claude"]
+    if (section === "web") return ["google","duck","yahoo"]
+    if (section === "ai") return ["chatgpt","gemini","claude"]
+    return [] // Mail empieza sin proveedores comerciales preconfigurados.
+}
+function validSection(section) { return section === "web" || section === "ai" || section === "mail" }
+function validAddress(section,url) {
+    return UrlPolicy.validHttpsUrl(url) && (section !== "web" || url.indexOf("{query}") >= 0) &&
+           (section !== "mail" || url.indexOf("{query}") < 0)
 }
 function extras(section, serialized) {
+    if (!validSection(section)) return []
     let list
     try { list = JSON.parse(String(serialized || "[]")) } catch(e) { return [] }
     if (!Array.isArray(list)) return []
@@ -20,7 +28,7 @@ function extras(section, serialized) {
         const name = String(item.name || "").trim()
         const url = String(item.url || "").trim()
         if (!name || name.length > 48 || url.length > 2048 ||
-            !UrlPolicy.validHttpsUrl(url) || (section === "web" && url.indexOf("{query}") < 0)) continue
+            !validAddress(section,url)) continue
         used[id] = true
         result.push({id:id,name:name,url:url,enabled:item.enabled === true})
     }
@@ -43,12 +51,13 @@ function order(section, serializedExtras, preferred, hidden) {
     return ordered
 }
 function add(section, serialized, name, url, hidden) {
+    if (!validSection(section)) return {ok:false,reason:"Categoría inválida"}
     const current = extras(section,serialized)
     if (current.length + canonical(section).filter(x => String(hidden || "").split(",").indexOf(x) < 0).length >= 10)
         return {ok:false,reason:"Máximo de 10 opciones visibles"}
     const label=String(name || "").trim(), address=String(url || "").trim()
     if (!label || label.length>48 || address.length>2048 ||
-        !UrlPolicy.validHttpsUrl(address) || (section === "web" && address.indexOf("{query}") < 0))
+        !validAddress(section,address))
         return {ok:false,reason:"Nombre o URL HTTPS no válidos"}
     let id
     for(let n=1;n<=10;n++) if(!current.some(x=>x.id===section+"-"+n)){id=section+"-"+n;break}
@@ -56,12 +65,13 @@ function add(section, serialized, name, url, hidden) {
     return {ok:true,value:JSON.stringify(current),id:id}
 }
 function update(section,serialized,id,name,url,enabled) {
+    if (!validSection(section)) return {ok:false,reason:"Categoría inválida"}
     const current=extras(section,serialized)
     const found=current.findIndex(x=>x.id===id)
     if(found<0) return {ok:false,reason:"Opción inexistente"}
     const label=String(name||"").trim(), address=String(url||"").trim()
     if(!label || label.length>48 || address.length>2048 ||
-       !UrlPolicy.validHttpsUrl(address) || (section === "web" && address.indexOf("{query}") < 0))
+       !validAddress(section,address))
         return {ok:false,reason:"Nombre o URL HTTPS no válidos"}
     current[found]={id:id,name:label,url:address,enabled:!!enabled}
     return {ok:true,value:JSON.stringify(current)}
