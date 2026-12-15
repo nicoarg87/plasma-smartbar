@@ -81,9 +81,10 @@ Item {
     readonly property var orderedMailIds: mailExtras.map(item => item.id)
     signal requestMailListChange(string mailJson)
     readonly property var categoryOrder: webFirst ? [1,2,3] : [2,1,3]
-    // Ambas indicaciones derivan del contorno personalizado de Malvina.
-    // El grosor y el cursor distinguen los estados también sin percibir color.
-    readonly property color providerSelectionColor: Qt.lighter(islandOutlineColor, navigationSection !== 0 ? 2.1 : 1.7)
+    // Heredar el color exterior luminoso de SO en selección; conservar el
+    // contorno propio de Malvina durante la edición. Sin color fijo ni pulso nuevo.
+    property color providerFocusColor: islandOutlineColor
+    readonly property color providerSelectionColor: navigationSection !== 0 ? providerFocusColor : Qt.lighter(islandOutlineColor, 1.7)
     readonly property int visibleSection: navigationSection !== 0 ? navigationSection : (currentSection || categoryOrder[0])
     readonly property var visibleProviderIds: visibleSection === 1 ? orderedWebIds : visibleSection === 2 ? orderedAiIds : orderedMailIds
     // En una capa LayerShell de tamaño ajustado al Popup, calcular
