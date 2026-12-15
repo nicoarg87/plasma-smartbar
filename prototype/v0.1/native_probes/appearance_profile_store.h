@@ -7,20 +7,29 @@
 #include <QDir>
 #include <QDebug>
 
-// Transacción compartida por el puente real y la prueba aislada de disco.
-inline bool saveAppearanceProfilePatch(const QString &path, const QString &text)
+// Validación pura compartida por preflight de temas y guardado real.
+inline bool parseAppearancePatch(const QString &text, QJsonObject &patch)
 {
-    if (path.isEmpty() || text.toUtf8().size() > 40000) return false;
+    if (text.toUtf8().size() > 40000) return false;
     QJsonParseError err;
     const auto incoming = QJsonDocument::fromJson(text.toUtf8(), &err);
     if (err.error != QJsonParseError::NoError || !incoming.isObject())
         return false;
-    const QJsonObject patch = incoming.object();
-    // Reject the entire patch before touching the profile or its lock.
+    patch = incoming.object();
     if (!AppearancePatch::validPatch(patch)) {
         qWarning() << "SmartBar apariencia: cambios inválidos, no se guardó";
         return false;
     }
+    return true;
+}
+
+// Transacción compartida por el puente real y la prueba aislada de disco.
+inline bool saveAppearanceProfilePatch(const QString &path, const QString &text)
+{
+    if (path.isEmpty()) return false;
+    QJsonObject patch;
+    // Reject the entire patch before touching the profile or its lock.
+    if (!parseAppearancePatch(text, patch)) return false;
     // Los dos procesos escriben sobre el mismo perfil. Un lock corto
     // protege el ciclo completo leer-mezclar-guardar de pérdida de
     // modificaciones por otro Aplicar simultáneo.

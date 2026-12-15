@@ -1171,6 +1171,7 @@ Window {
         launcherAvailableHeight: Math.max(260,
             Math.min(760, probe.Screen.height - probe.height - 32))
         runtimeAppearanceEnabled: smartbarContinuousMode
+        runtimeThemePatchValidator: function(json) { return soledadInputMask.validateThemeAppearancePatch(json) }
         onRequestAutoCollapseSOChange: function(newValue) {
             // Lista de ventanas abiertas, NO launcher de instaladas.
             // Respetar el valor guardado en appearance-runtime.json.
@@ -1271,16 +1272,25 @@ Window {
                 const req = new XMLHttpRequest()
                 req.open("GET", url, false)
                 req.send()
-                if (req.status !== 0 && req.status !== 200) return ""
+                if ((req.status !== 0 && req.status !== 200) || !req.responseText) {
+                    if (smartbarContinuousMode) console.warn("SmartBar temas: pack privado ausente o ilegible")
+                    return ""
+                }
                 const value = JSON.parse(req.responseText)
                 if (!value || value.version !== 1 ||
                     (value.packId !== "playa-24hs" &&
                      !/^pack-[1-9][0-9]*$/.test(String(value.packId || ""))) ||
                     !Array.isArray(value.themesSequence) ||
                     value.themesSequence.length < 1 ||
-                    value.themesSequence.length > 20) return ""
+                    value.themesSequence.length > 20 || !value.themes) {
+                    if (smartbarContinuousMode) console.warn("SmartBar temas: estructura de pack no válida")
+                    return ""
+                }
                 return String(req.responseText)
-            } catch (error) { return "" }
+            } catch (error) {
+                if (smartbarContinuousMode) console.warn("SmartBar temas: no se pudo leer o interpretar el pack privado")
+                return ""
+            }
         })()
         // Mantener el DragHandler ORIGINAL: ventana/escena permanecen FIJAS.
         layerShellDragCompensation: false

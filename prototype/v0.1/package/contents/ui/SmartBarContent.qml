@@ -163,6 +163,7 @@ Item {
     // las instantáneas guardadas. Se reinicia al cambiar de pack.
     property int manualPackThemeIndex: -1
     property string runtimeThemePackJson: ""
+    property var runtimeThemePatchValidator: null
     readonly property bool runtimeThemeSwitchAvailable:
         runtimeAppearanceEnabled && runtimeThemePackJson.length > 0
     // Confirmación sincrónica del helper nativo del ensayo LayerShell.
@@ -172,23 +173,32 @@ Item {
     signal requestRuntimeWallpaperUndo()
 
     function passToNextRuntimeTheme() {
-        if (!runtimeThemeSwitchAvailable) return false
+        if (!runtimeThemeSwitchAvailable) {
+            console.warn("SmartBar temas: cambio no disponible; falta pack privado válido")
+            return false
+        }
         let data
         try { data = JSON.parse(runtimeThemePackJson) }
-        catch (error) { return false }
+        catch (error) { console.warn("SmartBar temas: JSON de pack inválido"); return false }
         if (!data || data.version !== 1 ||
             (data.packId !== "playa-24hs" &&
              !/^pack-[1-9][0-9]*$/.test(String(data.packId || ""))) ||
             !Array.isArray(data.themesSequence) ||
             data.themesSequence.length < 1 || data.themesSequence.length > 20 ||
-            !data.themes) return false
+            !data.themes) {
+            console.warn("SmartBar temas: estructura de pack inválida")
+            return false
+        }
         const count = data.themesSequence.length
         if (!count) return false
         const index = (manualPackThemeIndex + 1) % count
         const theme = data.themesSequence[index]
         const originalPatch = data.themes[theme]
         if (!originalPatch || typeof originalPatch !== "object" ||
-            Object.keys(originalPatch).length < 55) return false
+            Object.keys(originalPatch).length < 55) {
+            console.warn("SmartBar temas: siguiente perfil visual ausente o incompleto")
+            return false
+        }
         // El 60 % pertenece exclusivamente a Playa 24hs.
         // Los packs personales conservan su propia opacidad guardada.
         let patch = RuntimeAppearance.withThemeOpacity(originalPatch,
@@ -196,6 +206,11 @@ Item {
         if (!patch) return false
         patch = RuntimeAppearance.withoutThemeGeometry(patch)
         if (!patch || Object.keys(patch).length === 0) return false
+        // Prevalidar con la MISMA política del guardado nativo antes de tocar KDE.
+        if (runtimeThemePatchValidator && !runtimeThemePatchValidator(JSON.stringify(patch))) {
+            console.warn("SmartBar temas: perfil visual rechazado antes de cambiar wallpaper")
+            return false
+        }
         // Solo tres presets tienen wallpapers verificados. Un snapshot
         // personal sin fondo declarado cambia solo la apariencia guardada.
         const hasWallpaper = theme === "day" || theme === "sunset" ||

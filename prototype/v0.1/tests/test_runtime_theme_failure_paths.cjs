@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: MIT
+"use strict";
+const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
+const root=path.resolve(__dirname,"..");
+const read=p=>fs.readFileSync(path.join(root,p),"utf8");
+const bar=read("package/contents/ui/SmartBarContent.qml"),host=read("preview_soledad_input_mask.qml");
+const a=bar.indexOf("    function passToNextRuntimeTheme()");
+const b=bar.indexOf("    function passToNextPackTheme()",a);
+assert(a>=0&&b>a);
+const calls=[],logs=[];
+const patch=Object.fromEntries(Array.from({length:55},(_,i)=>["field"+i,i]));
+const ctx={runtimeThemeSwitchAvailable:true,runtimeThemePackJson:JSON.stringify({version:1,packId:"playa-24hs",themesSequence:["day","night"],themes:{day:patch,night:patch}}),manualPackThemeIndex:0,runtimeWallpaperLastOk:false,runtimeLastAppearanceCommitOk:false,runtimeThemePatchValidator:()=>false,RuntimeAppearance:{withThemeOpacity:x=>x,withoutThemeGeometry:x=>x},console:{warn:(...x)=>logs.push(x),log:()=>{}},requestRuntimeWallpaperThemeChange:t=>{calls.push(t);ctx.runtimeWallpaperLastOk=true},requestRuntimeAppearancePatch:()=>{calls.push("appearance");ctx.runtimeLastAppearanceCommitOk=true},requestRuntimeWallpaperUndo:()=>calls.push("undo")};
+vm.createContext(ctx);
+vm.runInContext(bar.slice(a,b),ctx);
+assert.equal(ctx.passToNextRuntimeTheme(),false);
+assert.deepEqual(calls,[]);
+assert.equal(ctx.manualPackThemeIndex,0);
+ctx.runtimeThemePatchValidator=()=>true;
+assert.equal(ctx.passToNextRuntimeTheme(),true);
+assert.deepEqual(calls,["night","appearance"]);
+assert.equal(ctx.manualPackThemeIndex,1);
+assert(host.includes("validateThemeAppearancePatch(json)"));
+assert(host.includes("pack privado ausente o ilegible"));
+const cpp=read("native_probes/soledad_input_mask_main.cpp");
+assert(cpp.includes("wallpaper-modificado-externamente"));
+assert(cpp.includes("return parseAppearancePatch(text, patch)"));
+assert(read("native_probes/appearance_profile_store.h").includes("if (!parseAppearancePatch(text, patch)) return false"));
+console.log("OK: prevalidación de tema sin tocar KDE, secuencia y diagnóstico acotado.");

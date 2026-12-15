@@ -134,6 +134,11 @@ public:
         return QString::fromUtf8(bytes);
     }
 
+    Q_INVOKABLE bool validateThemeAppearancePatch(const QString &text) const {
+        QJsonObject patch;
+        return parseAppearancePatch(text, patch);
+    }
+
     Q_INVOKABLE bool saveAppearancePatch(const QString &text) const {
         return saveAppearanceProfilePatch(qEnvironmentVariable("SMARTBAR_SHARED_APPEARANCE_PATH"), text);
     }
@@ -320,8 +325,18 @@ private:
         }
         if (process.exitStatus()!=QProcess::NormalExit ||
             process.exitCode()!=0) {
-            // No exponer rutas privadas que pudieran aparecer en stderr.
-            qWarning() << "SmartBar: KDE no confirmó cambio seguro de wallpaper";
+            // Clasificar exclusivamente textos fijos conocidos; nunca volcar stderr.
+            const QByteArray error=process.readAllStandardError();
+            const char *reason="no-clasificado";
+            if (error.contains("Qt D-Bus de KDE no")) reason="dbus-ausente";
+            else if (error.contains("Plasma 6 no respondió")) reason="dbus-sin-respuesta";
+            else if (error.contains("un único escritorio activo")) reason="escritorio-o-plugin-no-compatible";
+            else if (error.contains("el usuario cambió el fondo")) reason="wallpaper-modificado-externamente";
+            else if (error.contains("el escritorio cambió desde el respaldo")) reason="respaldo-otro-escritorio";
+            else if (error.contains("integridad del wallpaper") || error.contains("recurso auténtico")) reason="recurso-no-verificado";
+            else if (error.contains("KDE no confirmó")) reason="escritura-kde-no-confirmada";
+            else if (error.contains("respuesta del escritorio KDE ambigua") || error.contains("respuesta KDE inválida")) reason="respuesta-kde-invalida";
+            qWarning() << "SmartBar: KDE no confirmó cambio seguro de wallpaper; motivo=" << reason;
             return false;
         }
         qInfo() << "SmartBar: wallpaper de tema aplicado/restaurado" << action;
