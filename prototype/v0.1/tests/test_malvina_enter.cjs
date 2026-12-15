@@ -49,7 +49,15 @@ assert.equal(sandbox.nextCandidate([0,2,3],0,1,3),2);
 assert.equal(sandbox.nextCandidate([0,2,3],3,1,3),0);
 assert.equal(sandbox.nextCandidate([],0,1,3),-1);
 assert(qml.includes("entering ? visibleSection : Keyboard.nextSection(categoryOrder,visibleSection,backwards)"));
-assert(qml.includes("Qt.lighter(islandOutlineColor, navigationSection !== 0 ? 2.1 : 1.7)"));
+assert(qml.includes("property color providerFocusColor: islandOutlineColor"));
+assert(qml.includes("navigationSection !== 0 ? providerFocusColor : Qt.lighter(islandOutlineColor, 1.7)"));
+assert(shared.includes("providerFocusColor: host.displaySoActivityGlowColor"));
+const appearance=fs.readFileSync(path.join(ui,"RuntimeAppearance.js"),"utf8");
+assert(appearance.includes('soActivityGlowColor:"glowColor"'));
+const logoPage=fs.readFileSync(path.join(ui,"SoledadLogoPage.qml"),"utf8");
+assert(logoPage.includes("glowColorPicker.selectedColor = settings.glowColor"));
+assert(logoPage.includes("Malvina usa el color exterior al elegir proveedores con Tab."));
+
 assert(!qml.includes("#ffd27a"));
 assert(qml.includes('color: search.visibleSection === 3 ? "#9aa0a8" : "white"'));
 assert(qml.includes("cursorVisible: activeFocus && search.navigationSection === 0"));
