@@ -11,6 +11,8 @@ import "package/contents/ui" as SmartBar
 import "package/contents/ui/RealActiveWindow.js" as RealActiveWindow
 import "package/contents/ui/SoledadPositionProfiles.js" as SoledadPositionProfiles
 import "package/contents/ui/RuntimeAppearance.js" as RuntimeAppearance
+import "package/contents/ui/ThemeSchedule.js" as ThemeSchedule
+import "package/contents/ui/WallpaperFadeDuration.js" as WallpaperFadeDuration
 import "package/contents/ui/TaskAudioPolicy.js" as AudioPolicy
 import "package/contents/ui/TrayRecovery.js" as TrayRecovery
 import "package/contents/ui/SoledadQuickTaskCycle.js" as QuickCycle
@@ -47,6 +49,19 @@ Window {
     QtCore.Settings {
         id: profileSettings
         category: "plasma-smartbar-v01-fixed-input-positions"
+    }
+    // Preferencias de temas del ejecutable instalado, no del visor ni KDE.
+    QtCore.Settings {
+        id: runtimeThemeSettings
+        category: "plasma-smartbar-v01-runtime-themes"
+        property bool automaticEnabled: true
+        property int slotCount: 4
+        property string slots3Json: ThemeSchedule.serialize(ThemeSchedule.defaults(3), 3)
+        property string slots4Json: ThemeSchedule.serialize(ThemeSchedule.defaults(4), 4)
+        property int fadeAmount: 3
+        property string fadeUnit: "seconds"
+        property bool wallpaperEnabled: true
+        property bool islandFadeEnabled: true
     }
     property string positionProfilesJson:
         String(profileSettings.value("soledadRealPositionProfilesV1", "{}"))
@@ -1263,6 +1278,49 @@ Window {
         externalWindowControlsReserve: 0
         soLogoMode: "default"
         themeScheduleRuntimeEnabled: false
+        // No activar el reloj del visor ni sus rutas de persistencia.
+        // Solo Playa 24hs cuenta con las tres referencias reales verificadas.
+        runtimeThemeClockAvailable: smartbarContinuousMode && runtimeThemeSwitchAvailable &&
+            (function() {
+                try { return JSON.parse(runtimeThemePackJson).packId === "playa-24hs" }
+                catch (_) { return false }
+            })()
+        themeScheduleEnabled: runtimeThemeSettings.automaticEnabled
+        themeScheduleSlotCount: runtimeThemeSettings.slotCount === 3 ? 3 : 4
+        themeScheduleSlots3Json: runtimeThemeSettings.slots3Json
+        themeScheduleSlots4Json: runtimeThemeSettings.slots4Json
+        wallpaperFadeAmount: WallpaperFadeDuration.normalizeAmount(runtimeThemeSettings.fadeAmount, runtimeThemeSettings.fadeUnit)
+        wallpaperFadeUnit: WallpaperFadeDuration.normalizeUnit(runtimeThemeSettings.fadeUnit)
+        thematicWallpaperEnabled: runtimeThemeSettings.wallpaperEnabled
+        barThemeTransitionEnabled: runtimeThemeSettings.islandFadeEnabled
+        onRequestThemeScheduleChange: function(enabled, count, slots3Json, slots4Json) {
+            if (!runtimeThemeClockAvailable || (count !== 3 && count !== 4)) return
+            try {
+                if (!ThemeSchedule.valid(JSON.parse(slots3Json),3) ||
+                    !ThemeSchedule.valid(JSON.parse(slots4Json),4)) return
+            } catch (_) { return }
+            runtimeThemeSettings.slots3Json = slots3Json
+            runtimeThemeSettings.slots4Json = slots4Json
+            runtimeThemeSettings.slotCount = count
+            runtimeThemeSettings.automaticEnabled = enabled
+            runtimeThemeSettings.sync()
+        }
+        onRequestWallpaperFadeChange: function(amount, unit) {
+            if (!smartbarContinuousMode || !WallpaperFadeDuration.valid(amount,unit)) return
+            runtimeThemeSettings.fadeAmount = amount
+            runtimeThemeSettings.fadeUnit = unit
+            runtimeThemeSettings.sync()
+        }
+        onRequestBarThemeTransitionChange: function(enabled) {
+            if (!smartbarContinuousMode) return
+            runtimeThemeSettings.islandFadeEnabled = enabled
+            runtimeThemeSettings.sync()
+        }
+        onRequestThematicWallpaperVisibilityChange: function(enabled) {
+            if (!smartbarContinuousMode) return
+            runtimeThemeSettings.wallpaperEnabled = enabled
+            runtimeThemeSettings.sync()
+        }
         // Playa 24hs se habilita solo si se prepararon y validaron los
         // tres perfiles privados. No carga valores inventados ni defaults.
         runtimeThemePackJson: (function() {
@@ -1335,11 +1393,12 @@ Window {
                 const current=RuntimeAppearance.parse(
                     soledadInputMask.readAppearanceJson())
                 bar.manualPackThemeIndex=RuntimeAppearance.closestThemeIndex(
-                    current,pack.themes,pack.themesSequence)
+                    current,pack.themes,bar.runtimeThemeSequence(pack))
             } catch (error) {
                 console.warn("SmartBar temas: tema activo sin identificar")
             }
         }
+        bar.runtimeThemeClockReady = true
         // Sin estado KDE confirmado, iniciar en escritorio normal a derecha;
         // el primer TaskManager estable aplicará la general o específica
         // únicamente si detecta una ventana maximizada.

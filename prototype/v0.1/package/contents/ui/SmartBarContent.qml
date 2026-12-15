@@ -161,6 +161,8 @@ Item {
     property string lastScheduledSlotKey: ""
     // Secuencia manual del pack: independiente de horarios y sin alterar
     // las instantáneas guardadas. Se reinicia al cambiar de pack.
+    property bool runtimeThemeClockAvailable: false
+    property bool runtimeThemeClockReady: false
     property int manualPackThemeIndex: -1
     property string runtimeThemePackJson: ""
     property var runtimeThemePatchValidator: null
@@ -173,6 +175,38 @@ Item {
     signal requestRuntimeWallpaperUndo()
 
     function passToNextRuntimeTheme() {
+        const success = applyRuntimeTheme(-1)
+        if (success && runtimeThemeClockAvailable && themeScheduleEnabled)
+            lastScheduledSlotKey = runtimeScheduleKey(new Date())
+        return success
+    }
+    function runtimeScheduleSelection(clock) {
+        const json = themeScheduleSlotCount === 3 ? themeScheduleSlots3Json : themeScheduleSlots4Json
+        return ThemeSchedule.activeNow(json, themeScheduleSlotCount, clock)
+    }
+    function runtimeScheduleKey(clock) {
+        const slot = runtimeScheduleSelection(clock)
+        return slot ? "runtime-playa:" + themeScheduleSlotCount + ":" + slot.index + ":" + slot.start + ":" + slot.theme : ""
+    }
+    function runtimeThemeSequence(data) {
+        if (runtimeThemeClockAvailable && data.packId === "playa-24hs") {
+            const json = themeScheduleSlotCount === 3 ? themeScheduleSlots3Json : themeScheduleSlots4Json
+            return ThemeSchedule.read(json, themeScheduleSlotCount).map(function(slot) { return slot.theme })
+        }
+        return data.themesSequence
+    }
+    function checkRuntimeThemeSchedule(clock) {
+        if (!runtimeThemeClockAvailable || !runtimeThemeClockReady || !themeScheduleEnabled ||
+            soledadSettings.visible) return false
+        const now = clock || new Date()
+        const slot = runtimeScheduleSelection(now)
+        const key = runtimeScheduleKey(now)
+        if (!slot || !key || key === lastScheduledSlotKey) return false
+        // Un intento por franja; no repetir D-Bus cada 15 s ante un bloqueo.
+        lastScheduledSlotKey = key
+        return applyRuntimeTheme(slot.index)
+    }
+    function applyRuntimeTheme(requestedIndex) {
         if (!runtimeThemeSwitchAvailable) {
             console.warn("SmartBar temas: cambio no disponible; falta pack privado válido")
             return false
@@ -189,10 +223,12 @@ Item {
             console.warn("SmartBar temas: estructura de pack inválida")
             return false
         }
-        const count = data.themesSequence.length
+        const sequence = runtimeThemeSequence(data)
+        const count = sequence.length
         if (!count) return false
-        const index = (manualPackThemeIndex + 1) % count
-        const theme = data.themesSequence[index]
+        const index = requestedIndex >= 0 ? requestedIndex : (manualPackThemeIndex + 1) % count
+        if (!Number.isInteger(index) || index < 0 || index >= count) return false
+        const theme = sequence[index]
         const originalPatch = data.themes[theme]
         if (!originalPatch || typeof originalPatch !== "object" ||
             Object.keys(originalPatch).length < 55) {
@@ -217,8 +253,8 @@ Item {
         }
         // Solo tres presets tienen wallpapers verificados. Un snapshot
         // personal sin fondo declarado cambia solo la apariencia guardada.
-        const hasWallpaper = theme === "day" || theme === "sunset" ||
-                             theme === "night"
+        const hasWallpaper = thematicWallpaperEnabled &&
+                             (theme === "day" || theme === "sunset" || theme === "night")
         if (hasWallpaper) {
             runtimeWallpaperLastOk = false
             requestRuntimeWallpaperThemeChange(theme)
@@ -291,18 +327,23 @@ Item {
     onSelectedThemePackIdChanged: { lastScheduledSlotKey = ""; manualPackThemeIndex = -1 }
     onThemePackLibraryJsonChanged: { lastScheduledSlotKey = ""; manualPackThemeIndex = -1 }
     onThemeScheduleEnabledChanged: lastScheduledSlotKey = ""
-    onThemeScheduleSlotCountChanged: lastScheduledSlotKey = ""
-    onThemeScheduleSlots3JsonChanged: lastScheduledSlotKey = ""
-    onThemeScheduleSlots4JsonChanged: lastScheduledSlotKey = ""
+    onThemeScheduleSlotCountChanged: { lastScheduledSlotKey = ""; if (runtimeThemeClockAvailable) manualPackThemeIndex = -1 }
+    onThemeScheduleSlots3JsonChanged: { lastScheduledSlotKey = ""; if (runtimeThemeClockAvailable && themeScheduleSlotCount === 3) manualPackThemeIndex = -1 }
+    onThemeScheduleSlots4JsonChanged: { lastScheduledSlotKey = ""; if (runtimeThemeClockAvailable && themeScheduleSlotCount === 4) manualPackThemeIndex = -1 }
+    onThematicWallpaperEnabledChanged: { if (runtimeThemeClockAvailable) lastScheduledSlotKey = "" }
 
     // El fin de cada franja coincide con el comienzo de la siguiente.
     // La hora siempre es local; al recuperar suspensión recalcular sin colas.
     Timer {
         interval: 15000
-        running: root.themeScheduleRuntimeEnabled && root.activeThemeScheduleEnabled
+        running: (root.themeScheduleRuntimeEnabled && root.activeThemeScheduleEnabled) ||
+                 (root.runtimeThemeClockAvailable && root.runtimeThemeClockReady && root.themeScheduleEnabled)
         triggeredOnStart: true
         repeat: true
-        onTriggered: root.checkThemeSchedule()
+        onTriggered: {
+            if (root.runtimeThemeClockAvailable) root.checkRuntimeThemeSchedule()
+            else root.checkThemeSchedule()
+        }
     }
     function scheduledThemeSlot(theme) {
         // Prioridad: fábrica auténtica > tema nombrado por el usuario >
@@ -2021,6 +2062,8 @@ Item {
                 root.malvinaIconBackend.discardProviderIconStages()
             if (!visible && root.activeThemeScheduleEnabled && root.themeScheduleRuntimeEnabled)
                 Qt.callLater(function() { root.checkThemeSchedule() })
+            if (!visible && root.runtimeThemeClockAvailable && root.themeScheduleEnabled)
+                Qt.callLater(function() { root.checkRuntimeThemeSchedule() })
         }
         onSettingsApplied: {
             root.requestPersistCurrentSettings()
