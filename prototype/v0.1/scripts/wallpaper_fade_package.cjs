@@ -52,7 +52,7 @@ function matchingTheme(image,originals) {
     return "";
 }
 function request(theme,durationMs) {
-    if(!THEMES.includes(theme)||!Number.isInteger(durationMs)||durationMs<0||durationMs>86400000)
+    if(!THEMES.includes(theme)||!Number.isInteger(durationMs)||durationMs<0||durationMs>60000)
         throw Error("solicitud de fundido inválida");
     return JSON.stringify({theme,durationMs});
 }

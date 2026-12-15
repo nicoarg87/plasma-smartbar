@@ -159,6 +159,6 @@ assert.equal(state.previewBarThemeColors("night"),false,"No pisar formularios ab
 
 const ms=new Function(duration.replace(/^\.pragma library/,"")+";return durationMs;")();
 assert.equal(ms(3,"seconds"),3000);
-assert.equal(ms(2,"minutes"),120000);
-assert.equal(ms(1,"hours"),3600000);
+assert.equal(ms(1,"minutes"),60000);
+assert.equal(ms(1,"hours"),60000);
 console.log("OK: 19 colores y GIF/imagen SO sincronizados sin escrituras de temas.");

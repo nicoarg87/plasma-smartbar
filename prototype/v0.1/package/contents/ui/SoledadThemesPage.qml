@@ -269,7 +269,7 @@ QQC2.ScrollView {
                                 Layout.preferredWidth: 76
                                 maximumLength: 4
                                 horizontalAlignment: Text.AlignHCenter
-                                validator: IntValidator { bottom: 1; top: 3600 }
+                                validator: IntValidator { bottom: 1; top: WallpaperFadeDuration.limits[settings.wallpaperFadeUnit] || 60 }
                                 text: String(settings.wallpaperFadeAmount)
                                 onEditingFinished: {
                                     const amount = Number(text)
@@ -280,11 +280,10 @@ QQC2.ScrollView {
                             QQC2.ComboBox {
                                 id: wallpaperFadeUnitSelector
                                 Layout.preferredWidth: 128
-                                model: ["Segundos", "Minutos", "Horas"]
-                                currentIndex: settings.wallpaperFadeUnit === "minutes" ? 1
-                                    : settings.wallpaperFadeUnit === "hours" ? 2 : 0
+                                model: ["Segundos", "Minutos"]
+                                currentIndex: settings.wallpaperFadeUnit === "minutes" ? 1 : 0
                                 onActivated: function(index) {
-                                    const unit = ["seconds", "minutes", "hours"][index]
+                                    const unit = ["seconds", "minutes"][index]
                                     const amount = Number(wallpaperFadeAmountField.text)
                                     if (!settings.setWallpaperFade(amount, unit)) {
                                         // Ante un número fuera del rango de la nueva unidad,
@@ -301,8 +300,8 @@ QQC2.ScrollView {
                             wrapMode: Text.WordWrap
                             color: "#b7c7d9"
                             text: settings.runtimeThemeHost
-                                ? "La duración se guarda y se aplica al complemento SmartBar — Fundido cuando está activo. El plugin estándar de KDE conserva su propia animación."
-                                : "Duración por transición (3 segundos inicialmente), tanto en horario automático como al elegir un tema o probar el fondo."
+                                ? "Máximo 60 segundos para limitar la actividad gráfica. La duración se guarda y se aplica al complemento SmartBar — Fundido cuando está activo. El plugin estándar de KDE conserva su propia animación."
+                                : "Duración por transición (3 segundos inicialmente, máximo 60 segundos), tanto en horario automático como al elegir un tema o probar el fondo."
                         }
                         QQC2.Label {
                             Layout.fillWidth: true

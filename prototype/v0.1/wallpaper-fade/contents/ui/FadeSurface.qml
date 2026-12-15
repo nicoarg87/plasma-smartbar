@@ -24,7 +24,7 @@ Item {
             const value = JSON.parse(raw)
             if (!value || ["day","sunset","night"].indexOf(value.theme) < 0 ||
                 !Number.isInteger(value.durationMs) || value.durationMs < 0 ||
-                value.durationMs > 86400000) return null
+                value.durationMs > 60000) return null
             return value
         } catch (_) { return null }
     }

@@ -162,7 +162,7 @@ public:
     // pantalla/actividad/plugin, verifica SHA de las imágenes y respalda antes.
     // Sin shell, sin permisos de administrador y sin modificar paneles.
     Q_INVOKABLE bool applyThemeWallpaper(const QString &theme, int durationMs) const {
-        if (durationMs < 0 || durationMs > 86400000) return false;
+        if (durationMs < 0 || durationMs > 60000) return false;
         if (theme != QLatin1String("day") &&
             theme != QLatin1String("sunset") &&
             theme != QLatin1String("night")) return false;

@@ -16,13 +16,20 @@ const raw = read("package/contents/ui/WallpaperFadeDuration.js")
 const duration = vm.createContext({});
 vm.runInContext(raw,duration);
 assert.equal(duration.durationMs(3,"seconds"),3000);
-assert.equal(duration.durationMs(2,"minutes"),120000);
-assert.equal(duration.durationMs(1,"hours"),3600000);
-assert.equal(duration.durationMs(24,"hours"),86400000);
-for(const [count,unit] of [[0,"seconds"],[25,"hours"],[241,"minutes"],[3601,"seconds"],[1.5,"seconds"],[-1,"hours"]])
+assert.equal(duration.durationMs(1,"minutes"),60000);
+assert.equal(duration.durationMs(2,"minutes"),60000);
+assert.equal(duration.durationMs(1,"hours"),60000);
+assert.equal(duration.durationMs(24,"hours"),60000);
+assert.equal(duration.durationMs(3600,"seconds"),60000);
+assert.equal(duration.normalizeUnit("hours"),"seconds");
+assert.equal(duration.normalizeAmount(24,"hours"),60);
+for(let n=1;n<=60;n++) assert.equal(duration.durationMs(n,"seconds"),n*1000);
+assert.equal(duration.valid(60,"seconds"),true);
+assert.equal(duration.valid(1,"minutes"),true);
+for(const [count,unit] of [[0,"seconds"],[1,"hours"],[2,"minutes"],[61,"seconds"],[1.5,"seconds"],[-1,"hours"]])
   assert.equal(duration.valid(count,unit),false,count+" "+unit);
 assert(page.includes('text: "Fundido del wallpaper"'));
-assert(page.includes('model: ["Segundos", "Minutos", "Horas"]'));
+assert(page.includes('model: ["Segundos", "Minutos"]'));
 assert(page.includes('settings.setWallpaperFade(amount,settings.wallpaperFadeUnit)'));
 assert(settings.includes('saveWallpaperFadeRequested(amount,unit)'));
 assert.match(settings, /SoledadThemesPage\s*\{\s*id: themesPage\s*settingsTarget: settings/);
@@ -104,7 +111,7 @@ assert.equal(ctx.wallpaperDemoPendingTheme,"");
 ctx.bar.previewThemeAvailable=()=>true;
 assert.deepEqual(colorPreviewCalls,["sunset","night","day"],
   "Cada clic debe previsualizar también una sola paleta de islas");
-// Con horas de transición, un cambio automático/manual no debe quedar en cola.
+// Durante una transición, un cambio automático/manual no debe quedar en cola.
 ctx.previewNextWallpaper(); // fundido hacia Atardecer iniciado
 ctx.startWallpaperFadeIfReady();
 ctx.wallpaperQueuedTheme="sunset"; // solicitud previa obsoleta
@@ -122,4 +129,4 @@ assert(viewer.includes('id: wallpaperDemoButton'));
 assert(viewer.includes('duration: previewWindow.wallpaperFadeDurationMs'));
 assert(viewer.includes('fillMode: Image.Stretch'));
 assert(!viewer.includes("plasma-apply-wallpaperimage"));
-console.log("OK: un clic un fundido, 3 s por defecto, minutos/horas, sin alterar temas ni panel KDE.");
+console.log("OK: un clic un fundido, 3 s por defecto, máximo 60 s, sin alterar temas ni panel KDE.");

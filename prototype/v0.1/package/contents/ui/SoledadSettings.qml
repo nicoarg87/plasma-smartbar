@@ -152,7 +152,7 @@ Window {
     property string wallpaperFadeError: ""
     function setWallpaperFade(amount, unit) {
         if (!WallpaperFadeDuration.valid(amount,unit)) {
-            wallpaperFadeError = "Duración inválida. Segundos: 1–3600, minutos: 1–240, horas: 1–24."
+            wallpaperFadeError = "Duración inválida. Elegí entre 1 y 60 segundos, o 1 minuto."
             return false
         }
         wallpaperFadeAmount = amount

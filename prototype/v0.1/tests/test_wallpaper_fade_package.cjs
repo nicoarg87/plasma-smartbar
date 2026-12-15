@@ -21,7 +21,8 @@ try{
     Fade.install(source,originals); // already present, no KPackage invocation
     for(const theme of Fade.THEMES) assert.equal(Fade.matchingTheme(Fade.stableSource(theme),originals),theme);
     assert.deepEqual(JSON.parse(Fade.request("night",30000)),{theme:"night",durationMs:30000});
-    for(const [theme,ms] of [["other",1],["day",-1],["day",86400001],["day",0.5]]) assert.throws(()=>Fade.request(theme,ms));
+    assert.equal(JSON.parse(Fade.request("night",60000)).durationMs,60000);
+    for(const [theme,ms] of [["other",1],["day",-1],["day",60001],["day",86400000],["day",0.5]]) assert.throws(()=>Fade.request(theme,ms));
     fs.appendFileSync(path.join(dest,"contents/images/day.png"),"tampered");
     assert.throws(()=>Fade.verify(source,originals),/integridad/);
     assert.throws(()=>Fade.install(source,originals),/integridad/);

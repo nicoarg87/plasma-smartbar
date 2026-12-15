@@ -17,7 +17,7 @@ const durationMs = process.argv.length===4 ? Number(process.argv[3]) : 3000;
 const isTheme = Fade.THEMES.includes(action);
 if ((process.argv.length !== 3 && !(isTheme && process.argv.length===4)) ||
     !["day","sunset","night","undo","restore","check","enable-fade","disable-fade"].includes(action) ||
-    !Number.isInteger(durationMs) || durationMs<0 || durationMs>86400000) {
+    !Number.isInteger(durationMs) || durationMs<0 || durationMs>60000) {
     console.error("Uso: wallpaper_playa_kde.cjs check|day|sunset|night [ms]|undo|restore|enable-fade|disable-fade");
     process.exit(2);
 }
