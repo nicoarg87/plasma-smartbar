@@ -36,3 +36,20 @@ assert(shared.includes("onRequestOpenUrl: function(url)"),
 assert(shared.includes("Qt.openUrlExternally(url)"),
        "Sin puente nativo se conserva navegador predeterminado KDE");
 console.log("OK: Enter elige primero y busca después; Espacio y Shift+Enter intactos.");
+
+assert.equal(sandbox.nextSection([2,1,3],2,false),1);
+assert.equal(sandbox.nextSection([2,1,3],1,false),3);
+assert.equal(sandbox.nextSection([2,1,3],3,false),2);
+assert.equal(sandbox.nextSection([1,2,3],1,true),3);
+assert.equal(sandbox.nextCandidate([0,1,2,3,4,6],0,3,3),3);
+assert.equal(sandbox.nextCandidate([0,1,2,3,4,6],3,3,3),6);
+assert.equal(sandbox.nextCandidate([0,1,2,3,4,6],6,-3,3),3);
+assert.equal(sandbox.nextCandidate([0,1,2,3,4,6],2,3,3),2);
+assert.equal(sandbox.nextCandidate([0,2,3],0,1,3),2);
+assert.equal(sandbox.nextCandidate([0,2,3],3,1,3),0);
+assert.equal(sandbox.nextCandidate([],0,1,3),-1);
+assert(qml.includes("Keyboard.nextSection(categoryOrder,visibleSection,backwards)"));
+assert(qml.includes("navigationIndex >= 0"));
+assert(!qml.includes("QQC2.ToolTip.visible"));
+assert(qml.includes('Accessible.name: "Configuración de Malvina"'));
+console.log("OK: Tab cambia categoría visible, flechas de cuadrícula, sin tooltip fuera de superficie.");

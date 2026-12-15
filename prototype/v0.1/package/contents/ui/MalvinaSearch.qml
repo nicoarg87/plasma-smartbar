@@ -358,8 +358,10 @@ Item {
         if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) {
             moveSection(event.key === Qt.Key_Backtab || !!(event.modifiers & Qt.ShiftModifier))
             event.accepted = true
-        } else if (navigationSection !== 0 && (event.key === Qt.Key_Left || event.key === Qt.Key_Right)) {
-            moveCandidate(event.key === Qt.Key_Left ? -1 : 1)
+        } else if (navigationSection !== 0 && (event.key === Qt.Key_Left || event.key === Qt.Key_Right ||
+                   event.key === Qt.Key_Up || event.key === Qt.Key_Down)) {
+            moveCandidate(event.key === Qt.Key_Left ? -1 : event.key === Qt.Key_Right ? 1 :
+                          event.key === Qt.Key_Up ? -providerColumns : providerColumns)
             event.accepted = true
         } else if (navigationSection !== 0 && event.key === Qt.Key_Space) {
             confirmCandidate()
@@ -393,34 +395,17 @@ Item {
     }
     function moveSection(backwards) {
         if (!options.visible) options.open()
-        const sections = [0]
-        if (webFirst) {
-            if (enabledIndices(1).length) sections.push(1)
-            if (enabledIndices(2).length) sections.push(2)
-        } else {
-            if (enabledIndices(2).length) sections.push(2)
-            if (enabledIndices(1).length) sections.push(1)
-        }
-        if (enabledIndices(3).length) sections.push(3)
-        const current = Math.max(0, sections.indexOf(navigationSection))
-        const step = backwards ? -1 : 1
-        navigationSection = sections[(current + step + sections.length) % sections.length]
-        if (navigationSection !== 0) {
-            const enabled = enabledIndices(navigationSection)
-            const stored = navigationSection === 1 ? webIndex : navigationSection === 2 ? aiIndex : mailIndex
-            navigationIndex = enabled.indexOf(stored) >= 0 ? stored : enabled[0]
-        }
+        // La categoría ya resaltada es el punto de partida. Tab no repite
+        // la primera pestaña ni pasa por una fila de foco invisible.
+        navigationSection = Keyboard.nextSection(categoryOrder,visibleSection,backwards)
+        const enabled = enabledIndices(navigationSection)
+        navigationIndex = enabled.length ? enabled[0] : -1
         queryInput.forceActiveFocus()
     }
     function moveCandidate(delta) {
         if (navigationSection === 0) return
-        const enabled = enabledIndices(navigationSection)
-        if (!enabled.length) return
-        // Cada paso recorre una lista estable de índices habilitados.
-        let at = enabled.indexOf(navigationIndex)
-        if (at < 0) at = delta > 0 ? -1 : 0
-        const next = enabled[(at + (delta > 0 ? 1 : -1) + enabled.length) % enabled.length]
-        navigationIndex = next
+        navigationIndex = Keyboard.nextCandidate(enabledIndices(navigationSection),
+                                                navigationIndex,delta,providerColumns)
         if (!options.visible) options.open()
         queryInput.forceActiveFocus()
     }
@@ -444,7 +429,7 @@ Item {
         activeEditorFocus()
     }
     function confirmCandidate() {
-        if (navigationSection !== 0)
+        if (navigationSection !== 0 && navigationIndex >= 0)
             chooseProvider(navigationSection, navigationIndex)
     }
 
@@ -479,8 +464,7 @@ Item {
                 border.color: gear.activeFocus ? "#9be8ff" :
                               (gear.hovered ? "#668fc1d2" : "#405f8598")
             }
-            QQC2.ToolTip.visible: hovered
-            QQC2.ToolTip.text: "Configuración de Malvina"
+            Accessible.name: "Configuración de Malvina"
             onClicked: search.requestSettings()
         }
         QQC2.Button {
@@ -501,8 +485,7 @@ Item {
                 border.color: magnifier.activeFocus ? "#9be8ff" :
                               (magnifier.hovered ? "#668fc1d2" : "#405f8598")
             }
-            QQC2.ToolTip.visible: hovered && !search.expanded
-            QQC2.ToolTip.text: "Buscar · Super+Espacio (ventana activa)"
+            Accessible.name: "Buscar · Super+Espacio (ventana activa)"
             onClicked: {
                 if (search.expanded) search.closeSearch()
                 else search.focusSearch()
@@ -638,7 +621,7 @@ Item {
                     rightPadding: 25
                     selectByMouse: true
                     placeholderText: search.currentSection === 3 ? "Mail: Enter sin texto abre el correo" :
-                        "Tab: Web/IA/Mail · Enter: elegir, Enter: buscar…"
+                        "Tab: cambiar pestaña · flechas: elegir · Enter: confirmar/buscar…"
                     cursorVisible: activeFocus && search.navigationSection === 0
                     Keys.priority: Keys.BeforeItem
                     Keys.onTabPressed: function(event) {
@@ -648,11 +631,9 @@ Item {
                         search.moveSection(true); event.accepted = true
                     }
                     Keys.onPressed: function(event) {
-                        // Tab/Shift+Tab ya los interceptan sus handlers propios.
-                        if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab)
-                            event.accepted = true
-                        else
-                            search.handleEditorKey(event)
+                        // Si Qt entrega Tab por el handler genérico, no tragar
+                        // el evento sin efectuar el cambio de pestaña.
+                        search.handleEditorKey(event)
                     }
                 }
             }
@@ -675,8 +656,7 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                 }
-                QQC2.ToolTip.visible: hovered
-                QQC2.ToolTip.text: "Borrar todo el texto"
+                Accessible.name: "Borrar todo el texto"
                 onClicked: search.clearQuery()
             }
         }
@@ -878,8 +858,7 @@ Item {
                             }
                             z: dragControl.active ? 10 : 0
                             transform: Translate { x: providerButton.dragX; y: providerButton.dragY }
-                            QQC2.ToolTip.visible: hovered
-                            QQC2.ToolTip.text: search.nameFor(modelData) + " · Arrastrá para cambiar prioridad"
+                            Accessible.description: "Arrastrá para cambiar prioridad"
                             onClicked: search.chooseProvider(section,index)
                             DragHandler {
                                 id: dragControl
