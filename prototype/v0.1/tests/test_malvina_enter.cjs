@@ -52,6 +52,10 @@ assert(qml.includes("entering ? visibleSection : Keyboard.nextSection(categoryOr
 assert(qml.includes("property color providerFocusColor: islandOutlineColor"));
 assert(qml.includes("navigationSection !== 0 ? providerFocusColor : Qt.lighter(islandOutlineColor, 1.7)"));
 assert(shared.includes("providerFocusColor: host.displaySoActivityGlowColor"));
+assert(qml.includes("navigationSection !== 0 && options.visible"));
+assert(qml.includes("0.75 + 0.25 * Math.max(0, Math.min(1, optionsPanelBreathingFactor))"));
+assert(qml.includes("taskActiveBorderOpacity: taskIsActive ? search.providerFocusOpacity : 1"));
+assert(shared.includes("optionsPanelBreathingFactor: host.malvinaGradientBreathingFactor"));
 const appearance=fs.readFileSync(path.join(ui,"RuntimeAppearance.js"),"utf8");
 assert(appearance.includes('soActivityGlowColor:"glowColor"'));
 const logoPage=fs.readFileSync(path.join(ui,"SoledadLogoPage.qml"),"utf8");
