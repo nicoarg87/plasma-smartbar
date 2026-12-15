@@ -8,6 +8,9 @@ on:
       - "prototype/v0.1/probar_islas_juntas.sh"
       - "prototype/v0.1/instalar_experimental.py"
       - "prototype/v0.1/package/**"
+      - "prototype/v0.1/wallpaper-fade/**"
+      - "prototype/v0.1/scripts/wallpaper*"
+      - "prototype/v0.1/tests/tst_wallpaper_fade.qml"
       - "prototype/v0.1/native_probes/**"
       - "prototype/v0.1/tests/test_install_experimental.py"
       - "prototype/v0.1/preview_*_input_mask.qml"
@@ -32,7 +35,22 @@ jobs:
           test -f /etc/apt/sources.list.d/ubuntu.sources
           apt_options=(-o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=-)
           sudo apt-get "${apt_options[@]}" update
-          sudo apt-get "${apt_options[@]}" install -y --no-install-recommends qt6-base-dev qt6-declarative-dev libpulse-dev pkg-config binutils
+          sudo apt-get "${apt_options[@]}" install -y --no-install-recommends qt6-base-dev qt6-declarative-dev libpulse-dev pkg-config binutils qml6-module-qtquick qml6-module-qtquick-window qml6-module-qttest qml6-module-qtqml-workerscript
+      - name: Verificar fundido real Qt Quick fuera de KDE
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p prototype/v0.1/tests/fade-fixtures
+          python3 - <<'PY'
+          import struct,zlib,pathlib
+          p=pathlib.Path("prototype/v0.1/tests/fade-fixtures")
+          def chunk(t,d):
+              return struct.pack(">I",len(d))+t+d+struct.pack(">I",zlib.crc32(t+d)&0xffffffff)
+          for name,rgb in [("day",(255,0,0)),("night",(0,0,255)),("sunset",(0,255,0))]:
+              data=(b"\x00"+bytes(rgb)*64)*64
+              (p/(name+".png")).write_bytes(b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">IIBBBBB",64,64,8,2,0,0,0))+chunk(b"IDAT",zlib.compress(data))+chunk(b"IEND",b""))
+          PY
+          QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software /usr/lib/qt6/bin/qmltestrunner -input prototype/v0.1/tests/tst_wallpaper_fade.qml
       - name: Verificar importación privada de iconos Qt
         shell: bash
         run: |

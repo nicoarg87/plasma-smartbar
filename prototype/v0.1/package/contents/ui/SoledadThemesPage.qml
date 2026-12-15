@@ -301,7 +301,7 @@ QQC2.ScrollView {
                             wrapMode: Text.WordWrap
                             color: "#b7c7d9"
                             text: settings.runtimeThemeHost
-                                ? "La duración se guarda. El fundido real de KDE aún no admite el tiempo elegido por SmartBar."
+                                ? "La duración se guarda y se aplica al complemento SmartBar — Fundido cuando está activo. El plugin estándar de KDE conserva su propia animación."
                                 : "Duración por transición (3 segundos inicialmente), tanto en horario automático como al elegir un tema o probar el fondo."
                         }
                         QQC2.Label {

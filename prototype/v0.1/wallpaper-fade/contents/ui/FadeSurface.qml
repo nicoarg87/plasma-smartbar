@@ -56,7 +56,7 @@ Item {
         handleStatus(loadingIndex)
     }
     function handleStatus(index) {
-        if (index !== loadingIndex || animation.running) return
+        if (index < 0 || index !== loadingIndex || animation.running) return
         const image = imageAt(index)
         if (image.status === Image.Error) {
             console.warn("SmartBar wallpaper: no se pudo cargar la imagen entrante")
@@ -98,7 +98,6 @@ Item {
         anchors.fill: parent
         opacity: 0
         z: surface.loadingIndex === 0 ? 2 : 1
-        Rectangle { anchors.fill: parent; color: "black" }
         Image {
             id: imageA
             anchors.fill: parent
@@ -114,7 +113,6 @@ Item {
         anchors.fill: parent
         opacity: 0
         z: surface.loadingIndex === 1 ? 2 : 1
-        Rectangle { anchors.fill: parent; color: "black" }
         Image {
             id: imageB
             anchors.fill: parent

@@ -222,14 +222,18 @@ function readState(current) {
 function run() {
     // No leer ni modificar el escritorio hasta confirmar recursos originales.
     if(action==="check"){
-        for(const theme of ["day","sunset","night"]) wallpaperSource(theme);
+        const sources=originals();
         const desktop=currentWallpaper();
         const existing=readState(desktop);
+        if(desktop.plugin===Fade.ID){
+            Fade.verify(path.join(here,"wallpaper-fade"),sources);
+            if(!existing||existing.fadeNativeImage!==desktop.nativeImage) stop("respaldo de fundido no coincide");
+        }
         if(existing && existing.lastApplied &&
             existing.lastApplied!==desktop.image)
             stop("el usuario cambió el fondo fuera de SmartBar; revisar manualmente");
         console.log("OK: 3 fondos originales verificados por SHA-256;");
-        console.log("    un único escritorio KDE activo (imagen estática, pantalla 0).");
+        console.log("    un único escritorio KDE activo (pantalla 0); fundido="+(desktop.plugin===Fade.ID?"activo":"inactivo")+".");
         console.log("    Sin modificaciones de KDE, panel, wallpaper o respaldo.");
         return;
     }
@@ -271,6 +275,8 @@ function run() {
     if(current.plugin===Fade.ID&&current.image!==desired&&Number(state.fadeUntil||0)>Date.now())
         stop("fundido en curso; no se inició otra transición");
     if(current.image===desired){
+        // No destruir el undo de un fundido en curso por una solicitud duplicada.
+        if(current.plugin===Fade.ID&&Number(state.fadeUntil||0)>Date.now()) return;
         state.previousImage=current.image;
         state.lastApplied=desired;
         state.lastTheme=action;

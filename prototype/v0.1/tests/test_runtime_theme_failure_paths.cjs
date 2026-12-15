@@ -107,7 +107,7 @@ assert.deepEqual(calls,[]);
 assert.equal(ctx.lastScheduledSlotKey,"");
 assert.deepEqual(Array.from(ctx.runtimeThemeSequence(JSON.parse(ctx.runtimeThemePackJson))),["sunset","night","day"]);
 const page=read("package/contents/ui/SoledadThemesPage.qml");
-assert(page.includes("El fundido real de KDE aún no admite el tiempo elegido"));
+assert(page.includes("se aplica al complemento SmartBar — Fundido cuando está activo"));
 assert(page.includes("enabled: !settings.runtimeThemeHost || settings.runtimeThemeClockAvailable"));
 assert(read("package/contents/ui/SoledadSettingsSync.js").includes("settings.runtimeThemeHost = host.runtimeAppearanceEnabled === true"));
 assert(host.includes('category: "plasma-smartbar-v01-runtime-themes"'));
