@@ -1,0 +1,15 @@
+{
+  "KPackageStructure": "Plasma/Wallpaper",
+  "KPlugin": {
+    "Id": "org.plasma-smartbar.fade",
+    "Name": "SmartBar — Fundido",
+    "Description": "Transición local de fondos de Plasma SmartBar",
+    "License": "MIT",
+    "Version": "0.1",
+    "Authors": [
+      {
+        "Name": "Plasma SmartBar contributors"
+      }
+    ]
+  }
+}
