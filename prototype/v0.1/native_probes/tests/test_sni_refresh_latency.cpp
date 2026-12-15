@@ -120,13 +120,21 @@ static bool measure(unsigned delay, bool pixmap = false) {
     if (ok) {
         StatusNotifierBridge bridge(true);
         ok = waitUntil([&]{ return bridge.available() && bridge.entries().size() == 1; });
+        if (pixmap && ok) {
+            const auto source = bridge.entries().first().toMap().value(QStringLiteral("iconSource")).toString();
+            const auto prefix = QStringLiteral("data:image/png;base64,");
+            const auto image = source.startsWith(prefix)
+                ? QImage::fromData(QByteArray::fromBase64(source.mid(prefix.size()).toLatin1()), "PNG") : QImage();
+            ok = !image.isNull() && image.pixel(0, 0) == qRgb(0x33, 0x66, 0x99)
+                && image.width() == 48 && image.height() == 48;
+        }
         int changes = 0, beats = 0;
         QObject::connect(&bridge, &StatusNotifierBridge::entriesChanged, &bridge, [&]{ ++changes; });
         QTimer heartbeat;
         heartbeat.setInterval(5);
         QObject::connect(&heartbeat, &QTimer::timeout, &bridge, [&]{ ++beats; });
         heartbeat.start();
-        for (int sample = 0; sample < 3 && ok; ++sample) {
+        for (int sample = 0; sample < 3 && ok && !pixmap; ++sample) {
             QElapsedTimer clock;
             const int previousChanges = changes, previousBeats = beats;
             clock.start();
