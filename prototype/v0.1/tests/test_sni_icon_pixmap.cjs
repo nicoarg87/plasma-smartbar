@@ -4,9 +4,12 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
 const read=p=>fs.readFileSync(path.join(__dirname,"..",p),"utf8");
 const cpp=read("native_probes/status_notifier_bridge.cpp");
 const h=read("native_probes/sni_icon_pixmap.h");
+const dbus=read("native_probes/sni_dbus_icon_pixmap.h");
 assert(cpp.includes('QStringLiteral("IconPixmap")'));
-assert(cpp.includes('QStringLiteral("a(iiay)")'));
-assert(cpp.includes("if (++count > 16) return {}"));
+assert(dbus.includes('QStringLiteral("a(iiay)")'));
+assert(dbus.includes("if (++count > 16) return {}"));
+assert(!dbus.includes("GetLayout") && !dbus.includes("beginMap("));
+assert(cpp.includes("SmartBarSniIcon::pixmapUrl(value)"));
 assert(cpp.includes("m_snapshotMembershipRevision == m_membershipRevision"));
 assert(h.includes("width > 128 || height > 128"));
 assert(h.includes("bytes.size() != qsizetype(width) * height * 4"));
