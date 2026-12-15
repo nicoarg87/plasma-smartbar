@@ -4,6 +4,7 @@ on:
     branches: ["prototype/v0.1-islas-so"]
     paths:
       - "prototype/v0.1/empaquetar_experimental.sh"
+      - "prototype/v0.1/scripts/diagnosticar_pack_local.sh"
       - "prototype/v0.1/probar_islas_juntas.sh"
       - "prototype/v0.1/instalar_experimental.py"
       - "prototype/v0.1/package/**"
@@ -104,6 +105,19 @@ jobs:
           test "$(grep -c 'resultado= valido' "$out/diagnostic.log")" -eq 2
           test "$(grep -c 'etapa=' "$out/diagnostic.log")" -eq 4
           printf 'THEME_PACK_DIAGNOSTICS: real binary, exact projection, repeated slots, rejected field and valid slots verified\n'
+          pack_before="$(sha256sum "$out/diagnostic-pack.json")"
+          bash -n prototype/v0.1/scripts/diagnosticar_pack_local.sh
+          set +e
+          bash prototype/v0.1/scripts/diagnosticar_pack_local.sh "$out/diagnostic-pack.json" >"$out/quick-diagnostic.log" 2>&1
+          status=$?
+          set -e
+          cat "$out/quick-diagnostic.log"
+          test "$status" -eq 1
+          grep 'SmartBar temas:' "$out/diagnostic.log" >"$out/full-results"
+          grep 'SmartBar temas:' "$out/quick-diagnostic.log" >"$out/quick-results"
+          cmp "$out/full-results" "$out/quick-results"
+          test "$pack_before" = "$(sha256sum "$out/diagnostic-pack.json")"
+          printf 'THEME_PACK_QUICK: same production validator, identical results, private pack unchanged\n'
           before="$(sha256sum "$archive")"
           set +e
           bash prototype/v0.1/empaquetar_experimental.sh "$out" "$GITHUB_SHA"
