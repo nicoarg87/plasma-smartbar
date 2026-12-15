@@ -82,9 +82,13 @@ Item {
     signal requestMailListChange(string mailJson)
     readonly property var categoryOrder: webFirst ? [1,2,3] : [2,1,3]
     // Heredar el color exterior luminoso de SO en selección; conservar el
-    // contorno propio de Malvina durante la edición. Sin color fijo ni pulso nuevo.
+    // contorno propio de Malvina durante la edición. Sin color fijo ni temporizador nuevo.
     property color providerFocusColor: islandOutlineColor
     readonly property color providerSelectionColor: navigationSection !== 0 ? providerFocusColor : Qt.lighter(islandOutlineColor, 1.7)
+    // Reutilizar exclusivamente la respiración ya activa de Malvina.
+    // Mantener un piso de legibilidad y ningún pulso fuera de selección.
+    readonly property real providerFocusOpacity: navigationSection !== 0 && options.visible
+        ? 0.75 + 0.25 * Math.max(0, Math.min(1, optionsPanelBreathingFactor)) : 1
     readonly property int visibleSection: navigationSection !== 0 ? navigationSection : (currentSection || categoryOrder[0])
     readonly property var visibleProviderIds: visibleSection === 1 ? orderedWebIds : visibleSection === 2 ? orderedAiIds : orderedMailIds
     // En una capa LayerShell de tamaño ajustado al Popup, calcular
@@ -730,7 +734,9 @@ Item {
                         height: 44
                         category: modelData
                         selected: search.visibleSection === modelData
-                        selectionColor: search.providerSelectionColor
+                        selectionColor: selected ? Qt.rgba(search.providerSelectionColor.r,
+                            search.providerSelectionColor.g, search.providerSelectionColor.b,
+                            search.providerFocusOpacity) : search.providerSelectionColor
                         canReorder: modelData !== 3
                         z: dragging ? 10 : 0
                         onClicked: search.selectCategory(modelData)
@@ -811,7 +817,7 @@ Item {
                             taskActiveDoubleBorderEnabled: true
                             taskActiveBorderColor: search.providerSelectionColor
                             taskActiveBorderWidth: search.navigationSection === section ? 2.5 : 2
-                            taskActiveBorderOpacity: 1
+                            taskActiveBorderOpacity: taskIsActive ? search.providerFocusOpacity : 1
                             Accessible.name: text
                             // Reutilizar marco de IslandButton, pero no pedir iconos de
                             // temas KDE ni del proveedor. La inicial es tipografía propia.
