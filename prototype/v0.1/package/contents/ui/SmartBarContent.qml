@@ -207,7 +207,11 @@ Item {
         patch = RuntimeAppearance.withoutThemeGeometry(patch)
         if (!patch || Object.keys(patch).length === 0) return false
         // Prevalidar con la MISMA política del guardado nativo antes de tocar KDE.
-        if (runtimeThemePatchValidator && !runtimeThemePatchValidator(JSON.stringify(patch))) {
+        if (typeof runtimeThemePatchValidator !== "function") {
+            console.warn("SmartBar temas: validador visual no disponible; no se cambió wallpaper")
+            return false
+        }
+        if (!runtimeThemePatchValidator(JSON.stringify(patch))) {
             console.warn("SmartBar temas: perfil visual rechazado antes de cambiar wallpaper")
             return false
         }

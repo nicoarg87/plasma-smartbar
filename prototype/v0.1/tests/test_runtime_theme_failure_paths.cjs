@@ -15,10 +15,36 @@ vm.runInContext(bar.slice(a,b),ctx);
 assert.equal(ctx.passToNextRuntimeTheme(),false);
 assert.deepEqual(calls,[]);
 assert.equal(ctx.manualPackThemeIndex,0);
+ctx.runtimeThemePatchValidator=null;
+assert.equal(ctx.passToNextRuntimeTheme(),false);
+assert.deepEqual(calls,[]);
+assert.equal(ctx.manualPackThemeIndex,0);
 ctx.runtimeThemePatchValidator=()=>true;
 assert.equal(ctx.passToNextRuntimeTheme(),true);
 assert.deepEqual(calls,["night","appearance"]);
 assert.equal(ctx.manualPackThemeIndex,1);
+// Execute the production transition function for the reported four-slot cycle.
+const four={version:1,packId:"pack-1",themesSequence:["day","sunset","night","sunset"],themes:{day:patch,sunset:patch,night:patch}};
+ctx.runtimeThemePackJson=JSON.stringify(four);
+ctx.manualPackThemeIndex=0;
+calls.length=0;
+for (const theme of ["sunset","night","sunset","day"]) {
+    assert.equal(ctx.passToNextRuntimeTheme(),true);
+    assert.equal(calls[calls.length-2],theme);
+}
+assert.equal(ctx.manualPackThemeIndex,0);
+assert.deepEqual(calls,["sunset","appearance","night","appearance","sunset","appearance","day","appearance"]);
+calls.length=0;
+ctx.requestRuntimeWallpaperThemeChange=t=>calls.push(t);
+assert.equal(ctx.passToNextRuntimeTheme(),false);
+assert.deepEqual(calls,["sunset"]);
+assert.equal(ctx.manualPackThemeIndex,0);
+calls.length=0;
+ctx.requestRuntimeWallpaperThemeChange=t=>{calls.push(t);ctx.runtimeWallpaperLastOk=true};
+ctx.requestRuntimeAppearancePatch=()=>calls.push("appearance");
+assert.equal(ctx.passToNextRuntimeTheme(),false);
+assert.deepEqual(calls,["sunset","appearance","undo"]);
+assert.equal(ctx.manualPackThemeIndex,0);
 assert(host.includes("validateThemeAppearancePatch(json)"));
 assert(host.includes("pack privado ausente o ilegible"));
 const cpp=read("native_probes/soledad_input_mask_main.cpp");
