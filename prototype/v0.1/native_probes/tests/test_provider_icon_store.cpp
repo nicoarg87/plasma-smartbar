@@ -31,9 +31,18 @@ int main(int argc,char **argv) {
     store.discard();
     check(!QFileInfo::exists(preview.toLocalFile()),"staging removed");
     check(store.preview(key)==installed,"saved icon retained");
+    // Nueva instancia, sin staging ni archivo de origen: equivale a recarga
+    // del almacén privado al reiniciar el proceso.
+    ProviderIconStore reopened;
+    check(reopened.installed(key)==installed,"new store sees committed icon");
+    check(reopened.commit(key),"new store can reuse committed key");
     check(store.installed("../source").isEmpty() && !store.commit("../source"),"traversal rejected");
     QFile afterFile(original);
     check(afterFile.open(QIODevice::ReadOnly) && afterFile.readAll()==before,"original unchanged");
+    afterFile.close();
+    check(QFile::remove(original),"remove test source");
+    check(reopened.preview(key)==installed && !QImage(installed.toLocalFile()).isNull(),
+          "saved pixels survive removal of original");
     const QString invalid=QDir(temp.path()).filePath("invalid.png");
     QFile bad(invalid); check(bad.open(QIODevice::WriteOnly),"bad fixture");bad.write("not an image");bad.close();
     check(!store.stage(QUrl::fromLocalFile(invalid)).value("ok").toBool(),"invalid content refused");

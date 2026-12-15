@@ -43,3 +43,16 @@ function write(raw,presentation,mail) {
     if (value.length > 65536) return {ok:false}
     return {ok:true,value:value}
 }
+
+// Añadir una sugerencia sin reemplazar datos ni IDs existentes. Si ya
+// existe la URL, seleccionar la identidad guardada, sin tocar sus permisos.
+function addSuggestedMail(raw, suggestedId) {
+    if (!validMail(raw)) return {ok:false,reason:"Lista Mail ilegible"}
+    const suggestion=Slots.extras("mail",suggestedMail()).find(x=>x.id===suggestedId)
+    if (!suggestion) return {ok:false,reason:"Servicio desconocido"}
+    const found=Slots.extras("mail",raw).find(x=>x.url.replace(/\/$/,"")===suggestion.url.replace(/\/$/,""))
+    if (found) return {ok:true,value:raw,id:found.id,added:false}
+    const result=Slots.add("mail",raw,suggestion.name,suggestion.url,"")
+    if (result.ok) result.added=true
+    return result
+}

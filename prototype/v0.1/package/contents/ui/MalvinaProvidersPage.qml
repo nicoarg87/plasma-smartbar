@@ -541,7 +541,7 @@ QQC2.ScrollView {
         }
         }
         ColumnLayout {
-            visible: panel.sectionIndex === 3 || (panel.sectionIndex === 5 && panel.settingsTarget.malvinaExtendedSettingsAvailable)
+            visible: panel.sectionIndex === 3
             Layout.fillWidth: true
             spacing: 9
         QQC2.Label {
@@ -571,33 +571,11 @@ QQC2.ScrollView {
                 onClicked: { panel.customKind = 1; panel.customEditorIndex = 0; panel.contentItem.contentY = 0 }
             }
         }
-        QQC2.Button {
-            visible: panel.sectionIndex === 5 && panel.extrasFor("mail").length === 0
-            Layout.fillWidth: true
-            text: "Cargar Gmail, Yahoo Mail y Proton Mail"
-            onClicked: {
-                // Acción explícita para una lista existente vacía. No reemplazar
-                // servicios personalizados ni reutilizar imágenes de IDs borrados.
-                if (panel.extrasFor("mail").length !== 0) return
-                const list=Slots.extras("mail",Extended.suggestedMail())
-                let presentation=panel.settingsTarget.malvinaPresentation
-                for (const entry of list) {
-                    const result=Presentation.removeMode(presentation,entry.id)
-                    if (!result.ok) { panel.feedback="Presentación ilegible; no se modificó."; return }
-                    presentation=result.value
-                }
-                panel.settingsTarget.malvinaPresentation=presentation
-                panel.settingsTarget.malvinaExtraMail=Extended.suggestedMail()
-                panel.customEditorIndex=0
-                panel.feedback="Servicios preparados, deshabilitados hasta tu autorización. Pulsá Aplicar."
-            }
-        }
         Repeater {
-            model: panel.settingsTarget.malvinaExtendedSettingsAvailable ? ["web","ai","mail"] : ["web","ai"]
+            model: ["web","ai"]
             delegate: ColumnLayout {
                 required property string modelData
-                visible: panel.sectionIndex === 5 ? modelData === "mail" :
-                    panel.sectionIndex === 3 && modelData === (panel.customKind === 0 ? "web" : "ai")
+                visible: panel.sectionIndex === 3 && modelData === (panel.customKind === 0 ? "web" : "ai")
                 Layout.fillWidth: true
                 spacing: 5
                 QQC2.Label {
@@ -679,10 +657,8 @@ QQC2.ScrollView {
                         }
                         Loader {
                             Layout.fillWidth: true
-                            active: (panel.sectionIndex === 3 || panel.sectionIndex === 5) &&
-                                extraEditor.visible &&
-                                (panel.sectionIndex === 5 ? extraEditor.modelData.id.indexOf("mail-") === 0 :
-                                 extraEditor.modelData.id.indexOf(panel.customKind === 0 ? "web-" : "ai-") === 0) &&
+                            active: panel.sectionIndex === 3 && extraEditor.visible &&
+                                extraEditor.modelData.id.indexOf(panel.customKind === 0 ? "web-" : "ai-") === 0 &&
                                 panel.settingsTarget.malvinaExtendedSettingsAvailable
                             sourceComponent: MalvinaProviderArtworkEditor {
                                 settingsTarget: panel.settingsTarget
@@ -704,6 +680,14 @@ QQC2.ScrollView {
             text: "Tab recorre las categorías disponibles según su prioridad. Las flechas cambian proveedor; Enter confirma y después ejecuta."
             color: "#ddd6e8"; Layout.fillWidth: true; wrapMode: Text.WordWrap
         }
+        }
+        Loader {
+            Layout.fillWidth: true
+            active: panel.sectionIndex === 5 && panel.settingsTarget.malvinaExtendedSettingsAvailable
+            sourceComponent: MalvinaMailSettings {
+                settingsTarget: panel.settingsTarget
+                availableIds: panel.providerChoices().map(p=>p.id)
+            }
         }
         ColumnLayout {
             visible: panel.sectionIndex === 4 && panel.settingsTarget.malvinaExtendedSettingsAvailable
