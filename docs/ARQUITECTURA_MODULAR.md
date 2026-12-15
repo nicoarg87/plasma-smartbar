@@ -1,5 +1,7 @@
 # Arquitectura modular y seguridad de Plasma SmartBar
 
+**T52 — prioridad 15/12/2026:** preservar lógica existente `resetDefault()` y extender por identidad y orden de tres categorías; selección temporal no modifica preferencia; doble resaltado y pictogramas genéricos sobre texto. Mail búsqueda real multiproveedor solo tras verificación y consentimiento; sin contrato universal de URL. Ver Manual y Plan.
+
 **T52 — distribución 15/12/2026:** pista de pestañas y fila activa reordenables por identidad, órdenes independientes y persistentes; Mail fija al final mientras no tenga búsqueda real demostrada. Reutilizar política HTTPS y navegador configurado, consentimiento separado antes de transmitir consulta a correo; no cliente ni credenciales, no red automática. Ver Manual y Plan.
 
 **T52.1-A — verificación CI, 15/12/2026:** corte `86157bd202eadd28a238a66b5dff83b2478cf805`, Node 150/150 sin fallos, run 49333834702 job 151810049862 (incluye test_malvina_presentation.cjs); paquete real/imports/instalación/retirada aisladas aprobadas run 49333834778 job 151810050351. SHA y logs comprobados. Cierre de comprobación automatizada del módulo puro, no de integración ni validación nativa. Próxima etapa: integrar preferencias y migración preservando identidad; luego pista y filas reordenables con restricción Mail y prueba de viabilidad de búsqueda webmail. Plantilla `c58cc896c7ab8898f33f79f3a4bf20e053494e6e`.
