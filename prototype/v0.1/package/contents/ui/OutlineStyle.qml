@@ -12,6 +12,10 @@ Canvas {
     property real bottomLeft: 0
     enabled: false
     visible: lineStyle !== "off" && lineWidth > 0 && lineOpacity > 0
+    // Una ficha inicialmente oculta puede haber descartado su primer paint.
+    // Repintar al volver a mostrarse, sin temporizadores ni trabajo en reposo.
+    onVisibleChanged: if (visible) requestPaint()
+    onAvailableChanged: if (available && visible) requestPaint()
     onWidthChanged: requestPaint()
     onHeightChanged: requestPaint()
     onLineColorChanged: requestPaint()
