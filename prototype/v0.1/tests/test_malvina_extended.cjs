@@ -8,7 +8,7 @@ function load(file,params,values,exports) {
  return new Function(...params,source+"\nreturn {"+exports.join(",")+"};")(...values);
 }
 const Url=load("MalvinaUrlPolicy.js",[],[],["validHttpsUrl"]);
-const Slots=load("MalvinaSlots.js",["UrlPolicy"],[Url],["add","remove","extras","order","canonical"]);
+const Slots=load("MalvinaSlots.js",["UrlPolicy"],[Url],["add","update","remove","extras","order","canonical"]);
 const P=load("MalvinaPresentation.js",[],[],["read","changeMode","modeFor","removeMode"]);
 const E=load("MalvinaExtended.js",["Presentation","Slots"],[P,Slots],["read","write","validMail","suggestedMail","addSuggestedMail"]);
 assert.deepEqual(Slots.canonical("mail"),[]);
