@@ -48,7 +48,9 @@ assert.equal(sandbox.nextCandidate([0,1,2,3,4,6],2,3,3),2);
 assert.equal(sandbox.nextCandidate([0,2,3],0,1,3),2);
 assert.equal(sandbox.nextCandidate([0,2,3],3,1,3),0);
 assert.equal(sandbox.nextCandidate([],0,1,3),-1);
-assert(qml.includes("Keyboard.nextSection(categoryOrder,visibleSection,backwards)"));
+assert(qml.includes("entering ? visibleSection : Keyboard.nextSection(categoryOrder,visibleSection,backwards)"));
+assert(qml.includes('navigationSection !== 0 ? "#ffd27a"'));
+assert(qml.includes("taskActiveBorderWidth: search.navigationSection === section ? 2.5 : 2"));
 assert(qml.includes("navigationIndex >= 0"));
 assert(!qml.includes("QQC2.ToolTip.visible"));
 assert(qml.includes('Accessible.name: "Configuración de Malvina"'));
@@ -88,14 +90,14 @@ const state={
         Key_Space:7,Key_Escape:8,Key_Return:9,Key_Enter:10,ShiftModifier:1},
     queryText:"cerveza",webFirst:false,categoryOrder:[2,1,3],providerColumns:3,
     orderedWebIds:["duck","google","yahoo"],orderedAiIds:["chatgpt","claude","gemini"],
-    orderedMailIds:[],currentSection:0,navigationSection:0,navigationIndex:0,
+    orderedMailIds:["gmail"],currentSection:0,navigationSection:0,navigationIndex:0,
     webIndex:0,aiIndex:0,mailIndex:-1,aiPrefillAllowed:[true,true,true],
     options:{visible:true,open(){}},queryInput:{forceActiveFocus(){}},
     activeEditorFocus(){},requestOpenUrl(url){urls.push(url);},
     enabledFor(id){return !!id;},
     urlFor(id){return {duck:"https://duckduckgo.com/?q={query}",
       google:"https://www.google.com/search?q={query}",yahoo:"https://search.yahoo.com/search?p={query}",
-      chatgpt:"https://chatgpt.com/",claude:"https://claude.ai/new",gemini:"https://gemini.google.com/app"}[id]||"";}
+      chatgpt:"https://chatgpt.com/",claude:"https://claude.ai/new",gemini:"https://gemini.google.com/app",gmail:"https://mail.google.com/"}[id]||"";}
 };
 Object.defineProperty(state,"visibleSection",{get(){return state.navigationSection||state.currentSection||state.categoryOrder[0];}});
 for(const name of ["aiIndexFor","webIdAt","aiIdAt","firstEnabledWebIndex","resetDefault",
@@ -120,6 +122,11 @@ key("Return");
 assert.deepEqual(urls,["https://chatgpt.com/?q=cerveza"]);
 urls.length=0;
 key("Tab");
+assert.equal(state.visibleSection,2);
+assert.equal(state.navigationIndex,0);
+key("Right");assert.equal(state.orderedAiIds[state.navigationIndex],"claude");
+key("Left");assert.equal(state.orderedAiIds[state.navigationIndex],"chatgpt");
+key("Tab");
 assert.equal(state.visibleSection,1);
 assert.equal(state.orderedWebIds[state.navigationIndex],"duck");
 key("Right");assert.equal(state.orderedWebIds[state.navigationIndex],"google");
@@ -129,9 +136,14 @@ assert.equal(urls.length,0);
 key("Return");assert.equal(state.webIndex,1);assert.equal(urls.length,0);
 key("Return");assert.deepEqual(urls,["https://www.google.com/search?q=cerveza"]);
 urls.length=0;
+key("Tab");assert.equal(state.visibleSection,1);assert.equal(state.navigationIndex,1);
 key("Tab");assert.equal(state.visibleSection,3);
-assert.equal(state.navigationIndex,-1);
+assert.equal(state.navigationIndex,0);
 key("Return");assert.equal(urls.length,0);
+key("Return");assert.equal(urls.length,0); // Mail no transmite texto.
+state.queryText="";key("Return");assert.deepEqual(urls,["https://mail.google.com/"]);
+urls.length=0;state.queryText="cerveza";
+key("Tab");assert.equal(state.visibleSection,3);
 key("Tab");assert.equal(state.visibleSection,2);
 key("Right");assert.equal(state.orderedAiIds[state.navigationIndex],"claude");
 key("Right");assert.equal(state.orderedAiIds[state.navigationIndex],"gemini");
@@ -139,3 +151,12 @@ key("Left");assert.equal(state.orderedAiIds[state.navigationIndex],"claude");
 key("Return");assert.equal(state.aiIndex,1);assert.equal(urls.length,0);
 key("Return");assert.deepEqual(urls,["https://claude.ai/new?q=cerveza"]);
 console.log("OK: funciones QML reales con señales simuladas: predeterminado, Tab, flechas y destino confirmado.");
+
+// Web primero y recorrido inverso conservan la categoría inicial.
+urls.length=0;state.webFirst=true;state.categoryOrder=[1,2,3];state.resetDefault();
+key("Tab");assert.equal(state.visibleSection,1);assert.equal(state.navigationIndex,0);
+key("Backtab");assert.equal(state.visibleSection,3);
+key("Backtab");assert.equal(state.visibleSection,2);
+key("Backtab");assert.equal(state.visibleSection,1);
+assert.equal(urls.length,0);
+console.log("OK: primer Tab entra en categoría visible, ida/vuelta, Mail con y sin texto.");
