@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Superficie secundaria de bandeja, sin acciones remotas ni estado de ubicación.
+import "TrayIconLabel.js" as TrayIconLabel
 import QtQuick
 import QtQuick.Window
 import "SystemTrayPlacement.js" as Placement
@@ -208,7 +209,7 @@ Window {
                             anchors.centerIn: parent
                             preferredButtonWidth: 40
                             preferredButtonHeight: Math.min(34, parent.height)
-                            text: modelData.recoveryOnly ? modelData.recoveryLabel : (modelData.iconSource ? "" : "•")
+                            text: modelData.recoveryOnly ? modelData.recoveryLabel : (modelData.iconSource ? "" : TrayIconLabel.fallback(modelData))
                             iconSource: String(modelData.iconSource || "")
                             iconFitMode: "fit"
                             useTileColor: true

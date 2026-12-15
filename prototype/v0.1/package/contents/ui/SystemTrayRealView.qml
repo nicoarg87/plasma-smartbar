@@ -1,6 +1,7 @@
 // Indicadores SNI reales de KDE: presentación experimental de SOLO LECTURA.
 // Comparte IslandButton, colores y fila de bandeja; las acciones no están
 // habilitadas hasta validar menús remotos, clics y foco bajo Wayland.
+import "TrayIconLabel.js" as TrayIconLabel
 import QtQuick
 import QtQuick.Controls as QQC2
 
@@ -31,7 +32,7 @@ Repeater {
         required property var modelData
         readonly property string itemTitle: String(modelData.title || modelData.iconName || "Indicador KDE")
         readonly property string itemIcon: String(modelData.iconSource || "")
-        text: modelData.recoveryOnly ? modelData.recoveryLabel : (itemIcon.length ? "" : "•")
+        text: modelData.recoveryOnly ? modelData.recoveryLabel : (itemIcon.length ? "" : TrayIconLabel.fallback(modelData))
         iconSource: itemIcon
         iconFitMode: "fit"
         preferredButtonWidth: 40

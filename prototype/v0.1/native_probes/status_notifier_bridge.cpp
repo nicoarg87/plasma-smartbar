@@ -2,6 +2,8 @@
 // Observador SNI experimental. Solo consulta propiedades y señales D-Bus.
 // NO registra hosts/watchers, no ejecuta Activate ni ContextMenu, no toca KDE.
 #include "status_notifier_bridge.h"
+#include "sni_icon_pixmap.h"
+#include <QGuiApplication>
 #include <QIcon>
 #include <QDebug>
 #include <QPixmap>
@@ -19,6 +21,7 @@
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
 #include <QDBusVariant>
+#include <QDBusArgument>
 #include <utility>
 #include <QDBusServiceWatcher>
 #endif
@@ -117,6 +120,28 @@ QString iconUrl(const QString &name, quint64 revision) {
         QString::fromLatin1(QUrl::toPercentEncoding(name)) +
         QStringLiteral("?v=") + QString::number(revision);
 }
+QString pixmapUrl(const QVariant &value) {
+    if (value.metaType().id() != qMetaTypeId<QDBusArgument>()) return {};
+    const auto array = value.value<QDBusArgument>();
+    if (array.currentSignature() != QStringLiteral("a(iiay)")) return {};
+    QImage best;
+    int count = 0;
+    array.beginArray();
+    while (!array.atEnd()) {
+        if (++count > 16) return {};
+        int width = 0, height = 0;
+        QByteArray bytes;
+        array.beginStructure();
+        array >> width >> height >> bytes;
+        array.endStructure();
+        const auto candidate = SmartBarSniIcon::decode(width, height, bytes);
+        if (!candidate.isNull() && (best.isNull() ||
+            candidate.width() * candidate.height() > best.width() * best.height()))
+            best = candidate;
+    }
+    array.endArray();
+    return SmartBarSniIcon::pngUrl(best);
+}
 } // namespace
 #endif
 
@@ -210,7 +235,8 @@ void StatusNotifierBridge::refresh() {
 void StatusNotifierBridge::readProperty(const QString &service, const QString &path,
     const QString &iface, const QString &property, std::function<void(QVariant, QString)> completed) {
     // No introspección ni espera síncrona. Solo Properties.Get de los campos
-    // conocidos; no se consulta GetAll, pixmaps ni estructuras compuestas.
+    // conocidos; IconPixmap se consulta solo como alternativa acotada al nombre.
+    // No se consulta GetAll ni se habilitan acciones remotas.
     auto bus = QDBusConnection::sessionBus();
     auto message = QDBusMessage::createMethodCall(service, path,
         QStringLiteral("org.freedesktop.DBus.Properties"), QStringLiteral("Get"));
@@ -320,7 +346,25 @@ void StatusNotifierBridge::finishItem(int index, int interfaceIndex) {
             item.entry.insert(QStringLiteral("title"), clean(title.isEmpty() ? id : title));
             item.entry.insert(QStringLiteral("status"), clean(status));
             item.entry.insert(QStringLiteral("iconName"), iconName.left(128));
-            item.entry.insert(QStringLiteral("iconSource"), iconUrl(iconName, m_revision + 1));
+            const auto named = iconUrl(iconName, m_revision + 1);
+            item.entry.insert(QStringLiteral("iconSource"), named);
+            // Only one extra request for this item, after its four reads ended.
+            // Keep the existing maximum of four concurrent items / 16 calls.
+            const bool unresolved = named.isEmpty() ||
+                (qobject_cast<QGuiApplication *>(QCoreApplication::instance()) &&
+                 !QIcon::hasThemeIcon(iconName));
+            if (unresolved) {
+                readProperty(item.service, item.path, item.iface, QStringLiteral("IconPixmap"),
+                    [this, index](const QVariant &value, const QString &) {
+                        if (m_snapshotMembershipRevision == m_membershipRevision) {
+                            const auto image = pixmapUrl(value);
+                            m_pendingItems[index].entry.insert(QStringLiteral("iconSource"), image);
+                        }
+                        --m_activeItems;
+                        pumpItems();
+                    });
+                return;
+            }
         }
     }
     --m_activeItems;
