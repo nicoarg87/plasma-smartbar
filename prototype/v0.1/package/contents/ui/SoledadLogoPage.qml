@@ -961,7 +961,7 @@ QQC2.ScrollView {
                     }
                     QQC2.Label {
                         visible: settings.outlineUsesGlow
-                        text: "El color de la línea SO y el color exterior están en este mismo apartado; el degradado combina ambos."
+                        text: "El color de la línea SO y el color exterior están en este mismo apartado; el degradado combina ambos. Malvina usa el color exterior al elegir proveedores con Tab."
                         color: "#ddd6e8"
                         Layout.fillWidth: true
                         wrapMode: Text.WordWrap
