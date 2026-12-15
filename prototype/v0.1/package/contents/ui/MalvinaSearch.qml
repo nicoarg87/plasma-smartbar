@@ -144,7 +144,7 @@ Item {
         webIndex = Math.max(0, firstWeb)
         aiIndex = Math.max(0, firstAi)
         mailIndex = orderedMailIds.findIndex(id => enabledFor(id))
-        if (currentSection === 0 && mailIndex >= 0) currentSection = 3
+        // Mail no se convierte en destino predeterminado sin búsqueda verificada.
         navigationSection = 0
         navigationIndex = 0
     }

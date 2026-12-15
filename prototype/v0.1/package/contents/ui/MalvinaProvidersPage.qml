@@ -15,6 +15,11 @@ QQC2.ScrollView {
     function extraKey(section) {
         return section === "web" ? "malvinaExtraWeb" : section === "ai" ? "malvinaExtraAi" : "malvinaExtraMail"
     }
+    function reconcileOrder(section) {
+        if (section === "mail") return
+        const key=section === "web" ? "malvinaWebOrder" : "malvinaAiOrder"
+        settingsTarget[key]=Slots.order(section,settingsTarget[extraKey(section)],settingsTarget[key],"").join(",")
+    }
     function extrasFor(section) {
         return Slots.extras(section,settingsTarget[extraKey(section)])
     }
@@ -50,6 +55,7 @@ QQC2.ScrollView {
         if (result.ok) {
             if (!forgetPresentation(result.id)) return false
             settingsTarget[key]=result.value
+            reconcileOrder(section)
             customEditorIndex = Math.max(0, extrasFor(section).length - 1)
             feedback="Proveedor agregado. Pulsá Aplicar para guardarlo."
         } else feedback=result.reason
@@ -67,6 +73,7 @@ QQC2.ScrollView {
         const key=extraKey(section)
         if (!forgetPresentation(id)) return
         settingsTarget[key]=Slots.remove(section,settingsTarget[key],id)
+        reconcileOrder(section)
         customEditorIndex = 0
         feedback="Proveedor quitado. Pulsá Aplicar."
     }
