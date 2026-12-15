@@ -75,3 +75,67 @@ for (const enabled of [[0,1,2],[0,2],[1,2,4]]) {
     assert.equal(at,enabled[enabled.length-1]);
 }
 console.log("OK: recorrido circular y contrato de repintado del contorno al revelar fichas; no es prueba gráfica Qt.");
+
+// Ejercitar funciones reales del QML con entorno y señales simulados.
+// No se crean ventanas ni se envía ninguna consulta por red.
+const urlPolicy={};
+vm.runInNewContext(fs.readFileSync(path.join(ui,"MalvinaUrlPolicy.js"),"utf8")
+    .replace(/^\.pragma library\s*$/m,""),urlPolicy);
+const urls=[];
+const state={
+    Keyboard:sandbox,UrlPolicy:urlPolicy,console:{log(){},warn(){}},
+    Qt:{Key_Tab:1,Key_Backtab:2,Key_Left:3,Key_Right:4,Key_Up:5,Key_Down:6,
+        Key_Space:7,Key_Escape:8,Key_Return:9,Key_Enter:10,ShiftModifier:1},
+    queryText:"cerveza",webFirst:false,categoryOrder:[2,1,3],providerColumns:3,
+    orderedWebIds:["duck","google","yahoo"],orderedAiIds:["chatgpt","claude","gemini"],
+    orderedMailIds:[],currentSection:0,navigationSection:0,navigationIndex:0,
+    webIndex:0,aiIndex:0,mailIndex:-1,aiPrefillAllowed:[true,true,true],
+    options:{visible:true,open(){}},queryInput:{forceActiveFocus(){}},
+    activeEditorFocus(){},requestOpenUrl(url){urls.push(url);},
+    enabledFor(id){return !!id;},
+    urlFor(id){return {duck:"https://duckduckgo.com/?q={query}",
+      google:"https://www.google.com/search?q={query}",yahoo:"https://search.yahoo.com/search?p={query}",
+      chatgpt:"https://chatgpt.com/",claude:"https://claude.ai/new",gemini:"https://gemini.google.com/app"}[id]||"";}
+};
+Object.defineProperty(state,"visibleSection",{get(){return state.navigationSection||state.currentSection||state.categoryOrder[0];}});
+for(const name of ["aiIndexFor","webIdAt","aiIdAt","firstEnabledWebIndex","resetDefault",
+    "enabledIndices","moveSection","moveCandidate","chooseProvider","confirmCandidate","openSelected","handleEditorKey"]){
+    const re=new RegExp("^    function "+name+"\\([^\\n]*\\)[^\\n]*(?:\\n[\\s\\S]*?^    \\})?","m");
+    const match=qml.match(re);
+    assert(match,"Función real no encontrada: "+name);
+    // Las funciones de una sola línea no requieren buscar el cierre multilínea.
+    const first=match[0].split("\n")[0];
+    const source=first.trim().endsWith("}")?first:match[0];
+    vm.runInNewContext(source,state);
+}
+function key(name){
+    const event={key:state.Qt["Key_"+name],modifiers:0,isAutoRepeat:false,accepted:false};
+    state.handleEditorKey(event);
+    assert(event.accepted);
+}
+state.resetDefault();
+assert.equal(state.currentSection,2);
+assert.equal(state.orderedAiIds[state.aiIndex],"chatgpt");
+key("Return");
+assert.deepEqual(urls,["https://chatgpt.com/?q=cerveza"]);
+urls.length=0;
+key("Tab");
+assert.equal(state.visibleSection,1);
+assert.equal(state.orderedWebIds[state.navigationIndex],"duck");
+key("Right");assert.equal(state.orderedWebIds[state.navigationIndex],"google");
+key("Right");assert.equal(state.orderedWebIds[state.navigationIndex],"yahoo");
+key("Left");assert.equal(state.orderedWebIds[state.navigationIndex],"google");
+assert.equal(urls.length,0);
+key("Return");assert.equal(state.webIndex,1);assert.equal(urls.length,0);
+key("Return");assert.deepEqual(urls,["https://www.google.com/search?q=cerveza"]);
+urls.length=0;
+key("Tab");assert.equal(state.visibleSection,3);
+assert.equal(state.navigationIndex,-1);
+key("Return");assert.equal(urls.length,0);
+key("Tab");assert.equal(state.visibleSection,2);
+key("Right");assert.equal(state.orderedAiIds[state.navigationIndex],"claude");
+key("Right");assert.equal(state.orderedAiIds[state.navigationIndex],"gemini");
+key("Left");assert.equal(state.orderedAiIds[state.navigationIndex],"claude");
+key("Return");assert.equal(state.aiIndex,1);assert.equal(urls.length,0);
+key("Return");assert.deepEqual(urls,["https://claude.ai/new?q=cerveza"]);
+console.log("OK: funciones QML reales con señales simuladas: predeterminado, Tab, flechas y destino confirmado.");
