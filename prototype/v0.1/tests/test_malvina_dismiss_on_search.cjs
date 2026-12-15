@@ -47,7 +47,7 @@ assert(malvina.includes("if (accepted) {"),
 assert(malvina.includes('onExpandedChanged: {'),
        "Reabrir explícitamente debe recuperar Malvina");
 assert(search.includes("requestOpenUrl(result.url)"));
-assert(search.includes('Keyboard.enterAction(navigationSection) === "confirm"'));
+assert(search.includes('Keyboard.enterAction(navigationSection) !== "confirm" || confirmCandidate()'));
 assert(probe.includes("autoHideMalvina: smartbarContinuousMode"),
        "Ensayo limitado visible; modo continuo autooculto");
 assert(!dismissBody.includes("autoHideMalvina ="), "El cierre puntual no modifica la preferencia");
