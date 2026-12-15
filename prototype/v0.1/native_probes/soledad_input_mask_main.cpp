@@ -93,9 +93,14 @@ public:
             qWarning() << "SmartBar: ID de aplicación inválido";
             return false;
         }
-        const QString kioclient = QStandardPaths::findExecutable(QStringLiteral("kioclient6"));
+        // El nombre depende de la distribución: Arch/Plasma 6 instala
+        // kioclient sin sufijo; otras distribuciones usan kioclient6.
+        // Resolver antes del despacho, nunca reintentar un lanzamiento.
+        QString kioclient = QStandardPaths::findExecutable(QStringLiteral("kioclient6"));
+        if (kioclient.isEmpty())
+            kioclient = QStandardPaths::findExecutable(QStringLiteral("kioclient"));
         if (kioclient.isEmpty()) {
-            qWarning() << "SmartBar: kioclient6 no disponible; sin ejecución";
+            qWarning() << "SmartBar launcher: kioclient6/kioclient no disponibles; sin ejecución";
             return false;
         }
         QStringList directories =
@@ -120,6 +125,7 @@ public:
             // El PID corresponde a kioclient, no a la aplicación solicitada.
             // No asumir que KDE abrió una ventana ni reintentar automáticamente.
             qInfo() << "SmartBar launcher: despacho KDE aceptado" << desktopId
+                    << "cliente=" << QFileInfo(kioclient).fileName()
                     << "pid intermediario=" << clientPid;
             return true;
         }
