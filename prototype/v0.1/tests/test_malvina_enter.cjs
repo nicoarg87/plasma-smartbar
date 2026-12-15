@@ -1,4 +1,4 @@
-// Enter en Malvina: confirmación y envío separados, sin red ni KDE.
+// Enter en Malvina: selección y ejecución en un gesto, sin red ni KDE.
 "use strict";
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -15,7 +15,7 @@ assert.equal(sandbox.enterAction(0),"search");
 assert.equal(sandbox.enterAction(1),"confirm");
 assert.equal(sandbox.enterAction(2),"confirm");
 assert(qml.includes('import "MalvinaKeyboard.js" as Keyboard'));
-assert(qml.includes('Keyboard.enterAction(navigationSection) === "confirm"'));
+assert(qml.includes('Keyboard.enterAction(navigationSection) !== "confirm" || confirmCandidate()'));
 assert(qml.includes("confirmCandidate()") && qml.includes("openSelected()"));
 assert(qml.includes("if (!event.isAutoRepeat)"),
        "Mantener Enter apretado no debe confirmar y buscar por autorrepetición");
@@ -35,7 +35,7 @@ assert(shared.includes("onRequestOpenUrl: function(url)"),
        "El componente compartido recibe la solicitud de apertura");
 assert(shared.includes("Qt.openUrlExternally(url)"),
        "Sin puente nativo se conserva navegador predeterminado KDE");
-console.log("OK: Enter elige primero y busca después; Espacio y Shift+Enter intactos.");
+console.log("OK: Enter confirma y ejecuta; Espacio y Shift+Enter intactos.");
 
 assert.equal(sandbox.nextSection([2,1,3],2,false),1);
 assert.equal(sandbox.nextSection([2,1,3],1,false),3);
@@ -49,7 +49,10 @@ assert.equal(sandbox.nextCandidate([0,2,3],0,1,3),2);
 assert.equal(sandbox.nextCandidate([0,2,3],3,1,3),0);
 assert.equal(sandbox.nextCandidate([],0,1,3),-1);
 assert(qml.includes("entering ? visibleSection : Keyboard.nextSection(categoryOrder,visibleSection,backwards)"));
-assert(qml.includes('navigationSection !== 0 ? "#ffd27a"'));
+assert(qml.includes("Qt.lighter(islandOutlineColor, navigationSection !== 0 ? 2.1 : 1.7)"));
+assert(!qml.includes("#ffd27a"));
+assert(qml.includes('color: search.visibleSection === 3 ? "#9aa0a8" : "white"'));
+assert(qml.includes("cursorVisible: activeFocus && search.navigationSection === 0"));
 assert(qml.includes("taskActiveBorderWidth: search.navigationSection === section ? 2.5 : 2"));
 assert(qml.includes("navigationIndex >= 0"));
 assert(!qml.includes("QQC2.ToolTip.visible"));
@@ -133,23 +136,21 @@ key("Right");assert.equal(state.orderedWebIds[state.navigationIndex],"google");
 key("Right");assert.equal(state.orderedWebIds[state.navigationIndex],"yahoo");
 key("Left");assert.equal(state.orderedWebIds[state.navigationIndex],"google");
 assert.equal(urls.length,0);
-key("Return");assert.equal(state.webIndex,1);assert.equal(urls.length,0);
-key("Return");assert.deepEqual(urls,["https://www.google.com/search?q=cerveza"]);
+key("Return");assert.equal(state.webIndex,1);assert.deepEqual(urls,["https://www.google.com/search?q=cerveza"]);
 urls.length=0;
 key("Tab");assert.equal(state.visibleSection,1);assert.equal(state.navigationIndex,1);
 key("Tab");assert.equal(state.visibleSection,3);
 assert.equal(state.navigationIndex,0);
-key("Return");assert.equal(urls.length,0);
-key("Return");assert.equal(urls.length,0); // Mail no transmite texto.
-state.queryText="";key("Return");assert.deepEqual(urls,["https://mail.google.com/"]);
+key("Return");assert.deepEqual(urls,["https://mail.google.com/"]); // Mail no transmite texto.
+assert.equal(state.queryText,"cerveza");
+urls.length=0;state.queryText="";key("Return");assert.deepEqual(urls,["https://mail.google.com/"]);
 urls.length=0;state.queryText="cerveza";
 key("Tab");assert.equal(state.visibleSection,3);
 key("Tab");assert.equal(state.visibleSection,2);
 key("Right");assert.equal(state.orderedAiIds[state.navigationIndex],"claude");
 key("Right");assert.equal(state.orderedAiIds[state.navigationIndex],"gemini");
 key("Left");assert.equal(state.orderedAiIds[state.navigationIndex],"claude");
-key("Return");assert.equal(state.aiIndex,1);assert.equal(urls.length,0);
-key("Return");assert.deepEqual(urls,["https://claude.ai/new?q=cerveza"]);
+key("Return");assert.equal(state.aiIndex,1);assert.deepEqual(urls,["https://claude.ai/new?q=cerveza"]);
 console.log("OK: funciones QML reales con señales simuladas: predeterminado, Tab, flechas y destino confirmado.");
 
 // Web primero y recorrido inverso conservan la categoría inicial.
@@ -160,3 +161,14 @@ key("Backtab");assert.equal(state.visibleSection,2);
 key("Backtab");assert.equal(state.visibleSection,1);
 assert.equal(urls.length,0);
 console.log("OK: primer Tab entra en categoría visible, ida/vuelta, Mail con y sin texto.");
+
+// Una categoría sin proveedor válido no ejecuta el anterior; Espacio no envía.
+state.orderedMailIds=[];state.resetDefault();key("Tab");key("Tab");key("Tab");
+assert.equal(state.visibleSection,3);assert.equal(state.navigationIndex,-1);
+key("Return");assert.equal(urls.length,0);
+state.resetDefault();key("Tab");key("Right");key("Space");
+assert.equal(state.webIndex,1);assert.equal(state.navigationSection,0);assert.equal(urls.length,0);
+state.handleEditorKey({key:state.Qt.Key_Return,modifiers:0,isAutoRepeat:true});
+assert.equal(urls.length,0);
+key("Return");assert.deepEqual(urls,["https://www.google.com/search?q=cerveza"]);
+console.log("OK: Enter único, Espacio sin envío, sin candidato no se ejecuta el anterior y Mail sin consulta.");
