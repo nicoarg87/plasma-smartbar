@@ -7,6 +7,7 @@ import QtQuick.Controls as QQC2
 import "MalvinaUrlPolicy.js" as UrlPolicy
 import "MalvinaSlots.js" as Slots
 import "MalvinaKeyboard.js" as Keyboard
+import "MalvinaPresentation.js" as Presentation
 
 Item {
     id: search
@@ -70,6 +71,12 @@ Item {
     property string hiddenWeb: ""
     property string hiddenAi: ""
     property bool compactAi: false
+    // Estado de presentación independiente de temas y permisos. La integración
+    // de almacenamiento y editor se realiza en el anfitrión.
+    property string providerPresentation: ""
+    readonly property var categoryOrder: webFirst ? [1,2,3] : [2,1,3]
+    readonly property int visibleSection: navigationSection !== 0 ? navigationSection : (currentSection || categoryOrder[0])
+    readonly property var visibleProviderIds: visibleSection === 1 ? orderedWebIds : visibleSection === 2 ? orderedAiIds : []
     // En una capa LayerShell de tamaño ajustado al Popup, calcular
     // optionsWidth desde Window.width formaría una dependencia circular.
     // El ensayo provee el ancho disponible de pantalla por separado.
@@ -146,13 +153,36 @@ Item {
     function swapRows() {
         applyOrder(!webFirst, webOrder, aiOrder)
     }
+    function selectCategory(section) {
+        if (section < 1 || section > 3) return
+        currentSection = section
+        if (section === 1) webIndex = firstEnabledWebIndex()
+        else if (section === 2) aiIndex = orderedAiIds.findIndex(id => enabledFor(id))
+        navigationSection = 0
+        navigationIndex = 0
+        activeEditorFocus()
+    }
+    function reorderCategory(section, destinationIndex) {
+        // Mail permanece tercera hasta comprobar búsqueda real.
+        if (section !== 1 && section !== 2) return
+        if (destinationIndex !== 0 && destinationIndex !== 1) return
+        const firstWeb = destinationIndex === 0 ? section === 1 : section === 2
+        if (firstWeb !== webFirst) applyOrder(firstWeb, webOrder, aiOrder)
+    }
     function reorderProvider(section, fromIndex, destinationIndex) {
         const size=section === 1 ? orderedWebIds.length : orderedAiIds.length
         if (fromIndex === destinationIndex || fromIndex < 0 || destinationIndex < 0 ||
             fromIndex >= size || destinationIndex >= size) return
-        const arr = (section === 1 ? orderedWebIds : orderedAiIds).slice()
-        const moved = arr.splice(fromIndex, 1)[0]
-        arr.splice(destinationIndex, 0, moved)
+        const visible = (section === 1 ? orderedWebIds : orderedAiIds).slice()
+        const moved = visible.splice(fromIndex, 1)[0]
+        visible.splice(destinationIndex, 0, moved)
+        // Mantener también los IDs ocultos en su posición relativa. El host
+        // LayerShell valida y persiste la permutación completa, no solo visibles.
+        const all = section === 1 ? Slots.order("web",extraWeb,webOrder,"") :
+                                    Slots.order("ai",extraAi,aiOrder,"")
+        const visibleBefore = section === 1 ? orderedWebIds : orderedAiIds
+        let next = 0
+        const arr = all.map(id => visibleBefore.indexOf(id) >= 0 ? visible[next++] : id)
         console.log("SmartBar MALVINA gesto reordenar:",
                     section === 1 ? "Web" : "IA",
                     moved, "desde", fromIndex, "a", destinationIndex)
@@ -202,8 +232,10 @@ Item {
     onExpandedChanged: {
         if (expanded) {
             fieldPopup.open()
+            options.open()
             queryInput.forceActiveFocus()
         } else {
+            options.close()
             fieldPopup.close()
         }
     }
@@ -217,19 +249,22 @@ Item {
         // Cada nueva búsqueda empieza en la primera opción válida de la fila superior.
         resetDefault()
         expanded = true
-        if (options.visible) {
-            suppressPopupDismissal = true
-            options.close()
-        }
+        if (!options.visible) options.open()
         queryInput.forceActiveFocus()
     }
     function openSelected() {
         const query = queryText.trim()
         const isAi = currentSection === 2
+        if (currentSection === 3) {
+            // Sin integración de correo verificada, jamás redirigir el texto.
+            console.warn("Malvina: búsqueda de correo aún no disponible")
+            return
+        }
         if (currentSection === 0) {
             console.warn("Malvina: no hay proveedores visibles y habilitados")
             return
         }
+        if ((isAi ? aiIndex : webIndex) < 0) return
         const providerId = isAi ? aiIdAt(aiIndex) : webIdAt(webIndex)
         const template = urlFor(providerId)
         if (!providerId || !enabledFor(providerId)) {
@@ -567,7 +602,8 @@ Item {
                     // Sólo un margen interior para el icono, no una columna.
                     rightPadding: 25
                     selectByMouse: true
-                    placeholderText: "Tab: Web/IA · Enter: elegir, Enter: buscar…"
+                    placeholderText: search.currentSection === 3 ? "Correo: búsqueda aún no disponible" :
+                        "Tab: Web/IA · Enter: elegir, Enter: buscar…"
                     cursorVisible: activeFocus && search.navigationSection === 0
                     Keys.priority: Keys.BeforeItem
                     Keys.onTabPressed: function(event) {
@@ -617,14 +653,13 @@ Item {
         y: search.desiredEditorHeight + 6
         width: search.optionsWidth
         // No dejar una fila vacía si el usuario quitó todos los Web o IA.
-        height: 58 + (search.orderedWebIds.length ? 38 : 0) +
-                     (search.orderedAiIds.length ? 38 : 0)
+        height: 106
         padding: 8
         modal: false
         focus: false
         // Mantener el cierre exterior/ESC en el panel de opciones, NO en
         // el campo: sus coordenadas son distintas y deben poder coexistir.
-        closePolicy: QQC2.Popup.CloseOnEscape | QQC2.Popup.CloseOnPressOutside
+        closePolicy: QQC2.Popup.CloseOnEscape | QQC2.Popup.CloseOnPressOutsideParent
         onClosed: {
             if (search.suppressPopupDismissal) {
                 search.suppressPopupDismissal = false
@@ -651,151 +686,160 @@ Item {
         }
         contentItem: ColumnLayout {
             spacing: 4
-            Repeater {
-                model: search.webFirst ? ["web", "ai"] : ["ai", "web"]
-                delegate: RowLayout {
-                    id: sectionRow
-                    visible: section === 1 ? search.orderedWebIds.length > 0 : search.orderedAiIds.length > 0
-                    required property string modelData
-                    readonly property int section: modelData === "web" ? 1 : 2
-                    spacing: 3
-                    QQC2.Button {
-                        id: sectionButton
-                        // El texto predeterminado del Button se elidía como "...".
-                        // Etiqueta propia y ancho suficiente, sin ocupar otra fila.
-                        Layout.preferredWidth: 72
-                        Layout.minimumWidth: 72
-                        Layout.preferredHeight: 32
-                        padding: 1
-                        text: sectionRow.section === 1 ? "Web" : "IA"
-                        contentItem: QQC2.Label {
-                            text: (search.navigationSection === sectionRow.section ? "▶ " : "↕ ") +
-                                  (sectionRow.section === 1 ? "Web" : "IA")
-                            color: "#ffffff"
-                            font.pixelSize: 12
-                            font.bold: search.navigationSection === sectionRow.section
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
-                            elide: Text.ElideNone
-                        }
-                        highlighted: search.navigationSection === sectionRow.section
-                        QQC2.ToolTip.visible: hovered
-                        QQC2.ToolTip.text: "Invertir prioridad Web / IA (también podés arrastrar verticalmente)"
-                        onClicked: search.swapRows()
-                        property real rowDragY: 0
-                        transform: Translate { y: sectionButton.rowDragY }
-                        DragHandler {
-                            target: null
-                            yAxis.enabled: true
-                            xAxis.enabled: false
-                            onTranslationChanged: if (active) sectionButton.rowDragY = translation.y
-                            onActiveChanged: {
-                                if (!active) {
-                                    const delta = sectionButton.rowDragY
-                                    sectionButton.rowDragY = 0
-                                    if (Math.abs(delta) > 18) search.swapRows()
-                                }
-                            }
-                        }
-                    }
-                    // Una sola fila aunque haya diez fichas. Desplazamiento
-                    // horizontal; no aumentar alto del popup ni altura de isla.
-                    QQC2.ScrollView {
+            RowLayout {
+                id: categoryTrack
+                Layout.fillWidth: true
+                Layout.preferredHeight: 44
+                spacing: 4
+                Repeater {
+                    model: search.categoryOrder
+                    delegate: MalvinaCategoryTab {
+                        id: categoryTab
+                        required property int modelData
+                        required property int index
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 35
-                        clip: true
-                        QQC2.ScrollBar.horizontal.policy: sectionRow.section === 2 && search.compactAi ? QQC2.ScrollBar.AsNeeded : QQC2.ScrollBar.AlwaysOff
-                        QQC2.ScrollBar.vertical.policy: QQC2.ScrollBar.AlwaysOff
-                        Row {
-                            id: providersRow
-                            spacing: 4
-                            Repeater {
-                                model: sectionRow.section === 1 ? search.orderedWebIds : search.orderedAiIds
-                                delegate: IslandButton {
-                                    id: providerButton
-                                    required property string modelData
-                                    required property int index
-                                    property real dragX: 0
-                                    width: sectionRow.section === 2 && search.compactAi
-                                        ? 96
-                                        : Math.max(45, Math.floor(
-                                            (search.optionsWidth - 92 -
-                                            ((sectionRow.section === 1 ? search.orderedWebIds.length : search.orderedAiIds.length) - 1) * 4) /
-                                            Math.max(1, sectionRow.section === 1 ?
-                                                search.orderedWebIds.length : search.orderedAiIds.length)))
-                                    height: 30
-                                    text: search.nameFor(modelData)
-                                    enabled: search.enabledFor(modelData)
-                                    inheritIslandFill: true
-                                    taskDisplayMode: "text"
-                                    taskFrameShape: search.taskFrameShape
-                                    taskFrameColor: search.taskFrameColor
-                                    taskFrameOpacity: search.taskFrameOpacity
-                                    taskFrameWidth: search.taskFrameWidth
-                                    taskIsActive: (search.navigationSection === sectionRow.section &&
-                                                   search.navigationIndex === index) ||
-                                                  (search.navigationSection === 0 &&
-                                                   search.currentSection === sectionRow.section &&
-                                                   (sectionRow.section === 1 ? search.webIndex : search.aiIndex) === index)
-                                    taskActiveGlowEnabled: false
-                                    taskActiveDoubleBorderEnabled: true
-                                    taskActiveBorderColor: Qt.lighter(search.islandOutlineColor, 1.7)
-                                    taskActiveBorderWidth: 2
-                                    taskActiveBorderOpacity: 1
-                                    z: dragControl.active ? 10 : 0
-                                    Rectangle {
-                                        anchors.fill: parent
-                                        radius: Math.min(7, height / 4)
-                                        color: "transparent"
-                                        border.color: Qt.lighter(search.islandOutlineColor, 1.7)
-                                        border.width: 2
-                                        visible: search.navigationSection === sectionRow.section &&
-                                                 search.navigationIndex === index
-                                        enabled: false
-                                    }
-                                    transform: Translate { x: providerButton.dragX }
-                                    QQC2.ToolTip.visible: hovered
-                                    QQC2.ToolTip.text: search.nameFor(modelData) + " · Arrastrá para cambiar prioridad"
-                                    onClicked: search.chooseProvider(sectionRow.section, index)
-                                    DragHandler {
-                                        id: dragControl
-                                        target: null
-                                        xAxis.enabled: true
-                                        yAxis.enabled: false
-                                        onTranslationChanged: if (active) providerButton.dragX = translation.x
-                                        onActiveChanged: {
-                                            if (!active) {
-                                                const delta = providerButton.dragX
-                                                providerButton.dragX = 0
-                                                if (Math.abs(delta) > 18) {
-                                                    const step = providerButton.width + providersRow.spacing
-                                                    const count = sectionRow.section === 1 ?
-                                                        search.orderedWebIds.length : search.orderedAiIds.length
-                                                    const dest = Math.max(0, Math.min(count - 1,
-                                                        index + Math.round(delta / Math.max(1, step))))
-                                                    search.reorderProvider(sectionRow.section,index,dest)
-                                                }
-                                                // Al SOLTAR el arrastre, incluso si
-                                                // no alcanzó el umbral de orden,
-                                                // devolver Enter al único TextArea.
-                                                search.activeEditorFocus()
-                                            }
-                                        }
-                                    }
-                                }
-                            }
+                        Layout.preferredHeight: 44
+                        category: modelData
+                        selected: search.visibleSection === modelData
+                        selectionColor: Qt.lighter(search.islandOutlineColor, 1.7)
+                        canReorder: modelData !== 3
+                        z: dragging ? 10 : 0
+                        onClicked: search.selectCategory(modelData)
+                        onReorderRequested: function(delta) {
+                            const step = width + categoryTrack.spacing
+                            const dest = Math.max(0, Math.min(1,index + Math.round(delta / Math.max(1,step))))
+                            search.reorderCategory(modelData,dest)
+                            search.activeEditorFocus()
                         }
                     }
                 }
             }
-            QQC2.Button {
+            QQC2.Label {
                 Layout.fillWidth: true
-                text: "Aplicaciones (maqueta)"
-                icon.name: "applications-all"
-                onClicked: {
-                    options.close()
-                    search.expanded = false
-                    search.requestInstalledApps()
+                Layout.preferredHeight: 35
+                visible: search.visibleProviderIds.length === 0
+                text: search.visibleSection === 3
+                    ? "Mail · búsqueda de correo pendiente de integración"
+                    : "No hay proveedores visibles en esta categoría"
+                color: "#eaf7ff"
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                elide: Text.ElideRight
+            }
+            QQC2.ScrollView {
+                id: providerScroll
+                Layout.fillWidth: true
+                Layout.preferredHeight: 39
+                visible: search.visibleProviderIds.length > 0
+                clip: true
+                contentWidth: providersRow.implicitWidth
+                contentHeight: 30
+                QQC2.ScrollBar.horizontal.policy: QQC2.ScrollBar.AsNeeded
+                QQC2.ScrollBar.vertical.policy: QQC2.ScrollBar.AlwaysOff
+                Row {
+                    id: providersRow
+                    spacing: 4
+                    Repeater {
+                        model: search.visibleProviderIds
+                        delegate: IslandButton {
+                            id: providerButton
+                            required property string modelData
+                            required property int index
+                            readonly property int section: search.visibleSection
+                            readonly property var presentation: Presentation.display(search.providerPresentation,
+                                modelData, search.nameFor(modelData), false)
+                            property real dragX: 0
+                            width: presentation.mode === "icon" ? 42 :
+                                Math.max(80, Math.min(220, implicitWidth))
+                            height: 30
+                            text: search.nameFor(modelData)
+                            enabled: search.enabledFor(modelData)
+                            inheritIslandFill: true
+                            taskDisplayMode: presentation.mode
+                            taskFrameShape: search.taskFrameShape
+                            taskFrameColor: search.taskFrameColor
+                            taskFrameOpacity: search.taskFrameOpacity
+                            taskFrameWidth: search.taskFrameWidth
+                            taskIsActive: (search.navigationSection === section &&
+                                           search.navigationIndex === index) ||
+                                (search.navigationSection === 0 && search.currentSection === section &&
+                                 (section === 1 ? search.webIndex : search.aiIndex) === index)
+                            taskActiveGlowEnabled: false
+                            taskActiveDoubleBorderEnabled: true
+                            taskActiveBorderColor: Qt.lighter(search.islandOutlineColor, 1.7)
+                            taskActiveBorderWidth: 2
+                            taskActiveBorderOpacity: 1
+                            Accessible.name: text
+                            // Reutilizar marco de IslandButton, pero no pedir iconos de
+                            // temas KDE ni del proveedor. La inicial es tipografía propia.
+                            contentItem: Item {
+                                RowLayout {
+                                    anchors.fill: parent
+                                    anchors.leftMargin: 5
+                                    anchors.rightMargin: 5
+                                    spacing: 5
+                                    Rectangle {
+                                        visible: providerButton.presentation.showIcon
+                                        Layout.preferredWidth: 23
+                                        Layout.preferredHeight: 23
+                                        Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                                        color: "#407f9db6"
+                                        radius: 2
+                                        Text {
+                                            anchors.centerIn: parent
+                                            text: providerButton.presentation.initial
+                                            color: "#ffffff"
+                                            font.pixelSize: 14
+                                            font.bold: true
+                                        }
+                                    }
+                                    Text {
+                                        visible: providerButton.presentation.showName
+                                        Layout.fillWidth: true
+                                        text: providerButton.text
+                                        font.pixelSize: 13
+                                        color: providerButton.enabled ? "#eaf7ff" : "#91a8b8"
+                                        elide: Text.ElideRight
+                                        verticalAlignment: Text.AlignVCenter
+                                    }
+                                }
+                            }
+                            z: dragControl.active ? 10 : 0
+                            transform: Translate { x: providerButton.dragX }
+                            QQC2.ToolTip.visible: hovered
+                            QQC2.ToolTip.text: search.nameFor(modelData) + " · Arrastrá para cambiar prioridad"
+                            onClicked: search.chooseProvider(section,index)
+                            DragHandler {
+                                id: dragControl
+                                target: null
+                                xAxis.enabled: true
+                                yAxis.enabled: false
+                                onTranslationChanged: if (active) providerButton.dragX = translation.x
+                                onActiveChanged: {
+                                    if (!active) {
+                                        const delta = providerButton.dragX
+                                        providerButton.dragX = 0
+                                        if (Math.abs(delta) > 18) {
+                                            // Las fichas de solo icono y nombres largos pueden
+                                            // tener anchos distintos: usar centros reales.
+                                            const center = providerButton.x + providerButton.width/2 + delta
+                                            let dest = index
+                                            let distance = Infinity
+                                            for (let i=0; i<providersRow.children.length; i++) {
+                                                const child = providersRow.children[i]
+                                                if (child === providerButton || child.modelData === undefined) continue
+                                                const d = Math.abs(child.x + child.width/2 - center)
+                                                if (d < distance) { distance = d; dest = child.index }
+                                            }
+                                            if (Math.abs(delta) < providerButton.width/2) dest = index
+                                            search.reorderProvider(providerButton.section,index,dest)
+                                        }
+                                        search.activeEditorFocus()
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
