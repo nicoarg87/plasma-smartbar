@@ -16,6 +16,7 @@ assert.equal(Slots.add("unknown","[]","N","https://example.com/","").ok,false);
 assert.equal(Slots.add("mail","[]","N","https://example.com/search?q={query}","").ok,false);
 const a=Slots.add("mail","[]","Correo personal","https://mail.example.com/","");
 assert.equal(a.ok,true);
+assert.equal(Slots.extras("mail",a.value)[0].enabled,false);
 const b=Slots.add("mail",a.value,"Otro","https://example.org/","");
 assert.equal(b.ok,true);
 const presentation=P.changeMode("",a.id,"icon",[a.id,b.id]);

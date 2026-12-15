@@ -61,7 +61,7 @@ function add(section, serialized, name, url, hidden) {
         return {ok:false,reason:"Nombre o URL HTTPS no válidos"}
     let id
     for(let n=1;n<=10;n++) if(!current.some(x=>x.id===section+"-"+n)){id=section+"-"+n;break}
-    current.push({id:id,name:label,url:address,enabled:true})
+    current.push({id:id,name:label,url:address,enabled:section !== "mail"})
     return {ok:true,value:JSON.stringify(current),id:id}
 }
 function update(section,serialized,id,name,url,enabled) {
