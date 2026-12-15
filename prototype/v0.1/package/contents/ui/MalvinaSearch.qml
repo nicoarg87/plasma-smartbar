@@ -81,8 +81,9 @@ Item {
     readonly property var orderedMailIds: mailExtras.map(item => item.id)
     signal requestMailListChange(string mailJson)
     readonly property var categoryOrder: webFirst ? [1,2,3] : [2,1,3]
-    // Dorado y mayor grosor distinguen selección de edición sin animación.
-    readonly property color providerSelectionColor: navigationSection !== 0 ? "#ffd27a" : Qt.lighter(islandOutlineColor, 1.7)
+    // Ambas indicaciones derivan del contorno personalizado de Malvina.
+    // El grosor y el cursor distinguen los estados también sin percibir color.
+    readonly property color providerSelectionColor: Qt.lighter(islandOutlineColor, navigationSection !== 0 ? 2.1 : 1.7)
     readonly property int visibleSection: navigationSection !== 0 ? navigationSection : (currentSection || categoryOrder[0])
     readonly property var visibleProviderIds: visibleSection === 1 ? orderedWebIds : visibleSection === 2 ? orderedAiIds : orderedMailIds
     // En una capa LayerShell de tamaño ajustado al Popup, calcular
@@ -286,7 +287,7 @@ Item {
             // Mail solo abre la URL fija elegida; no transmitir texto hasta
             // disponer de un mecanismo de búsqueda comprobado por proveedor.
             const id = orderedMailIds[mailIndex]
-            if (query.length || !id || !enabledFor(id)) return
+            if (!id || !enabledFor(id)) return
             const url = urlFor(id)
             if (UrlPolicy.validHttpsUrl(url) && url.indexOf("{query}") < 0)
                 requestOpenUrl(url)
@@ -376,13 +377,11 @@ Item {
             addLine()
             event.accepted = true
         } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-            // Enter en una ficha destacada la CONFIRMA sin transmitir texto.
-            // Recién una segunda pulsación, con navegación de vuelta en 0,
-            // busca. No tratar la repetición de la tecla sostenida como otra.
+            // Enter confirma y ejecuta la opción resaltada en un solo gesto.
+            // Espacio conserva la confirmación sin despacho. Si no hay
+            // candidato válido, nunca ejecutar el proveedor anterior.
             if (!event.isAutoRepeat) {
-                if (Keyboard.enterAction(navigationSection) === "confirm")
-                    confirmCandidate()
-                else
+                if (Keyboard.enterAction(navigationSection) !== "confirm" || confirmCandidate())
                     openSelected()
             }
             event.accepted = true
@@ -415,25 +414,26 @@ Item {
     }
     // Solo elegir: no abrir la URL ni modificar la consulta.
     function chooseProvider(section, index) {
-        if (section === 2 && !enabledFor(aiIdAt(index))) return
+        if (enabledIndices(section).indexOf(index) < 0 || section < 1 || section > 3) return false
         if (section === 1) {
             if (!enabledFor(webIdAt(index))) {
                 console.warn("Malvina: proveedor Web deshabilitado")
-                return
+                return false
             }
             webIndex = index
         }
         else if (section === 2) aiIndex = index
         else if (section === 3) {
-            if (!orderedMailIds[index] || !enabledFor(orderedMailIds[index])) return
+            if (!orderedMailIds[index] || !enabledFor(orderedMailIds[index])) return false
             mailIndex = index
-        } else return
+        } else return false
         currentSection = section
         navigationSection = 0
         activeEditorFocus()
+        return true
     }
     function confirmCandidate() {
-        if (navigationSection !== 0 && navigationIndex >= 0)
+        return navigationSection !== 0 && navigationIndex >= 0 &&
             chooseProvider(navigationSection, navigationIndex)
     }
 
@@ -593,7 +593,7 @@ Item {
                 anchors.fill: parent
                 lineColor: search.islandOutlineColor
                 lineOpacity: search.islandOutlineOpacity
-                lineWidth: search.islandOutlineWidth
+                lineWidth: search.navigationSection === 0 && queryInput.activeFocus ? Math.max(2, search.islandOutlineWidth) : search.islandOutlineWidth
                 lineStyle: search.islandOutlineStyle
                 topLeft: parent.topLeftRadius
                 topRight: parent.topRightRadius
@@ -613,10 +613,18 @@ Item {
                     id: queryInput
                     background: Item {}
                     text: search.queryText
-                    onTextChanged: if (search.queryText !== text) search.queryText = text
+                    onTextChanged: if (search.queryText !== text) {
+                        search.queryText = text
+                        search.navigationSection = 0
+                    }
+                    TapHandler {
+                        acceptedButtons: Qt.LeftButton
+                        gesturePolicy: TapHandler.DragThreshold
+                        onTapped: search.navigationSection = 0
+                    }
                     font.pixelSize: 14
                     font.bold: false
-                    color: "white"
+                    color: search.visibleSection === 3 ? "#9aa0a8" : "white"
                     wrapMode: TextEdit.Wrap
                     topPadding: 5
                     bottomPadding: 4
@@ -624,8 +632,8 @@ Item {
                     // Sólo un margen interior para el icono, no una columna.
                     rightPadding: 25
                     selectByMouse: true
-                    placeholderText: search.visibleSection === 3 ? "Mail: Enter sin texto abre el correo" :
-                        "Tab: elegir proveedor · flechas: recorrer · Enter: confirmar/buscar…"
+                    placeholderText: search.visibleSection === 3 ? "Mail: Enter abre el correo, sin buscar texto" :
+                        "Tab: elegir proveedor · flechas: recorrer · Enter: buscar…"
                     cursorVisible: activeFocus && search.navigationSection === 0
                     Keys.priority: Keys.BeforeItem
                     Keys.onTabPressed: function(event) {
@@ -750,8 +758,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 18
                 visible: search.visibleSection === 3 && search.orderedMailIds.length > 0
-                text: search.queryText.trim().length ? "La búsqueda de mensajes aún no está disponible; no se envía texto." :
-                      "Enter abre el correo elegido · sin búsqueda de mensajes"
+                text: "Enter abre el correo elegido · no se envía el texto"
                 color: "#ffe29a"
                 font.pixelSize: 11
                 elide: Text.ElideRight
