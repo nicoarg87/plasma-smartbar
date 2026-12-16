@@ -91,6 +91,8 @@ const paintEnd = sampler.indexOf("Timer {", paintStart);
 assert(paintStart >= 0 && paintEnd > paintStart);
 const paint = sampler.slice(paintStart+"onPaint: ".length, paintEnd).trim();
 assert(paint.startsWith("{") && paint.endsWith("}"));
+const release = sampler.match(/function releaseSampleImage\(\) \{([\s\S]*?)\n        \}/)[1];
+const executeRelease = new Function("state", "with(state){"+release+"}");
 const executePaint = new Function("state", "with(state) "+paint);
 const colors = ["#123456","#ab4321","#fedcba"];
 function sample(target, mode, activeUrl, samples=colors) {
@@ -107,8 +109,13 @@ function sample(target, mode, activeUrl, samples=colors) {
         getContext:()=>({reset(){},clearRect(){},drawImage(){},getImageData(){return {data:[]}}}),
         PaletteExtractor:{extractDominantColors:()=>samples.map(hex=>({hex}))},
         Qt:{lighter:(c)=>c},console:{warn(){}}};
+    const unloaded=[];
+    state.unloadImage=url=>unloaded.push(url);
+    state.releaseSampleImage=()=>executeRelease(state);
     executePaint(state);
     assert.equal(state.pending,false);
+    assert.equal(state.requestedUrl,"");
+    assert.deepEqual(unloaded,["file:test.gif"]);
     return settings;
 }
 const so = sample(0,"island","file:test.gif");
