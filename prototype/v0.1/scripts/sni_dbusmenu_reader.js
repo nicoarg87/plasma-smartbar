@@ -42,12 +42,13 @@ function registered(raw) {
     const values = [...tail.matchAll(/"([^"\\]*)"/g)].map(x => x[1]);
     return values.length === count ? ids.normalizeRegisteredIds(values) : null;
 }
-function createReader(query = busctl) {
+function createReader(query = busctl, report = () => {}) {
+    function fail(stage) { report(stage); return null; }
     // Se recibe solo un identificador SNI, nunca una orden ni una ruta de menú.
     return async function readMenu(rawId) {
         const item = ids.parseRegisteredId(rawId);
         if (!item || item.objectPath === "/" || item.objectPath.length > 256)
-            return null;
+            return fail("identificador");
         const deadline = Date.now() + MAX_MS;
         async function call(args) {
             const remaining = Math.min(2800, deadline - Date.now());
@@ -88,31 +89,34 @@ function createReader(query = busctl) {
                 const list = await members(name, resolved);
                 if (list === null) continue;
                 // No buscar en otro watcher cuando el primario ya respondió.
-                if (!hasItem(list)) return null;
+                if (!hasItem(list)) return fail("registro");
                 watcher = name;
                 watcherOwner = resolved;
                 break;
             }
-            if (!watcher) return null;
+            if (!watcher) return fail("watcher");
             const service = await owner(item.service);
-            if (!service) return null;
+            if (!service) return fail("propietario");
             const menu = await menuPath(service);
-            if (!menu) return null;
+            if (!menu) return fail("ruta-menu");
             const raw = await call(["--json=short", "call", service, menu,
                 "com.canonical.dbusmenu", "GetLayout", "iias", "0", "1", "6",
                 "label", "enabled", "visible", "type", "children-display", "icon-name"]);
-            if (raw === null) return null;
-            const layout = decodeLayout(raw);
+            if (raw === null) return fail("get-layout");
+            let layout;
+            try { layout = decodeLayout(raw); } catch (_) { return fail("decodificacion"); }
             // Revalidar registro, propietarios y ruta después de la lectura.
             // Se usa el nombre único en todas las consultas al ítem.
             if (await owner(watcher) !== watcherOwner ||
                 !hasItem(await members(watcher, watcherOwner)) ||
                 await owner(item.service) !== service ||
-                await menuPath(service) !== menu) return null;
+                await menuPath(service) !== menu) return fail("revalidacion");
             const identity = Object.freeze({service, itemPath:item.objectPath, menuPath:menu});
-            const policy = snapshot(layout, identity);
+            let policy;
+            try { policy = snapshot(layout, identity); } catch (_) { return fail("politica"); }
+            report("ok");
             return Object.freeze({identity, layout, policy});
-        } catch (_) { return null; }
+        } catch (_) { return fail("consulta"); }
     };
 }
-module.exports = Object.freeze({createReader});
+module.exports = Object.freeze({createReader, registered, quoted});
