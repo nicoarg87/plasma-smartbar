@@ -35,7 +35,7 @@ jobs:
           test -f /etc/apt/sources.list.d/ubuntu.sources
           apt_options=(-o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=-)
           sudo apt-get "${apt_options[@]}" update
-          sudo apt-get "${apt_options[@]}" install -y --no-install-recommends qt6-base-dev qt6-declarative-dev libpulse-dev pkg-config binutils qml6-module-qtqml qml6-module-qtqml-models qml6-module-qtquick qml6-module-qtquick-window qml6-module-qttest qml6-module-qtqml-workerscript
+          sudo apt-get "${apt_options[@]}" install -y --no-install-recommends qt6-base-dev qt6-declarative-dev libpulse-dev pkg-config binutils qml6-module-qtqml qml6-module-qtqml-models qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-templates qml6-module-qtquick-window qml6-module-qttest qml6-module-qtqml-workerscript
       - name: Verificar fundido real Qt Quick fuera de KDE
         shell: bash
         run: |
@@ -51,6 +51,14 @@ jobs:
               (p/(name+".png")).write_bytes(b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">IIBBBBB",64,64,8,2,0,0,0))+chunk(b"IDAT",zlib.compress(data))+chunk(b"IEND",b""))
           PY
           QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software /usr/lib/qt6/bin/qmltestrunner -input prototype/v0.1/tests/tst_wallpaper_fade.qml
+      - name: Verificar editor de Malvina en Qt Quick aislado
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/smartbar-malvina-editor"
+          mkdir -p "$dir"
+          node prototype/v0.1/tests/test_malvina_editor_scroll.cjs "$dir/tst_malvina_editor.qml"
+          QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QT_QUICK_CONTROLS_STYLE=Basic /usr/lib/qt6/bin/qmltestrunner -input "$dir" -o -,txt
       - name: Verificar importación privada de iconos Qt
         shell: bash
         run: |

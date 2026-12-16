@@ -610,6 +610,7 @@ Item {
             QQC2.ScrollView {
                 id: queryScroll
                 anchors.fill: parent
+                QQC2.ScrollBar.horizontal.policy: QQC2.ScrollBar.AlwaysOff
                 // Evitar el fondo rectangular del estilo Qt que tapa la
                 // geometría del extremo derecho del Popup redondeado.
                 background: Item {}
