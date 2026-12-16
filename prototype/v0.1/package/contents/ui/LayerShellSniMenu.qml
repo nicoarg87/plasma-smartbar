@@ -22,6 +22,7 @@ Window {
     property string itemTitle: ""
     property bool waiting: false
     property bool loading: false
+    property bool readFailed: false
     property bool selecting: false
     signal selectionAcknowledged()
     property bool wasActive: false
@@ -40,11 +41,13 @@ Window {
         return false
     }
 
-    function closeMenu() {
+    function closeMenu(reason) {
+        if (requested) console.log("SmartBar SNI: cierre de menú; motivo=" + (reason || "solicitud"))
         // Invalidar primero para impedir que una respuesta tardía reabra el menú.
         requestedId = ""
         waiting = false
         loading = false
+        readFailed = false
         rows = []
         wasActive = false
         if (reader) reader.cancel()
@@ -54,11 +57,11 @@ Window {
         if (!requested || !waiting || !runtimeActive || !reader ||
             !reader.available || reader.busy) return
         if (!stillRegistered(requestedId)) {
-            closeMenu()
+            closeMenu("proveedor-ausente")
             return
         }
         waiting = false
-        if (!reader.readMenu(requestedId)) closeMenu()
+        if (!reader.readMenu(requestedId)) markReadFailure(requestedId)
         else console.log("SmartBar SNI: consulta de menú de solo lectura iniciada")
     }
 
@@ -93,14 +96,28 @@ Window {
         startWaiting()
     }
 
+    function markReadFailure(registeredId) {
+        if (!runtimeActive || !requested || waiting || requestedId !== registeredId ||
+            !stillRegistered(registeredId)) return
+        rows = []
+        loading = false
+        readFailed = true
+        console.warn("SmartBar SNI: lectura del menú no disponible; superficie conservada")
+    }
+
     function acceptResult(registeredId, data) {
         if (!runtimeActive || !requested ||
             requestedId !== registeredId || waiting ||
             !stillRegistered(registeredId)) return
+        if (!data || !Array.isArray(data.entries)) {
+            markReadFailure(registeredId)
+            return
+        }
         const visibleRows = []
         for (let i = 0; i < data.entries.length; ++i)
             if (data.entries[i].visible === true) visibleRows.push(data.entries[i])
         rows = visibleRows
+        readFailed = false
         loading = false
         console.log("SmartBar SNI: menú leído; opciones visibles=" + visibleRows.length)
     }
@@ -132,9 +149,9 @@ Window {
     onSourceEntriesChanged: if (requested && (!stillRegistered(requestedId) || !menuArtworkAvailable(requestedId))) closeMenu()
     onActiveChanged: {
         if (active && requested) wasActive = true
-        else if (!active && wasActive) closeMenu()
+        else if (!active && wasActive) closeMenu("foco")
     }
-    onClosing: closeMenu()
+    onClosing: closeMenu("ventana")
 
     Connections {
         target: menu.reader
@@ -159,8 +176,7 @@ Window {
         }
         function onMenuFailed(registeredId) {
             if (menu.requestedId !== registeredId || menu.waiting) return
-            console.warn("SmartBar SNI: lectura del menú no disponible")
-            menu.closeMenu()
+            menu.markReadFailure(registeredId)
         }
     }
 
@@ -223,7 +239,7 @@ Window {
                 visible: menu.loading || menu.selecting || menu.rows.length === 0
                 width: parent.width
                 height: menu.rowHeight
-                text: menu.selecting ? "Procesando selección…" : (menu.loading ? "Cargando menú…" : "Sin opciones visibles")
+                text: menu.selecting ? "Procesando selección…" : (menu.loading ? "Cargando menú…" : (menu.readFailed ? "Menú no disponible" : "Sin opciones visibles"))
                 textFormat: Text.PlainText
                 color: "#d9e8f2"
                 verticalAlignment: Text.AlignVCenter

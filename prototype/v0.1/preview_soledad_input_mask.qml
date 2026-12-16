@@ -1356,16 +1356,16 @@ Window {
         layerShellDragCompensation: false
 
         onIslandOffsetChanged: {
-            trayMenu.closeMenu()
+            trayMenu.closeMenu("posicion")
             probe.refreshInputRegion()
             probe.rememberVisibleIslandOffset()
         }
         onActualIslandWidthChanged: {
-            trayMenu.closeMenu()
+            trayMenu.closeMenu("ancho")
             probe.refreshInputRegion()
         }
         onControlsReservationChanged: {
-            trayMenu.closeMenu()
+            trayMenu.closeMenu("reserva-controles")
             probe.refreshInputRegion()
         }
         onTrayExpandedChanged: {

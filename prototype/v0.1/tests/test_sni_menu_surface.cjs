@@ -50,7 +50,7 @@ assert.match(preview,/trayMenu.fromSecondary = true\s*trayMenu.openFor/);
 assert.match(preview,/trayMenu.fromSecondary = false\s*trayMenu.openFor/);
 assert.match(preview,/topOffset: fromSecondary \? traySecondary.topOffset \+ traySecondary.height \+ 4 : probe.height \+ 4/);
 assert.doesNotMatch(secondary,/\.activate\(|\.contextMenu\(|\.selectEntry\(/);
-assert.match(preview,/onActualIslandWidthChanged: \{\s*trayMenu.closeMenu\(\)/);
+assert.match(preview,/onActualIslandWidthChanged: \{\s*trayMenu.closeMenu\("ancho"\)/);
 function extract(name) {
     const start=qml.indexOf("    function "+name+"(");
     assert(start>=0,name);
@@ -65,7 +65,7 @@ const a=":1.54/StatusNotifierItem", b=":1.55/StatusNotifierItem";
 const state={runtimeActive:true,sourceEntries:[
     {service:":1.54",objectPath:"/StatusNotifierItem",iconSource:"image://smartbar-sni/audio-volume-high"},
     {service:":1.55",objectPath:"/StatusNotifierItem",iconSource:"image://smartbar-sni/application-x-executable"}
-], requestedId:"",waiting:false,loading:false,selecting:false,rows:[],wasActive:false,centerX:0,itemTitle:""};
+], requestedId:"",waiting:false,loading:false,readFailed:false,selecting:false,rows:[],wasActive:false,centerX:0,itemTitle:""};
 const requests=[];
 let cancels=0;
 state.reader={available:true,busy:false,readMenu(id){requests.push(id);this.busy=true;return true;},cancel(){if(this.busy)cancels++;}};
@@ -73,7 +73,7 @@ Object.defineProperty(state,"requested",{get(){return this.requestedId.length>0;
 state.TrayIconLabel={};
 vm.runInNewContext(read("package/contents/ui/TrayIconLabel.js").replace(/^\.pragma library\s*/,""),state.TrayIconLabel);
 vm.createContext(state);
-for(const name of ["stillRegistered","closeMenu","startWaiting","menuArtworkAvailable","openFor","acceptResult","displayLabel","eligibleRow","selectRow"])
+for(const name of ["stillRegistered","closeMenu","startWaiting","menuArtworkAvailable","openFor","markReadFailure","acceptResult","displayLabel","eligibleRow","selectRow"])
     vm.runInContext(extract(name),state);
 const data={entries:[{id:7,visible:true,label:"<b>texto literal</b>"},{id:8,visible:false}]};
 state.sourceEntries.push({service:":1.56",objectPath:"/StatusNotifierItem",title:"B1",iconSource:""});
@@ -118,8 +118,26 @@ assert.equal(requests.length,3);
 state.runtimeActive=true;
 state.reader.readMenu=()=>false;
 state.openFor(a,"KMix",100);
-assert.equal(state.requestedId,"");
+assert.equal(state.requestedId,a,"La falta de menú no cierra la superficie");
 assert.equal(state.loading,false);
+assert.equal(state.readFailed,true);
+state.markReadFailure(b);
+assert.equal(state.requestedId,a);
+state.closeMenu();
+assert.equal(state.readFailed,false);
+state.reader.readMenu=()=>true;
+state.openFor(a,"KMix",100);
+state.markReadFailure(a);
+assert.equal(state.requestedId,a);
+assert.equal(state.readFailed,true);
+assert.deepEqual(Array.from(state.rows),[]);
+state.closeMenu();
+state.openFor(a,"KMix",100);
+state.acceptResult(a,{});
+assert.equal(state.readFailed,true);
+state.closeMenu();
+assert(qml.includes("menu.markReadFailure(registeredId)"));
+assert(qml.includes("Menú no disponible"));
 assert.equal(state.displayLabel("_Silenciar"),"Silenciar");
 assert.equal(state.displayLabel("A__B_"),"A_B_");
 const row={id:7,visible:true,enabled:true,submenu:false,type:""};
