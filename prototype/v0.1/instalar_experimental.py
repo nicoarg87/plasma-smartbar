@@ -10,6 +10,7 @@ import os
 from pathlib import Path, PurePosixPath
 import platform
 import re
+import select
 import shutil
 import signal
 import stat
@@ -17,6 +18,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import time
 
 os.umask(0o077)
 P = Path("prototype/v0.1")
@@ -297,10 +299,45 @@ def stop_release(record, manager):
         stack.callback(os.close,fd)
         proc=Path("/proc")/str(pid)
         args=(proc/"cmdline").read_bytes().split(b"\0")
-        if process_identity(pid)!=identity or proc.stat().st_uid!=os.getuid() or args[-3:]!=[os.fsencode(manager),b"run",b""]:
+        if process_identity(pid)!=identity or proc.stat().st_uid!=os.getuid() or not (args[-3:]==[os.fsencode(manager),b"run",b""] or args[-4:]==[os.fsencode(manager),b"run",b"--foreground",b""]):
             fail("Identidad de sesión no coincide con el gestor instalado; no se envía señal")
         signal.pidfd_send_signal(fd,signal.SIGTERM)
-    print("Se solicitó finalizar únicamente la sesión instalada de SmartBar")
+        poll=select.poll()
+        poll.register(fd,select.POLLIN)
+        if not poll.poll(15000):
+            fail("SmartBar no terminó dentro del plazo; no se fuerza el cierre")
+    print("Sesión instalada de SmartBar finalizada")
+
+def start_detached(manager, record):
+    # Start a separate session, without the terminal or its stdio.
+    # The child, not the caller, owns the lifecycle lock and session record.
+    with tempfile.NamedTemporaryFile(prefix="arranque-",suffix=".log",
+                                     dir=manager.parent,delete=False) as log:
+        proc=subprocess.Popen([sys.executable,str(manager),"run","--foreground"],
+            stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT,
+            start_new_session=True,close_fds=True)
+        log_path=log.name
+    deadline=time.monotonic()+15
+    while time.monotonic()<deadline:
+        if proc.poll() is not None:
+            fail("No se inició SmartBar; diagnóstico local: "+log_path)
+        try:
+            identity=json.loads(read(record,4096))
+            if identity==process_identity(proc.pid):
+                print("Supervisor SmartBar independiente iniciado (PID "+str(proc.pid)+").")
+                print("Diagnóstico local: "+log_path)
+                return 0
+        except (FileNotFoundError,ProcessLookupError):
+            pass
+        time.sleep(.05)
+    # Do not leave an unacknowledged startup running.
+    if proc.poll() is None:
+        proc.terminate()
+        try:
+            proc.wait(timeout=15)
+        except subprocess.TimeoutExpired:
+            fail("Arranque sin confirmar; no se fuerza el cierre. Diagnóstico: "+log_path)
+    fail("Arranque sin confirmar; diagnóstico local: "+log_path)
 
 def run_release(root, revision, private, record):
     if verify(root,private)!=revision:
@@ -341,7 +378,9 @@ def main():
     install.add_argument("archive",type=Path)
     install.add_argument("--source",type=Path,help="prototype/v0.1 del ensayo actual; copia solo dos JSON privados")
     for action in ("status","run","stop","rollback","enable-autostart","disable-autostart","uninstall"):
-        sub.add_parser(action)
+        command=sub.add_parser(action)
+        if action=="run":
+            command.add_argument("--foreground",action="store_true",help="supervisión explícita de diagnóstico; por defecto se inicia sin terminal")
     args=parser.parse_args()
     if os.getuid()==0:
         fail("No ejecutar como root")
@@ -358,6 +397,10 @@ def main():
     if args.action=="status":
         print(json.dumps({**state_read(state),"autostart":owned_desktop(desktop,manager),"privateThemes":sum(present(private/n) for n in PRIVATE)}))
         return 0
+    if args.action=="run" and not args.foreground:
+        if sys.argv[0]!=str(manager):
+            fail("Ejecutá el gestor instalado por su ruta absoluta: "+str(manager))
+        return start_detached(manager,record)
     with lock(root/"lifecycle.lock"):
         selected=state_read(state)
         current,previous=selected["current"],selected["previous"]

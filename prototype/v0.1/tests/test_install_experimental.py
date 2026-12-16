@@ -7,6 +7,9 @@ import json
 import os
 from pathlib import Path
 import platform
+import pty
+import select
+import signal
 import shutil
 import subprocess
 import sys
@@ -116,25 +119,60 @@ def main():
         assert json.loads(cmd("status",installed=True).stdout)["autostart"]
         cmd("disable-autostart",installed=True)
         assert not desktop.exists()
-        # Real subprocess lifecycle, fake supervisor only; no arbitrary PID signals.
-        proc=subprocess.Popen([sys.executable,str(manager),"run"],env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
+        # Launch from a real controlling PTY, then close that terminal.
+        # The installed supervisor must own a separate session and survive.
+        record=managed/"running.json"
+        terminal,master=pty.fork()
+        if terminal==0:
+            os.execve(sys.executable,[sys.executable,"-c",
+                "import subprocess,sys,time; subprocess.run([sys.executable,sys.argv[1],'run'],check=True); print('PTY_READY',flush=True); time.sleep(60)",
+                str(manager)],env)
         try:
-            record=managed/"running.json"
-            for _ in range(100):
-                if record.exists():break
-                if proc.poll() is not None:raise AssertionError(proc.communicate())
-                time.sleep(.03)
-            assert record.exists()
+            output=b""
+            deadline=time.monotonic()+10
+            while b"PTY_READY" not in output and time.monotonic()<deadline:
+                if select.select([master],[],[],.2)[0]:
+                    output+=os.read(master,4096)
+            assert b"PTY_READY" in output,output
+            identity=json.loads(record.read_text())
+            pid=identity["pid"]
+            assert os.getsid(pid)==pid
+            tail=Path("/proc",str(pid),"stat").read_text().rsplit(")",1)[1].split()
+            assert tail[4]=="0","supervisor inherited controlling terminal"
+            assert os.readlink("/proc/"+str(pid)+"/fd/0")=="/dev/null"
+            os.close(master);master=None
+            os.waitpid(terminal,0);terminal=None
+            time.sleep(.25)
+            assert json.loads(record.read_text())==identity
+            assert os.getsid(pid)==pid
             cmd("rollback",ok=False,installed=True)
             cmd("uninstall",ok=False,installed=True)
             cmd("run",ok=False,installed=True)
             cmd("status",installed=True)
             cmd("stop",installed=True)
-            assert proc.wait(timeout=5)==0
             assert not record.exists()
+            # Explicit diagnostic mode retains the supervised foreground path.
+            proc=subprocess.Popen([sys.executable,str(manager),"run","--foreground"],
+                env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+            try:
+                for _ in range(100):
+                    if record.exists():break
+                    if proc.poll() is not None:raise AssertionError("foreground exited")
+                    time.sleep(.03)
+                assert record.exists()
+                cmd("stop",installed=True)
+                assert proc.wait(timeout=5)==0
+                assert not record.exists()
+            finally:
+                if proc.poll() is None:proc.terminate();proc.wait(timeout=5)
         finally:
-            if proc.poll() is None:proc.terminate();proc.wait(timeout=5)
-            proc.communicate()
+            if master is not None:os.close(master)
+            if terminal is not None:
+                try:os.kill(terminal,signal.SIGTERM)
+                except ProcessLookupError:pass
+                os.waitpid(terminal,0)
+            if record.exists():cmd("stop",installed=True)
+        print("INSTALL_DETACHED_PTY: real terminal closure, independent session, single instance, explicit stop and foreground diagnostic passed")
         cmd("stop",ok=False,installed=True)
         # A record matching another live process is not sufficient to signal it.
         unrelated=subprocess.Popen(["sleep","10"],env=env)
