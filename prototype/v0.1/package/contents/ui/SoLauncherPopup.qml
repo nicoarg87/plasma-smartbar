@@ -24,6 +24,13 @@ QQC2.Popup {
     popupType: layerSurfaceHosted ? QQC2.Popup.Item :
         (realLaunchEnabled ? QQC2.Popup.Window : QQC2.Popup.Item)
     property string selectedCategory: ""
+    readonly property string favoritesCategory: "__smartbar_favorites__"
+    readonly property bool favoritesOpen: !filesMode && selectedCategory === favoritesCategory
+    LauncherFavoritesStore {
+        id: favoriteStore
+        writable: launcher.realLaunchEnabled && launcher.catalogIsReal
+        onIdsChanged: if (launcher.favoritesOpen) launcher.keyboardIndex = -1
+    }
     property bool filesMode: false
     property int keyboardIndex: -1
     onSelectedCategoryChanged: keyboardIndex = -1
@@ -288,6 +295,7 @@ QQC2.Popup {
     // y el panel principal se desplaza hacia la izquierda, como en la prueba.
     // Opción B: aplicaciones a la izquierda, panel principal fijo a la derecha.
     property int categoryLayout: 0
+    readonly property int effectiveCategoryLayout: favoritesOpen ? 0 : categoryLayout
     property int maxVisibleSlots: 20
     // Disponible hasta la parte inferior del visor. El ScrollView toma el excedente.
     // Evitar availableHeight: es una propiedad FINAL del tipo Popup en Qt 6.
@@ -393,6 +401,7 @@ QQC2.Popup {
         return primaryCategories.concat(moreCategories)
     }
     function appsForCategory() {
+        if (favoritesOpen) return favoriteStore.rows(currentApplications)
         const query = searchInput.text.toLowerCase().trim()
         return currentApplications.filter(function(app) {
             return app.category === selectedCategory &&
@@ -456,6 +465,17 @@ QQC2.Popup {
             event.accepted = true
             if (!event.isAutoRepeat) activateKeyboard()
         }
+    }
+    function toggleFavorites() {
+        if (!favoriteStore.writable) return
+        if (favoritesOpen) {
+            selectedCategory = ""
+            searchInput.forceActiveFocus()
+            return
+        }
+        if (filesMode) setLauncherFilesMode(false)
+        searchInput.text = ""
+        chooseCategory(favoritesCategory)
     }
     function categoryIcon(category) {
         const names = {
@@ -569,7 +589,7 @@ QQC2.Popup {
     }
     contentItem: RowLayout {
         spacing: 9
-        layoutDirection: launcher.categoryLayout === 0 ? Qt.RightToLeft : Qt.LeftToRight
+        layoutDirection: launcher.effectiveCategoryLayout === 0 ? Qt.RightToLeft : Qt.LeftToRight
         IslandPopupSurface {
             visible: launcher.showCategoryPanel
             // Misma anchura útil que la columna principal, proporción 1:1.
@@ -594,13 +614,15 @@ QQC2.Popup {
                 anchors.fill: parent
                 anchors.margins: 9
                 QQC2.Label {
-                    text: launcher.selectedCategory
+                    text: launcher.favoritesOpen ? "Favoritos" : launcher.selectedCategory
                     color: "white"
                     font.bold: true
                 }
                 QQC2.Label {
-                    text: launcher.catalogIsReal ? "Programas de esta categoría"
-                        : "Aplicaciones de muestra"
+                    text: launcher.favoritesOpen ? (appsList.count ? "Aplicaciones favoritas" : "Sin favoritos. Añadí con clic derecho.") :
+                        (launcher.catalogIsReal ? "Programas de esta categoría" : "Aplicaciones de muestra")
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
                     color: "#acc7db"
                     font.pixelSize: 11
                 }
@@ -627,6 +649,7 @@ QQC2.Popup {
                                 ? QQC2.AbstractButton.TextBesideIcon
                                 : QQC2.AbstractButton.TextOnly
                             onClicked: launcher.selectApplication(modelData)
+                            LauncherFavoriteActions { anchors.fill: parent; entry: modelData; store: favoriteStore }
                         }
                     }
                 }
@@ -641,11 +664,29 @@ QQC2.Popup {
                                   launcher.primaryWidth) - (launcher.realLaunchEnabled ? 13 : 18)
             Layout.fillHeight: true
             spacing: 7
-            QQC2.Label {
+            RowLayout {
                 Layout.fillWidth: true
-                text: "Launcher de aplicaciones"
-                font.bold: true
-                color: "#eaf7ff"
+                spacing: 4
+                LauncherActionButton {
+                    objectName: "launcherFavoritesButton"
+                    Layout.preferredWidth: 28
+                    Layout.preferredHeight: 28
+                    padding: 3
+                    text: launcher.favoritesOpen ? "★" : "☆"
+                    font.pixelSize: 20
+                    highlighted: launcher.favoritesOpen
+                    enabled: favoriteStore.writable
+                    Accessible.name: "Favoritos"
+                    onClicked: launcher.toggleFavorites()
+                }
+                QQC2.Label {
+                    Layout.fillWidth: true
+                    Layout.minimumWidth: 0
+                    elide: Text.ElideRight
+                    text: "Launcher de aplicaciones"
+                    font.bold: true
+                    color: "#eaf7ff"
+                }
             }
             RowLayout {
                 id: modeSelector
@@ -907,6 +948,7 @@ QQC2.Popup {
                                 launcher.selectApplication(modelData)
                             else launcher.chooseCategory(label)
                         }
+                        LauncherFavoriteActions { anchors.fill: parent; entry: modelData; store: favoriteStore }
                     }
                 }
                 ListView {

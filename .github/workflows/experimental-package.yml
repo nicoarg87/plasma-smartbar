@@ -66,6 +66,25 @@ jobs:
           dir="$RUNNER_TEMP/smartbar-launcher-keyboard"
           node prototype/v0.1/tests/test_launcher_keyboard.cjs "$dir"
           QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QT_QUICK_CONTROLS_STYLE=Basic /usr/lib/qt6/bin/qmltestrunner -input "$dir" -o -,txt
+      - name: Verificar persistencia de favoritos en dos procesos Qt
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/smartbar-launcher-favorites"
+          version="$(dpkg-query -W -f='${Version}' qt6-base-dev)"
+          adapter=modern
+          if dpkg --compare-versions "$version" lt 6.5; then
+            adapter=legacy
+            sudo apt-get install -y --no-install-recommends qml6-module-qt-labs-settings
+          else
+            sudo apt-get install -y --no-install-recommends qml6-module-qtcore
+          fi
+          node prototype/v0.1/tests/test_launcher_favorites.cjs "$dir" "$adapter"
+          echo "FAVORITES_SETTINGS_ADAPTER=$adapter"
+          export QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QT_QUICK_CONTROLS_STYLE=Basic
+          /usr/lib/qt6/bin/qmltestrunner -input "$dir/tst_write.qml" -o -,txt
+          test -s "$dir/favorites.ini"
+          /usr/lib/qt6/bin/qmltestrunner -input "$dir/tst_read.qml" -o -,txt
       - name: Verificar importación privada de iconos Qt
         shell: bash
         run: |
