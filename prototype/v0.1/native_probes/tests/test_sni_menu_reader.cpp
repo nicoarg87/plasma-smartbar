@@ -52,6 +52,20 @@ else {
     check(script.write(fixture) == fixture.size(), "escribir script");
     script.close();
 
+    // Action fixture is private and never connects to a bus.
+    QFile action(dir.filePath("ejecutar_menu_sni_seguro.cjs"));
+    check(action.open(QIODevice::WriteOnly), "crear fixture de acción");
+    const QByteArray actionFixture = R"JS(
+const fs = require("node:fs");
+const data = JSON.parse(fs.readFileSync(0, "utf8"));
+if (process.argv[2] !== "org.ok" || process.argv[3] !== "7" ||
+    data.service !== ":1.54" || data.revision !== 3 ||
+    data.entries.length !== 1 || data.entries[0].id !== 7 ||
+    data.entries[0].label !== "Volumen") process.exitCode=4;
+)JS";
+    check(action.write(actionFixture) == actionFixture.size(), "escribir fixture de acción");
+    action.close();
+
     SniMenuReader disabled(false, path);
     check(!disabled.available() && !disabled.readMenu("org.ok"), "deshabilitado");
     SniMenuReader reader(true, probe ? QString::fromLocal8Bit(argv[3]) : path);
@@ -169,6 +183,32 @@ QtObject {
     check(ready==3 && failed==7,"reutilización tras cancelar");
     run("org.slow");
     check(ready==3 && failed==8,"límite total de tiempo");
+    run("org.ok");
+    check(reader.actionAvailable(), "helper de acción detectado");
+    check(!reader.selectEntry("org.other",7) && !reader.selectEntry("org.ok",8), "rechazar identidad o entrada ajena");
+    int selections=0;
+    bool acknowledged=false;
+    QObject::connect(&reader,&SniMenuReader::selectionFinished,&app,[&](const QString &id,bool ok) {
+        check(id=="org.ok", "identidad de selección");
+        ++selections;
+        acknowledged=ok;
+        check(!reader.selectEntry(id,7), "sin selección reentrante");
+    });
+    QEventLoop selectionLoop;
+    QObject::connect(&reader,&SniMenuReader::busyChanged,&selectionLoop,[&] {
+        if (!reader.busy()) selectionLoop.quit();
+    });
+    QTimer selectionWatchdog;
+    selectionWatchdog.setSingleShot(true);
+    QObject::connect(&selectionWatchdog,&QTimer::timeout,&selectionLoop,&QEventLoop::quit);
+    check(reader.selectEntry("org.ok",7), "iniciar selección explícita");
+    check(!reader.selectEntry("org.ok",7), "sin doble despacho");
+    reader.cancel(); // cerrar interfaz no reintenta ni cancela selección comprometida
+    selectionWatchdog.start(18000);
+    if (reader.busy()) selectionLoop.exec();
+    check(!reader.busy() && selections==1 && acknowledged, "entrega única de instantánea por stdin");
+    check(!reader.selectEntry("org.ok",7), "instantánea consumida");
+    qInfo() << "SNI_QT_ACTION: selección única, identidad, stdin y cancelación; fixture sin D-Bus.";
     qInfo() << "OK: consumidor Qt SNI, respuestas, cancelación y timeout; sin KDE ni D-Bus.";
     return 0;
 }

@@ -165,6 +165,9 @@ def verify_sni_reader_dependencies(expected):
         required=reader | {scripts/"sni_dbusmenu_layout.js",scripts/"sni_dbusmenu_action_policy.js",P/"package/contents/ui/StatusNotifierIds.js"}
         if not required.issubset(expected):
             fail("Paquete incompleto: dependencias del lector SNI ausentes")
+    action={scripts/name for name in ("ejecutar_menu_sni_seguro.cjs","sni_dbusmenu_dispatch.js","sni_dbusmenu_revalidation.js")}
+    if action.intersection(expected) and not (action | reader | {scripts/"sni_dbusmenu_layout.js",scripts/"sni_dbusmenu_action_policy.js",P/"package/contents/ui/StatusNotifierIds.js"}).issubset(expected):
+        fail("Paquete incompleto: dependencias de la selección SNI ausentes")
 
 def verify(root, private=None, *, removing=False, new_install=False):
     st = root.lstat()

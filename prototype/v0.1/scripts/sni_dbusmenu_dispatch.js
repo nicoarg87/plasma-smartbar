@@ -9,7 +9,7 @@ const {revalidate} = require("./sni_dbusmenu_revalidation.js");
 
 function sendEvent(args) {
     return new Promise(resolve => {
-        execFile("busctl", ["--user", "--no-pager", "--timeout=2s", ...args],
+        execFile("busctl", ["--user", "--no-pager", "--timeout=2s", "--auto-start=no", ...args],
             {encoding:"utf8",timeout:2800,maxBuffer:4096},
             error => resolve(!error));
     });
