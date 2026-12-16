@@ -40,6 +40,10 @@ fi
 LOG_ROOT="${XDG_STATE_HOME:-$HOME/.local/state}/plasma-smartbar/ensayos"
 mkdir -p -- "$LOG_ROOT"
 chmod 700 -- "$LOG_ROOT"
+if ! command -v flock >/dev/null 2>&1; then
+    printf 'Falta flock; no se inicia una sesión sin exclusión.\n' >&2
+    exit 3
+fi
 if command -v flock >/dev/null 2>&1; then
     exec 9>"$LOG_ROOT/.islas-juntas.lock"
     if ! flock -n 9; then
@@ -224,24 +228,24 @@ fi
 MESSAGE_PATTERN='[%{time yyyy-MM-dd hh:mm:ss.zzz}] %{type}: %{if-category}%{category}: %{endif}%{message}'
 # Soledad: ventana fija y máscara de entrada ya ensayadas; posiciones por AppId.
 # LayerShell se declara en el QML raíz; no forzarlo sobre las ventanas Popup.
-# FD 9 belongs exclusively to the supervising Bash process. Never pass
-# it to Qt or applications launched by Qt (they can outlive the session).
-env -u QT_WAYLAND_SHELL_INTEGRATION SMARTBAR_CONTINUOUS=1 \
+# FD 9 is shared only with the native islands. The native guard sets
+# CLOEXEC before Qt starts, so external applications never inherit it.
+env -u QT_WAYLAND_SHELL_INTEGRATION SMARTBAR_CONTINUOUS=1 SMARTBAR_SUPERVISOR_PID="$" \
     SMARTBAR_SHARED_APPEARANCE_PATH="$APPEARANCE_FILE" \
     SMARTBAR_WALLPAPER_HELPER_PATH="$HERE/scripts/wallpaper_playa_kde.cjs" \
     QT_QPA_PLATFORM=wayland QML_XHR_ALLOW_FILE_READ=1 \
     QT_MESSAGE_PATTERN="$MESSAGE_PATTERN" \
     "$BIN" "$HERE/preview_soledad_input_mask.qml" \
-    9>&- >"$SESSION_DIR/soledad.log" 2>&1 &
+    >"$SESSION_DIR/soledad.log" 2>&1 &
 SO_PID=$!
 # Malvina: capa Top independiente y teclado OnDemand. No imponer LayerShell
 # globalmente a Configuración; su ventana conserva decoración KDE normal.
-env -u QT_WAYLAND_SHELL_INTEGRATION SMARTBAR_CONTINUOUS=1 \
+env -u QT_WAYLAND_SHELL_INTEGRATION SMARTBAR_CONTINUOUS=1 SMARTBAR_SUPERVISOR_PID="$" \
     SMARTBAR_SHARED_APPEARANCE_PATH="$APPEARANCE_FILE" \
     QT_QPA_PLATFORM=wayland QML_XHR_ALLOW_FILE_READ=1 \
     QT_MESSAGE_PATTERN="$MESSAGE_PATTERN" \
     "$BIN" "$HERE/preview_malvina_input_mask.qml" \
-    9>&- >"$SESSION_DIR/malvina.log" 2>&1 &
+    >"$SESSION_DIR/malvina.log" 2>&1 &
 MAL_PID=$!
 
 # Evidencia privada, opcional y no bloqueante; no afecta el arranque.

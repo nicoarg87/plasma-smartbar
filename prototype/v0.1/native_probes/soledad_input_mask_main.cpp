@@ -1,6 +1,7 @@
 // Copyright (c) Plasma SmartBar contributors. SPDX-License-Identifier: MIT
 // Ensayo diagnóstico nativo: ventana LayerShellQt FIJA + región de entrada.
 // NO instala plasmoides, no modifica ventanas externas ni guarda preferencias.
+#include "session_parent_guard.h"
 #include "status_notifier_bridge.h"
 #include "native_battery_indicator.h"
 #include "native_network_indicator.h"
@@ -378,6 +379,11 @@ int main(int argc, char *argv[]) {
     if (argc == 3 && QByteArray(argv[1]) == "--diagnose-theme-pack") {
         QCoreApplication app(argc, argv);
         return diagnoseThemePack(QString::fromLocal8Bit(argv[2]));
+    }
+    if (qEnvironmentVariableIntValue("SMARTBAR_CONTINUOUS") == 1 &&
+        !SmartBarSession::bindSupervisor(std::getenv("SMARTBAR_SUPERVISOR_PID"))) {
+        std::fprintf(stderr, "SmartBar: supervisor o bloqueo de sesión no válido; no se inicia.\n");
+        return 6;
     }
     // Evidencia de la biblioteca Qt realmente cargada, antes de inicializar GUI.
     if (qEnvironmentVariableIntValue("SMARTBAR_CONTINUOUS") == 1) {
