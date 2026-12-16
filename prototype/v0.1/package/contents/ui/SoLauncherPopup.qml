@@ -8,6 +8,7 @@ import QtCore
 import QtQml.Models
 import "LauncherFileSelection.js" as FileSelection
 import "LauncherFileGeometry.js" as FileGeometry
+import "LauncherKeyboard.js" as Keyboard
 
 QQC2.Popup {
     id: launcher
@@ -24,6 +25,9 @@ QQC2.Popup {
         (realLaunchEnabled ? QQC2.Popup.Window : QQC2.Popup.Item)
     property string selectedCategory: ""
     property bool filesMode: false
+    property int keyboardIndex: -1
+    onSelectedCategoryChanged: keyboardIndex = -1
+    onCurrentApplicationsChanged: keyboardIndex = -1
     property bool browseRequested: false
     property url currentFolder: homeFolder
     readonly property bool fileResultsRequested: visible && filesMode &&
@@ -171,6 +175,7 @@ QQC2.Popup {
             fileSearchDelay.restart()
     }
     onFilesModeChanged: {
+        keyboardIndex = -1
         browseRequested = false
         if (filesMode) {
             folderHistory = [String(homeFolder)]
@@ -180,6 +185,7 @@ QQC2.Popup {
     }
     onVisibleChanged: {
         if (!visible) {
+            keyboardIndex = -1
             browseRequested = false
             if (filesMode) searchInput.text = ""
             fileSettings.close()
@@ -399,6 +405,58 @@ QQC2.Popup {
             return app.name.toLowerCase().includes(query)
         })
     }
+    function keyboardRows() {
+        if (filesMode) return []
+        if (searchInput.text.trim().length) return appMatches()
+        return showCategoryPanel ? appsForCategory() : categoryOptions()
+    }
+    function moveKeyboard(delta) {
+        keyboardIndex = Keyboard.move(keyboardIndex, keyboardRows().length, delta)
+        revealKeyboard()
+    }
+    function revealKeyboard() {
+        const index = keyboardIndex
+        const list = showCategoryPanel ? appsList : categoryList
+        Qt.callLater(function() {
+            if (launcher.visible && !launcher.filesMode &&
+                launcher.keyboardIndex === index && index >= 0 &&
+                list === (launcher.showCategoryPanel ? appsList : categoryList) &&
+                index < list.count)
+                list.positionViewAtIndex(index, ListView.Contain)
+        })
+    }
+    function chooseCategory(label) {
+        selectedCategory = label
+        expandedCanvas = true
+        keyboardIndex = -1
+        searchInput.forceActiveFocus()
+    }
+    function activateKeyboard() {
+        const rows = keyboardRows()
+        const entry = Keyboard.selected(rows, keyboardIndex)
+        if (entry === null) return
+        if (typeof entry === "string") {
+            chooseCategory(entry)
+            moveKeyboard(1)
+        } else {
+            selectApplication(entry)
+        }
+    }
+    function handleSearchKey(event) {
+        if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) {
+            event.accepted = true
+            if (!event.isAutoRepeat) setLauncherFilesMode(!filesMode)
+            return
+        }
+        if (filesMode || event.modifiers !== Qt.NoModifier) return
+        if (event.key === Qt.Key_Down || event.key === Qt.Key_Up) {
+            event.accepted = true
+            moveKeyboard(event.key === Qt.Key_Down ? 1 : -1)
+        } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+            event.accepted = true
+            if (!event.isAutoRepeat) activateKeyboard()
+        }
+    }
     function categoryIcon(category) {
         const names = {
             "Internet": "applications-internet",
@@ -463,6 +521,7 @@ QQC2.Popup {
         searchInput.forceActiveFocus()
     }
     function resetAndFocus() {
+        keyboardIndex = -1
         browseRequested = false
         filesMode = false
         selectedCategory = ""
@@ -557,6 +616,8 @@ QQC2.Popup {
                         model: launcher.appsForCategory()
                         delegate: LauncherActionButton {
                             required property var modelData
+                            required property int index
+                            highlighted: launcher.keyboardIndex === index && launcher.showCategoryPanel
                             width: appsList.width - 5
                             height: launcher.realLaunchEnabled ? 30 : 32
                             text: modelData.name
@@ -690,18 +751,17 @@ QQC2.Popup {
                 // Enter en modo Archivos abre la carpeta mostrada con el
                 // administrador predeterminado del sistema (Dolphin en KDE
                 // si está configurado como predeterminado).
+                Keys.priority: Keys.BeforeItem
+                Keys.onPressed: function(event) { launcher.handleSearchKey(event) }
                 onAccepted: {
                     if (launcher.filesMode) {
                         if (launcher.selectedFiles.length) launcher.openSelected()
                         else if (launcher.fileResultsRequested) launcher.openCurrentFolderInManager()
                     }
-                    else if (launcher.realLaunchEnabled && launcher.catalogIsReal &&
-                             text.trim().length > 0) {
-                        const matches = launcher.appMatches()
-                        if (matches.length > 0) launcher.selectApplication(matches[0])
-                    }
+                    else launcher.activateKeyboard()
                 }
                 onTextChanged: {
+                    launcher.keyboardIndex = -1
                     if (launcher.filesMode) {
                         launcher.browseRequested = false
                         launcher.folderActionError = ""
@@ -827,6 +887,7 @@ QQC2.Popup {
                         ? launcher.appMatches() : launcher.categoryOptions()
                     delegate: LauncherActionButton {
                         required property var modelData
+                        required property int index
                         width: categoryList.width - 5
                         height: launcher.realLaunchEnabled ? 30 : 31
                         readonly property string label: typeof modelData === "string"
@@ -839,14 +900,12 @@ QQC2.Popup {
                         display: launcher.iconsWithNames
                             ? QQC2.AbstractButton.TextBesideIcon
                             : QQC2.AbstractButton.TextOnly
-                        highlighted: label === launcher.selectedCategory
+                        highlighted: label === launcher.selectedCategory ||
+                            (!launcher.showCategoryPanel && launcher.keyboardIndex === index)
                         onClicked: {
                             if (searchInput.text.trim())
                                 launcher.selectApplication(modelData)
-                            else {
-                                launcher.selectedCategory = label
-                                launcher.expandedCanvas = true
-                            }
+                            else launcher.chooseCategory(label)
                         }
                     }
                 }

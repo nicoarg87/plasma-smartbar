@@ -39,7 +39,7 @@ assert.match(ui,/launcher.localFileSearch.search\(launcher.currentFolder, search
 assert.match(ui,/model: !launcher.fileResultsRequested \? null :\s*\(launcher.recursiveSearch \? recursiveFiles : folderModelLoader.item\)/);
 assert.match(ui,/launcher.selectFile\(fileUrl, fileIsDir, !!\(mouse.modifiers & Qt.ControlModifier\)\)/);
 assert.match(ui,/Qt.openUrlExternally\(launcher.currentFolder\)/);
-assert.match(ui,/launcher.selectApplication\(matches\[0\]\)/);
+assert.match(ui,/else launcher.activateKeyboard\(\)/);
 assert.match(read("native_probes/CMakeLists.txt"),/local_file_search.cpp/);
 assert.match(read("native_probes/soledad_input_mask_main.cpp"),/setContextProperty\("smartbarLocalFileSearch", &localFileSearch\)/);
 assert.match(read("preview_soledad_input_mask.qml"),/localFileSearch: smartbarContinuousMode \? smartbarLocalFileSearch : null/);
