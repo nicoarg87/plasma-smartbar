@@ -5,7 +5,10 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
 const source=fs.readFileSync(path.join(__dirname,"../package/contents/ui/SoActivityOutline.qml"),"utf8");
 const guard="if (!(glows && intensity > 0 && margin >= 0.8 && marginY >= 0.8))\n            traceShape(ctx, margin, marginY)";
 assert(source.includes(guard));
-const baseline=source.replace(guard,"traceShape(ctx, margin, marginY)")
+const haloOld="            const steps = 9\n            for (let i = steps - 1; i >= 0; --i) {\n                const t = i / (steps - 1) // 0: borde de SO; 1: extremo exterior\n                const haloMargin = margin - spread * t\n                const falloff = (1 - t) * (1 - t)\n                const alpha = Math.min(1, intensity * breathing * (0.10 + 0.48 * falloff))\n                const selected = glowGradient\n                    ? Qt.rgba(accentColor.r * (1-t) + glowColor.r*t,\n                              accentColor.g * (1-t) + glowColor.g*t,\n                              accentColor.b * (1-t) + glowColor.b*t, alpha)\n                    : Qt.rgba(glowColor.r, glowColor.g, glowColor.b, alpha)\n                ctx.strokeStyle = selected\n                ctx.lineWidth = 1.8 + 1.7 * (1 - t)\n                traceShape(ctx, Math.max(0.8, haloMargin),\n                           Math.max(0.8, marginY - spread * t))\n                ctx.stroke()\n            }";
+const haloNew="            const layers = haloLayers\n            for (let i = 0; i < layers.length; ++i) {\n                const layer = layers[i]\n                const alpha = Math.min(1, intensity * breathing * layer.falloff)\n                ctx.strokeStyle = Qt.rgba(layer.r, layer.g, layer.b, alpha)\n                ctx.lineWidth = layer.lineWidth\n                traceShape(ctx, Math.max(0.8, margin - spread * layer.t),\n                           Math.max(0.8, marginY - spread * layer.t))\n                ctx.stroke()\n            }";
+assert(source.includes(haloNew));
+const baseline=source.replace(haloNew,haloOld).replace(guard,"traceShape(ctx, margin, marginY)")
     .replace("ctx.lineWidth = stroke + 3\n                ctx.stroke()","ctx.lineWidth = stroke + 3\n                traceShape(ctx, margin, marginY)\n                ctx.stroke()")
     .replace("ctx.lineWidth = Math.max(1, stroke)\n            ctx.stroke()","ctx.lineWidth = Math.max(1, stroke)\n            traceShape(ctx, margin, marginY)\n            ctx.stroke()");
 function compile(s){
@@ -21,6 +24,11 @@ function compile(s){
     return new Function("scope","with(scope){"+["traceShape","perimeterForShape","orbitDashPattern"].map(extract).join("\n")+"\n"+paint+"}");
 }
 const before=compile(baseline),after=compile(source);
+const haloStart=source.indexOf("function buildHaloLayers(");
+const haloEnd=source.indexOf("\n    function traceShape(",haloStart);
+assert(haloStart>=0 && haloEnd>haloStart);
+const buildHalo=new Function(source.slice(haloStart,haloEnd)+";return buildHaloLayers;")();
+assert.match(source,/readonly property var haloLayers: glows \? buildHaloLayers\(accentColor, glowColor, glowGradient\) : \[\]/);
 const fixture={width:120,height:80,shape:"capsule",enabledEffect:true,strokeSize:1,glowIntensity:.7,glowSpread:5,
     borderMarginX:14,borderMarginY:11,pulseDepth:.7,allowMotion:true,useExternalPulse:true,externalPulsePhase:.2,pulsePhase:.3,
     glowGradient:true,accentColor:{r:.2,g:.4,b:.8},glowColor:{r:.8,g:.4,b:.2},trailPercent:22,trailStyle:"solid",phase:.2,taskCornerRadius:7};
@@ -36,8 +44,10 @@ function render(fn,effect,overrides={}){
         };},
         set(_,k,v){pen[k]=v;return true;}
     });
-    fn({...fixture,orbiting:["orbit","orbitGlow"].includes(effect),pulsing:effect==="breathe",
-        glows:["glow","breathe","orbitGlow"].includes(effect),...overrides,getContext(){return ctx;},Qt:{rgba(...x){return x;}}});
+    const state={...fixture,orbiting:["orbit","orbitGlow"].includes(effect),pulsing:effect==="breathe",
+        glows:["glow","breathe","orbitGlow"].includes(effect),...overrides,getContext(){return ctx;},Qt:{rgba(...x){return x;}}};
+    state.haloLayers=overrides.haloLayers || (state.glows?buildHalo(state.accentColor,state.glowColor,state.glowGradient):[]);
+    fn(state);
     return {paths,strokes};
 }
 const counts={};let cases=0;
@@ -86,3 +96,16 @@ localPaint({orbiting:true,pulseAffectsPixels:false,requestPaint:()=>activePaints
 localPaint({orbiting:false,pulseAffectsPixels:true,requestPaint:()=>activePaints++});
 assert.equal(activePaints,2);
 console.log("OUTLINE_STATIC_PULSE no redundant phase paint requests; animated strokes unchanged (synthetic JS)");
+
+// Reuse a single precomputed palette across an entire active breathing cycle.
+const cached=buildHalo(fixture.accentColor,fixture.glowColor,true);
+assert.equal(cached.length,9);
+for(let i=0;i<1200;i++) {
+    const props={externalPulsePhase:i/1200,haloLayers:cached};
+    assert.deepEqual(render(after,"breathe",props).strokes,render(before,"breathe",props).strokes);
+}
+for(const glowGradient of [true,false]) {
+    const props={glowGradient,accentColor:{r:.91,g:.12,b:.33},glowColor:{r:.04,g:.82,b:.61}};
+    assert.deepEqual(render(after,"breathe",props).strokes,render(before,"breathe",props).strokes);
+}
+console.log("OUTLINE_HALO_CACHE phase_samples=1200 layers=9 equivalent_strokes; palette changes covered (synthetic JS)");

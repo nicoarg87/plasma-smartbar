@@ -59,6 +59,59 @@ Item {
             verify(!before.equals(grabImage(currentBox)))
             console.log("SO_OUTLINE_STATIC_PULSE invariant_cases=3 active_repaint=pass")
         }
+        function test_halo_profile_cache() {
+            currentOutline.activeForState = true
+            referenceOutline.activeForState = true
+            for (const item of [currentOutline, referenceOutline]) {
+                item.shape = "capsule"
+                item.effectStyle = "breathe"
+                item.useExternalPulse = true
+                item.allowMotion = true
+                item.pulseDepth = 0.7
+                item.glowIntensity = 0.7
+                item.glowGradient = true
+            }
+            const initial = currentOutline.haloLayers
+            compare(initial.length, 9)
+            for (let i = 0; i < 4; ++i) {
+                currentOutline.externalPulsePhase = i / 4
+                verify(currentOutline.haloLayers === initial)
+            }
+            for (const item of [currentOutline, referenceOutline]) {
+                item.accentColor = "#e12266"
+                item.glowColor = "#188ac3"
+                item.externalPulsePhase = 0.37
+            }
+            const updated = currentOutline.haloLayers
+            verify(updated !== initial)
+            verify(updated[8].r !== initial[8].r)
+            currentSpy.clear()
+            referenceSpy.clear()
+            currentOutline.requestPaint()
+            referenceOutline.requestPaint()
+            tryVerify(function() { return currentSpy.count > 0 && referenceSpy.count > 0 })
+            wait(40)
+            verify(grabImage(currentBox).equals(grabImage(referenceBox)))
+            for (const item of [currentOutline, referenceOutline]) {
+                item.glowGradient = false
+                item.externalPulsePhase = 0.79
+            }
+            verify(currentOutline.haloLayers !== updated)
+            currentSpy.clear()
+            referenceSpy.clear()
+            currentOutline.requestPaint()
+            referenceOutline.requestPaint()
+            tryVerify(function() { return currentSpy.count > 0 && referenceSpy.count > 0 })
+            wait(40)
+            verify(grabImage(currentBox).equals(grabImage(referenceBox)))
+            // Restore defaults so other tests remain independent.
+            for (const item of [currentOutline, referenceOutline]) {
+                item.accentColor = "#35d7ff"
+                item.glowColor = "#ffab52"
+                item.glowGradient = true
+            }
+            console.log("SO_OUTLINE_HALO_CACHE phase_reuse=pass palette_invalidation=pass pixel_equivalence=pass")
+        }
         function test_exact_strokes() {
             const blank = grabImage(currentBox)
             let cases = 0

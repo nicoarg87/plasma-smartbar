@@ -45,6 +45,28 @@ Canvas {
     antialiasing: true
     renderTarget: Canvas.Image
 
+    // Cache only phase-independent halo data. Theme edits invalidate this
+    // binding; phase, intensity, spread and geometry do not rebuild it.
+    readonly property var haloLayers: glows ? buildHaloLayers(accentColor, glowColor, glowGradient) : []
+
+    function buildHaloLayers(accent, glow, gradient) {
+        const layers = []
+        const steps = 9
+        for (let i = steps - 1; i >= 0; --i) {
+            const t = i / (steps - 1)
+            const falloff = (1 - t) * (1 - t)
+            layers.push({
+                t: t,
+                falloff: 0.10 + 0.48 * falloff,
+                lineWidth: 1.8 + 1.7 * (1 - t),
+                r: gradient ? accent.r * (1-t) + glow.r*t : glow.r,
+                g: gradient ? accent.g * (1-t) + glow.g*t : glow.g,
+                b: gradient ? accent.b * (1-t) + glow.b*t : glow.b
+            })
+        }
+        return layers
+    }
+
     function traceShape(ctx, margin, marginY) {
         const w = width
         const h = height
@@ -238,21 +260,14 @@ Canvas {
             // Resplandor exterior visible: capas más fuertes cerca del
             // icono y cada vez más débiles al alejarse de SO.
             // El segundo color no debe limitarse a una línea casi invisible.
-            const steps = 9
-            for (let i = steps - 1; i >= 0; --i) {
-                const t = i / (steps - 1) // 0: borde de SO; 1: extremo exterior
-                const haloMargin = margin - spread * t
-                const falloff = (1 - t) * (1 - t)
-                const alpha = Math.min(1, intensity * breathing * (0.10 + 0.48 * falloff))
-                const selected = glowGradient
-                    ? Qt.rgba(accentColor.r * (1-t) + glowColor.r*t,
-                              accentColor.g * (1-t) + glowColor.g*t,
-                              accentColor.b * (1-t) + glowColor.b*t, alpha)
-                    : Qt.rgba(glowColor.r, glowColor.g, glowColor.b, alpha)
-                ctx.strokeStyle = selected
-                ctx.lineWidth = 1.8 + 1.7 * (1 - t)
-                traceShape(ctx, Math.max(0.8, haloMargin),
-                           Math.max(0.8, marginY - spread * t))
+            const layers = haloLayers
+            for (let i = 0; i < layers.length; ++i) {
+                const layer = layers[i]
+                const alpha = Math.min(1, intensity * breathing * layer.falloff)
+                ctx.strokeStyle = Qt.rgba(layer.r, layer.g, layer.b, alpha)
+                ctx.lineWidth = layer.lineWidth
+                traceShape(ctx, Math.max(0.8, margin - spread * layer.t),
+                           Math.max(0.8, marginY - spread * layer.t))
                 ctx.stroke()
             }
         }
