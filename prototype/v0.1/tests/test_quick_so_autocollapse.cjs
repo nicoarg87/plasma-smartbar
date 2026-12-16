@@ -103,7 +103,7 @@ assert(openFolder.includes('folderUrl.startsWith("file:///")'));
 assert(openFolder.includes("localFileActions.openFolder(launcher.currentFolder)"));
 assert(openFolder.includes("Qt.openUrlExternally(launcher.currentFolder)"));
 assert(!/close\(|selectApplication\(|appSelected\(/.test(openFolder));
-assert(/if \(launcher\.filesMode\) \{\s*if \(launcher\.selectedFiles.length\) launcher\.openSelected\(\)\s*else if \(launcher\.fileResultsRequested\) launcher\.openCurrentFolderInManager\(\)\s*\}\s*else if/.test(popup));
+assert(/if \(launcher\.filesMode\) \{\s*if \(launcher\.selectedFiles.length\) launcher\.openSelected\(\)\s*else if \(launcher\.fileResultsRequested\) launcher\.openCurrentFolderInManager\(\)\s*\}\s*else launcher\.activateKeyboard\(\)/.test(popup));
 
 
 // Separación real de las rutas al pulsar SO.

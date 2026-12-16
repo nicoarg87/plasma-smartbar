@@ -88,7 +88,7 @@ assert.match(chooser,/La aplicación elegida puede reutilizar una ventana/);
 const settings = read("package/contents/ui/LauncherFileSettingsDialog.qml");
 assert.match(ui,/property bool browseRequested: false/);
 assert.match(ui,/fileResultsRequested: visible && filesMode &&\s*\(browseRequested \|\| searchInput.text.trim\(\).length > 0\)/);
-assert.match(ui,/onFilesModeChanged:\s*\{\s*browseRequested = false/);
+assert.match(ui,/onFilesModeChanged:\s*\{\s*keyboardIndex = -1\s*browseRequested = false/);
 assert.match(ui,/function navigateFolder\(url\)[\s\S]*?browseRequested = true/);
 assert.match(ui,/function moveHistory\(delta\)[\s\S]*?browseRequested = true/);
 assert.match(ui,/onTextChanged:\s*\{\s*if \(launcher.filesMode\) \{\s*launcher.browseRequested = false/);
