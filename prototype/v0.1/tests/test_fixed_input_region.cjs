@@ -105,8 +105,8 @@ assert(!qml.includes("trialControlsReservePx") &&
        !qml.includes("externalActiveMaximized"),
        "No conservar reserva artificial de 176 px");
 assert(!qml.includes("Qt.WindowTransparentForInput"));
-for (const signal of ["onActualIslandWidthChanged", "onControlsReservationChanged"]) {
-    assert(new RegExp(signal + ":\\s*\\{\\s*trayMenu.closeMenu\\(\\)\\s*probe.refreshInputRegion\\(\\)").test(qml));
+for (const [signal, reason] of [["onActualIslandWidthChanged", "ancho"], ["onControlsReservationChanged", "reserva-controles"]]) {
+    assert(new RegExp(signal + ':\\s*\\{\\s*trayMenu.closeMenu\\("' + reason + '"\\)\\s*probe.refreshInputRegion\\(\\)').test(qml));
 }
 assert(/onTaskActiveChanged:\s*\{[\s\S]*?probe.scheduleWindowRecheck\("foco"\)\s*\}/.test(qml));
 // El modo continuo autorizado tiene acciones explícitas; el ensayo limitado
