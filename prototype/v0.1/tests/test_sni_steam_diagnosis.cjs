@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 "use strict";
 const assert=require("node:assert/strict");
-const {diagnose}=require("../scripts/diagnosticar_menu_steam.cjs");
+const {diagnose,probeBridge}=require("../scripts/diagnosticar_menu_steam.cjs");
 const {createReader}=require("../scripts/sni_dbusmenu_reader.js");
 const w="org.kde.StatusNotifierWatcher", id=":1.54/StatusNotifierItem";
 const layout=JSON.stringify({type:"u(ia{sv}av)",data:[1,[0,{},[{type:"(ia{sv}av)",data:[7,{label:{type:"s",data:"PRIVATE_LABEL"}},[]]}]]]});
@@ -36,6 +36,17 @@ function mock(mode){
     assert.equal(await diagnose(m.ask,s=>m.out.push(s),(actual,output)=>{assert.equal(actual,id);output("bridge");return 0;}),0);
     assert(m.out.includes("bridge"));
     assert(!m.calls.some(a=>a.includes("GetLayout")));
+    for(const [line,error,expected,code] of [
+        ["Steam Qt: transporte=ok opciones=16 visibles=16 array_original=true",null,"Steam Qt: transporte=ok opciones=16 visibles=16 array_original=true",0],
+        ["Steam Qt: transporte=fallo opciones=0 visibles=0 array_original=false",Error("exit"),"Steam Qt: transporte=fallo opciones=0 visibles=0 array_original=false",4],
+        ["Steam Qt: transporte=no-disponible",null,"Steam Qt: transporte=no-disponible",4],
+        ["PRIVATE_LABEL",null,"Steam Qt: diagnóstico de transporte no disponible",4]
+    ]){
+        const out=[];
+        const probe=probeBridge("binary","helper",(_bin,_args,_opts,done)=>done(error,line+"\n"));
+        assert.equal(await probe(id,x=>out.push(x)),code);
+        assert.deepEqual(out,[expected]);
+    }
     let stage;
     assert.equal(await createReader(()=>{throw Error("no query")},s=>{stage=s})("--bad"),null);
     assert.equal(stage,"identificador");

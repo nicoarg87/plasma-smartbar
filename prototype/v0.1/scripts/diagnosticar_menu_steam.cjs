@@ -36,15 +36,15 @@ async function diagnose(ask=query, output=console.log, bridge=null) {
     output("Steam SNI: opciones="+entries.length+" visibles="+entries.filter(e=>e.visible).length+" submenus="+entries.filter(e=>e.visible&&e.submenu).length);
     return 0;
 }
-function probeBridge(binary, helper) {
+function probeBridge(binary, helper, execute=execFile) {
     return (id, output) => new Promise(resolve=>{
         const qml=path.resolve(__dirname,"../package/contents/ui/LayerShellSniMenu.qml");
-        execFile(path.resolve(binary),[qml,"--probe",path.resolve(helper),id],
+        execute(path.resolve(binary),[qml,"--probe",path.resolve(helper),id],
             {encoding:"utf8",timeout:20000,maxBuffer:131072},(error,stdout)=>{
                 const line=stdout.trim();
-                if(/^Steam Qt: transporte=(?:ok|fallo) opciones=\\d{1,2} visibles=\\d{1,2} array_original=(?:true|false)$/.test(line) || line==="Steam Qt: transporte=no-disponible") output(line);
+                if(/^Steam Qt: transporte=(?:ok|fallo) opciones=[0-9]{1,2} visibles=[0-9]{1,2} array_original=(?:true|false)$/.test(line) || line==="Steam Qt: transporte=no-disponible") output(line);
                 else output("Steam Qt: diagnóstico de transporte no disponible");
-                resolve(error?4:0);
+                resolve(!error && /^Steam Qt: transporte=ok opciones=[0-9]{1,2} visibles=[0-9]{1,2} array_original=(?:true|false)$/.test(line)?0:4);
             });
     });
 }
@@ -54,4 +54,4 @@ if(require.main===module) {
     else diagnose(query,console.log,probe?probeBridge(process.argv[3],process.argv[4]):null)
         .then(code=>{process.exitCode=code;}).catch(()=>{console.log("Steam SNI: diagnóstico no disponible");process.exitCode=4;});
 }
-module.exports={diagnose};
+module.exports={diagnose,probeBridge};
