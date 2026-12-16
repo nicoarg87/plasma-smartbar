@@ -59,6 +59,13 @@ jobs:
           mkdir -p "$dir"
           node prototype/v0.1/tests/test_malvina_editor_scroll.cjs "$dir/tst_malvina_editor.qml"
           QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QT_QUICK_CONTROLS_STYLE=Basic /usr/lib/qt6/bin/qmltestrunner -input "$dir" -o -,txt
+      - name: Verificar navegación del launcher con eventos Qt reales
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/smartbar-launcher-keyboard"
+          node prototype/v0.1/tests/test_launcher_keyboard.cjs "$dir"
+          QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QT_QUICK_CONTROLS_STYLE=Basic /usr/lib/qt6/bin/qmltestrunner -input "$dir" -o -,txt
       - name: Verificar importación privada de iconos Qt
         shell: bash
         run: |

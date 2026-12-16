@@ -46,3 +46,124 @@ assert(qml.includes("Keys.onPressed: function(event) { launcher.handleSearchKey(
 assert(qml.includes("if (launcher.filesMode) {\n                        if (launcher.selectedFiles.length) launcher.openSelected()"));
 assert(qml.includes("if (autoCollapseOnSelection) close()"));
 console.log("LAUNCHER_KEYBOARD: navegación acotada, foco visual, scroll, Tab, Enter único y archivos sin cambios; funciones QML en VM.");
+
+if(process.argv[2]){
+    const dir=path.resolve(process.argv[2]);
+    fs.mkdirSync(dir,{recursive:true});
+    fs.copyFileSync(path.join(ui,"LauncherKeyboard.js"),path.join(dir,"LauncherKeyboard.js"));
+    // Actual production handlers; simulated catalogue and no external launch.
+    const functions=["keyboardRows","moveKeyboard","revealKeyboard","chooseCategory","activateKeyboard","handleSearchKey",
+        "setLauncherFilesMode","resetAndFocus","focusInput"].map(name=>{
+        const start=qml.indexOf("    function "+name+"(");
+        assert(start>=0,name);
+        const end=qml.indexOf("\n    }",start);
+        const first=qml.slice(start,qml.indexOf("\n",start));
+        return first.trim().endsWith("}")?first:qml.slice(start,end+6);
+    }).join("\n");
+    const handler=qml.split("\n").find(line=>line.includes("Keys.onPressed: function(event) { launcher.handleSearchKey(event) }"));
+    assert(handler);
+    fs.writeFileSync(path.join(dir,"tst_launcher_keyboard.qml"),`import QtQuick
+import QtQuick.Controls as QQC2
+import QtTest
+import "LauncherKeyboard.js" as Keyboard
+Item {
+    id: launcher
+    width: 320
+    height: 200
+    property bool filesMode: false
+    property int keyboardIndex: -1
+    property string selectedCategory: ""
+    property bool expandedCanvas: false
+    property real widthOnFileSwitch: 0
+    property real heightOnFileSwitch: 0
+    property bool browseRequested: false
+    property string lastChosenApplication: ""
+    property string folderActionError: ""
+    property url homeFolder: "file:///fixture"
+    property url currentFolder: homeFolder
+    property string launched: ""
+    readonly property bool showCategoryPanel: !filesMode && selectedCategory.length > 0
+    onSelectedCategoryChanged: keyboardIndex = -1
+    onFilesModeChanged: keyboardIndex = -1
+    function categoryOptions() { return ["Internet","Oficina","Multimedia","Sistema","Utilidades","Educación","Juegos","Gráficos"] }
+    function appsForCategory() { return [{name:"Primera"},{name:"Segunda"}] }
+    function appMatches() { return [{name:"Resultado"}] }
+    function selectApplication(entry) { launched=entry.name }
+    `+functions+`
+    QQC2.TextField {
+        id: searchInput
+        width: 220
+        Keys.priority: Keys.BeforeItem
+        `+handler+`
+        onTextChanged: {
+            launcher.keyboardIndex=-1
+            if (!launcher.filesMode && text.length > 0) launcher.selectedCategory=""
+        }
+    }
+    ListView {
+        id: categoryList
+        y: 48; width: 200; height: 60
+        clip: true
+        visible: !launcher.filesMode
+        model: searchInput.text.trim().length ? launcher.appMatches() : launcher.categoryOptions()
+        delegate: QQC2.Button {
+            required property int index
+            required property var modelData
+            width: 180; height: 30
+            text: typeof modelData==="string" ? modelData : modelData.name
+            highlighted: !launcher.showCategoryPanel && launcher.keyboardIndex===index
+        }
+    }
+    ListView {
+        id: appsList
+        x: 200; y: 48; width: 120; height: 60
+        clip: true
+        visible: launcher.showCategoryPanel
+        model: launcher.appsForCategory()
+        delegate: QQC2.Button {
+            required property int index
+            required property var modelData
+            width: 110; height: 30
+            text: modelData.name
+            highlighted: launcher.showCategoryPanel && launcher.keyboardIndex===index
+        }
+    }
+    TestCase {
+        name: "LauncherKeyboardNative"
+        when: windowShown
+        function test_navigation() {
+            launcher.resetAndFocus()
+            tryVerify(function(){return searchInput.activeFocus})
+            keyClick(Qt.Key_Tab)
+            compare(launcher.filesMode,true)
+            verify(searchInput.activeFocus)
+            keyClick(Qt.Key_Tab)
+            compare(launcher.filesMode,false)
+            verify(searchInput.activeFocus)
+            keyClick(Qt.Key_Return)
+            compare(launcher.launched,"")
+            for(let i=0;i<8;i++) keyClick(Qt.Key_Down)
+            compare(launcher.keyboardIndex,7)
+            tryVerify(function(){return categoryList.contentY>0})
+            keyClick(Qt.Key_Up)
+            compare(launcher.keyboardIndex,6)
+            keyClick(Qt.Key_Return)
+            compare(launcher.selectedCategory,"Juegos")
+            compare(launcher.keyboardIndex,0)
+            keyClick(Qt.Key_Down)
+            keyClick(Qt.Key_Return)
+            compare(launcher.launched,"Segunda")
+            launcher.resetAndFocus()
+            launcher.launched=""
+            keyClick(Qt.Key_B)
+            keyClick(Qt.Key_Space)
+            compare(searchInput.text,"b ")
+            compare(launcher.launched,"")
+            keyClick(Qt.Key_Down)
+            keyClick(Qt.Key_Return)
+            compare(launcher.launched,"Resultado")
+        }
+    }
+}
+`);
+}
