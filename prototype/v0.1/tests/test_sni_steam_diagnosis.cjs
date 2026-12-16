@@ -32,6 +32,10 @@ function mock(mode){
         assert(!m.calls.some(a=>a.some(x=>["Event","Activate","ContextMenu","AboutToShow","RegisterStatusNotifierHost"].includes(x))));
         if(code===0) assert(m.out.join("\n").includes("opciones=1 visibles=1 submenus=0"));
     }
+    const m=mock("ok");
+    assert.equal(await diagnose(m.ask,s=>m.out.push(s),(actual,output)=>{assert.equal(actual,id);output("bridge");return 0;}),0);
+    assert(m.out.includes("bridge"));
+    assert(!m.calls.some(a=>a.includes("GetLayout")));
     let stage;
     assert.equal(await createReader(()=>{throw Error("no query")},s=>{stage=s})("--bad"),null);
     assert.equal(stage,"identificador");

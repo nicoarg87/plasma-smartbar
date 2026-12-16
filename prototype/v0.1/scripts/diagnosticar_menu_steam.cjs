@@ -3,12 +3,13 @@
 // SPDX-License-Identifier: MIT
 // Diagnóstico local de Steam sin eventos, etiquetas privadas ni cambios de KDE.
 const {execFile}=require("node:child_process");
+const path=require("node:path");
 const {createReader,registered,quoted}=require("./sni_dbusmenu_reader.js");
 function query(args, timeout=2800) {
     return new Promise(resolve=>execFile("busctl",["--user","--no-pager","--auto-start=no","--timeout=2s",...args],
         {encoding:"utf8",timeout,maxBuffer:131072},(error,stdout)=>resolve(error?null:stdout.trim())));
 }
-async function diagnose(ask=query, output=console.log) {
+async function diagnose(ask=query, output=console.log, bridge=null) {
     let list=null;
     for(const watcher of ["org.kde.StatusNotifierWatcher","org.freedesktop.StatusNotifierWatcher"]){
         list=registered(await ask(["get-property",watcher,"/StatusNotifierWatcher",watcher,"RegisteredStatusNotifierItems"]));
@@ -26,6 +27,7 @@ async function diagnose(ask=query, output=console.log) {
     const steam=candidates.filter(Boolean);
     output("Steam SNI: indicadores coincidentes="+steam.length);
     if(steam.length!==1){output("Steam SNI: identidad no determinada de forma única");return 4;}
+    if(bridge) return bridge(steam[0].key,output);
     let stage="consulta";
     const result=await createReader(ask,s=>{stage=s})(steam[0].key);
     output("Steam SNI: etapa="+stage);
@@ -34,8 +36,22 @@ async function diagnose(ask=query, output=console.log) {
     output("Steam SNI: opciones="+entries.length+" visibles="+entries.filter(e=>e.visible).length+" submenus="+entries.filter(e=>e.visible&&e.submenu).length);
     return 0;
 }
+function probeBridge(binary, helper) {
+    return (id, output) => new Promise(resolve=>{
+        const qml=path.resolve(__dirname,"../package/contents/ui/LayerShellSniMenu.qml");
+        execFile(path.resolve(binary),[qml,"--probe",path.resolve(helper),id],
+            {encoding:"utf8",timeout:20000,maxBuffer:131072},(error,stdout)=>{
+                const line=stdout.trim();
+                if(/^Steam Qt: transporte=(?:ok|fallo) opciones=\\d{1,2} visibles=\\d{1,2} array_original=(?:true|false)$/.test(line) || line==="Steam Qt: transporte=no-disponible") output(line);
+                else output("Steam Qt: diagnóstico de transporte no disponible");
+                resolve(error?4:0);
+            });
+    });
+}
 if(require.main===module) {
-    if(process.argv.length!==2) process.exitCode=2;
-    else diagnose().then(code=>{process.exitCode=code;}).catch(()=>{console.log("Steam SNI: diagnóstico no disponible");process.exitCode=4;});
+    const probe=process.argv.length===5 && process.argv[2]==="--bridge";
+    if(process.argv.length!==2 && !probe) process.exitCode=2;
+    else diagnose(query,console.log,probe?probeBridge(process.argv[3],process.argv[4]):null)
+        .then(code=>{process.exitCode=code;}).catch(()=>{console.log("Steam SNI: diagnóstico no disponible");process.exitCode=4;});
 }
 module.exports={diagnose};

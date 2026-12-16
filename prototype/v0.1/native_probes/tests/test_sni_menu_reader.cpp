@@ -11,13 +11,15 @@
 #include <QQmlComponent>
 #include <QQmlContext>
 #include <memory>
+#include <cstdio>
 
 static void check(bool condition, const char *message) {
     if (!condition) qFatal("%s", message);
 }
 int main(int argc, char **argv) {
     QCoreApplication app(argc, argv);
-    check(argc == 2, "ruta QML de producción requerida");
+    const bool probe = argc == 5 && QString::fromLocal8Bit(argv[2]) == "--probe";
+    check(argc == 2 || probe, "ruta QML de producción requerida");
     QFile source(QString::fromLocal8Bit(argv[1]));
     check(source.open(QIODevice::ReadOnly), "leer QML de producción");
     const QString qml = QString::fromUtf8(source.readAll());
@@ -52,7 +54,11 @@ else {
 
     SniMenuReader disabled(false, path);
     check(!disabled.available() && !disabled.readMenu("org.ok"), "deshabilitado");
-    SniMenuReader reader(true, path);
+    SniMenuReader reader(true, probe ? QString::fromLocal8Bit(argv[3]) : path);
+    if (probe && !reader.available()) {
+        std::puts("Steam Qt: transporte=no-disponible");
+        return 4;
+    }
     check(reader.available(), "Node y script requeridos");
     check(!reader.readMenu("--bad"), "ID inválido");
     QQmlEngine engine;
@@ -115,6 +121,18 @@ QtObject {
         check(!reader.busy(),"solicitud no terminó dentro del límite");
         QObject::disconnect(done);
     };
+    if (probe) {
+        const QString id = QString::fromLocal8Bit(argv[4]);
+        view->setProperty("requestedId", id);
+        run(id);
+        const bool delivered = ready==1 && view->property("received").toInt()==1 &&
+            !view->property("readFailed").toBool() && !view->property("loading").toBool();
+        std::printf("Steam Qt: transporte=%s opciones=%d visibles=%d array_original=%s\n",
+            ready==1 ? "ok" : "fallo",
+            int(result.value("entries").toList().size()), view->property("rowCount").toInt(),
+            view->property("originalArrayCheck").toBool() ? "true" : "false");
+        return delivered ? 0 : 4;
+    }
     run("org.ok");
     check(ready==1 && failed==0 && !reentered,"entrega única y no reentrante");
     check(result.value("service").toString()==":1.54","identidad");

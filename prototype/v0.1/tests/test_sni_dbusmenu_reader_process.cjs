@@ -41,6 +41,14 @@ try {
     }
     const good = run([id]);
     assert.equal(good.status,0,good.stderr);
+    if(process.argv[3]) {
+        const native=spawnSync(path.resolve(process.argv[3]),[path.resolve(__dirname,"../package/contents/ui/LayerShellSniMenu.qml"),"--probe",cli,id],{
+            encoding:"utf8",timeout:20000,maxBuffer:262144,
+            env:{...process.env,PATH:dir+path.delimiter+process.env.PATH,SMARTBAR_TEST_LOG:log,SMARTBAR_TEST_MODE:"ok"}
+        });
+        assert.equal(native.status,0,native.stderr);
+        assert.match(native.stdout,/Steam Qt: transporte=ok opciones=1 visibles=1 array_original=(true|false)/);
+    }
     const parsed = JSON.parse(good.stdout);
     assert.deepEqual(parsed.identity,{service:":1.54",itemPath:"/StatusNotifierItem",menuPath:"/MenuBar"});
     assert.equal(parsed.layout.entries[0].label,"Volumen");
@@ -55,7 +63,7 @@ try {
     assert.equal(run([]).status,2);
     assert.equal(run(["--bad"]).status,4);
     const calls=fs.readFileSync(log,"utf8").trim().split("\n").map(JSON.parse);
-    assert.equal(calls.filter(a=>a.includes("GetLayout")).length,1);
+    assert.equal(calls.filter(a=>a.includes("GetLayout")).length,process.argv[3]?2:1);
     assert(!calls.some(a=>a.some(v=>["Event","Activate","ContextMenu","RegisterStatusNotifierHost"].includes(v))));
     console.log("OK: adaptador de proceso SNI, JSON local y 5 escenarios; busctl simulado, sin acciones.");
 } finally {
