@@ -49,6 +49,11 @@ assert(store.includes('category: "plasma-smartbar-v01-launcher-favorites"'));
 assert(store.includes('settings.setValue("desktopIds", JSON.stringify(next))'));
 assert(store.includes("settings.sync()"));
 assert(menu.includes("acceptedButtons: Qt.RightButton"));
+assert(menu.includes("menuComponent.createObject(actions, {targetId: actions.desktopId})"));
+assert(menu.includes("if (!actions.enabled || actions.activeMenu)"));
+assert(menu.includes("favoriteMenu.destroy()"));
+assert(menu.includes("actions.activeMenu = null"));
+assert(menu.indexOf("Component {") < menu.indexOf("QQC2.Menu {"));
 assert(menu.includes("favoriteMenu.targetId === actions.desktopId"));
 assert(menu.includes('"Añadir a favoritos"') && menu.includes('"Quitar de favoritos"'));
 if(process.argv[2]){
@@ -59,6 +64,10 @@ if(process.argv[2]){
     const old=process.argv[3]==="legacy";
     const source=old?store.replace("import QtCore","import Qt.labs.settings").replace("location: store.settingsLocation",'fileName: store.settingsLocation.toString().replace(/^file:\\/\\//, "")'):store;
     fs.writeFileSync(path.join(dir,"LauncherFavoritesStore.qml"),source);
+    // Qt <6.8 has only in-scene popups; omit the newer selector in that fixture only.
+    const menuSource=process.argv[4]==="legacy-popup"?menu.replace(/^\s*popupType: QQC2\.Popup\.Item\s*$/m,""):menu;
+    fs.writeFileSync(path.join(dir,"LauncherFavoriteActions.qml"),menuSource);
+    fs.writeFileSync(path.join(dir,"tst_menu_lazy.qml"),"import QtQuick\nimport QtQuick.Controls as QQC2\nimport QtTest\nItem {\n    width: 320; height: 240\n    QtObject {\n        id: favoriteStore\n        property bool writable: true\n        property var ids: []\n        property int updates: 0\n        function contains(id) { return ids.indexOf(id) >= 0 }\n        function update(id, add) {\n            updates++\n            ids = add ? [id] : []\n        }\n    }\n    QQC2.Button {\n        id: button\n        x: 12; y: 12; width: 120; height: 32\n        property int launches: 0\n        text: \"Brave\"\n        onClicked: launches++\n        LauncherFavoriteActions {\n            id: actions\n            anchors.fill: parent\n            entry: ({desktopId: \"brave.desktop\"})\n            store: favoriteStore\n        }\n    }\n    LauncherFavoriteActions {\n        id: category\n        x: 12; y: 60; width: 120; height: 32\n        entry: \"Internet\"\n        store: favoriteStore\n    }\n    TestCase {\n        name: \"LauncherFavoriteMenuLazy\"\n        when: windowShown\n        function openMenu() {\n            mouseClick(actions, 15, 15, Qt.RightButton)\n            tryVerify(function() { return actions.activeMenu !== null && actions.activeMenu.opened })\n            return actions.activeMenu\n        }\n        function test_lifecycle() {\n            compare(actions.activeMenu, null)\n            compare(category.activeMenu, null)\n            mouseClick(category, 15, 15, Qt.RightButton)\n            compare(category.activeMenu, null)\n            mouseClick(button, 15, 15, Qt.LeftButton)\n            compare(button.launches, 1)\n            compare(actions.activeMenu, null)\n            let menu = openMenu()\n            compare(menu.itemAt(0).text, \"Añadir a favoritos\")\n            mouseClick(menu.itemAt(0))\n            tryCompare(favoriteStore, \"updates\", 1)\n            tryCompare(actions, \"activeMenu\", null)\n            verify(favoriteStore.contains(\"brave.desktop\"))\n            menu = openMenu()\n            compare(menu.itemAt(0).text, \"Quitar de favoritos\")\n            mouseClick(menu.itemAt(0))\n            tryCompare(favoriteStore, \"updates\", 2)\n            tryCompare(actions, \"activeMenu\", null)\n            verify(!favoriteStore.contains(\"brave.desktop\"))\n            menu = openMenu()\n            actions.entry = ({desktopId: \"other.desktop\"})\n            verify(!menu.itemAt(0).enabled)\n            menu.close()\n            tryCompare(actions, \"activeMenu\", null)\n            compare(favoriteStore.updates, 2)\n            actions.entry = ({desktopId: \"brave.desktop\"})\n            favoriteStore.writable = false\n            mouseClick(button, 15, 15, Qt.RightButton)\n            compare(actions.activeMenu, null)\n            compare(favoriteStore.updates, 2)\n            compare(button.launches, 1)\n        }\n    }\n}\n");
     for(const phase of ["write","read"]){
         const body=phase==="write"?`
             compare(JSON.stringify(favorites.ids),"[]")
