@@ -72,3 +72,10 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_provider_icon_store.cpp")
     add_executable(smartbar_provider_icon_store_test EXCLUDE_FROM_ALL tests/test_provider_icon_store.cpp)
     target_link_libraries(smartbar_provider_icon_store_test PRIVATE Qt6::Core Qt6::Gui)
 endif()
+
+# Real Qt-to-QML transport regression, no KDE session or remote actions.
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_sni_menu_reader.cpp")
+    add_executable(smartbar_sni_menu_test EXCLUDE_FROM_ALL
+        tests/test_sni_menu_reader.cpp sni_menu_reader.cpp sni_menu_reader.h)
+    target_link_libraries(smartbar_sni_menu_test PRIVATE Qt6::Core Qt6::Qml)
+endif()

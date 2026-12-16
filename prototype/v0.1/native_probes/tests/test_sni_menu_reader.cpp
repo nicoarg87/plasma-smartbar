@@ -7,12 +7,23 @@
 #include <QTemporaryDir>
 #include <QTimer>
 #include <QDebug>
+#include <QQmlEngine>
+#include <QQmlComponent>
+#include <QQmlContext>
+#include <memory>
 
 static void check(bool condition, const char *message) {
     if (!condition) qFatal("%s", message);
 }
 int main(int argc, char **argv) {
     QCoreApplication app(argc, argv);
+    check(argc == 2, "ruta QML de producción requerida");
+    QFile source(QString::fromLocal8Bit(argv[1]));
+    check(source.open(QIODevice::ReadOnly), "leer QML de producción");
+    const QString qml = QString::fromUtf8(source.readAll());
+    const auto start = qml.indexOf("    function acceptResult(");
+    const auto end = qml.indexOf("\n    function displayLabel(", start);
+    check(start >= 0 && end > start, "extraer función real");
     QTemporaryDir dir;
     check(dir.isValid(), "directorio temporal");
     const QString path = dir.filePath("fake.cjs");
@@ -29,6 +40,7 @@ else if (mode === "oversize") process.stdout.write("x".repeat(150000));
 else if (mode === "invalid") console.log("not JSON");
 else if (mode === "failure") process.exitCode=4;
 else {
+    if (mode === "sixteen") value.layout.entries=Array.from({length:16},(_,i)=>({...row,id:i+1}));
     if (mode === "duplicate") value.layout.entries.push(row);
     if (mode === "wrongpath") value.identity.itemPath="/Otro";
     if (mode === "wrongtype") row.enabled="true";
@@ -43,6 +55,39 @@ else {
     SniMenuReader reader(true, path);
     check(reader.available(), "Node y script requeridos");
     check(!reader.readMenu("--bad"), "ID inválido");
+    QQmlEngine engine;
+    engine.rootContext()->setContextProperty("testReader", &reader);
+    QQmlComponent component(&engine);
+    const QString harness = QStringLiteral(R"QML(
+import QtQml
+QtObject {
+    id: root
+    property bool runtimeActive: true
+    property bool requested: true
+    property string requestedId: "org.ok"
+    property bool waiting: false
+    property bool loading: true
+    property bool readFailed: false
+    property bool originalArrayCheck: false
+    property int received: 0
+    property var rows: []
+    property int rowCount: rows.length
+    function stillRegistered(id) { return id === requestedId }
+    function markReadFailure(id) { readFailed = true; loading = false; rows = [] }
+    property Connections transport: Connections {
+        target: testReader
+        function onMenuReady(id, data) {
+            if (id !== root.requestedId) return
+            root.originalArrayCheck = Array.isArray(data.entries)
+            root.received++
+            root.acceptResult(id, data)
+        }
+    }
+)QML") + qml.mid(start, end-start) + QStringLiteral("\n}\n");
+    component.setData(harness.toUtf8(), QUrl());
+    if (component.isError()) qWarning() << component.errors();
+    std::unique_ptr<QObject> view(component.create());
+    check(bool(view), "crear consumidor QML");
     int ready=0, failed=0;
     QVariantMap result;
     bool reentered=false;
@@ -74,6 +119,16 @@ else {
     check(ready==1 && failed==0 && !reentered,"entrega única y no reentrante");
     check(result.value("service").toString()==":1.54","identidad");
     check(result.value("entries").toList().size()==1,"entradas");
+    check(view->property("received").toInt()==1 && !view->property("readFailed").toBool() &&
+          !view->property("loading").toBool(),"entrega real a QML");
+    qInfo() << "SNI_QML_TRANSPORT: original Array.isArray=" << view->property("originalArrayCheck").toBool();
+    // Exercise 16 real-shaped rows via QProcess -> QVariantMap -> production acceptResult.
+    view->setProperty("requestedId", "org.sixteen");
+    run("org.sixteen");
+    check(view->property("received").toInt()==2 && !view->property("readFailed").toBool() &&
+          view->property("rowCount").toInt()==16,"16 entradas en QML");
+    ready--; // keep existing rejection counters scoped to the original cases
+    qInfo() << "SNI_QML_TRANSPORT: 16 entradas recibidas por función de producción";
     for (const QString &mode : {QString("invalid"),QString("failure"),QString("oversize"),
              QString("duplicate"),QString("wrongpath"),QString("wrongtype")}) {
         const int before=failed;

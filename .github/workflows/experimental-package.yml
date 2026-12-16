@@ -64,6 +64,12 @@ jobs:
           set -euo pipefail
           cmake --build "$RUNNER_TEMP/provider-icons-test" --target smartbar_battery_test --parallel 2
           QT_QPA_PLATFORM=offscreen "$RUNNER_TEMP/provider-icons-test/smartbar_battery_test"
+      - name: Verificar transporte real de menús SNI a QML
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmake --build "$RUNNER_TEMP/provider-icons-test" --target smartbar_sni_menu_test --parallel 2
+          "$RUNNER_TEMP/provider-icons-test/smartbar_sni_menu_test" prototype/v0.1/package/contents/ui/LayerShellSniMenu.qml
       - name: Construir desde el commit, no desde el árbol local
         shell: bash
         run: |

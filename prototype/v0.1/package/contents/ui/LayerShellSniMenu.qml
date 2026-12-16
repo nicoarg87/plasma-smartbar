@@ -109,13 +109,23 @@ Window {
         if (!runtimeActive || !requested ||
             requestedId !== registeredId || waiting ||
             !stillRegistered(registeredId)) return
-        if (!data || !Array.isArray(data.entries)) {
+        // QVariantList atraviesa el puente Qt como secuencia indexable;
+        // no exigir que sea un Array nativo de JavaScript.
+        const entries = data && data.entries
+        if (!entries || typeof entries !== "object" ||
+            !Number.isInteger(entries.length) || entries.length < 0 || entries.length > 60) {
             markReadFailure(registeredId)
             return
         }
         const visibleRows = []
-        for (let i = 0; i < data.entries.length; ++i)
-            if (data.entries[i].visible === true) visibleRows.push(data.entries[i])
+        for (let i = 0; i < entries.length; ++i) {
+            const row = entries[i]
+            if (!row || typeof row !== "object" || typeof row.visible !== "boolean") {
+                markReadFailure(registeredId)
+                return
+            }
+            if (row.visible === true) visibleRows.push(row)
+        }
         rows = visibleRows
         readFailed = false
         loading = false
