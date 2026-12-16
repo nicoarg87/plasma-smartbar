@@ -900,7 +900,7 @@ Item {
             systemIslandWidth: systemIsland.width,
             launcherCenter: fromSo ? 0 : malvinaHotspot.launcherTarget.mapToItem(
                 root, malvinaHotspot.launcherTarget.width / 2, 0).x,
-            categoryLayout: installedAppsPopup.effectiveCategoryLayout,
+            categoryLayout: installedAppsPopup.categoryLayout,
             showCategoryPanel: installedAppsPopup.showCategoryPanel,
             filesMode: installedAppsPopup.filesMode,
             expandedCanvas: installedAppsPopup.expandedCanvas,

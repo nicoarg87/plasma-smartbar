@@ -39,7 +39,7 @@ SoLauncherPopup {
                 systemIslandWidth: islandTarget.width,
                 launcherCenter: fromSo ? 0 : malvinaButtonTarget.mapToItem(
                     host, malvinaButtonTarget.width / 2, 0).x,
-                categoryLayout: effectiveCategoryLayout,
+                categoryLayout: categoryLayout,
                 showCategoryPanel: showCategoryPanel,
                 filesMode: filesMode,
                 expandedCanvas: expandedCanvas,

@@ -24,8 +24,8 @@ QQC2.Popup {
     popupType: layerSurfaceHosted ? QQC2.Popup.Item :
         (realLaunchEnabled ? QQC2.Popup.Window : QQC2.Popup.Item)
     property string selectedCategory: ""
-    readonly property string favoritesCategory: "__smartbar_favorites__"
-    readonly property bool favoritesOpen: !filesMode && selectedCategory === favoritesCategory
+    property bool favoritesOpen: false
+    onFavoritesOpenChanged: keyboardIndex = -1
     LauncherFavoritesStore {
         id: favoriteStore
         writable: launcher.realLaunchEnabled && launcher.catalogIsReal
@@ -185,6 +185,7 @@ QQC2.Popup {
         keyboardIndex = -1
         browseRequested = false
         if (filesMode) {
+            favoritesOpen = false
             folderHistory = [String(homeFolder)]
             folderHistoryIndex = 0
         }
@@ -295,7 +296,6 @@ QQC2.Popup {
     // y el panel principal se desplaza hacia la izquierda, como en la prueba.
     // Opción B: aplicaciones a la izquierda, panel principal fijo a la derecha.
     property int categoryLayout: 0
-    readonly property int effectiveCategoryLayout: favoritesOpen ? 0 : categoryLayout
     property int maxVisibleSlots: 20
     // Disponible hasta la parte inferior del visor. El ScrollView toma el excedente.
     // Evitar availableHeight: es una propiedad FINAL del tipo Popup en Qt 6.
@@ -319,9 +319,9 @@ QQC2.Popup {
     property color switchColor: "#010111"
     readonly property color effectiveSwitchColor: switchCustomColor ? switchColor : islandColor
     readonly property int visibleCount: filesMode ? (fileResultsRequested ? filesList.count : 0) :
-        (searchInput.text.trim().length ? appMatches().length :
-         (showCategoryPanel ? appsForCategory().length : categoryOptions().length))
-    readonly property int rowsToShow: Math.min(maxVisibleSlots, Math.max(0, visibleCount))
+        (favoritesOpen ? favoriteRows().length : (searchInput.text.trim().length ? appMatches().length :
+         (showCategoryPanel ? appsForCategory().length : categoryOptions().length)))
+    readonly property int rowsToShow: Math.min(maxVisibleSlots, Math.max(0, favoritesOpen ? categoryOptions().length : visibleCount))
     readonly property int rowHeight: filesMode ? 70 : 35
     readonly property int headerHeight: filesMode ? 240 : 122
     property var demoApplications: [
@@ -342,14 +342,14 @@ QQC2.Popup {
     readonly property var primaryCategories: ["Internet", "Oficina", "Multimedia", "Sistema", "Utilidades"]
     readonly property var moreCategories: ["Educación", "Juegos", "Gráficos", "Desarrollo", "Ciencia", "Otras"]
     readonly property var currentApplications: catalogIsReal ? installedApplications : demoApplications
-    readonly property bool showCategoryPanel: !filesMode && selectedCategory.length > 0
+    readonly property bool showCategoryPanel: !filesMode && !favoritesOpen && selectedCategory.length > 0
     // La posición y el orden del subpanel son configurables (A/B).
     width: filesMode ? FileGeometry.fileWidth(primaryWidth,
         primaryWidth + categoryWidth + 1, availableScreenWidth, expandedCanvas) :
         (showCategoryPanel ? primaryWidth + categoryWidth + 1 : primaryWidth)
     height: filesMode ? FileGeometry.fileHeight(heightOnFileSwitch || (realLaunchEnabled ? 540 : 240), popupHeightLimit) :
         Math.min(Math.max(170, popupHeightLimit),
-            Math.max(realLaunchEnabled ? 540 : 170, heightOnFileSwitch,
+            Math.max(realLaunchEnabled ? 540 : 170, favoritesOpen ? 0 : heightOnFileSwitch,
                 headerHeight + rowsToShow * rowHeight))
     padding: 9
     modal: false
@@ -401,7 +401,6 @@ QQC2.Popup {
         return primaryCategories.concat(moreCategories)
     }
     function appsForCategory() {
-        if (favoritesOpen) return favoriteStore.rows(currentApplications)
         const query = searchInput.text.toLowerCase().trim()
         return currentApplications.filter(function(app) {
             return app.category === selectedCategory &&
@@ -414,8 +413,13 @@ QQC2.Popup {
             return app.name.toLowerCase().includes(query)
         })
     }
+    function favoriteRows() {
+        const query = searchInput.text.toLowerCase().trim()
+        return favoriteStore.rows(currentApplications).filter(app => !query || app.name.toLowerCase().includes(query))
+    }
     function keyboardRows() {
         if (filesMode) return []
+        if (favoritesOpen) return favoriteRows()
         if (searchInput.text.trim().length) return appMatches()
         return showCategoryPanel ? appsForCategory() : categoryOptions()
     }
@@ -468,14 +472,15 @@ QQC2.Popup {
     }
     function toggleFavorites() {
         if (!favoriteStore.writable) return
-        if (favoritesOpen) {
-            selectedCategory = ""
-            searchInput.forceActiveFocus()
-            return
-        }
+        const next = !favoritesOpen
         if (filesMode) setLauncherFilesMode(false)
+        selectedCategory = ""
+        expandedCanvas = false
         searchInput.text = ""
-        chooseCategory(favoritesCategory)
+        favoritesOpen = next
+        keyboardIndex = -1
+        categoryList.positionViewAtBeginning()
+        searchInput.forceActiveFocus()
     }
     function categoryIcon(category) {
         const names = {
@@ -532,6 +537,7 @@ QQC2.Popup {
             expandedCanvas = showCategoryPanel
             widthOnFileSwitch = width
             heightOnFileSwitch = height
+            favoritesOpen = false
         } else {
             expandedCanvas = false
         }
@@ -541,6 +547,7 @@ QQC2.Popup {
         searchInput.forceActiveFocus()
     }
     function resetAndFocus() {
+        favoritesOpen = false
         keyboardIndex = -1
         browseRequested = false
         filesMode = false
@@ -589,7 +596,7 @@ QQC2.Popup {
     }
     contentItem: RowLayout {
         spacing: 9
-        layoutDirection: launcher.effectiveCategoryLayout === 0 ? Qt.RightToLeft : Qt.LeftToRight
+        layoutDirection: launcher.categoryLayout === 0 ? Qt.RightToLeft : Qt.LeftToRight
         IslandPopupSurface {
             visible: launcher.showCategoryPanel
             // Misma anchura útil que la columna principal, proporción 1:1.
@@ -614,13 +621,12 @@ QQC2.Popup {
                 anchors.fill: parent
                 anchors.margins: 9
                 QQC2.Label {
-                    text: launcher.favoritesOpen ? "Favoritos" : launcher.selectedCategory
+                    text: launcher.selectedCategory
                     color: "white"
                     font.bold: true
                 }
                 QQC2.Label {
-                    text: launcher.favoritesOpen ? (appsList.count ? "Aplicaciones favoritas" : "Sin favoritos") :
-                        (launcher.catalogIsReal ? "Programas de esta categoría" : "Aplicaciones de muestra")
+                    text: launcher.catalogIsReal ? "Programas de esta categoría" : "Aplicaciones de muestra"
                     color: "#acc7db"
                     font.pixelSize: 11
                 }
@@ -686,7 +692,7 @@ QQC2.Popup {
                     Layout.fillWidth: true
                     Layout.minimumWidth: 0
                     elide: Text.ElideRight
-                    text: "Launcher de aplicaciones"
+                    text: launcher.favoritesOpen ? "Favoritos" : "Launcher de aplicaciones"
                     font.bold: true
                     color: "#eaf7ff"
                 }
@@ -914,7 +920,7 @@ QQC2.Popup {
                        ? (launcher.realLaunchEnabled && launcher.catalogIsReal
                           ? "Inicio solicitado: " : "Seleccionada (simulación): ") +
                          launcher.lastChosenApplication
-                       : (launcher.catalogIsReal ? "Aplicaciones instaladas" : "Categorías de muestra · sin ejecutar"))
+                       : (launcher.favoritesOpen ? "Aplicaciones favoritas" : (launcher.catalogIsReal ? "Aplicaciones instaladas" : "Categorías de muestra · sin ejecutar")))
                 color: "#a8c3d1"
                 font.pixelSize: 11
             }
@@ -927,8 +933,14 @@ QQC2.Popup {
                     clip: true
                     spacing: launcher.realLaunchEnabled ? 2 : 4
                     QQC2.ScrollBar.vertical: QQC2.ScrollBar { policy: QQC2.ScrollBar.AsNeeded }
-                    model: searchInput.text.trim().length
-                        ? launcher.appMatches() : launcher.categoryOptions()
+                    model: launcher.favoritesOpen ? launcher.favoriteRows() : (searchInput.text.trim().length
+                        ? launcher.appMatches() : launcher.categoryOptions())
+                    Text {
+                        anchors.centerIn: parent
+                        visible: launcher.favoritesOpen && categoryList.count === 0
+                        text: searchInput.text.trim().length ? "Sin coincidencias" : "Sin favoritos"
+                        color: "#ffffff"
+                    }
                     delegate: LauncherActionButton {
                         required property var modelData
                         required property int index
@@ -936,7 +948,7 @@ QQC2.Popup {
                         height: launcher.realLaunchEnabled ? 30 : 31
                         readonly property string label: typeof modelData === "string"
                             ? modelData : modelData.name
-                        text: label + (searchInput.text.trim() ? " · aplicación" : "")
+                        text: label + (!launcher.favoritesOpen && searchInput.text.trim() ? " · aplicación" : "")
                         icon.name: typeof modelData === "string"
                             ? launcher.categoryIcon(label)
                             : (modelData.icon || launcher.categoryIcon(modelData.category))
@@ -947,7 +959,7 @@ QQC2.Popup {
                         highlighted: label === launcher.selectedCategory ||
                             (!launcher.showCategoryPanel && launcher.keyboardIndex === index)
                         onClicked: {
-                            if (searchInput.text.trim())
+                            if (launcher.favoritesOpen || searchInput.text.trim())
                                 launcher.selectApplication(modelData)
                             else launcher.chooseCategory(label)
                         }

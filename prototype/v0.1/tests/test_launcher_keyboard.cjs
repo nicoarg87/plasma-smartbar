@@ -11,11 +11,11 @@ assert.equal(Keyboard.selected(["a"],-1),null);
 assert.equal(Keyboard.selected(["a"],1),null);
 const keys={Key_Tab:1,Key_Backtab:2,Key_Down:3,Key_Up:4,Key_Return:5,Key_Enter:6,Key_Space:7,NoModifier:0};
 const launches=[],scrolls=[];
-const state={Keyboard,Qt:{...keys,callLater(fn){fn();}},ListView:{Contain:1},visible:true,filesMode:false,keyboardIndex:-1,selectedCategory:"",expandedCanvas:false,searchInput:{text:"",forceActiveFocus(){}},categoryOptions(){return ["Internet","Oficina","Vacía"]},appMatches(){return [{name:"Brave"},{name:"Firefox"}]},appsForCategory(){return state.selectedCategory==="Vacía"?[]:[{name:"Brave"},{name:"Firefox"}]},selectApplication(entry){launches.push(entry.name)},setLauncherFilesMode(next){state.filesMode=next;state.keyboardIndex=-1;state.searchInput.text=""}};
+const state={Keyboard,Qt:{...keys,callLater(fn){fn();}},ListView:{Contain:1},visible:true,filesMode:false,favoritesOpen:false,keyboardIndex:-1,selectedCategory:"",expandedCanvas:false,searchInput:{text:"",forceActiveFocus(){}},categoryOptions(){return ["Internet","Oficina","Vacía"]},favoriteRows(){return [{name:"Favorita"}]},favoriteStore:{writable:true},appMatches(){return [{name:"Brave"},{name:"Firefox"}]},appsForCategory(){return state.selectedCategory==="Vacía"?[]:[{name:"Brave"},{name:"Firefox"}]},selectApplication(entry){launches.push(entry.name)},setLauncherFilesMode(next){state.filesMode=next;state.favoritesOpen=false;state.keyboardIndex=-1;state.searchInput.text=""}};
 state.launcher=state;
-Object.defineProperty(state,"showCategoryPanel",{get(){return !state.filesMode&&!!state.selectedCategory;}});
-for(const name of ["categoryList","appsList"])state[name]={get count(){return state.keyboardRows().length;},positionViewAtIndex(index,mode){assert.equal(mode,1);scrolls.push([name,index]);}};
-for(const name of ["keyboardRows","moveKeyboard","revealKeyboard","chooseCategory","activateKeyboard","handleSearchKey"]){
+Object.defineProperty(state,"showCategoryPanel",{get(){return !state.filesMode&&!state.favoritesOpen&&!!state.selectedCategory;}});
+for(const name of ["categoryList","appsList"])state[name]={get count(){return state.keyboardRows().length;},positionViewAtBeginning(){},positionViewAtIndex(index,mode){assert.equal(mode,1);scrolls.push([name,index]);}};
+for(const name of ["keyboardRows","moveKeyboard","revealKeyboard","chooseCategory","activateKeyboard","handleSearchKey","toggleFavorites"]){
     const m=qml.match(new RegExp("^    function "+name+"\\([^\\n]*\\) \\{[\\s\\S]*?^    \\}","m"));
     assert(m,name);vm.runInNewContext(m[0],state);
 }
@@ -39,6 +39,10 @@ assert(key("Backtab"));assert(!state.filesMode);
 state.selectedCategory="";state.keyboardIndex=2;
 assert(key("Return"));assert.equal(state.selectedCategory,"Vacía");assert.equal(state.keyboardIndex,-1);
 assert(key("Return"));assert.equal(launches.length,2);
+state.toggleFavorites();assert(state.favoritesOpen);assert(!state.showCategoryPanel);assert.equal(state.selectedCategory,"");
+assert(key("Down"));assert(key("Return"));assert.deepEqual(launches,["Firefox","Brave","Favorita"]);
+state.toggleFavorites();assert(!state.favoritesOpen);assert.equal(state.keyboardIndex,-1);
+state.toggleFavorites();assert(key("Tab"));assert(!state.favoritesOpen);assert(state.filesMode);
 assert(qml.includes("onCurrentApplicationsChanged: keyboardIndex = -1"));
 assert(qml.includes("onSelectedCategoryChanged: keyboardIndex = -1"));
 assert(qml.includes("onTextChanged: {\n                    launcher.keyboardIndex = -1"));
@@ -53,7 +57,7 @@ if(process.argv[2]){
     fs.copyFileSync(path.join(ui,"LauncherKeyboard.js"),path.join(dir,"LauncherKeyboard.js"));
     // Actual production handlers; simulated catalogue and no external launch.
     const functions=["keyboardRows","moveKeyboard","revealKeyboard","chooseCategory","activateKeyboard","handleSearchKey",
-        "setLauncherFilesMode","resetAndFocus","focusInput"].map(name=>{
+        "setLauncherFilesMode","resetAndFocus","focusInput","toggleFavorites"].map(name=>{
         const start=qml.indexOf("    function "+name+"(");
         assert(start>=0,name);
         const end=qml.indexOf("\n    }",start);
@@ -71,6 +75,7 @@ Item {
     width: 320
     height: 200
     property bool filesMode: false
+    property bool favoritesOpen: false
     property int keyboardIndex: -1
     property string selectedCategory: ""
     property bool expandedCanvas: false
@@ -82,11 +87,13 @@ Item {
     property url homeFolder: "file:///fixture"
     property url currentFolder: homeFolder
     property string launched: ""
-    readonly property bool showCategoryPanel: !filesMode && selectedCategory.length > 0
+    readonly property bool showCategoryPanel: !filesMode && !favoritesOpen && selectedCategory.length > 0
     onSelectedCategoryChanged: keyboardIndex = -1
     onFilesModeChanged: keyboardIndex = -1
     function categoryOptions() { return ["Internet","Oficina","Multimedia","Sistema","Utilidades","Educación","Juegos","Gráficos"] }
     function appsForCategory() { return [{name:"Primera"},{name:"Segunda"}] }
+    QtObject { id: favoriteStore; property bool writable: true }
+    function favoriteRows() { return [{name:"Favorita"}] }
     function appMatches() { return [{name:"Resultado"}] }
     function selectApplication(entry) { launched=entry.name }
     `+functions+`
@@ -105,7 +112,7 @@ Item {
         y: 48; width: 200; height: 60
         clip: true
         visible: !launcher.filesMode
-        model: searchInput.text.trim().length ? launcher.appMatches() : launcher.categoryOptions()
+        model: launcher.favoritesOpen ? launcher.favoriteRows() : (searchInput.text.trim().length ? launcher.appMatches() : launcher.categoryOptions())
         delegate: QQC2.Button {
             required property int index
             required property var modelData
@@ -162,6 +169,21 @@ Item {
             keyClick(Qt.Key_Down)
             keyClick(Qt.Key_Return)
             compare(launcher.launched,"Resultado")
+            launcher.toggleFavorites()
+            compare(launcher.favoritesOpen,true)
+            compare(launcher.showCategoryPanel,false)
+            compare(categoryList.count,1)
+            verify(searchInput.activeFocus)
+            keyClick(Qt.Key_Down)
+            keyClick(Qt.Key_Return)
+            compare(launcher.launched,"Favorita")
+            launcher.toggleFavorites()
+            compare(launcher.favoritesOpen,false)
+            compare(categoryList.count,8)
+            launcher.toggleFavorites()
+            keyClick(Qt.Key_Tab)
+            compare(launcher.filesMode,true)
+            compare(launcher.favoritesOpen,false)
         }
     }
 }
