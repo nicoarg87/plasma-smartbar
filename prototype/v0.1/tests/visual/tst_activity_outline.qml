@@ -26,6 +26,39 @@ Item {
     TestCase {
         name: "SoledadOutlinePixels"
         when: windowShown
+        function test_invariant_pulse_skips_paint() {
+            currentOutline.activeForState = true
+            currentOutline.shape = "capsule"
+            currentOutline.effectStyle = "breathe"
+            currentOutline.useExternalPulse = true
+            for (let mode = 0; mode < 3; ++mode) {
+                currentOutline.allowMotion = mode !== 0
+                currentOutline.pulseDepth = mode === 1 ? 0 : 0.7
+                currentOutline.glowIntensity = mode === 2 ? 0 : 0.7
+                currentOutline.externalPulsePhase = 0.1
+                currentOutline.requestPaint()
+                wait(100)
+                currentSpy.clear()
+                const before = grabImage(currentBox)
+                currentOutline.externalPulsePhase = 0.7
+                wait(100)
+                compare(currentSpy.count, 0)
+                verify(before.equals(grabImage(currentBox)))
+            }
+            currentOutline.allowMotion = true
+            currentOutline.pulseDepth = 0.7
+            currentOutline.glowIntensity = 0.7
+            currentOutline.externalPulsePhase = 0.1
+            currentOutline.requestPaint()
+            wait(100)
+            currentSpy.clear()
+            const before = grabImage(currentBox)
+            currentOutline.externalPulsePhase = 0.7
+            tryVerify(function() { return currentSpy.count > 0 })
+            wait(40)
+            verify(!before.equals(grabImage(currentBox)))
+            console.log("SO_OUTLINE_STATIC_PULSE invariant_cases=3 active_repaint=pass")
+        }
         function test_exact_strokes() {
             const blank = grabImage(currentBox)
             let cases = 0

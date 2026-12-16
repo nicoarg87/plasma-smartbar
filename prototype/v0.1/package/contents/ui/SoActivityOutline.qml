@@ -36,6 +36,9 @@ Canvas {
     readonly property bool enabledEffect: activeForState && effectStyle !== "off"
     readonly property bool orbiting: effectStyle === "orbit" || effectStyle === "orbitGlow"
     readonly property bool pulsing: effectStyle === "breathe"
+    // With zero depth or intensity the pulse phase cannot change any stroke.
+    // Keep advancing local phase to preserve the animation on re-enabling it.
+    readonly property bool pulseAffectsPixels: pulsing && allowMotion && pulseDepth > 0 && glowIntensity > 0
     readonly property bool glows: effectStyle === "glow" || pulsing || effectStyle === "orbitGlow"
     readonly property bool moving: enabledEffect && allowMotion && (orbiting || (pulsing && !useExternalPulse))
     visible: enabledEffect
@@ -121,7 +124,9 @@ Canvas {
     onPulseSpeedChanged: requestPaint()
     onPulseDepthChanged: requestPaint()
     onUseExternalPulseChanged: requestPaint()
-    onExternalPulsePhaseChanged: if (useExternalPulse && pulsing) requestPaint()
+    onExternalPulsePhaseChanged: if (useExternalPulse && pulseAffectsPixels && visible) requestPaint()
+    onVisibleChanged: if (visible) requestPaint()
+    onAvailableChanged: if (available && visible) requestPaint()
     onGlowGradientChanged: requestPaint()
     onWidthChanged: requestPaint()
     onHeightChanged: requestPaint()
@@ -142,7 +147,7 @@ Canvas {
                 const speed = Math.max(0.1, Math.min(3, outline.pulseSpeed))
                 outline.pulsePhase = (outline.pulsePhase + speed * interval / 1000) % 1
             }
-            outline.requestPaint()
+            if (outline.orbiting || outline.pulseAffectsPixels) outline.requestPaint()
         }
     }
 

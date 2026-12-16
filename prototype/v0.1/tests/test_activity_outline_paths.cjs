@@ -58,3 +58,31 @@ for(const effect of ["steady","orbit","glow","breathe","orbitGlow"]){
 }
 assert.deepEqual(counts,{steady:[1,1,1],orbit:[2,1,2],glow:[10,9,10],breathe:[10,9,10],orbitGlow:[12,9,12]});
 console.log("OUTLINE_PATHS "+JSON.stringify({cases,counts}));
+
+// A phase-only update must not redraw a mathematically invariant stroke.
+const pulseBinding=source.match(/readonly property bool pulseAffectsPixels: ([^\n]+)/)[1];
+const affects=new Function("state","with(state){return "+pulseBinding+"}");
+const pulseHandler=source.match(/onExternalPulsePhaseChanged: ([^\n]+)/)[1];
+const externalTick=new Function("state","with(state){"+pulseHandler+"}");
+const timerPaint=source.match(/if \(outline\.orbiting \|\| outline\.pulseAffectsPixels\) outline\.requestPaint\(\)/)[0];
+const localPaint=new Function("outline",timerPaint);
+for(const overrides of [{allowMotion:false},{pulseDepth:0},{glowIntensity:0}]) {
+    const state={pulsing:true,allowMotion:true,pulseDepth:.7,glowIntensity:.7,useExternalPulse:true,visible:true,...overrides};
+    state.pulseAffectsPixels=affects(state);
+    assert.equal(state.pulseAffectsPixels,false);
+    assert.deepEqual(render(after,"breathe",{...overrides,externalPulsePhase:.1}).strokes,
+        render(after,"breathe",{...overrides,externalPulsePhase:.7}).strokes);
+    let paints=0; state.requestPaint=()=>paints++;
+    for(let i=0;i<1200;i++) {externalTick(state);localPaint({...state,orbiting:false});}
+    assert.equal(paints,0);
+}
+for(const visible of [true,false]) {
+    let paints=0;
+    externalTick({useExternalPulse:true,pulseAffectsPixels:true,visible,requestPaint:()=>paints++});
+    assert.equal(paints,visible?1:0);
+}
+let activePaints=0;
+localPaint({orbiting:true,pulseAffectsPixels:false,requestPaint:()=>activePaints++});
+localPaint({orbiting:false,pulseAffectsPixels:true,requestPaint:()=>activePaints++});
+assert.equal(activePaints,2);
+console.log("OUTLINE_STATIC_PULSE no redundant phase paint requests; animated strokes unchanged (synthetic JS)");
