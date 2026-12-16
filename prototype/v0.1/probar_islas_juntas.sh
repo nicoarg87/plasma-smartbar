@@ -230,7 +230,7 @@ MESSAGE_PATTERN='[%{time yyyy-MM-dd hh:mm:ss.zzz}] %{type}: %{if-category}%{cate
 # LayerShell se declara en el QML raíz; no forzarlo sobre las ventanas Popup.
 # FD 9 is shared only with the native islands. The native guard sets
 # CLOEXEC before Qt starts, so external applications never inherit it.
-env -u QT_WAYLAND_SHELL_INTEGRATION SMARTBAR_CONTINUOUS=1 SMARTBAR_SUPERVISOR_PID="$" \
+env -u QT_WAYLAND_SHELL_INTEGRATION SMARTBAR_CONTINUOUS=1 SMARTBAR_SUPERVISOR_PID="$$" \
     SMARTBAR_SHARED_APPEARANCE_PATH="$APPEARANCE_FILE" \
     SMARTBAR_WALLPAPER_HELPER_PATH="$HERE/scripts/wallpaper_playa_kde.cjs" \
     QT_QPA_PLATFORM=wayland QML_XHR_ALLOW_FILE_READ=1 \
@@ -240,7 +240,7 @@ env -u QT_WAYLAND_SHELL_INTEGRATION SMARTBAR_CONTINUOUS=1 SMARTBAR_SUPERVISOR_PI
 SO_PID=$!
 # Malvina: capa Top independiente y teclado OnDemand. No imponer LayerShell
 # globalmente a Configuración; su ventana conserva decoración KDE normal.
-env -u QT_WAYLAND_SHELL_INTEGRATION SMARTBAR_CONTINUOUS=1 SMARTBAR_SUPERVISOR_PID="$" \
+env -u QT_WAYLAND_SHELL_INTEGRATION SMARTBAR_CONTINUOUS=1 SMARTBAR_SUPERVISOR_PID="$$" \
     SMARTBAR_SHARED_APPEARANCE_PATH="$APPEARANCE_FILE" \
     QT_QPA_PLATFORM=wayland QML_XHR_ALLOW_FILE_READ=1 \
     QT_MESSAGE_PATTERN="$MESSAGE_PATTERN" \
