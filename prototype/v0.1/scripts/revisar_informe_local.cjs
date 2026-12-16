@@ -89,6 +89,40 @@ function review(root,selector,showLogs=false) {
     else out.push("Los archivos originales se conservan completos en la carpeta privada de la sesión.");
     return {status:0,text:out.join("\n")};
 }
+// Require the inherited session lock. An independent invocation cannot
+// recover a live session: flock on another open description will fail.
+function recoveryLock(root) {
+    try {
+        const held=fs.fstatSync(9), expected=fs.lstatSync(path.join(root,".islas-juntas.lock"));
+        if(!held.isFile()||!expected.isFile()||held.uid!==process.getuid()||
+           held.dev!==expected.dev||held.ino!==expected.ino) return false;
+        const result=require("node:child_process").spawnSync("flock",["-n","3"],{
+            stdio:["ignore","ignore","ignore",9],timeout:1000
+        });
+        return !result.error&&result.status===0;
+    } catch (_) {return false;}
+}
+function recoverUnfinished(root) {
+    if(!recoveryLock(root)) return false;
+    const dir=resolveSession(root,"--ultima");
+    if(!dir) return false;
+    const started=readLocal(path.join(dir,"inicio-supervisor.txt"));
+    if(!started || started.text!=="started-v1\n") return false;
+    const finished=path.join(dir,"fin-supervisor.txt");
+    // A previous finish marker, even unreadable, makes the evidence
+    // inconclusive. Never overwrite an existing incident or infer a signal.
+    const exists=file=>{try{fs.lstatSync(file);return true;}catch(e){if(e.code==="ENOENT")return false;throw e;}};
+    const reportPath=path.join(dir,"informe-local.json");
+    if(exists(finished)||exists(reportPath)) return false;
+    const report=require("./diagnostico_informe.cjs").buildReport({
+        event:{scope:"unknown",module:"process",code:"unknown"}
+    });
+    report.supervisorObservation={reason:"completion_not_recorded",waitStatus:null};
+    try {
+        fs.writeFileSync(reportPath,JSON.stringify(report,null,2)+"\n",{flag:"wx",mode:0o600});
+    } catch(e) { if(e.code==="EEXIST")return false;throw e; }
+    return true;
+}
 // Consultar únicamente la sesión previa validada, antes de reemplazar el puntero.
 function previousFailureNotice(root) {
     const dir=resolveSession(root,"--ultima");
@@ -115,7 +149,10 @@ function previousFailureNotice(root) {
 }
 if(require.main===module) {
     const args=process.argv.slice(2);
-    if(args.length===1&&args[0]==="--aviso-fallo-previo") {
+    if(args.length===1&&args[0]==="--recuperar-cierre-previo") {
+        const root=path.join(process.env.XDG_STATE_HOME||path.join(os.homedir(),".local/state"),"plasma-smartbar/ensayos");
+        recoverUnfinished(root);
+    } else if(args.length===1&&args[0]==="--aviso-fallo-previo") {
         const root=path.join(process.env.XDG_STATE_HOME||path.join(os.homedir(),".local/state"),"plasma-smartbar/ensayos");
         const notice=previousFailureNotice(root);
         if(notice) console.log(notice);
@@ -129,4 +166,4 @@ if(require.main===module) {
         console.log(result.text);process.exitCode=result.status;
     }
 }
-module.exports={review,resolveSession,readLocal,safeText,previousFailureNotice};
+module.exports={review,resolveSession,readLocal,safeText,previousFailureNotice,recoverUnfinished};

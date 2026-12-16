@@ -46,6 +46,8 @@ function scenario(mode,exit,reason,reportExpected,generatorFailure=false) {
         assert.equal(result.status,exit,JSON.stringify(result));
         assert.ok(result.stdout.includes("finalizacion="+reason),result.stdout);
         const session=fs.readFileSync(path.join(logs,"ultima_sesion.txt"),"utf8").trim();
+        assert.equal(fs.readFileSync(path.join(session,"inicio-supervisor.txt"),"utf8"),"started-v1\n");
+        assert.equal(fs.readFileSync(path.join(session,"fin-supervisor.txt"),"utf8"),"finished-v1\n");
         const report=path.join(session,"informe-local.json");
         assert.equal(fs.existsSync(report),reportExpected);
         assert.ok(!fs.readdirSync(session).some(x=>x.startsWith(".informe-")));

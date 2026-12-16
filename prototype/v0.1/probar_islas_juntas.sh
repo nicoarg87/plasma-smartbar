@@ -56,11 +56,14 @@ fi
 
 # Ofrecer acceso al fallo anterior sin abrir ventanas ni bloquear el inicio.
 if command -v node >/dev/null 2>&1; then
+    node "$HERE/scripts/revisar_informe_local.cjs" --recuperar-cierre-previo ||
+        printf 'AVISO: recuperación diagnóstica previa no disponible.\n' >&2
     node "$HERE/scripts/revisar_informe_local.cjs" --aviso-fallo-previo 9>&- ||
         printf 'AVISO: no se pudo consultar el diagnóstico de la sesión anterior.\n' >&2
 fi
 
 SESSION_DIR="$(mktemp -d "$LOG_ROOT/sesion-$(date +%Y%m%d-%H%M%S)-XXXXXXXX")"
+printf 'started-v1\n' > "$SESSION_DIR/inicio-supervisor.txt"
 printf '%s\n' "$SESSION_DIR" > "$LOG_ROOT/ultima_sesion.txt"
 BUILD_DIR=""
 if (( PREBUILT == 0 )); then
@@ -132,6 +135,8 @@ finish() {
             printf 'Decisión provisional individual (sin envío): node prototype/v0.1/scripts/decidir_informe_local.cjs %s\n' "${SESSION_DIR##*/}"
         fi
     fi
+    printf 'finished-v1\n' > "$SESSION_DIR/fin-supervisor.txt" ||
+        printf 'AVISO: no se pudo registrar el cierre del supervisor.\n' >&2
     printf '\nSesión terminada. Logs conservados en: %s\n' "$SESSION_DIR"
     exit "$status"
 }
