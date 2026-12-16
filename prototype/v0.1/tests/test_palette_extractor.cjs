@@ -63,3 +63,8 @@ for (const old of ["putSuggestedPaletteOnSoledad", "suggestedIslandBase",
     assert(![qml, appearance, sampler].some(code => code.includes(old)), "Se encontró código anterior: " + old);
 }
 console.log("OK: colores dominantes, selección independiente, HEX y degradado.");
+
+assert.match(sampler,/function releaseSampleImage\(\) \{[\s\S]*?pending = false[\s\S]*?requestedUrl = ""[\s\S]*?unloadImage\(previous\)/);
+assert.match(sampler,/function suggestFromImage\(mode\) \{\s*releaseSampleImage\(\)/);
+assert.match(sampler,/finally \{\s*releaseSampleImage\(\)/);
+assert.match(sampler,/sampler\.releaseSampleImage\(\)/);

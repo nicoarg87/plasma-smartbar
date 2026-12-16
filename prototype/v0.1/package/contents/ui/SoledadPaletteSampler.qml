@@ -17,7 +17,16 @@ import "PaletteExtractor.js" as PaletteExtractor
         onImageLoaded: {
             if (pending && isImageLoaded(requestedUrl)) requestPaint()
         }
+        // Canvas owns a separate decoded image for sampling, not the live logo.
+        function releaseSampleImage() {
+            pending = false
+            paletteImageLoadTimeout.stop()
+            const previous = requestedUrl
+            requestedUrl = ""
+            if (previous.length) unloadImage(previous)
+        }
         function suggestFromImage(mode) {
+            releaseSampleImage()
             requestMode = mode === "contour" ? "contour" : (mode === "theme" ? "theme" : "island")
             requestTargetIsland = appearanceTargetIndex
             requestedUrl = settings.logoMode === "text"
@@ -34,7 +43,6 @@ import "PaletteExtractor.js" as PaletteExtractor
             paletteImageLoadTimeout.restart()
             // Releer el archivo incluso si un GIF fue reemplazado en la
             // misma ruta. Sin cachear un resultado de análisis anterior.
-            if (isImageLoaded(requestedUrl)) unloadImage(requestedUrl)
             loadImage(requestedUrl)
         }
         onPaint: {
@@ -49,6 +57,7 @@ import "PaletteExtractor.js" as PaletteExtractor
             if (activeUrl !== requestedUrl) {
                 settings.resetSampledColors()
                 settings.paletteFeedback = "La imagen cambió durante el análisis. Volvé a analizar."
+                releaseSampleImage()
                 return
             }
             try {
@@ -115,6 +124,8 @@ import "PaletteExtractor.js" as PaletteExtractor
             } catch (e) {
                 settings.paletteFeedback = "No se pudo analizar el GIF: " + e
                 console.warn("SmartBar: error de análisis de paleta", e)
+            } finally {
+                releaseSampleImage()
             }
         }
         Timer {
@@ -126,7 +137,7 @@ import "PaletteExtractor.js" as PaletteExtractor
                 if (sampler.isImageLoaded(sampler.requestedUrl)) {
                     sampler.requestPaint()
                 } else {
-                    sampler.pending = false
+                    sampler.releaseSampleImage()
                     settings.paletteFeedback = "No se pudo leer la imagen. Revisá la ruta GIF/PNG."
                 }
             }

@@ -8,6 +8,8 @@ on:
       - 'prototype/v0.1/package/contents/ui/SoledadIslandSurface.qml'
       - 'prototype/v0.1/package/contents/ui/SoledadTipBackground.qml'
       - 'prototype/v0.1/package/contents/ui/SoActivityOutline.qml'
+      - 'prototype/v0.1/package/contents/ui/SoledadPaletteSampler.qml'
+      - 'prototype/v0.1/package/contents/ui/PaletteExtractor.js'
       - 'prototype/v0.1/tests/visual/**'
       - '.github/workflows/validar-superficies-qt.yml'
   workflow_dispatch:
@@ -37,6 +39,9 @@ jobs:
           dir="$RUNNER_TEMP/smartbar-visual"
           mkdir -p "$dir/current" "$dir/reference"
           cp prototype/v0.1/tests/visual/tst_*.qml "$dir/"
+          cp prototype/v0.1/package/contents/ui/{SoledadPaletteSampler.qml,PaletteExtractor.js} "$dir/current/"
+          printf 'P3\n2 2\n255\n64 139 204 64 139 204 64 139 204 64 139 204\n' > "$dir/sample.ppm"
+          printf 'P3\n2 2\n255\n52 164 100 52 164 100 52 164 100 52 164 100\n' > "$dir/second.ppm"
           for name in SoledadIslandSurface.qml SoledadTipBackground.qml SoActivityOutline.qml; do
             path="prototype/v0.1/package/contents/ui/$name"
             cp "$path" "$dir/current/$name"
