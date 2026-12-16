@@ -23,6 +23,13 @@ const menu=fs.readFileSync(path.join(ui,"LauncherFavoriteActions.qml"),"utf8");
 assert(popup.includes("if (favoritesOpen) return favoriteStore.rows(currentApplications)"));
 assert(popup.includes("favoritesOpen ? 0 : categoryLayout"));
 assert(popup.includes('Accessible.name: "Favoritos"'));
+for (const bound of ["preferred","minimum","maximum"])
+    assert(popup.includes("Layout."+bound+"Height: launcherTitle.implicitHeight"));
+assert(popup.includes('text: "Launcher de aplicaciones"'));
+assert(popup.includes('text: launcher.favoritesOpen ? (appsList.count ? "Aplicaciones favoritas" : "Sin favoritos") :'));
+assert(popup.includes('launcher.favoritesOpen ? 0 : categoryLayout'));
+assert(popup.includes("width: filesMode ? FileGeometry.fileWidth(primaryWidth,"));
+assert(popup.includes("height: filesMode ? FileGeometry.fileHeight("));
 assert.equal(popup.split("LauncherFavoriteActions {").length,3);
 assert(popup.includes("launcher.selectApplication(modelData)"));
 assert(popup.includes("return showCategoryPanel ? appsForCategory() : categoryOptions()"));

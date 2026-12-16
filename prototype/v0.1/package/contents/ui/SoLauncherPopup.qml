@@ -619,10 +619,8 @@ QQC2.Popup {
                     font.bold: true
                 }
                 QQC2.Label {
-                    text: launcher.favoritesOpen ? (appsList.count ? "Aplicaciones favoritas" : "Sin favoritos. Añadí con clic derecho.") :
+                    text: launcher.favoritesOpen ? (appsList.count ? "Aplicaciones favoritas" : "Sin favoritos") :
                         (launcher.catalogIsReal ? "Programas de esta categoría" : "Aplicaciones de muestra")
-                    Layout.fillWidth: true
-                    wrapMode: Text.WordWrap
                     color: "#acc7db"
                     font.pixelSize: 11
                 }
@@ -669,17 +667,22 @@ QQC2.Popup {
                 spacing: 4
                 LauncherActionButton {
                     objectName: "launcherFavoritesButton"
-                    Layout.preferredWidth: 28
-                    Layout.preferredHeight: 28
-                    padding: 3
+                    Layout.preferredWidth: 22
+                    Layout.minimumWidth: 22
+                    Layout.maximumWidth: 22
+                    Layout.preferredHeight: launcherTitle.implicitHeight
+                    Layout.minimumHeight: launcherTitle.implicitHeight
+                    Layout.maximumHeight: launcherTitle.implicitHeight
+                    padding: 0
                     text: launcher.favoritesOpen ? "★" : "☆"
-                    font.pixelSize: 20
+                    font.pixelSize: Math.min(16, launcherTitle.implicitHeight)
                     highlighted: launcher.favoritesOpen
                     enabled: favoriteStore.writable
                     Accessible.name: "Favoritos"
                     onClicked: launcher.toggleFavorites()
                 }
                 QQC2.Label {
+                    id: launcherTitle
                     Layout.fillWidth: true
                     Layout.minimumWidth: 0
                     elide: Text.ElideRight
