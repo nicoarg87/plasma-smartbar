@@ -1,8 +1,8 @@
 "use strict";
 // SPDX-License-Identifier: MIT
-// Select the unique running pair launched from this checkout, not by
+// Select the unique running pair from a checkout or selected installation, not by
 // name fragments. Never signal processes or output command lines/paths/PIDs.
-const fs=require("node:fs"),path=require("node:path");
+const fs=require("node:fs"),path=require("node:path"),os=require("node:os");
 const probe="smartbar_input_mask_probe";
 function readCandidate(pid,readProcess){
     if(!Number.isSafeInteger(pid)||pid<1)return null;
@@ -40,8 +40,55 @@ function selectTargets(candidates,expected){
         throw Error("par SmartBar de ejecuciones distintas");
     return result.map(({pid,start,label})=>({pid,start,label}));
 }
-function discoverTargets(readProcess){
-    const expected={
+function installedSelection(dataHome=process.env.XDG_DATA_HOME||path.join(os.homedir(),".local/share")){
+    if(!path.isAbsolute(dataHome))throw Error("ruta XDG inválida");
+    const root=path.join(dataHome,"plasma-smartbar-experimental");
+    function privateDir(dir){
+        const st=fs.lstatSync(dir);
+        if(!st.isDirectory()||st.uid!==process.getuid()||(st.mode&0o077)!==0)
+            throw Error("directorio de instalación inválido");
+    }
+    privateDir(root);
+    const fd=fs.openSync(path.join(root,"selection.json"),fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW|fs.constants.O_NONBLOCK);
+    let state;
+    try{
+        const st=fs.fstatSync(fd);
+        if(!st.isFile()||st.uid!==process.getuid()||(st.mode&0o077)!==0||st.size<1||st.size>4096)
+            throw Error("selección inválida");
+        const buf=Buffer.alloc(4097);
+        let n=0,k;
+        while(n<buf.length&&(k=fs.readSync(fd,buf,n,buf.length-n,null))>0)n+=k;
+        if(n!==st.size)throw Error("selección modificada");
+        state=JSON.parse(buf.toString("utf8",0,n));
+    }finally{fs.closeSync(fd);}
+    const valid=v=>typeof v==="string"&&/^[a-f0-9]{40}$/.test(v);
+    if(!state||Object.keys(state).sort().join(",")!=="current,previous"||!valid(state.current)||
+        (state.previous!==null&&!valid(state.previous)))throw Error("selección inválida");
+    const releases=path.join(root,"releases"),release=path.join(releases,state.current);
+    privateDir(releases);privateDir(release);
+    const dir=path.join(fs.realpathSync(release),"prototype/v0.1");
+    const expected={};
+    for(const label of ["soledad","malvina"]){
+        const file=path.join(dir,"preview_"+label+"_input_mask.qml");
+        if(fs.realpathSync(file)!==file||!fs.lstatSync(file).isFile())throw Error("QML no verificable");
+        expected[label]=file;
+    }
+    const bin=path.join(dir,"bin",probe);
+    if(fs.realpathSync(bin)!==bin||!fs.lstatSync(bin).isFile())throw Error("binario no verificable");
+    const st=fs.statSync(bin,{bigint:true});
+    return {revision:state.current,expected,build:st.dev+":"+st.ino};
+}
+function selectInstalled(candidates,selection){
+    // Refuse all other SmartBar pairs, including stale releases and checkout
+    // sessions. Never silently measure one of two visible islands.
+    const islands=candidates.filter(c=>c&&c.executable===probe&&
+        /^preview_(soledad|malvina)_input_mask\.qml$/.test(path.basename(c.qml)));
+    if(islands.length!==2||islands.some(c=>c.build!==selection.build))
+        throw Error("instalación ausente, duplicada o distinta");
+    return selectTargets(islands,selection.expected);
+}
+function discoverTargets(readProcess,selection=null){
+    const expected=selection?selection.expected:{
         soledad:fs.realpathSync(path.join(__dirname,"../preview_soledad_input_mask.qml")),
         malvina:fs.realpathSync(path.join(__dirname,"../preview_malvina_input_mask.qml"))
     };
@@ -51,6 +98,6 @@ function discoverTargets(readProcess){
         const c=readCandidate(Number(name),readProcess);
         if(c)candidates.push(c);
     }
-    return selectTargets(candidates,expected);
+    return selection?selectInstalled(candidates,selection):selectTargets(candidates,expected);
 }
-module.exports={readCandidate,selectTargets,discoverTargets};
+module.exports={readCandidate,selectTargets,discoverTargets,installedSelection,selectInstalled};

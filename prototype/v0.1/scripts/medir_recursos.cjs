@@ -8,7 +8,7 @@ const {performance}=require("node:perf_hooks");
 const {setTimeout:delay}=require("node:timers/promises");
 const {readDetail,summarizeDetail}=require("./resource_detail.cjs");
 const {readGraphics,summarizeGraphics,readEnergy,summarizeEnergy}=require("./resource_graphics_energy.cjs");
-const {discoverTargets}=require("./resource_targets.cjs");
+const {discoverTargets,installedSelection}=require("./resource_targets.cjs");
 const {cleanCheckout}=require("./diagnostico_procedencia.cjs");
 const path=require("node:path");
 const scenarios=new Set(["idle","launcher","tray","playback","fullscreen","startup","synthetic"]);
@@ -118,17 +118,20 @@ function fingerprintPair(targets){
 }
 async function main(){
     const input=process.argv.slice(2);
-    let detailed=false,graphicsEnergy=false,smartbar=false;
-    while(["--detail","--graphics-energy","--smartbar"].includes(input[0])){
+    let detailed=false,graphicsEnergy=false,smartbar=false,installed=false;
+    while(["--detail","--graphics-energy","--smartbar","--installed"].includes(input[0])){
         const option=input.shift();
         if(option==="--detail"){if(detailed)throw Error("opción duplicada");detailed=true;}
         else if(option==="--graphics-energy"){if(graphicsEnergy)throw Error("opción duplicada");graphicsEnergy=true;}
+        else if(option==="--installed"){if(installed)throw Error("opción duplicada");installed=true;}
         else{if(smartbar)throw Error("opción duplicada");smartbar=true;}
     }
+    if(installed&&!smartbar)throw Error("--installed requiere --smartbar");
     const [scenario,interval,count,...args]=input;
     if(smartbar?args.length!==0:!args.length||args.some(x=>!/^(soledad|malvina|synthetic)=[1-9]\d*$/.test(x)))
-        throw Error("Uso: node medir_recursos.cjs [--smartbar] [--detail] [--graphics-energy] escenario intervalo_ms muestras [soledad=PID malvina=PID]");
-    const targets=smartbar?discoverTargets(readProcess):args.map(x=>{const [label,pid]=x.split("=");return {label,pid:Number(pid)};});
+        throw Error("Uso: node medir_recursos.cjs [--smartbar [--installed]] [--detail] [--graphics-energy] escenario intervalo_ms muestras [soledad=PID malvina=PID]");
+    const selection=installed?installedSelection():null;
+    const targets=smartbar?discoverTargets(readProcess,selection):args.map(x=>{const [label,pid]=x.split("=");return {label,pid:Number(pid)};});
     const executableSha256=smartbar?fingerprintPair(targets):null;
     const checkoutBefore=smartbar?cleanCheckout(path.resolve(__dirname,"..")):null;
     const readSession=smartbar?require("./resource_session.cjs").readSession:null;
@@ -136,13 +139,21 @@ async function main(){
     const report=await sample(targets,scenario,{intervalMs:Number(interval),count:Number(count),detailed,graphicsEnergy});
     if(smartbar){
         if(fingerprintPair(targets)!==executableSha256)throw Error("ejecutable modificado durante muestreo");
-        report.targetSelection="unique_smartbar_probe_pair_same_executable";
+        if(installed){
+            const after=installedSelection();
+            if(JSON.stringify(after)!==JSON.stringify(selection)||
+                discoverTargets(readProcess,after).some((t,i)=>t.pid!==targets[i].pid||t.start!==targets[i].start))
+                throw Error("selección instalada modificada");
+        }
+        report.targetSelection=installed?"unique_installed_smartbar_pair_same_executable":"unique_smartbar_probe_pair_same_executable";
         const checkoutAfter=cleanCheckout(path.resolve(__dirname,".."));
         const launchAfter=readSession(targets,executableSha256);
         report.provenance={executableSha256,sourceRevision:null,scope:"running_executable_only",
             checkoutRevision:checkoutBefore&&checkoutBefore===checkoutAfter?checkoutBefore:null,
             checkoutScope:"clean_checkout_observed_at_sample_boundaries_not_loaded_source",
-            launch:launchBefore&&JSON.stringify(launchBefore)===JSON.stringify(launchAfter)?launchBefore:null};
+            launch:launchBefore&&JSON.stringify(launchBefore)===JSON.stringify(launchAfter)?launchBefore:null,
+            ...(installed?{installedSelectionRevision:selection.revision,installedSelectionScope:"selected_release_paths_and_inode_at_boundaries_not_loaded_source"}:{})};
+        if(installed)report.limitations.push("installedSelectionRevision identifica la selección instalada y rutas/inodo coincidentes en ambos extremos; no acredita contenido QML cargado ni integridad del manifiesto.");
         report.limitations.push("SHA-256 identifica el ejecutable leído antes y después; no acredita revisión Git ni archivos QML cargados. checkoutRevision solo identifica el checkout limpio observado en ambos extremos, no el código ejecutado. launch identifica evidencia local de arranque coincidente con ambos procesos, no QML cargado.");
     }
     console.log(JSON.stringify(report,null,2));
