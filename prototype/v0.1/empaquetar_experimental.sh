@@ -41,6 +41,7 @@ runtime=(
 )
 for script in probe_kwin_highlight.sh leer_apariencia_playa.qml importar_apariencia_conjunta.cjs \
     wallpaper_playa_kde.cjs wallpaper_fade_package.cjs leer_menu_sni_seguro.cjs sni_dbusmenu_reader.js \
+    sni_dbusmenu_layout.js sni_dbusmenu_action_policy.js \
     informe_supervisor.cjs diagnostico_informe.cjs diagnostico_metadatos.cjs \
     diagnostico_procedencia.cjs diagnostico_proveedores.cjs revisar_informe_local.cjs \
     ver_diagnostico_local.cjs decidir_informe_local.cjs medir_recursos.cjs \

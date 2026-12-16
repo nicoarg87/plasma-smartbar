@@ -20,7 +20,7 @@ A=P/"package/contents/ui/assets"
 B=P/"bin/smartbar_input_mask_probe"
 S=P/"probar_islas_juntas.sh"
 THEMES=(".smartbar-atardecer-provisional.json",".smartbar-runtime-theme-pack.json")
-def archive(path, revision, extra=None, corrupt=False, missing_theme=False, missing_import=False):
+def archive(path, revision, extra=None, corrupt=False, missing_theme=False, missing_import=False, missing_sni=False):
     files={
         "LICENSE":b"MIT test fixture",
         "docs/LICENCIAS_RECURSOS_GRAFICOS.md":b"CC0 fixture",
@@ -37,6 +37,9 @@ def archive(path, revision, extra=None, corrupt=False, missing_theme=False, miss
     if missing_theme: del files[str(A/"FactoryNightTheme.js")]
     files[str(P/"package/contents/ui/SoledadSettings.qml")]=b'import "assets/FactoryNightTheme.js" as Night\n'
     if missing_import: files[str(P/"preview_soledad_input_mask.qml")]=b'import "Missing.qml" as Missing\n'
+    if missing_sni:
+        files[str(P/"scripts/leer_menu_sni_seguro.cjs")]=b"fixture"
+        files[str(P/"scripts/sni_dbusmenu_reader.js")]=b"fixture"
     manifest="".join(hashlib.sha256(v).hexdigest()+"  ./"+k+"\n" for k,v in sorted(files.items())).encode()
     if corrupt: files["LICENSE"]=b"corrupted"
     with tarfile.open(path,"w:gz") as t:
@@ -69,7 +72,7 @@ def main():
             return result
         def selected():return json.loads(selection.read_text())
         cmd("install",bad,ok=False)
-        for option in ("missing_theme","missing_import"):
+        for option in ("missing_theme","missing_import","missing_sni"):
             archive(bad,"c"*40,**{option:True})
             cmd("install",bad,ok=False)
         assert not selection.exists()

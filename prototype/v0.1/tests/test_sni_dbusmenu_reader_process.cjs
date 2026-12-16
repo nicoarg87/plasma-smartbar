@@ -9,7 +9,7 @@ const path = require("node:path");
 const {spawnSync} = require("node:child_process");
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "smartbar-menu-"));
 const log = path.join(dir, "calls.jsonl");
-const cli = path.resolve(__dirname, "../scripts/leer_menu_sni_seguro.cjs");
+const cli = process.argv[2] ? path.resolve(process.argv[2]) : path.resolve(__dirname, "../scripts/leer_menu_sni_seguro.cjs");
 const id = "org.kde.kmix/StatusNotifierItem";
 try {
     const fake = [

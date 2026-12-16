@@ -158,7 +158,15 @@ def verify_local_imports(root, expected):
                 continue
             fail("Import local ausente: "+str(rel)+" -> "+name)
 
-def verify(root, private=None, *, removing=False):
+def verify_sni_reader_dependencies(expected):
+    scripts=P/"scripts"
+    reader={scripts/name for name in ("leer_menu_sni_seguro.cjs","sni_dbusmenu_reader.js")}
+    if reader.intersection(expected):
+        required=reader | {scripts/"sni_dbusmenu_layout.js",scripts/"sni_dbusmenu_action_policy.js",P/"package/contents/ui/StatusNotifierIds.js"}
+        if not required.issubset(expected):
+            fail("Paquete incompleto: dependencias del lector SNI ausentes")
+
+def verify(root, private=None, *, removing=False, new_install=False):
     st = root.lstat()
     if not stat.S_ISDIR(st.st_mode) or st.st_uid != os.getuid() or st.st_mode & 0o077:
         fail("Directorio de revisión no seguro")
@@ -202,6 +210,8 @@ def verify(root, private=None, *, removing=False):
         if not {ASSETS/x for x in THEME_MODULES}.issubset(expected):
             fail("Faltan módulos de temas requeridos")
         verify_local_imports(root, expected)
+        if new_install:
+            verify_sni_reader_dependencies(expected)
     if private is not None:
         for name in PRIVATE:
             link = root/ASSETS/name
@@ -360,7 +370,7 @@ def main():
                 with tempfile.TemporaryDirectory(prefix=".stage-",dir=root) as temp:
                     staging=Path(temp)
                     extract(args.archive,staging)
-                    revision=verify(staging)
+                    revision=verify(staging,new_install=True)
                     destination=releases/revision
                     if present(destination):
                         if verify(destination,private)!=revision or read(destination/"SHA256SUMS")!=read(staging/"SHA256SUMS"):
