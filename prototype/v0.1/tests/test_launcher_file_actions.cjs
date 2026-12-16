@@ -91,7 +91,7 @@ assert.match(ui,/fileResultsRequested: visible && filesMode &&\s*\(browseRequest
 assert.match(ui,/onFilesModeChanged:\s*\{\s*keyboardIndex = -1\s*browseRequested = false/);
 assert.match(ui,/function navigateFolder\(url\)[\s\S]*?browseRequested = true/);
 assert.match(ui,/function moveHistory\(delta\)[\s\S]*?browseRequested = true/);
-assert.match(ui,/onTextChanged:\s*\{\s*if \(launcher.filesMode\) \{\s*launcher.browseRequested = false/);
+assert.match(ui,/onTextChanged:\s*\{\s*launcher.keyboardIndex = -1\s*if \(launcher.filesMode\) \{\s*launcher.browseRequested = false/);
 assert.match(ui,/active: launcher.fileResultsRequested && !launcher.recursiveSearch/);
 assert.match(ui,/model: !launcher.fileResultsRequested \? null/);
 assert.match(ui,/visible: launcher.fileResultsRequested && filesList.count === 0/);
