@@ -44,9 +44,9 @@ for (const [label, view, tokens] of [
 ]) {
   assert.ok(view.includes("required property var host"), label + ": falta host");
   assert.ok(view.includes("target: host"), label + ": falta Connections");
-  const request=label==="Soledad"?"canvas.requestVisiblePaint()":"canvas.requestPaint()";
+  const request="canvas.requestVisiblePaint()";
   assert.ok(view.includes(request), label + ": falta repintado");
-  if(label==="Soledad") {
+  {
     assert.match(view,/function requestVisiblePaint\(\) \{ if \(visible\) requestPaint\(\) \}/);
     assert.match(view,/onVisibleChanged: (?:if \(visible\) )?requestVisiblePaint\(\)/);
   }
@@ -61,3 +61,21 @@ for (const [view, prefix] of [[so,"Soledad"],[mal,"Malvina"]]) {
 }
 assert.doesNotMatch(main, /id:\s*(soTipBackground|malvinaTipSurface)\b/);
 console.log("OK: superficies triangulares modulares con apariencia y repintado originales.");
+
+ // Execute the actual gate and all explicit host handlers, not a Qt renderer.
+ const gateBody=mal.match(/function requestVisiblePaint\(\) \{([^\n]+)\}/)[1];
+ const gate=new Function("visible","requestPaint",gateBody);
+ const handlers=[...mal.matchAll(/function on\w+Changed\(\) \{([^\n]+)\}/g)]
+   .map(m=>new Function("canvas",m[1]));
+ assert.equal(handlers.length,14);
+ assert.equal((mal.match(/\brequestPaint\(\)/g)||[]).length,1);
+ assert.match(mal,/onPaint:\s*\{\s*if \(!visible\) return\s*const ctx = getContext/);
+ let requested=0;
+ for(const visible of [false,true]) {
+   const canvas={requestVisiblePaint(){gate(visible,()=>requested++);}};
+   for(let i=0;i<1200;i++) for(const handler of handlers) handler(canvas);
+   assert.equal(requested,visible?1200*handlers.length:0);
+ }
+ let reveal=0; gate(false,()=>reveal++); gate(true,()=>reveal++);
+ assert.equal(reveal,1);
+ console.log("MALVINA_TIP_GATE hidden_explicit_requests=0 visible_requests="+requested+" reveal=1 (synthetic handlers)");

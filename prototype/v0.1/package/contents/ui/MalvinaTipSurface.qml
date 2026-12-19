@@ -4,31 +4,35 @@ import QtQuick
 Canvas {
     id: canvas
     required property var host
+    // Do not enqueue an explicit paint for the unused/hidden tip texture.
+    // Reveal invalidates it from the latest host state.
+    function requestVisiblePaint() { if (visible) requestPaint() }
                 visible: host.malvinaShape === "leftTip"
-                onWidthChanged: requestPaint()
-                onHeightChanged: requestPaint()
-                onVisibleChanged: if (visible) requestPaint()
+                onWidthChanged: requestVisiblePaint()
+                onHeightChanged: requestVisiblePaint()
+                onVisibleChanged: requestVisiblePaint()
                 Connections {
                     target: host
-                    function onMalvinaColorChanged() { canvas.requestPaint() }
-                    function onDisplayMalvinaColorChanged() { canvas.requestPaint() }
-                    function onDisplayMalvinaGradientEndChanged() { canvas.requestPaint() }
-                    function onDisplayMalvinaGradientThirdChanged() { canvas.requestPaint() }
-                    function onDisplayOutlineMalvinaColorChanged() { canvas.requestPaint() }
-                    function onMalvinaGradientEnabledChanged() { canvas.requestPaint() }
-                    function onMalvinaGradientEndChanged() { canvas.requestPaint() }
-                    function onMalvinaGradientThirdChanged() { canvas.requestPaint() }
-                    function onMalvinaGradientColorCountChanged() { canvas.requestPaint() }
-                    function onMalvinaGradientDirectionChanged() { canvas.requestPaint() }
-                    function onMalvinaOpacityChanged() { canvas.requestPaint() }
-                    function onMalvinaShapeChanged() { canvas.requestPaint() }
-                    function onMalvinaGradientBreathingFactorChanged() { canvas.requestPaint() }
-                    function onOutlineConfigChanged() { canvas.requestPaint() }
+                    function onMalvinaColorChanged() { canvas.requestVisiblePaint() }
+                    function onDisplayMalvinaColorChanged() { canvas.requestVisiblePaint() }
+                    function onDisplayMalvinaGradientEndChanged() { canvas.requestVisiblePaint() }
+                    function onDisplayMalvinaGradientThirdChanged() { canvas.requestVisiblePaint() }
+                    function onDisplayOutlineMalvinaColorChanged() { canvas.requestVisiblePaint() }
+                    function onMalvinaGradientEnabledChanged() { canvas.requestVisiblePaint() }
+                    function onMalvinaGradientEndChanged() { canvas.requestVisiblePaint() }
+                    function onMalvinaGradientThirdChanged() { canvas.requestVisiblePaint() }
+                    function onMalvinaGradientColorCountChanged() { canvas.requestVisiblePaint() }
+                    function onMalvinaGradientDirectionChanged() { canvas.requestVisiblePaint() }
+                    function onMalvinaOpacityChanged() { canvas.requestVisiblePaint() }
+                    function onMalvinaShapeChanged() { canvas.requestVisiblePaint() }
+                    function onMalvinaGradientBreathingFactorChanged() { canvas.requestVisiblePaint() }
+                    function onOutlineConfigChanged() { canvas.requestVisiblePaint() }
                 }
                 onPaint: {
+                    if (!visible) return
                     const ctx = getContext("2d")
                     ctx.reset()
-                    if (!visible || width < 30 || height < 4) return
+                    if (width < 30 || height < 4) return
                     ctx.beginPath()
                     ctx.moveTo(1, height / 2)
                     ctx.lineTo(24, 1)

@@ -7,6 +7,7 @@ on:
     paths:
       - 'prototype/v0.1/package/contents/ui/SoledadIslandSurface.qml'
       - 'prototype/v0.1/package/contents/ui/SoledadTipBackground.qml'
+      - 'prototype/v0.1/package/contents/ui/MalvinaTipSurface.qml'
       - 'prototype/v0.1/package/contents/ui/SoActivityOutline.qml'
       - 'prototype/v0.1/package/contents/ui/SoledadPaletteSampler.qml'
       - 'prototype/v0.1/package/contents/ui/PaletteExtractor.js'
@@ -47,6 +48,9 @@ jobs:
             cp "$path" "$dir/current/$name"
             git show "7e430efbc2cac23d5d069a1ba2338208fc57fda2:$path" > "$dir/reference/$name"
           done
+          path=prototype/v0.1/package/contents/ui/MalvinaTipSurface.qml
+          cp "$path" "$dir/current/MalvinaTipSurface.qml"
+          git show "b27e7e951fd4a070bb741ddd435a51f40ea801a2:$path" > "$dir/reference/MalvinaTipSurface.qml"
           # Freeze only the internal Timer in both isolated fixture copies.
           # All path, stroke, phase and style code remains actual source.
           for variant in current reference; do
