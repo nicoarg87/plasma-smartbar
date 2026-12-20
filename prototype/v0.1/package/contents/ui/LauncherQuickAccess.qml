@@ -16,6 +16,7 @@ Item {
     readonly property bool overflow: contentSpan > Math.max(0, width - 4)
     readonly property int arrowWidth: overflow ? (width >= 62 ? 16 : width >= 44 ? 10 : 8) : 0
     property var activeMenu: null
+    property bool contextMenuGesture: false
     property int selectedIndex: -1
     signal returnFocusRequested()
     signal modeToggleRequested()
@@ -66,7 +67,7 @@ Item {
             selectIndex(selectedIndex + (event.key === Qt.Key_Left ? -1 : 1))
         } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
             event.accepted = true
-            if (!event.isAutoRepeat && selectedIndex >= 0 && selectedIndex < entries.length)
+            if (!event.isAutoRepeat && !contextMenuGesture && selectedIndex >= 0 && selectedIndex < entries.length)
                 launchRequested(entries[selectedIndex])
         }
     }
@@ -89,8 +90,12 @@ Item {
     }
     function requestRemoval(desktopId) {
         if (activeMenu || !desktopId) return
+        contextMenuGesture = true
         const menu = removeMenuComponent.createObject(strip, {targetId: desktopId})
-        if (!menu) return
+        if (!menu) {
+            contextMenuGesture = false
+            return
+        }
         activeMenu = menu
         menu.popup()
     }
@@ -155,10 +160,17 @@ Item {
             }
             QQC2.ToolTip.visible: shortcut.hovered
             QQC2.ToolTip.text: shortcut.text
-            onClicked: strip.launchRequested(modelData)
-            TapHandler {
+            onClicked: if (!strip.contextMenuGesture) strip.launchRequested(modelData)
+            // Consume right-button events independently of Button's launch path.
+            MouseArea {
+                anchors.fill: parent
                 acceptedButtons: Qt.RightButton
-                onTapped: strip.requestRemoval(shortcut.modelData.desktopId)
+                onPressed: strip.contextMenuGesture = true
+                onClicked: strip.requestRemoval(shortcut.modelData.desktopId)
+                onCanceled: if (!strip.activeMenu) strip.contextMenuGesture = false
+                onReleased: Qt.callLater(function() {
+                    if (!strip.activeMenu) strip.contextMenuGesture = false
+                })
             }
         }
     }
@@ -217,6 +229,7 @@ Item {
             required property string targetId
             parent: strip
             popupType: QQC2.Popup.Item
+            modal: true
             padding: 4
             implicitWidth: Math.max(180, removeCommand.implicitWidth + leftPadding + rightPadding)
             background: Rectangle {
@@ -227,6 +240,11 @@ Item {
             }
             onClosed: {
                 if (strip.activeMenu === removalMenu) strip.activeMenu = null
+                // A dismiss/activation can share a physical pointer dispatch.
+                // Do not re-enable launch until that dispatch has completed.
+                Qt.callLater(function() {
+                    if (!strip.activeMenu) strip.contextMenuGesture = false
+                })
                 removalMenu.destroy()
             }
             QQC2.MenuItem {

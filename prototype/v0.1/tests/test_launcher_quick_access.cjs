@@ -114,12 +114,14 @@ Item {
             mouseClick(view.itemAtIndex(0),10,10,Qt.RightButton)
             tryVerify(function(){const menu=findChild(bar,"quickAccessRemoveMenu"); return menu && menu.opened})
             const menu=findChild(bar,"quickAccessRemoveMenu")
+            compare(fixture.launches,2)
             compare(menu.targetId,"brave.desktop")
             compare(menu.itemAt(0).text,"Quitar acceso")
             tryVerify(function(){return menu.width>=180 && menu.itemAt(0).width>0 && menu.itemAt(0).height>=34})
             mouseClick(menu.itemAt(0))
             tryVerify(function(){return fixture.pinned.length===0})
             compare(fixture.launches,2)
+            tryVerify(function(){return !bar.contextMenuGesture})
         }
         function test_keyboard_and_hover() {
             fixture.pinned=fixture.catalog.slice()
