@@ -20,6 +20,10 @@ assert.match(store,/\(add && !contains\(id\)\)/);
 assert.match(strip,/orientation: ListView.Horizontal/);
 assert.match(strip,/boundsBehavior: Flickable.StopAtBounds/);
 assert.match(strip,/WheelHandler \{/);
+assert.match(strip,/icon.width: emphasized \? 24 : 20/);
+assert.match(strip,/strip.activeFocus && strip.selectedIndex === index/);
+assert.match(strip,/view.positionViewAtIndex\(selected, ListView.Contain\)/);
+assert.match(popup,/event.key === Qt.Key_F6 && quickAccess.visible/);
 assert.match(strip,/event.accepted = true/);
 assert.match(strip,/objectName: "quickAccessPrevious"/);
 assert.match(strip,/objectName: "quickAccessNext"/);
@@ -49,6 +53,8 @@ Item {
     property var pinned: []
     property int launches: 0
     property string lastLaunch: ""
+    property int modeToggles: 0
+    QQC2.TextField { id: searchField; x: 15; y: 65; width: 150; height: 30 }
     function pin(id) {
         if (pinned.some(entry => entry.desktopId === id)) return
         const found = catalog.find(entry => entry.desktopId === id)
@@ -62,6 +68,8 @@ Item {
         onPinRequested: function(id) { fixture.pin(id) }
         onRemoveRequested: function(id) { fixture.pinned = fixture.pinned.filter(entry => entry.desktopId !== id) }
         onLaunchRequested: function(entry) { fixture.launches++; fixture.lastLaunch = entry.desktopId }
+        onReturnFocusRequested: searchField.forceActiveFocus()
+        onModeToggleRequested: { fixture.modeToggles++; searchField.forceActiveFocus() }
     }
     QQC2.Button {
         id: source
@@ -112,6 +120,42 @@ Item {
             mouseClick(menu.itemAt(0))
             tryVerify(function(){return fixture.pinned.length===0})
             compare(fixture.launches,2)
+        }
+        function test_keyboard_and_hover() {
+            fixture.pinned=fixture.catalog.slice()
+            tryCompare(bar,"width",84)
+            const view=findChild(bar,"quickAccessViewport")
+            tryCompare(view,"count",fixture.catalog.length)
+            tryVerify(function(){return view.itemAtIndex(0)!==null})
+            const first=view.itemAtIndex(0)
+            mouseMove(first,first.width/2,first.height/2)
+            tryVerify(function(){return first.hovered && first.icon.width===24})
+            compare(first.width,bar.cellSize)
+            mouseMove(searchField,20,10)
+            tryVerify(function(){return !first.hovered && first.icon.width===20})
+            searchField.forceActiveFocus()
+            verify(bar.focusQuickAccess())
+            tryVerify(function(){return bar.activeFocus})
+            compare(bar.selectedIndex,0)
+            tryVerify(function(){return first.icon.width===24})
+            for(let i=0;i<fixture.catalog.length-1;i++) keyClick(Qt.Key_Right)
+            compare(bar.selectedIndex,fixture.catalog.length-1)
+            tryVerify(function(){const last=view.itemAtIndex(bar.selectedIndex); return last && last.icon.width===24 && view.atXEnd})
+            keyClick(Qt.Key_Return)
+            compare(fixture.launches,1)
+            compare(fixture.lastLaunch,"firefox.desktop")
+            keyClick(Qt.Key_Left)
+            compare(bar.selectedIndex,fixture.catalog.length-2)
+            keyClick(Qt.Key_Enter)
+            compare(fixture.launches,2)
+            compare(fixture.lastLaunch,"kate.desktop")
+            keyClick(Qt.Key_F6)
+            tryVerify(function(){return searchField.activeFocus})
+            verify(bar.focusQuickAccess())
+            keyClick(Qt.Key_Tab)
+            compare(fixture.modeToggles,1)
+            tryVerify(function(){return searchField.activeFocus})
+            compare(bar.width,84)
         }
         function test_carousel() {
             fixture.pinned=fixture.catalog.slice()

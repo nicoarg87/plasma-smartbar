@@ -462,6 +462,11 @@ QQC2.Popup {
             return
         }
         if (filesMode || event.modifiers !== Qt.NoModifier) return
+        if (event.key === Qt.Key_F6 && quickAccess.visible && quickAccess.entries.length > 0) {
+            event.accepted = true
+            if (!event.isAutoRepeat) quickAccess.focusQuickAccess()
+            return
+        }
         if (event.key === Qt.Key_Down || event.key === Qt.Key_Up) {
             event.accepted = true
             moveKeyboard(event.key === Qt.Key_Down ? 1 : -1)
@@ -819,6 +824,8 @@ QQC2.Popup {
                     onPinRequested: function(desktopId) { favoriteStore.updateQuick(desktopId, true) }
                     onRemoveRequested: function(desktopId) { favoriteStore.updateQuick(desktopId, false) }
                     onLaunchRequested: function(entry) { launcher.selectApplication(entry) }
+                    onReturnFocusRequested: searchInput.forceActiveFocus()
+                    onModeToggleRequested: launcher.setLauncherFilesMode(!launcher.filesMode)
                 }
                 Item { Layout.fillWidth: true; Layout.minimumWidth: 0 }
             }

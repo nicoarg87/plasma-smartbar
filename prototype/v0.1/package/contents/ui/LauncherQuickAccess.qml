@@ -16,9 +16,60 @@ Item {
     readonly property bool overflow: contentSpan > Math.max(0, width - 4)
     readonly property int arrowWidth: overflow ? (width >= 62 ? 16 : width >= 44 ? 10 : 8) : 0
     property var activeMenu: null
+    property int selectedIndex: -1
+    signal returnFocusRequested()
+    signal modeToggleRequested()
     signal pinRequested(string desktopId)
     signal removeRequested(string desktopId)
     signal launchRequested(var entry)
+
+    function selectIndex(index) {
+        if (!entries.length) {
+            selectedIndex = -1
+            return
+        }
+        selectedIndex = Math.max(0, Math.min(entries.length - 1, index))
+        const selected = selectedIndex
+        Qt.callLater(function() {
+            if (strip.visible && strip.activeFocus && strip.selectedIndex === selected &&
+                    selected < view.count)
+                view.positionViewAtIndex(selected, ListView.Contain)
+        })
+    }
+    function focusQuickAccess() {
+        if (!visible || !entries.length) return false
+        forceActiveFocus()
+        selectIndex(selectedIndex < 0 ? 0 : selectedIndex)
+        return true
+    }
+    onEntriesChanged: {
+        if (!entries.length) {
+            selectedIndex = -1
+            if (activeFocus) returnFocusRequested()
+        } else if (selectedIndex >= entries.length) {
+            selectIndex(entries.length - 1)
+        }
+    }
+    Keys.priority: Keys.BeforeItem
+    Keys.onPressed: function(event) {
+        if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) {
+            event.accepted = true
+            if (!event.isAutoRepeat) modeToggleRequested()
+            return
+        }
+        if (event.modifiers !== Qt.NoModifier) return
+        if (event.key === Qt.Key_F6) {
+            event.accepted = true
+            if (!event.isAutoRepeat) returnFocusRequested()
+        } else if (event.key === Qt.Key_Left || event.key === Qt.Key_Right) {
+            event.accepted = true
+            selectIndex(selectedIndex + (event.key === Qt.Key_Left ? -1 : 1))
+        } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+            event.accepted = true
+            if (!event.isAutoRepeat && selectedIndex >= 0 && selectedIndex < entries.length)
+                launchRequested(entries[selectedIndex])
+        }
+    }
 
     function acceptsPoint(point) {
         return visible && accepting && point.x >= 0 && point.x < width &&
@@ -81,21 +132,25 @@ Item {
         delegate: QQC2.Button {
             id: shortcut
             required property var modelData
+            required property int index
+            readonly property bool emphasized: hovered ||
+                (strip.activeFocus && strip.selectedIndex === index)
             width: strip.cellSize
             height: view.height
-            padding: 2
+            padding: 0
             display: QQC2.AbstractButton.IconOnly
             icon.name: modelData.icon || "application-x-executable"
             icon.source: modelData.iconSource || ""
-            icon.width: 22
-            icon.height: 22
+            // The icon grows inside the fixed 26 px cell; the row never reflows.
+            icon.width: emphasized ? 24 : 20
+            icon.height: emphasized ? 24 : 20
             text: modelData.name
             Accessible.name: modelData.name
-            focusPolicy: Qt.ClickFocus
+            focusPolicy: Qt.NoFocus
             hoverEnabled: true
             background: Rectangle {
                 radius: 5
-                color: shortcut.down || shortcut.hovered || shortcut.activeFocus ?
+                color: shortcut.down || shortcut.emphasized ?
                     Qt.rgba(1, 1, 1, 0.18) : "transparent"
             }
             QQC2.ToolTip.visible: shortcut.hovered

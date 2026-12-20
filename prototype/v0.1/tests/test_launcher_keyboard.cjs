@@ -9,10 +9,12 @@ vm.runInNewContext(fs.readFileSync(path.join(ui,"LauncherKeyboard.js"),"utf8").r
 for(const [index,count,delta,expected] of [[-1,0,1,-1],[-1,3,1,0],[-1,3,-1,2],[0,3,-1,0],[2,3,1,2],[0,3,1,1],[7,3,1,0]]) assert.equal(Keyboard.move(index,count,delta),expected);
 assert.equal(Keyboard.selected(["a"],-1),null);
 assert.equal(Keyboard.selected(["a"],1),null);
-const keys={Key_Tab:1,Key_Backtab:2,Key_Down:3,Key_Up:4,Key_Return:5,Key_Enter:6,Key_Space:7,NoModifier:0};
+const keys={Key_Tab:1,Key_Backtab:2,Key_Down:3,Key_Up:4,Key_Return:5,Key_Enter:6,Key_Space:7,Key_F6:8,NoModifier:0};
 const launches=[],scrolls=[];
 const state={Keyboard,Qt:{...keys,callLater(fn){fn();}},ListView:{Contain:1},visible:true,filesMode:false,favoritesOpen:false,keyboardIndex:-1,selectedCategory:"",expandedCanvas:false,searchInput:{text:"",forceActiveFocus(){}},categoryOptions(){return ["Internet","Oficina","Vacía"]},favoriteRows(){return [{name:"Favorita"}]},favoriteStore:{writable:true},appMatches(){return [{name:"Brave"},{name:"Firefox"}]},appsForCategory(){return state.selectedCategory==="Vacía"?[]:[{name:"Brave"},{name:"Firefox"}]},selectApplication(entry){launches.push(entry.name)},setLauncherFilesMode(next){state.filesMode=next;state.favoritesOpen=false;state.keyboardIndex=-1;state.searchInput.text=""}};
 state.launcher=state;
+let quickFocus=0;
+state.quickAccess={visible:true,entries:[{name:'Brave'}],focusQuickAccess(){quickFocus++;}};
 Object.defineProperty(state,"showCategoryPanel",{get(){return !state.filesMode&&!state.favoritesOpen&&!!state.selectedCategory;}});
 for(const name of ["categoryList","appsList"])state[name]={get count(){return state.keyboardRows().length;},positionViewAtBeginning(){},positionViewAtIndex(index,mode){assert.equal(mode,1);scrolls.push([name,index]);}};
 for(const name of ["keyboardRows","moveKeyboard","revealKeyboard","chooseCategory","activateKeyboard","handleSearchKey","toggleFavorites"]){
@@ -32,8 +34,9 @@ assert(scrolls.some(([list,index])=>list==="appsList"&&index===1));
 state.selectedCategory="";state.searchInput.text="br";state.keyboardIndex=-1;
 assert(key("Return"));assert.equal(launches.length,1);
 assert(key("Down"));assert(key("Enter"));assert.deepEqual(launches,["Firefox","Brave"]);
+assert(key("F6"));assert.equal(quickFocus,1);assert(key("F6",true));assert.equal(quickFocus,1);
 assert(!key("Space"));assert(!key("Down",false,2));
-assert(key("Tab"));assert(state.filesMode);assert(!key("Return"));assert(!key("Down"));
+assert(key("Tab"));assert(state.filesMode);assert(!key("F6"));assert(!key("Return"));assert(!key("Down"));
 assert(key("Tab",true));assert(state.filesMode);
 assert(key("Backtab"));assert(!state.filesMode);
 state.selectedCategory="";state.keyboardIndex=2;
@@ -93,6 +96,7 @@ Item {
     function categoryOptions() { return ["Internet","Oficina","Multimedia","Sistema","Utilidades","Educación","Juegos","Gráficos"] }
     function appsForCategory() { return [{name:"Primera"},{name:"Segunda"}] }
     QtObject { id: favoriteStore; property bool writable: true }
+    QtObject { id: quickAccess; property bool visible: true; property var entries: []; function focusQuickAccess() { return false } }
     function favoriteRows() { return [{name:"Favorita"}] }
     function appMatches() { return [{name:"Resultado"}] }
     function selectApplication(entry) { launched=entry.name }
