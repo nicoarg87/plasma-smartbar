@@ -15,7 +15,7 @@ Item {
     readonly property int naturalWidth: Math.max(30, contentSpan + 4)
     readonly property bool overflow: contentSpan > Math.max(0, width - 4)
     readonly property int arrowWidth: overflow ? (width >= 62 ? 16 : width >= 44 ? 10 : 8) : 0
-    property string removalId: ""
+    property var activeMenu: null
     signal pinRequested(string desktopId)
     signal removeRequested(string desktopId)
     signal launchRequested(var entry)
@@ -37,11 +37,11 @@ Item {
         view.contentX = Math.max(start, Math.min(end, view.contentX + steps * pitch))
     }
     function requestRemoval(desktopId) {
-        if (removeMenuLoader.active && removeMenuLoader.item && removeMenuLoader.item.opened)
-            return
-        removalId = desktopId
-        if (!removeMenuLoader.active) removeMenuLoader.active = true
-        if (removeMenuLoader.item) removeMenuLoader.item.popup()
+        if (activeMenu || !desktopId) return
+        const menu = removeMenuComponent.createObject(strip, {targetId: desktopId})
+        if (!menu) return
+        activeMenu = menu
+        menu.popup()
     }
 
     Rectangle {
@@ -154,31 +154,36 @@ Item {
         enabled: !view.atXEnd
         Accessible.name: "Accesos rápidos siguientes"
     }
-    Loader {
-        id: removeMenuLoader
-        active: false
-        sourceComponent: QQC2.Menu {
+    Component {
+        id: removeMenuComponent
+        QQC2.Menu {
+            id: removalMenu
             objectName: "quickAccessRemoveMenu"
-            popupType: QQC2.Popup.Item
+            required property string targetId
             parent: strip
+            popupType: QQC2.Popup.Item
             padding: 4
+            implicitWidth: Math.max(180, removeCommand.implicitWidth + leftPadding + rightPadding)
             background: Rectangle {
                 radius: 6
                 color: "#253442"
                 border.color: "#b9c1ce"
+                border.width: 1
             }
-            // Qt may close a menu before delivering MenuItem.triggered.
-            // Keep the selected desktop ID alive through that dispatch.
-            onClosed: Qt.callLater(function() {
-                if (removeMenuLoader.item && !removeMenuLoader.item.opened) {
-                    removeMenuLoader.active = false
-                    strip.removalId = ""
-                }
-            })
+            onClosed: {
+                if (strip.activeMenu === removalMenu) strip.activeMenu = null
+                removalMenu.destroy()
+            }
             QQC2.MenuItem {
                 id: removeCommand
-                text: "Quitar acceso rápido"
+                text: "Quitar acceso"
                 font.pixelSize: 14
+                leftPadding: 12
+                rightPadding: 12
+                topPadding: 8
+                bottomPadding: 8
+                implicitWidth: Math.max(164, implicitContentWidth + leftPadding + rightPadding)
+                implicitHeight: Math.max(34, implicitContentHeight + topPadding + bottomPadding)
                 contentItem: Text {
                     text: removeCommand.text
                     font: removeCommand.font
@@ -189,10 +194,7 @@ Item {
                     radius: 3
                     color: removeCommand.highlighted ? "#455b6d" : "transparent"
                 }
-                onTriggered: {
-                    const id = strip.removalId
-                    if (id) strip.removeRequested(id)
-                }
+                onTriggered: strip.removeRequested(removalMenu.targetId)
             }
         }
     }
