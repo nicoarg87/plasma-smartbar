@@ -23,13 +23,17 @@ const menu=fs.readFileSync(path.join(ui,"LauncherFavoriteActions.qml"),"utf8");
 assert(popup.includes("if (favoritesOpen) return favoriteRows()"));
 assert(popup.includes("return favoriteStore.rows(currentApplications).filter"));
 assert(popup.includes('Accessible.name: "Favoritos"'));
-const star=popup.slice(popup.indexOf('objectName: "launcherFavoritesButton"'),popup.indexOf("id: appsModeLabel"));
+const star=popup.slice(popup.indexOf('objectName: "launcherFavoritesButton"'),popup.indexOf("Item { Layout.fillWidth: true; Layout.minimumWidth: 0 }",popup.indexOf('objectName: "launcherFavoritesButton"')));
 for(const token of ['text: "Favoritos"','text: "★"','font.bold: true','style: Text.Outline','styleColor: "#14181c"', 'color: launcher.favoritesOpen ? "#ffcf66" : "#ffffff"','horizontalAlignment: Text.AlignHCenter','verticalAlignment: Text.AlignVCenter'])
     assert(star.includes(token), "missing star visibility contract: " + token);
 assert(!star.includes('text: "☆"'));
 assert(popup.indexOf("id: launcherTitle") < popup.indexOf("id: modeSelector"));
 assert(popup.indexOf("id: modeSelector") < popup.indexOf('objectName: "launcherFavoritesButton"'));
-assert(popup.indexOf('objectName: "launcherFavoritesButton"') < popup.indexOf("id: appFileSwitch"));
+const modeRow=popup.slice(popup.indexOf("id: modeSelector"),popup.indexOf("id: searchInput"));
+assert(modeRow.indexOf("id: appsModeLabel") < modeRow.indexOf("id: appFileSwitch"));
+assert(modeRow.indexOf("id: appFileSwitch") < modeRow.indexOf("id: filesModeLabel"));
+assert(modeRow.indexOf("id: filesModeLabel") < modeRow.indexOf('objectName: "launcherFavoritesButton"'));
+assert(modeRow.indexOf('objectName: "launcherFavoritesButton"') < modeRow.indexOf("Item { Layout.fillWidth: true; Layout.minimumWidth: 0 }"));
 assert(star.includes("Layout.alignment: Qt.AlignVCenter"));
 assert(popup.includes("Item { Layout.fillWidth: true; Layout.minimumWidth: 0 }"));
 for(const bound of ["preferred","minimum","maximum"])
@@ -97,8 +101,8 @@ if(process.argv[2]){
     const originalFixture=fs.readFileSync(fixturePath,"utf8");
     const fixture=originalFixture
         .replace("import QtTest\nItem {\n","import QtTest\nimport QtQuick.Layouts\nItem {\n    id: launcher\n    property bool favoritesOpen: false\n    function toggleFavorites() { favoritesOpen = !favoritesOpen }\n")
-        .replace("    TestCase {\n", "    RowLayout {\n        id: fixtureModeRow\n        x: 12; y: 120; width: 285; height: 30; spacing: 5\n        "+starSource+"\n        Item { Layout.fillWidth: true; Layout.minimumWidth: 0 }\n        QQC2.Label { text: \"Aplicaciones\"; Layout.alignment: Qt.AlignVCenter }\n        QQC2.Switch { id: appFileSwitch; implicitWidth: 58; implicitHeight: 30; Layout.alignment: Qt.AlignVCenter }\n        QQC2.Label { text: \"Archivos\"; Layout.alignment: Qt.AlignVCenter }\n    }\n    TestCase {\n")
-        .replace("        function test_lifecycle() {","        function test_star_alignment() {\n            favoriteStore.writable = true\n            tryCompare(fixtureStar, \"height\", appFileSwitch.height)\n            compare(fixtureStar.width, appFileSwitch.implicitHeight)\n            compare(fixtureStar.y + fixtureStar.height/2, appFileSwitch.y + appFileSwitch.height/2)\n            verify(fixtureStar.x < appFileSwitch.x)\n            compare(fixtureStar.contentItem.text, \"★\")\n            compare(fixtureStar.contentItem.color, Qt.rgba(1,1,1,1))\n            const switchX = appFileSwitch.x\n            mouseClick(fixtureStar)\n            verify(launcher.favoritesOpen)\n            compare(fixtureStar.contentItem.color, Qt.rgba(1,207/255,102/255,1))\n            compare(appFileSwitch.x, switchX)\n            mouseClick(fixtureStar)\n            verify(!launcher.favoritesOpen)\n        }\n        function test_lifecycle() {");
+        .replace("    TestCase {\n", "    RowLayout {\n        id: fixtureModeRow\n        x: 12; y: 120; width: 285; height: 30; spacing: 5\n        QQC2.Label { id: fixtureAppsLabel; text: \"Aplicaciones\"; Layout.alignment: Qt.AlignVCenter }\n        QQC2.Switch { id: appFileSwitch; implicitWidth: 58; implicitHeight: 30; Layout.alignment: Qt.AlignVCenter }\n        QQC2.Label { id: fixtureFilesLabel; text: \"Archivos\"; Layout.alignment: Qt.AlignVCenter }\n        "+starSource+"\n        Item { Layout.fillWidth: true; Layout.minimumWidth: 0 }\n    }\n    TestCase {\n")
+        .replace("        function test_lifecycle() {","        function test_star_alignment() {\n            favoriteStore.writable = true\n            tryCompare(fixtureStar, \"height\", appFileSwitch.height)\n            compare(fixtureStar.width, appFileSwitch.implicitHeight)\n            compare(fixtureStar.y + fixtureStar.height/2, appFileSwitch.y + appFileSwitch.height/2)\n            compare(fixtureAppsLabel.x, 0)\n            verify(fixtureAppsLabel.x < appFileSwitch.x && appFileSwitch.x < fixtureFilesLabel.x)\n            verify(fixtureFilesLabel.x + fixtureFilesLabel.width <= fixtureStar.x)\n            verify(fixtureStar.x + fixtureStar.width < fixtureModeRow.width)\n            compare(fixtureStar.contentItem.text, \"★\")\n            compare(fixtureStar.contentItem.color, Qt.rgba(1,1,1,1))\n            const switchX = appFileSwitch.x\n            mouseClick(fixtureStar)\n            verify(launcher.favoritesOpen)\n            compare(fixtureStar.contentItem.color, Qt.rgba(1,207/255,102/255,1))\n            compare(appFileSwitch.x, switchX)\n            mouseClick(fixtureStar)\n            verify(!launcher.favoritesOpen)\n        }\n        function test_lifecycle() {");
     assert(fixture.includes("id: fixtureStar") && fixture.includes("function test_star_alignment()"));
     fs.writeFileSync(fixturePath,fixture);
     for(const phase of ["write","read"]){

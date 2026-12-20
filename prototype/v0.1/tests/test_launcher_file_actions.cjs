@@ -146,7 +146,9 @@ for(const prop of ["surfaceEndColor","surfaceThirdColor","surfaceGradientCount",
 assert.match(settings,/background: ThemedSurface \{\}/);
 assert.match(settings,/popup.background: ThemedSurface/);
 const modeSelector = ui.slice(ui.indexOf("id: modeSelector"),ui.indexOf("id: searchInput"));
-assert.match(modeSelector,/Layout.alignment: Qt.AlignRight\s*Layout.fillWidth: false/);
+// The whole mode group is left-aligned, with the favorite star at its right and remaining space after it.
+assert.match(modeSelector,/id: modeSelector\s*Layout.fillWidth: true/);
+assert.match(modeSelector,/id: appsModeLabel[\s\S]*?id: appFileSwitch[\s\S]*?id: filesModeLabel[\s\S]*?objectName: "launcherFavoritesButton"[\s\S]*?Item \{ Layout.fillWidth: true; Layout.minimumWidth: 0 \}/);
 assert.match(modeSelector,/font: launcher.filesMode \? filesModeLabel.font : appsModeLabel.font/);
 assert.equal((modeSelector.match(/Layout.preferredWidth: Math.ceil\(modeLabelMetrics.advanceWidth\(text\)\)/g)||[]).length,2);
 assert.match(modeSelector,/id: appFileSwitch\s*Layout.alignment: Qt.AlignVCenter/);

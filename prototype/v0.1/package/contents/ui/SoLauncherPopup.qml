@@ -686,35 +686,6 @@ QQC2.Popup {
                 id: modeSelector
                 Layout.fillWidth: true
                 spacing: 5
-                LauncherActionButton {
-                    objectName: "launcherFavoritesButton"
-                    Layout.preferredWidth: appFileSwitch.implicitHeight
-                    Layout.minimumWidth: appFileSwitch.implicitHeight
-                    Layout.maximumWidth: appFileSwitch.implicitHeight
-                    Layout.preferredHeight: appFileSwitch.implicitHeight
-                    Layout.minimumHeight: appFileSwitch.implicitHeight
-                    Layout.maximumHeight: appFileSwitch.implicitHeight
-                    Layout.alignment: Qt.AlignVCenter
-                    padding: 0
-                    text: "Favoritos"
-                    highlighted: launcher.favoritesOpen
-                    enabled: favoriteStore.writable
-                    Accessible.name: "Favoritos"
-                    // A solid, outlined glyph stays legible on light and dark themes.
-                    // Use the existing mode row height without growing the popup.
-                    contentItem: Text {
-                        text: "★"
-                        font.bold: true
-                        font.pixelSize: Math.min(23, appFileSwitch.implicitHeight - 6)
-                        color: launcher.favoritesOpen ? "#ffcf66" : "#ffffff"
-                        style: Text.Outline
-                        styleColor: "#14181c"
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                    }
-                    onClicked: launcher.toggleFavorites()
-                }
-                Item { Layout.fillWidth: true; Layout.minimumWidth: 0 }
                 // Reserve the bold text widths in both modes so switching
                 // does not move the switch or change the group's footprint.
                 FontMetrics {
@@ -794,6 +765,35 @@ QQC2.Popup {
                     color: launcher.filesMode ? "#ffffff" : "#aab8c3"
                     font.bold: launcher.filesMode
                 }
+                LauncherActionButton {
+                    objectName: "launcherFavoritesButton"
+                    Layout.preferredWidth: appFileSwitch.implicitHeight
+                    Layout.minimumWidth: appFileSwitch.implicitHeight
+                    Layout.maximumWidth: appFileSwitch.implicitHeight
+                    Layout.preferredHeight: appFileSwitch.implicitHeight
+                    Layout.minimumHeight: appFileSwitch.implicitHeight
+                    Layout.maximumHeight: appFileSwitch.implicitHeight
+                    Layout.alignment: Qt.AlignVCenter
+                    padding: 0
+                    text: "Favoritos"
+                    highlighted: launcher.favoritesOpen
+                    enabled: favoriteStore.writable
+                    Accessible.name: "Favoritos"
+                    // A solid, outlined glyph stays legible on light and dark themes.
+                    // Use the existing mode row height without growing the popup.
+                    contentItem: Text {
+                        text: "★"
+                        font.bold: true
+                        font.pixelSize: Math.min(23, appFileSwitch.implicitHeight - 6)
+                        color: launcher.favoritesOpen ? "#ffcf66" : "#ffffff"
+                        style: Text.Outline
+                        styleColor: "#14181c"
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                    onClicked: launcher.toggleFavorites()
+                }
+                Item { Layout.fillWidth: true; Layout.minimumWidth: 0 }
             }
             QQC2.TextField {
                 id: searchInput
