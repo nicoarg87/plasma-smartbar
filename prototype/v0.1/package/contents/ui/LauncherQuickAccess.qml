@@ -37,6 +37,8 @@ Item {
         view.contentX = Math.max(start, Math.min(end, view.contentX + steps * pitch))
     }
     function requestRemoval(desktopId) {
+        if (removeMenuLoader.active && removeMenuLoader.item && removeMenuLoader.item.opened)
+            return
         removalId = desktopId
         if (!removeMenuLoader.active) removeMenuLoader.active = true
         if (removeMenuLoader.item) removeMenuLoader.item.popup()
@@ -165,13 +167,14 @@ Item {
                 color: "#253442"
                 border.color: "#b9c1ce"
             }
-            onClosed: {
-                strip.removalId = ""
-                Qt.callLater(function() {
-                    if (removeMenuLoader.item && !removeMenuLoader.item.opened)
-                        removeMenuLoader.active = false
-                })
-            }
+            // Qt may close a menu before delivering MenuItem.triggered.
+            // Keep the selected desktop ID alive through that dispatch.
+            onClosed: Qt.callLater(function() {
+                if (removeMenuLoader.item && !removeMenuLoader.item.opened) {
+                    removeMenuLoader.active = false
+                    strip.removalId = ""
+                }
+            })
             QQC2.MenuItem {
                 id: removeCommand
                 text: "Quitar acceso rápido"
@@ -186,7 +189,10 @@ Item {
                     radius: 3
                     color: removeCommand.highlighted ? "#455b6d" : "transparent"
                 }
-                onTriggered: if (strip.removalId) strip.removeRequested(strip.removalId)
+                onTriggered: {
+                    const id = strip.removalId
+                    if (id) strip.removeRequested(id)
+                }
             }
         }
     }
