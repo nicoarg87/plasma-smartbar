@@ -653,7 +653,12 @@ QQC2.Popup {
                                 ? QQC2.AbstractButton.TextBesideIcon
                                 : QQC2.AbstractButton.TextOnly
                             onClicked: launcher.selectApplication(modelData)
-                            LauncherFavoriteActions { anchors.fill: parent; entry: modelData; store: favoriteStore }
+                            LauncherFavoriteActions {
+                                anchors.fill: parent
+                                entry: modelData
+                                store: favoriteStore
+                                surfaceColor: launcher.islandColor
+                            }
                         }
                     }
                 }
@@ -668,40 +673,48 @@ QQC2.Popup {
                                   launcher.primaryWidth) - (launcher.realLaunchEnabled ? 13 : 18)
             Layout.fillHeight: true
             spacing: 7
-            RowLayout {
+            QQC2.Label {
+                id: launcherTitle
                 Layout.fillWidth: true
-                spacing: 4
-                LauncherActionButton {
-                    objectName: "launcherFavoritesButton"
-                    Layout.preferredWidth: 22
-                    Layout.minimumWidth: 22
-                    Layout.maximumWidth: 22
-                    Layout.preferredHeight: launcherTitle.implicitHeight
-                    Layout.minimumHeight: launcherTitle.implicitHeight
-                    Layout.maximumHeight: launcherTitle.implicitHeight
-                    padding: 0
-                    text: launcher.favoritesOpen ? "★" : "☆"
-                    font.pixelSize: Math.min(16, launcherTitle.implicitHeight)
-                    highlighted: launcher.favoritesOpen
-                    enabled: favoriteStore.writable
-                    Accessible.name: "Favoritos"
-                    onClicked: launcher.toggleFavorites()
-                }
-                QQC2.Label {
-                    id: launcherTitle
-                    Layout.fillWidth: true
-                    Layout.minimumWidth: 0
-                    elide: Text.ElideRight
-                    text: launcher.favoritesOpen ? "Favoritos" : "Launcher de aplicaciones"
-                    font.bold: true
-                    color: "#eaf7ff"
-                }
+                Layout.minimumWidth: 0
+                elide: Text.ElideRight
+                text: launcher.favoritesOpen ? "Favoritos" : "Launcher de aplicaciones"
+                font.bold: true
+                color: "#eaf7ff"
             }
             RowLayout {
                 id: modeSelector
-                Layout.alignment: Qt.AlignRight
-                Layout.fillWidth: false
+                Layout.fillWidth: true
                 spacing: 5
+                LauncherActionButton {
+                    objectName: "launcherFavoritesButton"
+                    Layout.preferredWidth: appFileSwitch.implicitHeight
+                    Layout.minimumWidth: appFileSwitch.implicitHeight
+                    Layout.maximumWidth: appFileSwitch.implicitHeight
+                    Layout.preferredHeight: appFileSwitch.implicitHeight
+                    Layout.minimumHeight: appFileSwitch.implicitHeight
+                    Layout.maximumHeight: appFileSwitch.implicitHeight
+                    Layout.alignment: Qt.AlignVCenter
+                    padding: 0
+                    text: "Favoritos"
+                    highlighted: launcher.favoritesOpen
+                    enabled: favoriteStore.writable
+                    Accessible.name: "Favoritos"
+                    // A solid, outlined glyph stays legible on light and dark themes.
+                    // Use the existing mode row height without growing the popup.
+                    contentItem: Text {
+                        text: "★"
+                        font.bold: true
+                        font.pixelSize: Math.min(23, appFileSwitch.implicitHeight - 6)
+                        color: launcher.favoritesOpen ? "#ffcf66" : "#ffffff"
+                        style: Text.Outline
+                        styleColor: "#14181c"
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                    onClicked: launcher.toggleFavorites()
+                }
+                Item { Layout.fillWidth: true; Layout.minimumWidth: 0 }
                 // Reserve the bold text widths in both modes so switching
                 // does not move the switch or change the group's footprint.
                 FontMetrics {
@@ -712,6 +725,8 @@ QQC2.Popup {
                     id: appsModeLabel
                     text: "Aplicaciones"
                     Layout.preferredWidth: Math.ceil(modeLabelMetrics.advanceWidth(text))
+                    Layout.minimumWidth: 0
+                    elide: Text.ElideRight
                     Layout.alignment: Qt.AlignVCenter
                     horizontalAlignment: Text.AlignRight
                     Accessible.role: Accessible.Button
@@ -768,6 +783,8 @@ QQC2.Popup {
                     id: filesModeLabel
                     text: "Archivos"
                     Layout.preferredWidth: Math.ceil(modeLabelMetrics.advanceWidth(text))
+                    Layout.minimumWidth: 0
+                    elide: Text.ElideRight
                     Layout.alignment: Qt.AlignVCenter
                     horizontalAlignment: Text.AlignLeft
                     Accessible.role: Accessible.Button
@@ -963,7 +980,12 @@ QQC2.Popup {
                                 launcher.selectApplication(modelData)
                             else launcher.chooseCategory(label)
                         }
-                        LauncherFavoriteActions { anchors.fill: parent; entry: modelData; store: favoriteStore }
+                        LauncherFavoriteActions {
+                            anchors.fill: parent
+                            entry: modelData
+                            store: favoriteStore
+                            surfaceColor: launcher.islandColor
+                        }
                     }
                 }
                 ListView {
