@@ -1,0 +1,143 @@
+// SPDX-License-Identifier: MIT
+"use strict";
+const fs = require("node:fs"), path = require("node:path"), assert = require("node:assert/strict");
+const ui = path.resolve(__dirname,"../package/contents/ui");
+const read = name => fs.readFileSync(path.join(ui,name),"utf8");
+const popup = read("SoLauncherPopup.qml"), store = read("LauncherFavoritesStore.qml"),
+    strip = read("LauncherQuickAccess.qml"), drag = read("LauncherFavoriteDrag.qml");
+const row = popup.slice(popup.indexOf("id: modeSelector"),popup.indexOf("id: searchInput"));
+assert.match(row,/objectName: "launcherFavoritesButton"[\s\S]*?LauncherQuickAccess \{[\s\S]*?id: quickAccess[\s\S]*?Item \{ Layout.fillWidth: true; Layout.minimumWidth: 0 \}/);
+assert.match(row,/hardBudget: Math.max\(0, modeSelector.width/);
+assert.match(row,/Layout.preferredWidth: Math.min\(naturalWidth, hardBudget,/);
+assert.match(row,/Layout.maximumWidth: Layout.preferredWidth/);
+assert.match(row,/visible: !launcher.filesMode/);
+assert.match(row,/onPinRequested: function\(desktopId\) \{ favoriteStore.updateQuick\(desktopId, true\) \}/);
+assert.match(row,/onRemoveRequested: function\(desktopId\) \{ favoriteStore.updateQuick\(desktopId, false\) \}/);
+assert.match(row,/onLaunchRequested: function\(entry\) \{ launcher.selectApplication\(entry\) \}/);
+assert.match(popup,/LauncherFavoriteDrag \{[\s\S]*?enabled: launcher.favoritesOpen && favoriteStore.writable[\s\S]*?dropTarget: quickAccess/);
+assert.match(store,/settings.setValue\("quickDesktopIds", JSON.stringify\(next\)\)/);
+assert.match(store,/\(add && !contains\(id\)\)/);
+assert.match(strip,/orientation: ListView.Horizontal/);
+assert.match(strip,/boundsBehavior: Flickable.StopAtBounds/);
+assert.match(strip,/WheelHandler \{/);
+assert.match(strip,/event.accepted = true/);
+assert.match(strip,/objectName: "quickAccessPrevious"/);
+assert.match(strip,/objectName: "quickAccessNext"/);
+assert.match(drag,/if \(dragging\)\s*dropTarget.acceptDrop/);
+assert.match(drag,/onCanceled: resetDrag\(\)/);
+assert.match(popup,/width: filesMode \? FileGeometry.fileWidth\(primaryWidth,[\s\S]*?\(showCategoryPanel \? primaryWidth \+ categoryWidth \+ 1 : primaryWidth\)/);
+assert.match(popup,/height: filesMode \? FileGeometry.fileHeight/);
+if(process.argv[2]){
+    const dir = path.resolve(process.argv[2]);
+    fs.mkdirSync(dir,{recursive:true});
+    const legacy=process.argv[3]==="legacy-popup";
+    fs.writeFileSync(path.join(dir,"LauncherQuickAccess.qml"),legacy?strip.replace(/^\s*popupType: QQC2\.Popup\.Item\s*$/m,""):strip);
+    fs.writeFileSync(path.join(dir,"LauncherFavoriteDrag.qml"),drag);
+    fs.writeFileSync(path.join(dir,"tst_quick_access.qml"),`import QtQuick
+import QtQuick.Controls as QQC2
+import QtTest
+Item {
+    id: fixture
+    width: 360; height: 260
+    property var catalog: [
+        {desktopId:"brave.desktop",name:"Brave"},
+        {desktopId:"konsole.desktop",name:"Konsole"},
+        {desktopId:"dolphin.desktop",name:"Dolphin"},
+        {desktopId:"vlc.desktop",name:"VLC"},
+        {desktopId:"kate.desktop",name:"Kate"},
+        {desktopId:"firefox.desktop",name:"Firefox"}]
+    property var pinned: []
+    property int launches: 0
+    property string lastLaunch: ""
+    function pin(id) {
+        if (pinned.some(entry => entry.desktopId === id)) return
+        const found = catalog.find(entry => entry.desktopId === id)
+        if (found) pinned = pinned.concat([found])
+    }
+    LauncherQuickAccess {
+        id: bar
+        x: 170; y: 20; width: Math.min(84, naturalWidth); height: 30
+        accepting: true
+        entries: fixture.pinned
+        onPinRequested: function(id) { fixture.pin(id) }
+        onRemoveRequested: function(id) { fixture.pinned = fixture.pinned.filter(entry => entry.desktopId !== id) }
+        onLaunchRequested: function(entry) { fixture.launches++; fixture.lastLaunch = entry.desktopId }
+    }
+    QQC2.Button {
+        id: source
+        x: 15; y: 120; width: 120; height: 30
+        text: "Brave"
+        onClicked: { fixture.launches++; fixture.lastLaunch = "brave.desktop" }
+        LauncherFavoriteDrag {
+            id: gesture
+            anchors.fill: parent
+            desktopId: "brave.desktop"
+            dropTarget: bar
+            onActivate: { fixture.launches++; fixture.lastLaunch = "brave.desktop" }
+        }
+    }
+    TestCase {
+        name: "LauncherQuickAccess"
+        when: windowShown
+        function init() { fixture.pinned=[]; fixture.launches=0; fixture.lastLaunch="" }
+        function test_drag_drop_and_click() {
+            compare(bar.width,30)
+            mouseClick(source,40,15)
+            compare(fixture.launches,1)
+            compare(fixture.pinned.length,0)
+            const dest=gesture.mapFromItem(bar,bar.width/2,bar.height/2)
+            mouseDrag(gesture,40,15,dest.x-40,dest.y-15,Qt.LeftButton)
+            tryVerify(function(){return fixture.pinned.length===1})
+            compare(fixture.pinned[0].desktopId,"brave.desktop")
+            compare(fixture.launches,1)
+            mouseDrag(gesture,40,15,dest.x-40,dest.y-15,Qt.LeftButton)
+            compare(fixture.pinned.length,1)
+            compare(fixture.launches,1)
+            mouseDrag(gesture,40,15,70,35,Qt.LeftButton)
+            compare(fixture.pinned.length,1)
+            compare(fixture.launches,1)
+            verify(!bar.dropHighlighted)
+            const view=findChild(bar,"quickAccessViewport")
+            tryCompare(view,"count",1)
+            tryVerify(function(){ return view.itemAtIndex(0)!==null })
+            mouseClick(view.itemAtIndex(0))
+            compare(fixture.launches,2)
+            compare(fixture.lastLaunch,"brave.desktop")
+            mouseClick(view.itemAtIndex(0),10,10,Qt.RightButton)
+            tryVerify(function(){const menu=findChild(bar,"quickAccessRemoveMenu"); return menu && menu.opened})
+            const menu=findChild(bar,"quickAccessRemoveMenu")
+            mouseClick(menu.itemAt(0))
+            tryVerify(function(){return fixture.pinned.length===0})
+            compare(fixture.launches,2)
+        }
+        function test_carousel() {
+            fixture.pinned=fixture.catalog.slice()
+            tryCompare(bar,"width",84)
+            verify(bar.overflow)
+            const view=findChild(bar,"quickAccessViewport")
+            const next=findChild(bar,"quickAccessNext")
+            const previous=findChild(bar,"quickAccessPrevious")
+            tryCompare(view,"count",fixture.catalog.length)
+            tryVerify(function(){return next.enabled})
+            verify(!previous.enabled)
+            const start=view.contentX
+            mouseClick(next)
+            tryVerify(function(){return view.contentX>start})
+            verify(previous.enabled)
+            mouseWheel(view,view.width/2,view.height/2,0,-120)
+            tryVerify(function(){return view.contentX>start+bar.pitch})
+            for(let i=0;i<20;i++) bar.scrollSteps(1)
+            tryVerify(function(){return !next.enabled})
+            compare(bar.width,84)
+            for(let i=0;i<20;i++) bar.scrollSteps(-1)
+            tryVerify(function(){return !previous.enabled})
+            compare(view.contentX,view.originX)
+            fixture.pinned=fixture.catalog.slice(0,1)
+            tryCompare(bar,"width",30)
+            verify(!bar.overflow)
+        }
+    }
+}
+`);
+}
+console.log("LAUNCHER_QUICK_ACCESS: geometría acotada, drag local, identidad y carrusel.");

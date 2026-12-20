@@ -94,7 +94,7 @@ if(process.argv[2]){
     // Render the production star control in a real Qt row, with a minimal
     // fixture host and the standard Button base (no Plasma dependencies).
     const starStart=popup.lastIndexOf("LauncherActionButton {",popup.indexOf('objectName: "launcherFavoritesButton"'));
-    const starEnd=popup.indexOf("Item { Layout.fillWidth: true; Layout.minimumWidth: 0 }",starStart);
+    const starEnd=popup.indexOf("LauncherQuickAccess {",starStart);
     assert(starStart>=0 && starEnd>starStart);
     const starSource=popup.slice(starStart,starEnd).replace("LauncherActionButton {","QQC2.Button {\n                    id: fixtureStar");
     const fixturePath=path.join(dir,"tst_menu_lazy.qml");
@@ -111,11 +111,19 @@ if(process.argv[2]){
             verify(favorites.update("brave.desktop",true))
             verify(!favorites.update("brave.desktop",true))
             verify(favorites.update("org.kde.konsole.desktop",true))
+            verify(favorites.updateQuick("brave.desktop",true))
+            verify(!favorites.updateQuick("brave.desktop",true))
+            verify(!favorites.updateQuick("missing.desktop",true))
+            verify(favorites.updateQuick("org.kde.konsole.desktop",true))
+            verify(favorites.updateQuick("org.kde.konsole.desktop",false))
+            verify(!favorites.updateQuick("../unsafe.desktop",true))
             verify(!favorites.update("../bad.desktop",true))
             verify(favorites.update("temporary.desktop",true))
             verify(favorites.update("temporary.desktop",false))
             favorites.writable=false
             verify(!favorites.update("brave.desktop",false))
+            verify(!favorites.updateQuick("brave.desktop",false))
+            compare(JSON.stringify(favorites.quickIds),\'["brave.desktop"]\')
             compare(JSON.stringify(favorites.ids),'["brave.desktop","org.kde.konsole.desktop"]')
         `:`
             compare(JSON.stringify(favorites.ids),'["brave.desktop","org.kde.konsole.desktop"]')
@@ -123,6 +131,10 @@ if(process.argv[2]){
             compare(rows[0].name,"Brave actualizado")
             compare(rows[1].name,"Konsole")
             compare(favorites.rows([{desktopId:"brave.desktop",name:"Brave"}]).length,1)
+            compare(favorites.ids.length,2)
+            compare(JSON.stringify(favorites.quickIds),\'["brave.desktop"]\')
+            compare(favorites.quickRows([{desktopId:"brave.desktop",name:"Brave actualizado"}])[0].name,"Brave actualizado")
+            verify(favorites.updateQuick("brave.desktop",false))
             compare(favorites.ids.length,2)
         `;
         fs.writeFileSync(path.join(dir,"tst_"+phase+".qml"),`import QtQuick

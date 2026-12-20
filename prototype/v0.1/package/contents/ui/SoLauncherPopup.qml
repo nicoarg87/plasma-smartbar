@@ -793,6 +793,33 @@ QQC2.Popup {
                     }
                     onClicked: launcher.toggleFavorites()
                 }
+                LauncherQuickAccess {
+                    id: quickAccess
+                    visible: !launcher.filesMode &&
+                        (launcher.favoritesOpen || entries.length > 0)
+                    accepting: launcher.favoritesOpen && favoriteStore.writable
+                    entries: favoriteStore.quickRows(launcher.currentApplications)
+                    Layout.alignment: Qt.AlignVCenter
+                    Layout.minimumWidth: Layout.preferredWidth
+                    // Remaining row budget, not an input to launcher geometry.
+                    // Reserve space for one icon + arrows where the column permits it.
+                    readonly property real hardBudget: Math.max(0, modeSelector.width -
+                        appFileSwitch.implicitWidth - appFileSwitch.implicitHeight - 5 * modeSelector.spacing)
+                    readonly property real freeBudget: Math.max(0, hardBudget -
+                        Math.ceil(modeLabelMetrics.advanceWidth(appsModeLabel.text)) -
+                        Math.ceil(modeLabelMetrics.advanceWidth(filesModeLabel.text)))
+                    Layout.preferredWidth: Math.min(naturalWidth, hardBudget,
+                        Math.max(freeBudget, entries.length > 1 ? 62 : 30))
+                    Layout.maximumWidth: Layout.preferredWidth
+                    Layout.preferredHeight: appFileSwitch.implicitHeight
+                    Layout.minimumHeight: appFileSwitch.implicitHeight
+                    Layout.maximumHeight: appFileSwitch.implicitHeight
+                    surfaceColor: launcher.islandColor
+                    borderColor: launcher.outlineColor
+                    onPinRequested: function(desktopId) { favoriteStore.updateQuick(desktopId, true) }
+                    onRemoveRequested: function(desktopId) { favoriteStore.updateQuick(desktopId, false) }
+                    onLaunchRequested: function(entry) { launcher.selectApplication(entry) }
+                }
                 Item { Layout.fillWidth: true; Layout.minimumWidth: 0 }
             }
             QQC2.TextField {
@@ -985,6 +1012,14 @@ QQC2.Popup {
                             entry: modelData
                             store: favoriteStore
                             surfaceColor: launcher.islandColor
+                        }
+                        LauncherFavoriteDrag {
+                            anchors.fill: parent
+                            enabled: launcher.favoritesOpen && favoriteStore.writable &&
+                                typeof modelData === "object" && favoriteStore.contains(modelData.desktopId)
+                            desktopId: typeof modelData === "object" ? modelData.desktopId || "" : ""
+                            dropTarget: quickAccess
+                            onActivate: launcher.selectApplication(modelData)
                         }
                     }
                 }

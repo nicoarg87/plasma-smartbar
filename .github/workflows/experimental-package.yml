@@ -90,6 +90,8 @@ jobs:
           test -s "$dir/favorites.ini"
           /usr/lib/qt6/bin/qmltestrunner -input "$dir/tst_read.qml" -o -,txt
           /usr/lib/qt6/bin/qmltestrunner -input "$dir/tst_menu_lazy.qml" -o -,txt
+          node prototype/v0.1/tests/test_launcher_quick_access.cjs "$dir" "$popup_adapter"
+          /usr/lib/qt6/bin/qmltestrunner -input "$dir/tst_quick_access.qml" -o -,txt
       - name: Verificar importación privada de iconos Qt
         shell: bash
         run: |
