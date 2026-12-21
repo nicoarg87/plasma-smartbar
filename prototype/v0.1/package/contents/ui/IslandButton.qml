@@ -219,18 +219,30 @@ QQC2.Button {
         // Reutilizar EXACTAMENTE la máscara del logo normal.
         // Rectangle.clip recorta un rectángulo, NO sus esquinas redondeadas;
         // los Image/AnimatedImage anteriores desbordaban la cápsula.
-        LogoArtwork {
+        Loader {
+            id: textBackgroundArtworkLoader
+            objectName: "textBackgroundArtworkLoader"
             anchors.centerIn: parent
             width: Math.max(14, control.width - 12)
             height: Math.max(14, control.height - 6)
+            // Empty backgrounds never need an Image, GIF, Canvas or shader.
+            // Keep the item when switching modes with a nonempty source so
+            // its original loading and animation state are not reset.
+            active: control.customTextBackgroundImage.length > 0 && control.artworkSurfaceExposed
             visible: control.customTextMode &&
                      control.customTextBackgroundImage.length > 0
-            opacity: control.previewArtworkBaseOpacity
-            imageUrl: control.artworkSurfaceExposed ? control.customTextBackgroundImage : ""
-            animateGif: control.customTextBackgroundIsGif
-            animationAllowed: control.artworkSurfaceExposed
-            cropShape: control.effectiveImageShape
-            fitMode: "crop"
+            sourceComponent: Component {
+                LogoArtwork {
+                    width: textBackgroundArtworkLoader.width
+                    height: textBackgroundArtworkLoader.height
+                    opacity: control.previewArtworkBaseOpacity
+                    imageUrl: control.artworkSurfaceExposed ? control.customTextBackgroundImage : ""
+                    animateGif: control.customTextBackgroundIsGif
+                    animationAllowed: control.artworkSurfaceExposed
+                    cropShape: control.effectiveImageShape
+                    fitMode: "crop"
+                }
+            }
         }
         // Al mostrar imagen, la mascara y el indicador opcional de
         // actividad comparten la forma elegida. No dibujar ADEMAS

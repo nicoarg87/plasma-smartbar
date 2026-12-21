@@ -88,6 +88,37 @@ Item {
     TestCase {
         name: "TrayMagnification"
         when: windowShown
+        function test_background_lifecycle() {
+            tryCompare(tray,"count",4)
+            const button=tray.itemAt(0)
+            for(let i=0;i<4;i++) {
+                const empty=findChild(tray.itemAt(i),"textBackgroundArtworkLoader")
+                verify(empty!==null)
+                compare(empty.item,null)
+            }
+            const loader=findChild(button,"textBackgroundArtworkLoader")
+            button.customTextBackgroundImage="fixture.gif"
+            tryVerify(function(){return loader.item!==null})
+            const instance=loader.item
+            verify(instance.imageUrl.toString().endsWith("fixture.gif"))
+            compare(instance.animateGif,true)
+            compare(loader.visible,false)
+            button.customTextMode=true
+            tryCompare(loader,"visible",true)
+            compare(loader.item,instance)
+            compare(loader.width,28)
+            compare(loader.height,28)
+            button.customTextMode=false
+            tryCompare(loader,"visible",false)
+            compare(loader.item,instance)
+            button.artworkSurfaceExposed=false
+            tryCompare(loader,"item",null)
+            button.artworkSurfaceExposed=true
+            tryVerify(function(){return loader.item!==null})
+            button.customTextBackgroundImage=""
+            tryCompare(loader,"item",null)
+            console.log("TEXT_BACKGROUND_LIFECYCLE: 4 empty backgrounds 4→0; retained on mode change, restored after crop, released on clear")
+        }
         function test_wave() {
             tryCompare(tray,"count",4)
             const first=tray.itemAt(0), second=tray.itemAt(1), third=tray.itemAt(2), fourth=tray.itemAt(3)

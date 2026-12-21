@@ -24,6 +24,7 @@ const before=Object.fromEntries(loaders.map(id=>{
 }));
 const bg=button.match(/imageUrl: (control\.artworkSurfaceExposed \? control\.customTextBackgroundImage : "")/)[1];
 const textBackground=compile(bg);
+const activeTextBackground=compile(condition("textBackgroundArtworkLoader"));
 assert.match(button,/animationAllowed: control.artworkSurfaceExposed/);
 assert.match(button,/property bool artworkSurfaceExposed: true/);
 assert.match(main,/artworkSurfaceExposed: host.soledadSurfaceExposed/);
@@ -41,6 +42,8 @@ for(const background of ["","background.gif"]){
         assert.equal(after[id]({...c,artworkSurfaceExposed:false}),false,id+" cropped");
     }
     assert.equal(textBackground(c),background);
+    assert.equal(activeTextBackground(c),background.length>0);
+    assert.equal(activeTextBackground({...c,artworkSurfaceExposed:false}),false);
     assert.equal(textBackground({...c,artworkSurfaceExposed:false}),"");
     checked++;
 }
@@ -58,3 +61,7 @@ assert.equal(count(after,cropped),0);
 assert.equal(count(before,{...cropped,previewArtworkEnabled:false}),2);
 assert.equal(count(after,{...cropped,previewArtworkEnabled:false}),0);
 console.log("CROPPED_SO_ARTWORK idle_loaders_before=2 after=0 transition_loaders_before=3 after=0 visible_equivalence_cases="+checked+"; QML conditions, not rendered frames.");
+
+assert.equal(activeTextBackground({...fixture,customTextBackgroundImage:"",artworkSurfaceExposed:true}),false);
+assert.equal(activeTextBackground({...fixture,customTextBackgroundImage:"fixture.gif",artworkSurfaceExposed:true,customTextMode:false}),true);
+console.log("TEXT_BACKGROUND_LAZY: empty background artwork 1 -> 0 per button; source retained when switching mode.");
