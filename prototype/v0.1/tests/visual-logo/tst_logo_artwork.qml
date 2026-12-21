@@ -88,12 +88,12 @@ Item {
         property int noMaskCases: 0
         function checkRoute() {
             let masked=root.shape!=="square"
-            let pipeline=findChild(actual,"logoMaskPipeline")
+            let mask=findChild(actual,"logoMaskTexture")
             let rendered=findChild(actual,"logoRenderedSource")
             let compositor=findChild(actual,"logoCompositor")
-            verify(pipeline!==null && rendered!==null && compositor!==null)
-            compare(pipeline.active,masked)
-            compare(pipeline.item!==null,masked)
+            verify(mask!==null && rendered!==null && compositor!==null)
+            compare(mask.sourceItem!==null,masked)
+            compare(mask.live,masked)
             verify(rendered.sourceItem!==null && rendered.live)
             compare(compositor.source,rendered)
             compare(compositor.maskEnabled,masked)
@@ -182,12 +182,12 @@ Item {
             let first=gif.currentFrame
             tryVerify(function(){return gif.currentFrame!==first},5000,"GIF did not advance")
             root.shape="heart"
-            tryVerify(function(){return findChild(actual,"logoMaskPipeline").item!==null})
+            tryVerify(function(){return findChild(actual,"logoMaskTexture").sourceItem!==null})
             checkRoute()
             compare(findChild(actual,"logoAnimatedSource"),gif)
             compare(gif.playing,true)
             root.shape="square"
-            tryVerify(function(){return findChild(actual,"logoMaskPipeline").item===null})
+            tryVerify(function(){return findChild(actual,"logoMaskTexture").sourceItem===null})
             checkRoute()
             compare(findChild(actual,"logoAnimatedSource"),gif)
             compare(gif.playing,true)
