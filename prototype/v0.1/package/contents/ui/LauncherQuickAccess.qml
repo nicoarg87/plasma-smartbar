@@ -220,6 +220,7 @@ Item {
                     }
                     Image {
                         id: sourceImage
+                        objectName: "quickAccessSourceImage"
                         anchors.fill: parent
                         source: shortcut.modelData.iconSource || ""
                         fillMode: Image.PreserveAspectFit

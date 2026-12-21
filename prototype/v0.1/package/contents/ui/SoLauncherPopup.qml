@@ -647,6 +647,7 @@ QQC2.Popup {
                         spacing: launcher.realLaunchEnabled ? 2 : 5
                         model: launcher.appsForCategory()
                         delegate: LauncherActionButton {
+                            id: categoryAppRow
                             required property var modelData
                             required property int index
                             highlighted: launcher.keyboardIndex === index && launcher.showCategoryPanel
@@ -668,9 +669,9 @@ QQC2.Popup {
                             LauncherFavoriteDrag {
                                 anchors.fill: parent
                                 enabled: favoriteStore.canPin(desktopId)
-                                desktopId: modelData.desktopId || ""
+                                desktopId: categoryAppRow.modelData.desktopId || ""
                                 dropTarget: quickAccess
-                                onActivate: launcher.selectApplication(modelData)
+                                onActivate: launcher.selectApplication(categoryAppRow.modelData)
                             }
                         }
                     }
@@ -1018,6 +1019,7 @@ QQC2.Popup {
                         color: "#ffffff"
                     }
                     delegate: LauncherActionButton {
+                        id: mainAppRow
                         required property var modelData
                         required property int index
                         width: categoryList.width - 5
@@ -1048,9 +1050,10 @@ QQC2.Popup {
                         LauncherFavoriteDrag {
                             anchors.fill: parent
                             enabled: favoriteStore.canPin(desktopId)
-                            desktopId: typeof modelData === "object" && modelData ? modelData.desktopId || "" : ""
+                            desktopId: typeof mainAppRow.modelData === "object" && mainAppRow.modelData ?
+                                mainAppRow.modelData.desktopId || "" : ""
                             dropTarget: quickAccess
-                            onActivate: launcher.selectApplication(modelData)
+                            onActivate: launcher.selectApplication(mainAppRow.modelData)
                         }
                     }
                 }

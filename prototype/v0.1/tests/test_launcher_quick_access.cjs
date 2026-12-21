@@ -150,7 +150,7 @@ Item {
         }
     }
     QQC2.Button {
-        id: categorySource
+        id: categoryAppRow
         x: 15; y: 165; width: 120; height: 30
         property var modelData: fixture.catalog[2]
         text: modelData.name
@@ -158,7 +158,7 @@ Item {
         ${dragSources[0]}
     }
     QQC2.Button {
-        id: lookupSource
+        id: mainAppRow
         x: 15; y: 205; width: 120; height: 30
         property var modelData: fixture.catalog[3]
         text: typeof modelData === "string" ? modelData : modelData.name
@@ -222,27 +222,27 @@ Item {
                 const dest=button.mapFromItem(bar,bar.width/2,bar.height/2)
                 mouseDrag(button,40,15,dest.x-40,dest.y-15,Qt.LeftButton)
             }
-            pinFrom(categorySource)
+            pinFrom(categoryAppRow)
             tryVerify(function(){return fixture.pinned.length===1})
             compare(favoriteStore.quickIds[0],"dolphin.desktop")
             compare(favoriteStore.ids.length,0)
-            pinFrom(lookupSource)
+            pinFrom(mainAppRow)
             tryVerify(function(){return fixture.pinned.length===2})
             compare(names(fixture.pinned),"Dolphin,VLC")
             compare(favoriteStore.ids.length,0)
             compare(fixture.launches,0)
-            pinFrom(lookupSource)
+            pinFrom(mainAppRow)
             compare(fixture.pinned.length,2)
-            mouseClick(categorySource,40,15)
+            mouseClick(categoryAppRow,40,15)
             compare(fixture.launches,1)
             compare(fixture.lastLaunch,"dolphin.desktop")
             launcher.filesMode=true
             verify(!bar.visible && !bar.accepting)
             launcher.filesMode=false
-            lookupSource.modelData="Internet"
-            pinFrom(lookupSource)
+            mainAppRow.modelData="Internet"
+            pinFrom(mainAppRow)
             compare(favoriteStore.quickIds.length,2)
-            lookupSource.modelData=fixture.catalog[3]
+            mainAppRow.modelData=fixture.catalog[3]
             favoriteStore.writable=false
             verify(!bar.accepting)
             verify(!favoriteStore.updateQuick("kate.desktop",true))
@@ -403,7 +403,14 @@ Item {
             }, 3000, "The visible delegates must fill the viewport after Qt polishes the layout")
             compare(bar.height,30)
             // Measure the synthetic icon's actual colored pixel bounds.
-            const center=first.mapToItem(fixture,first.width/2,first.height/2)
+            const firstVisual=findChild(first,"quickAccessIcon")
+            const firstImage=findChild(firstVisual,"quickAccessSourceImage")
+            tryCompare(firstImage,"status",Image.Ready)
+            searchField.forceActiveFocus()
+            mouseMove(searchField,20,10)
+            tryCompare(bar,"emphasisSlot",-1)
+            tryCompare(firstVisual,"scale",0.55)
+            const center=firstVisual.mapToItem(fixture,firstVisual.width/2,firstVisual.height/2)
             function coloredSpan() {
                 const img=grabImage(fixture)
                 let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity
@@ -415,14 +422,16 @@ Item {
                         }
                 return Math.min(maxX-minX+1,maxY-minY+1)
             }
-            mouseMove(searchField,20,10)
-            tryVerify(function(){return !first.emphasized && coloredSpan()>=12})
+            tryVerify(function(){return !first.emphasized && coloredSpan()>=12},5000,
+                "normal magenta pixels at "+center+" source="+firstImage.source+" first="+first.modelData.desktopId)
             const normal=coloredSpan()
             const second=view.itemAtIndex(1)
             mouseMove(second,second.width/2,second.height/2)
+            tryCompare(firstVisual,"scale",0.825)
             tryVerify(function(){return first.neighborEmphasized && coloredSpan()>=normal*1.4})
             const neighbor=coloredSpan()
             mouseMove(first,first.width/2,first.height/2)
+            tryCompare(firstVisual,"scale",1)
             tryVerify(function(){return first.emphasized && coloredSpan()>=normal*1.5 && coloredSpan()>=26})
             const hover=coloredSpan()
             mouseMove(searchField,20,10)
