@@ -151,11 +151,11 @@ assert.match(settings,/popup.background: ThemedSurface/);
 const modeSelector = ui.slice(ui.indexOf("id: modeSelector"),ui.indexOf("id: searchInput"));
 // The whole mode group is left-aligned, with the favorite star at its right and remaining space after it.
 assert.match(modeSelector,/id: modeSelector\s*Layout.fillWidth: true/);
-assert.match(modeSelector,/id: appsModeLabel[\s\S]*?id: appFileSwitch[\s\S]*?id: filesModeLabel[\s\S]*?objectName: "launcherFavoritesButton"[\s\S]*?Item \{ Layout.fillWidth: true; Layout.minimumWidth: 0 \}/);
+assert.match(modeSelector,/id: appsModeLabel[\s\S]*?id: appFileSwitch[\s\S]*?id: filesModeLabel[\s\S]*?objectName: "launcherFavoritesButton"[\s\S]*?id: quickAccess/);
 assert.match(modeLabel,/font.bold: true/);
 assert.match(modeLabel,/implicitWidth: Math.ceil\(metrics.advanceWidth\(text\) \* peakScale\)/);
-assert.equal((modeSelector.match(/Layout.preferredWidth: implicitWidth/g)||[]).length,2);
-assert.match(modeSelector,/id: appFileSwitch\s*Layout.alignment: Qt.AlignVCenter/);
+assert.equal((modeSelector.match(/width: Math.floor\(implicitWidth \* modeSelector.labelFactor\)/g)||[]).length,2);
+assert.match(modeSelector,/id: appFileSwitch\s*width: implicitWidth\s*height: implicitHeight\s*anchors.verticalCenter: parent.verticalCenter/);
 assert.match(modeSelector,/selected: !launcher.filesMode/);
 assert.match(modeSelector,/selected: launcher.filesMode/);
 assert.match(modeLabel,/font.bold: control.selected/);

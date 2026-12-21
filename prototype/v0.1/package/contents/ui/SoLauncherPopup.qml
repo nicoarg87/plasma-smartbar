@@ -700,20 +700,34 @@ QQC2.Popup {
                 font.bold: true
                 color: "#eaf7ff"
             }
-            RowLayout {
+            Row {
                 id: modeSelector
                 Layout.fillWidth: true
                 objectName: "launcherModeRow"
                 Layout.minimumWidth: 0
                 Layout.maximumWidth: mainColumn.width
+                Layout.preferredWidth: mainColumn.width
+                Layout.minimumHeight: appFileSwitch.implicitHeight
+                Layout.maximumHeight: appFileSwitch.implicitHeight
+                Layout.preferredHeight: appFileSwitch.implicitHeight
                 spacing: 5
+                // Use the lane's fixed width rather than implicit layout hints.
+                readonly property real hardBudget: Math.max(0, mainColumn.width -
+                    appFileSwitch.width - favoritesButton.width -
+                    (quickAccess.visible ? 4 : 3) * spacing)
+                readonly property real minimumQuickBudget: quickAccess.visible
+                    ? Math.min(hardBudget, quickAccess.entries.length > 1 ? 66 : 34) : 0
+                readonly property real labelNatural: appsModeLabel.implicitWidth + filesModeLabel.implicitWidth
+                readonly property real labelFactor: labelNatural > 0 ?
+                    Math.min(1, Math.max(0, hardBudget - minimumQuickBudget) / labelNatural) : 1
+                readonly property real freeBudget: Math.max(0, hardBudget - appsModeLabel.width - filesModeLabel.width)
                 // Reserve the enlarged labels so the switch and star do not move.
                 LauncherModeLabel {
                     id: appsModeLabel
                     text: "Aplicaciones"
-                    Layout.preferredWidth: implicitWidth
-                    Layout.minimumWidth: 0
-                    Layout.alignment: Qt.AlignVCenter
+                    width: Math.floor(implicitWidth * modeSelector.labelFactor)
+                    height: Math.min(modeSelector.height, implicitHeight)
+                    anchors.verticalCenter: parent.verticalCenter
                     alignLeft: false
                     magnificationEnabled: launcher.launcherListMotion
                     selected: !launcher.filesMode
@@ -721,7 +735,9 @@ QQC2.Popup {
                 }
                 QQC2.Switch {
                     id: appFileSwitch
-                    Layout.alignment: Qt.AlignVCenter
+                    width: implicitWidth
+                    height: implicitHeight
+                    anchors.verticalCenter: parent.verticalCenter
                     checked: launcher.filesMode
                     implicitWidth: 58
                     implicitHeight: 30
@@ -765,9 +781,9 @@ QQC2.Popup {
                 LauncherModeLabel {
                     id: filesModeLabel
                     text: "Archivos"
-                    Layout.preferredWidth: implicitWidth
-                    Layout.minimumWidth: 0
-                    Layout.alignment: Qt.AlignVCenter
+                    width: Math.floor(implicitWidth * modeSelector.labelFactor)
+                    height: Math.min(modeSelector.height, implicitHeight)
+                    anchors.verticalCenter: parent.verticalCenter
                     magnificationEnabled: launcher.launcherListMotion
                     selected: launcher.filesMode
                     onActivated: launcher.setLauncherFilesMode(true)
@@ -775,13 +791,9 @@ QQC2.Popup {
                 LauncherActionButton {
                     id: favoritesButton
                     objectName: "launcherFavoritesButton"
-                    Layout.preferredWidth: appFileSwitch.implicitHeight
-                    Layout.minimumWidth: appFileSwitch.implicitHeight
-                    Layout.maximumWidth: appFileSwitch.implicitHeight
-                    Layout.preferredHeight: appFileSwitch.implicitHeight
-                    Layout.minimumHeight: appFileSwitch.implicitHeight
-                    Layout.maximumHeight: appFileSwitch.implicitHeight
-                    Layout.alignment: Qt.AlignVCenter
+                    width: appFileSwitch.implicitHeight
+                    height: appFileSwitch.implicitHeight
+                    anchors.verticalCenter: parent.verticalCenter
                     padding: 0
                     text: "Favoritos"
                     highlighted: launcher.favoritesOpen
@@ -820,20 +832,10 @@ QQC2.Popup {
                         (favoriteStore.writable || launcher.favoritesOpen || entries.length > 0)
                     accepting: !launcher.filesMode && favoriteStore.writable
                     entries: favoriteStore.quickRows(launcher.currentApplications)
-                    Layout.alignment: Qt.AlignVCenter
-                    Layout.minimumWidth: Layout.preferredWidth
-                    // Remaining row budget, not an input to launcher geometry.
-                    // Reserve space for one icon + arrows where the column permits it.
-                    readonly property real hardBudget: Math.max(0, modeSelector.width -
-                        appFileSwitch.implicitWidth - appFileSwitch.implicitHeight - 5 * modeSelector.spacing)
-                    readonly property real freeBudget: Math.max(0, hardBudget -
-                        appsModeLabel.implicitWidth - filesModeLabel.implicitWidth)
-                    Layout.preferredWidth: Math.min(naturalWidth, hardBudget,
-                        Math.max(freeBudget, entries.length > 1 ? 66 : 34))
-                    Layout.maximumWidth: Layout.preferredWidth
-                    Layout.preferredHeight: appFileSwitch.implicitHeight
-                    Layout.minimumHeight: appFileSwitch.implicitHeight
-                    Layout.maximumHeight: appFileSwitch.implicitHeight
+                    anchors.verticalCenter: parent.verticalCenter
+                    // Hard geometry: never expand the lane to fit natural carousel width.
+                    width: Math.min(naturalWidth, modeSelector.freeBudget)
+                    height: appFileSwitch.implicitHeight
                     surfaceColor: launcher.islandColor
                     surfaceEndColor: launcher.islandGradientEnd
                     surfaceThirdColor: launcher.islandGradientThird
@@ -852,7 +854,6 @@ QQC2.Popup {
                     onReturnFocusRequested: searchInput.forceActiveFocus()
                     onModeToggleRequested: launcher.setLauncherFilesMode(!launcher.filesMode)
                 }
-                Item { Layout.fillWidth: true; Layout.minimumWidth: 0 }
             }
             QQC2.TextField {
                 id: searchInput

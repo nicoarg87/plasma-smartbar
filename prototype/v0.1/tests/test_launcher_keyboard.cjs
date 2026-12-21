@@ -46,7 +46,7 @@ state.toggleFavorites();assert(state.favoritesOpen);assert(!state.showCategoryPa
 assert(key("Down"));assert(key("Return"));assert.deepEqual(launches,["Firefox","Brave","Favorita"]);
 state.toggleFavorites();assert(!state.favoritesOpen);assert.equal(state.keyboardIndex,-1);
 state.toggleFavorites();assert(key("Tab"));assert(!state.favoritesOpen);assert(state.filesMode);
-assert(qml.includes("appsModeLabel.implicitWidth - filesModeLabel.implicitWidth"));
+assert(qml.includes("appsModeLabel.implicitWidth + filesModeLabel.implicitWidth"));
 assert(!qml.includes("modeLabelMetrics"), "no dangling width reference");
 assert(qml.includes("onCurrentApplicationsChanged: keyboardIndex = -1"));
 assert(qml.includes("onSelectedCategoryChanged: keyboardIndex = -1"));

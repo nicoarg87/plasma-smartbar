@@ -6,10 +6,10 @@ const read = name => fs.readFileSync(path.join(ui,name),"utf8");
 const popup = read("SoLauncherPopup.qml"), store = read("LauncherFavoritesStore.qml"),
     strip = read("LauncherQuickAccess.qml"), drag = read("LauncherFavoriteDrag.qml");
 const row = popup.slice(popup.indexOf("id: modeSelector"),popup.indexOf("id: searchInput"));
-assert.match(row,/objectName: "launcherFavoritesButton"[\s\S]*?LauncherQuickAccess \{[\s\S]*?id: quickAccess[\s\S]*?Item \{ Layout.fillWidth: true; Layout.minimumWidth: 0 \}/);
-assert.match(row,/hardBudget: Math.max\(0, modeSelector.width/);
-assert.match(row,/Layout.preferredWidth: Math.min\(naturalWidth, hardBudget,/);
-assert.match(row,/Layout.maximumWidth: Layout.preferredWidth/);
+assert.match(row,/objectName: "launcherFavoritesButton"[\s\S]*?LauncherQuickAccess \{[\s\S]*?id: quickAccess/);
+assert.match(row,/hardBudget: Math.max\(0, mainColumn.width/);
+assert.match(row,/width: Math.min\(naturalWidth, modeSelector.freeBudget\)/);
+assert.match(row,/labelFactor:/);
 assert.match(row,/visible: !launcher.filesMode/);
 assert.match(row,/onPinRequested: function\(desktopId\) \{ favoriteStore.updateQuick\(desktopId, true\) \}/);
 assert.match(row,/onRemoveRequested: function\(desktopId\) \{ favoriteStore.updateQuick\(desktopId, false\) \}/);
