@@ -153,9 +153,11 @@ const modeSelector = ui.slice(ui.indexOf("id: modeSelector"),ui.indexOf("id: sea
 assert.match(modeSelector,/id: modeSelector\s*Layout.fillWidth: true/);
 assert.match(modeSelector,/id: appsModeLabel[\s\S]*?id: appFileSwitch[\s\S]*?id: filesModeLabel[\s\S]*?objectName: "launcherFavoritesButton"[\s\S]*?id: quickAccess/);
 assert.match(modeLabel,/font.bold: true/);
-assert.match(modeLabel,/implicitWidth: Math.ceil\(metrics.advanceWidth\(text\) \* peakScale\)/);
-assert.equal((modeSelector.match(/width: Math.floor\(implicitWidth \* modeSelector.labelFactor\)/g)||[]).length,2);
-assert.match(modeSelector,/id: appFileSwitch\s*width: implicitWidth\s*height: implicitHeight\s*anchors.verticalCenter: parent.verticalCenter/);
+assert.match(modeLabel,/implicitWidth: Math.ceil\(unscaledWidth \* peakScale\)/);
+assert.match(modeLabel,/elide: Text.ElideNone/);
+assert.match(modeSelector,/id: appsModeLabel[\s\S]*?width: implicitWidth/);
+assert.match(modeSelector,/id: filesModeLabel[\s\S]*?width: implicitWidth/);
+assert.match(modeSelector,/id: appFileSwitch\s*width: implicitWidth\s*height: modeSelector.controlHeight/);
 assert.match(modeSelector,/selected: !launcher.filesMode/);
 assert.match(modeSelector,/selected: launcher.filesMode/);
 assert.match(modeLabel,/font.bold: control.selected/);

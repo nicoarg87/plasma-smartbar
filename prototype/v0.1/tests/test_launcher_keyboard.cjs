@@ -36,7 +36,7 @@ assert(key("Return"));assert.equal(launches.length,1);
 assert(key("Down"));assert(key("Enter"));assert.deepEqual(launches,["Firefox","Brave"]);
 assert(key("F6"));assert.equal(quickFocus,1);assert(key("F6",true));assert.equal(quickFocus,1);
 assert(!key("Space"));assert(!key("Down",false,2));
-assert(key("Tab"));assert(state.filesMode);assert(!key("F6"));assert(!key("Return"));assert(!key("Down"));
+assert(key("Tab"));assert(state.filesMode);assert(key("F6"));assert.equal(quickFocus,2);assert(!key("Return"));assert(!key("Down"));
 assert(key("Tab",true));assert(state.filesMode);
 assert(key("Backtab"));assert(!state.filesMode);
 state.selectedCategory="";state.keyboardIndex=2;
@@ -46,7 +46,7 @@ state.toggleFavorites();assert(state.favoritesOpen);assert(!state.showCategoryPa
 assert(key("Down"));assert(key("Return"));assert.deepEqual(launches,["Firefox","Brave","Favorita"]);
 state.toggleFavorites();assert(!state.favoritesOpen);assert.equal(state.keyboardIndex,-1);
 state.toggleFavorites();assert(key("Tab"));assert(!state.favoritesOpen);assert(state.filesMode);
-assert(qml.includes("appsModeLabel.implicitWidth + filesModeLabel.implicitWidth"));
+assert(qml.includes("appsModeLabel.implicitWidth +"));
 assert(!qml.includes("modeLabelMetrics"), "no dangling width reference");
 assert(qml.includes("onCurrentApplicationsChanged: keyboardIndex = -1"));
 assert(qml.includes("onSelectedCategoryChanged: keyboardIndex = -1"));

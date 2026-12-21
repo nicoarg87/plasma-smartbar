@@ -326,7 +326,8 @@ QQC2.Popup {
          (showCategoryPanel ? appsForCategory().length : categoryOptions().length)))
     readonly property int rowsToShow: Math.min(maxVisibleSlots, Math.max(0, favoritesOpen ? categoryOptions().length : visibleCount))
     readonly property int rowHeight: filesMode ? 70 : 35
-    readonly property int headerHeight: filesMode ? 240 : 122
+    readonly property int headerHeight: (filesMode ? 240 : 122) +
+        Math.max(0, Math.ceil(modeSelector.implicitHeight - modeSelector.controlHeight))
     property var demoApplications: [
         {name: "Brave", category: "Internet"}, {name: "Firefox", category: "Internet"},
         {name: "Akregator", category: "Internet"}, {name: "Alligator", category: "Internet"},
@@ -464,12 +465,13 @@ QQC2.Popup {
             if (!event.isAutoRepeat) setLauncherFilesMode(!filesMode)
             return
         }
-        if (filesMode || event.modifiers !== Qt.NoModifier) return
+        if (event.modifiers !== Qt.NoModifier) return
         if (event.key === Qt.Key_F6 && quickAccess.visible && quickAccess.entries.length > 0) {
             event.accepted = true
             if (!event.isAutoRepeat) quickAccess.focusQuickAccess()
             return
         }
+        if (filesMode) return
         if (event.key === Qt.Key_Down || event.key === Qt.Key_Up) {
             event.accepted = true
             moveKeyboard(event.key === Qt.Key_Down ? 1 : -1)
@@ -700,34 +702,35 @@ QQC2.Popup {
                 font.bold: true
                 color: "#eaf7ff"
             }
-            Row {
+            Flow {
                 id: modeSelector
                 Layout.fillWidth: true
                 objectName: "launcherModeRow"
                 Layout.minimumWidth: 0
                 Layout.maximumWidth: mainColumn.width
                 Layout.preferredWidth: mainColumn.width
-                Layout.minimumHeight: appFileSwitch.implicitHeight
-                Layout.maximumHeight: appFileSwitch.implicitHeight
-                Layout.preferredHeight: appFileSwitch.implicitHeight
+                Layout.minimumHeight: implicitHeight
+                Layout.maximumHeight: implicitHeight
+                Layout.preferredHeight: implicitHeight
                 spacing: 5
-                // Use the lane's fixed width rather than implicit layout hints.
-                readonly property real hardBudget: Math.max(0, mainColumn.width -
-                    appFileSwitch.width - favoritesButton.width -
-                    (quickAccess.visible ? 4 : 3) * spacing)
-                readonly property real minimumQuickBudget: quickAccess.visible
-                    ? Math.min(hardBudget, quickAccess.entries.length > 1 ? 66 : 34) : 0
-                readonly property real labelNatural: appsModeLabel.implicitWidth + filesModeLabel.implicitWidth
-                readonly property real labelFactor: labelNatural > 0 ?
-                    Math.min(1, Math.max(0, hardBudget - minimumQuickBudget) / labelNatural) : 1
-                readonly property real freeBudget: Math.max(0, hardBudget - appsModeLabel.width - filesModeLabel.width)
+                // Never trade label legibility or icon size for more visible slots.
+                // Flow wraps the carousel onto the next line only when necessary.
+                readonly property real controlHeight: Math.max(34, appFileSwitch.implicitHeight,
+                    appsModeLabel.implicitHeight, filesModeLabel.implicitHeight)
+                readonly property real controlsWidth: appsModeLabel.implicitWidth +
+                    filesModeLabel.implicitWidth + appFileSwitch.implicitWidth +
+                    favoritesButton.width + 3 * spacing
+                readonly property real inlineBudget: Math.max(0, mainColumn.width - controlsWidth - spacing)
+                readonly property real minimumCarouselWidth: Math.min(quickAccess.naturalWidth, 94)
+                readonly property real carouselBudget: inlineBudget >= minimumCarouselWidth ?
+                    inlineBudget : mainColumn.width
                 // Reserve the enlarged labels so the switch and star do not move.
                 LauncherModeLabel {
                     id: appsModeLabel
+                    objectName: "launcherAppsModeLabel"
                     text: "Aplicaciones"
-                    width: Math.floor(implicitWidth * modeSelector.labelFactor)
-                    height: Math.min(modeSelector.height, implicitHeight)
-                    anchors.verticalCenter: parent.verticalCenter
+                    width: implicitWidth
+                    height: modeSelector.controlHeight
                     alignLeft: false
                     magnificationEnabled: launcher.launcherListMotion
                     selected: !launcher.filesMode
@@ -736,8 +739,7 @@ QQC2.Popup {
                 QQC2.Switch {
                     id: appFileSwitch
                     width: implicitWidth
-                    height: implicitHeight
-                    anchors.verticalCenter: parent.verticalCenter
+                    height: modeSelector.controlHeight
                     checked: launcher.filesMode
                     implicitWidth: 58
                     implicitHeight: 30
@@ -780,10 +782,10 @@ QQC2.Popup {
                 }
                 LauncherModeLabel {
                     id: filesModeLabel
+                    objectName: "launcherFilesModeLabel"
                     text: "Archivos"
-                    width: Math.floor(implicitWidth * modeSelector.labelFactor)
-                    height: Math.min(modeSelector.height, implicitHeight)
-                    anchors.verticalCenter: parent.verticalCenter
+                    width: implicitWidth
+                    height: modeSelector.controlHeight
                     magnificationEnabled: launcher.launcherListMotion
                     selected: launcher.filesMode
                     onActivated: launcher.setLauncherFilesMode(true)
@@ -792,8 +794,7 @@ QQC2.Popup {
                     id: favoritesButton
                     objectName: "launcherFavoritesButton"
                     width: appFileSwitch.implicitHeight
-                    height: appFileSwitch.implicitHeight
-                    anchors.verticalCenter: parent.verticalCenter
+                    height: modeSelector.controlHeight
                     padding: 0
                     text: "Favoritos"
                     highlighted: launcher.favoritesOpen
@@ -828,14 +829,12 @@ QQC2.Popup {
                     id: quickAccess
                     objectName: "launcherQuickAccess"
                     magnificationEnabled: launcher.launcherCarouselMotion
-                    visible: !launcher.filesMode &&
-                        (favoriteStore.writable || launcher.favoritesOpen || entries.length > 0)
+                    visible: entries.length > 0 || (!launcher.filesMode && favoriteStore.writable)
                     accepting: !launcher.filesMode && favoriteStore.writable
                     entries: favoriteStore.quickRows(launcher.currentApplications)
-                    anchors.verticalCenter: parent.verticalCenter
-                    // Hard geometry: never expand the lane to fit natural carousel width.
-                    width: Math.min(naturalWidth, modeSelector.freeBudget)
-                    height: appFileSwitch.implicitHeight
+                    // Keep the same object and order across mode changes.
+                    width: Math.min(naturalWidth, modeSelector.carouselBudget)
+                    height: modeSelector.controlHeight
                     surfaceColor: launcher.islandColor
                     surfaceEndColor: launcher.islandGradientEnd
                     surfaceThirdColor: launcher.islandGradientThird

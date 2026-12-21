@@ -95,6 +95,28 @@ Item {
             verify(pt.x >= -1 && pt.x + item.width <= lane.width + 1,
                 item.objectName+" overflows lane: "+pt.x+" + "+item.width+" > "+lane.width)
         }
+        function checkHeader() {
+            const primary=popup.contentItem.primaryLane
+            const mode=child("launcherModeRow"), carousel=child("launcherQuickAccess")
+            const search=child("launcherSearchInput")
+            const apps=child("launcherAppsModeLabel"), files=child("launcherFilesModeLabel")
+            for (const label of [apps,files]) {
+                contained(label,primary)
+                const glyph=findChild(label,"launcherModeGlyph")
+                verify(glyph.width >= glyph.implicitWidth, label.objectName+" text width")
+                verify(!glyph.truncated, label.objectName+" text truncated")
+                verify(label.width >= label.implicitWidth, label.objectName+" slot narrowed")
+            }
+            verify(carousel.visible)
+            contained(carousel,primary)
+            const cp=carousel.mapToItem(primary,0,0), sp=search.mapToItem(primary,0,0)
+            verify(cp.y + carousel.height <= sp.y+1, "carousel overlaps search")
+            const view=findChild(carousel,"quickAccessViewport")
+            tryVerify(function(){return view.itemAtIndex(0)!==null})
+            const tile=view.itemAtIndex(0), icon=findChild(tile,"quickAccessIcon")
+            verify(icon.width >= 33, "peak icon too small: "+icon.width)
+            return carousel.width
+        }
         function checkColumns() {
             const c=popup.contentItem, primary=c.primaryLane, category=c.categoryLane
             compare(Math.abs(primary.width-category.width)<0.01,true)
@@ -105,6 +127,7 @@ Item {
             contained(child("launcherQuickAccess"),primary)
             contained(child("launcherSearchInput"),primary)
             contained(child("launcherAppsList"),category)
+            checkHeader()
         }
         function test_surface() {
             popup.open()
@@ -157,7 +180,59 @@ Item {
             tryCompare(popup,"showCategoryPanel",false)
             tryVerify(function(){return popup.contentItem.categoryLane.width===0})
             compare(popup.contentItem.primaryLane.width,popup.contentItem.width)
+            wait(100)
+            const expandedWidth=checkHeader()
+            verify(expandedWidth > 150, "expanded Files must use its spare width")
+            verify(!carousel.accepting)
+            popup.resetAndFocus()
+            popup.setLauncherFilesMode(true)
+            wait(100)
+            checkHeader()
+            popup.setLauncherFilesMode(false)
+            wait(100)
+            checkHeader()
             console.log("LAUNCHER_SURFACE: row110="+early+" peak=1.14, both orders, fixed lanes, independent motion")
+            popup.close()
+        }
+        function test_tight_header() {
+            popup.launcherCarouselMotion=true
+            popup.launcherListMotion=true
+            popup.primaryWidth=285
+            popup.categoryWidth=285
+            popup.open()
+            popup.resetAndFocus()
+            tryCompare(popup,"opened",true)
+            const bar=child("launcherQuickAccess")
+            bar.entries=fixture.catalog
+            wait(120)
+            const narrowWidth=checkHeader()
+            const mode=child("launcherModeRow")
+            verify(mode.height > mode.controlHeight,"carousel must wrap rather than compress text")
+            compare(popup.width,285)
+            const view=findChild(bar,"quickAccessViewport")
+            const tile=view.itemAtIndex(0), icon=findChild(tile,"quickAccessIcon")
+            mouseMove(child("launcherSearchInput"),12,12)
+            tryCompare(icon,"scale",0.55)
+            mouseMove(tile,tile.width/2,tile.height/2)
+            wait(110)
+            verify(icon.scale>0.55 && icon.scale<1)
+            tryCompare(icon,"scale",1)
+            verify(icon.width*icon.scale >= 33)
+            popup.setLauncherFilesMode(true)
+            wait(120)
+            checkHeader()
+            verify(bar.visible && !bar.accepting)
+            popup.setLauncherFilesMode(false)
+            wait(120)
+            checkHeader()
+            popup.chooseCategory("Internet")
+            wait(120)
+            checkColumns()
+            popup.setLauncherFilesMode(true)
+            wait(120)
+            const wide=checkHeader()
+            verify(wide>narrowWidth,"expanded Files should expose more shortcuts")
+            console.log("LAUNCHER_HEADER: narrow="+narrowWidth+" expanded="+wide+" peak="+icon.width)
             popup.close()
         }
     }

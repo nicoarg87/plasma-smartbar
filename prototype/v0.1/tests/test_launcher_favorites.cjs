@@ -39,12 +39,12 @@ assert(modeRow.indexOf("id: appsModeLabel") < modeRow.indexOf("id: appFileSwitch
 assert(modeRow.indexOf("id: appFileSwitch") < modeRow.indexOf("id: filesModeLabel"));
 assert(modeRow.indexOf("id: filesModeLabel") < modeRow.indexOf('objectName: "launcherFavoritesButton"'));
 assert(modeRow.indexOf('objectName: "launcherFavoritesButton"') < modeRow.indexOf("LauncherQuickAccess {"));
-assert(star.includes("anchors.verticalCenter: parent.verticalCenter"));
+assert(star.includes("height: modeSelector.controlHeight"));
 assert(star.includes("width: appFileSwitch.implicitHeight"));
-assert(star.includes("height: appFileSwitch.implicitHeight"));
+assert(!modeRow.includes("labelFactor"));
 assert.equal((popup.match(/LauncherFavoriteActions\s*\{[^}]*surfaceColor: launcher\.islandColor[^}]*\}/g)||[]).length,2);
 for (const bound of ["preferred","minimum","maximum"])
-    assert(popup.includes("Layout."+bound+"Height: appFileSwitch.implicitHeight"));
+    assert(popup.includes("Layout."+bound+"Height: implicitHeight"));
 assert(popup.includes('text: launcher.favoritesOpen ? "Favoritos" : "Launcher de aplicaciones"'));
 assert(popup.includes("readonly property bool showCategoryPanel: !filesMode && !favoritesOpen && selectedCategory.length > 0"));
 assert(popup.includes("model: launcher.favoritesOpen ? launcher.favoriteRows()"));
@@ -100,7 +100,7 @@ if(process.argv[2]){
     const starStart=popup.lastIndexOf("LauncherActionButton {",popup.indexOf('objectName: "launcherFavoritesButton"'));
     const starEnd=popup.indexOf("LauncherQuickAccess {",starStart);
     assert(starStart>=0 && starEnd>starStart);
-    const starSource=popup.slice(starStart,starEnd) .replace("LauncherActionButton {","QQC2.Button {\n                    hoverEnabled: true").replaceAll("favoritesButton","fixtureStar");
+    const starSource=popup.slice(starStart,starEnd) .replace("LauncherActionButton {","QQC2.Button {\n                    hoverEnabled: true").replaceAll("favoritesButton","fixtureStar").replace("height: modeSelector.controlHeight","height: appFileSwitch.implicitHeight").replace("padding: 0","anchors.verticalCenter: parent.verticalCenter\n                    padding: 0");
     const fixturePath=path.join(dir,"tst_menu_lazy.qml");
     const originalFixture=fs.readFileSync(fixturePath,"utf8");
     const fixture=originalFixture

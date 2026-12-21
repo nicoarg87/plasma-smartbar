@@ -7,10 +7,11 @@ const popup = read("SoLauncherPopup.qml"), store = read("LauncherFavoritesStore.
     strip = read("LauncherQuickAccess.qml"), drag = read("LauncherFavoriteDrag.qml");
 const row = popup.slice(popup.indexOf("id: modeSelector"),popup.indexOf("id: searchInput"));
 assert.match(row,/objectName: "launcherFavoritesButton"[\s\S]*?LauncherQuickAccess \{[\s\S]*?id: quickAccess/);
-assert.match(row,/hardBudget: Math.max\(0, mainColumn.width/);
-assert.match(row,/width: Math.min\(naturalWidth, modeSelector.freeBudget\)/);
-assert.match(row,/labelFactor:/);
-assert.match(row,/visible: !launcher.filesMode/);
+assert.match(row,/inlineBudget: Math.max\(0, mainColumn.width/);
+assert.match(row,/width: Math.min\(naturalWidth, modeSelector.carouselBudget\)/);
+assert.match(row,/minimumCarouselWidth: Math.min\(quickAccess.naturalWidth, 94\)/);
+assert(!row.includes("labelFactor"));
+assert.match(row,/visible: entries.length > 0 \|\| \(!launcher.filesMode && favoriteStore.writable\)/);
 assert.match(row,/onPinRequested: function\(desktopId\) \{ favoriteStore.updateQuick\(desktopId, true\) \}/);
 assert.match(row,/onRemoveRequested: function\(desktopId\) \{ favoriteStore.updateQuick\(desktopId, false\) \}/);
 assert.match(row,/onLaunchRequested: function\(entry\) \{ launcher.selectApplication\(entry\) \}/);
@@ -22,7 +23,7 @@ for(const source of dragSources) {
 }
 assert.match(popup,/catalog: launcher.currentApplications/);
 assert.match(row,/accepting: !launcher.filesMode && favoriteStore.writable/);
-assert.match(row,/favoriteStore.writable \|\| launcher.favoritesOpen \|\| entries.length > 0/);
+assert.match(row,/entries.length > 0 \|\|/);
 assert.match(store,/settings.setValue\("quickDesktopIds", JSON.stringify\(next\)\)/);
 assert.match(store,/\(add && !canPin\(id\)\)/);
 assert.match(store,/catalog.some\(entry => entry && entry.desktopId === id\)/);
@@ -147,7 +148,7 @@ Item {
     LauncherQuickAccess {
         id: bar
         x: 170; y: 20; width: Math.min(fixture.budget, naturalWidth); height: 30
-        visible: !launcher.filesMode && (favoriteStore.writable || launcher.favoritesOpen || entries.length > 0)
+        visible: entries.length > 0 || (!launcher.filesMode && favoriteStore.writable)
         accepting: !launcher.filesMode && favoriteStore.writable
         reorderEnabled: true
         entries: fixture.pinned
@@ -259,7 +260,8 @@ Item {
             compare(fixture.launches,1)
             compare(fixture.lastLaunch,"dolphin.desktop")
             launcher.filesMode=true
-            verify(!bar.visible && !bar.accepting)
+            verify(bar.visible && !bar.accepting)
+            compare(bar.entries.length,2)
             launcher.filesMode=false
             mainAppRow.modelData="Internet"
             pinFrom(mainAppRow)

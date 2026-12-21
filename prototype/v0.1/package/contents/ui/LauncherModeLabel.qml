@@ -12,25 +12,26 @@ Item {
     readonly property real peakScale: 1.18
     readonly property real visualScale: label.scale
     signal activated()
-    implicitWidth: Math.ceil(metrics.advanceWidth(text) * peakScale)
-    implicitHeight: Math.ceil(label.implicitHeight * peakScale)
+    // Measure the same Controls style in both weights, not an approximation
+    // based on only a subset of its font attributes. Reserve the larger value.
+    readonly property real unscaledWidth: Math.ceil(Math.max(normalMeasure.implicitWidth, boldMeasure.implicitWidth)) + 2
+    implicitWidth: Math.ceil(unscaledWidth * peakScale)
+    implicitHeight: Math.ceil(Math.max(normalMeasure.implicitHeight, boldMeasure.implicitHeight) * peakScale)
     Accessible.role: Accessible.Button
     Accessible.name: text
     Accessible.onPressAction: activated()
-    FontMetrics {
-        id: metrics
-        font.family: label.font.family
-        font.pixelSize: label.font.pixelSize
-        font.bold: true
-    }
+    QQC2.Label { id: normalMeasure; visible: false; text: label.text; padding: 0; font.bold: false }
+    QQC2.Label { id: boldMeasure; visible: false; text: label.text; padding: 0; font.bold: true }
     QQC2.Label {
         id: label
-        width: control.width / control.peakScale
+        objectName: "launcherModeGlyph"
+        padding: 0
+        width: control.unscaledWidth
         x: control.alignLeft ? 0 : control.width - width
         anchors.verticalCenter: parent.verticalCenter
         horizontalAlignment: control.alignLeft ? Text.AlignLeft : Text.AlignRight
         transformOrigin: control.alignLeft ? Item.Left : Item.Right
-        elide: Text.ElideRight
+        elide: Text.ElideNone
         color: control.selected ? "#ffffff" : "#aab8c3"
         font.bold: control.selected
         scale: control.magnificationEnabled && control.selected ? control.peakScale : 1

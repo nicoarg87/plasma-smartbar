@@ -213,7 +213,9 @@ Item {
                     id: iconVisual
                     objectName: "quickAccessIcon"
                     anchors.centerIn: parent
-                    width: Math.min(34, shortcut.width + 4)
+                    // Preserve the approved 19-to-34 px wave at dense cell widths.
+                    // The bounded visual may extend over the adjacent slot, never resize it.
+                    width: Math.min(34, view.width + 4)
                     height: width
                     // Keep a single high-resolution icon and scale its actual
                     // rendered content, independently of the Controls style.
