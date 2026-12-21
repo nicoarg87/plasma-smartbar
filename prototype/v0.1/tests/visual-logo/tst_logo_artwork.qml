@@ -85,27 +85,20 @@ Item {
             root.artWidth=88; root.artHeight=46; root.decodedLimit=0; root.artOffset=0
             root.animated=false; root.allowAnimation=false
         }
-        property int directCases: 0
-        function expectedFastPath() {
-            return root.shape==="square" && actual.Screen.devicePixelRatio===1 &&
-                root.artRotation===0 && root.artZoom===1 && root.minimumArtZoom<=1 &&
-                !root.underfill && root.artPanX===0 && root.artPanY===0 &&
-                root.artOpacity===1 && root.decodedLimit===0
-        }
+        property int noMaskCases: 0
         function checkRoute() {
-            let direct=expectedFastPath()
-            compare(actual.directRendering,direct)
+            let masked=root.shape!=="square"
+            let pipeline=findChild(actual,"logoMaskPipeline")
             let rendered=findChild(actual,"logoRenderedSource")
-            let mask=findChild(actual,"logoMaskTexture")
             let compositor=findChild(actual,"logoCompositor")
-            verify(rendered!==null && mask!==null && compositor!==null)
-            compare(rendered.sourceItem===null,direct)
-            compare(mask.sourceItem===null,direct)
-            compare(rendered.live,!direct)
-            compare(mask.live,!direct)
-            compare(compositor.visible,!direct)
-            compare(compositor.source===null,direct)
-            return direct
+            verify(pipeline!==null && rendered!==null && compositor!==null)
+            compare(pipeline.active,masked)
+            compare(pipeline.item!==null,masked)
+            verify(rendered.sourceItem!==null && rendered.live)
+            compare(compositor.source,rendered)
+            compare(compositor.maskEnabled,masked)
+            compare(compositor.maskSource!==null,masked)
+            return !masked
         }
         function comparePixels(label) {
             tryCompare(actual,"ready",true)
@@ -132,11 +125,11 @@ Item {
                     }
                 mismatches.push(label+" different="+changes+" maxChannelDelta="+maxDelta)
             }
-            if(checkRoute()) directCases++
+            if(checkRoute()) noMaskCases++
             compared++
         }
         function test_static_matrix() {
-            resetArt(); compared=0; directCases=0; mismatches=[]
+            resetArt(); compared=0; noMaskCases=0; mismatches=[]
             for(const file of ["rgba.png","opaque.png"]) {
                 root.artUrl=Qt.resolvedUrl(file)
                 for(const form of ["square","circle","rounded","capsule","oval","diamond","heart","star","square"]) {
@@ -167,11 +160,11 @@ Item {
                 resetArt()
             }
             compare(compared,70)
-            console.log("LOGO_STATIC_PIXEL_MATRIX cases="+compared+" mismatch="+mismatches.length+" direct="+directCases+" dpr="+actual.Screen.devicePixelRatio)
+            console.log("LOGO_STATIC_PIXEL_MATRIX cases="+compared+" mismatch="+mismatches.length+" without_mask="+noMaskCases+" dpr="+actual.Screen.devicePixelRatio)
             verify(mismatches.length===0,mismatches.join("\n"))
         }
         function test_gif_and_transitions() {
-            resetArt(); compared=0; directCases=0; mismatches=[]
+            resetArt(); compared=0; noMaskCases=0; mismatches=[]
             root.animated=true; root.allowAnimation=false
             root.artUrl=Qt.resolvedUrl("so-tropical.gif")
             root.fit="crop"
@@ -180,7 +173,7 @@ Item {
                 comparePixels("paused GIF "+form)
             }
             compare(compared,5)
-            console.log("LOGO_GIF_PIXELS cases="+compared+" mismatch="+mismatches.length+" direct="+directCases)
+            console.log("LOGO_GIF_PIXELS cases="+compared+" mismatch="+mismatches.length+" without_mask="+noMaskCases)
             verify(mismatches.length===0,mismatches.join("\n"))
             let gif=findChild(actual,"logoAnimatedSource")
             verify(gif!==null); verify(gif.frameCount>1); compare(gif.playing,false)
@@ -189,12 +182,12 @@ Item {
             let first=gif.currentFrame
             tryVerify(function(){return gif.currentFrame!==first},5000,"GIF did not advance")
             root.shape="heart"
-            tryCompare(actual,"directRendering",false)
+            tryVerify(function(){return findChild(actual,"logoMaskPipeline").item!==null})
             checkRoute()
             compare(findChild(actual,"logoAnimatedSource"),gif)
             compare(gif.playing,true)
             root.shape="square"
-            tryCompare(actual,"directRendering",expectedFastPath())
+            tryVerify(function(){return findChild(actual,"logoMaskPipeline").item===null})
             checkRoute()
             compare(findChild(actual,"logoAnimatedSource"),gif)
             compare(gif.playing,true)
@@ -202,7 +195,7 @@ Item {
             tryVerify(function(){return gif.currentFrame!==later},5000,"GIF did not advance after transition")
             root.allowAnimation=false
             tryCompare(gif,"playing",false)
-            console.log("LOGO_GIF_SWITCH retained_instance=true playback_preserved=true render_route_checked=true")
+            console.log("LOGO_GIF_SWITCH retained_instance=true playback_preserved=true mask_route_checked=true")
         }
     }
 }
