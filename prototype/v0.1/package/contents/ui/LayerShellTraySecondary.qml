@@ -19,6 +19,7 @@ Window {
     signal nativeBluetoothRequested()
     signal nativeClipboardRequested()
     signal nativeAppletRequested(string pluginId)
+    signal nativeVolumeRequested()
     signal menuReadRequested(string registeredId, string title, real centerX)
     property bool runtimeActive: false
     property bool opened: false
@@ -230,7 +231,7 @@ Window {
                             useTileColor: true
                             tileColor: panel.appearanceHost.effectiveTrayButtonColor
                             tileOpacity: panel.appearanceHost.effectiveTrayButtonOpacity
-                            enabled: modelData.provider === "native-network" || modelData.provider === "native-bluetooth" || modelData.provider === "native-clipboard" || modelData.provider === "native-applet" || panel.menuReadEnabled || (panel.placementController !== null && panel.placementController.operational) || modelData.recoveryOnly === true
+                            enabled: modelData.provider === "native-network" || modelData.provider === "native-bluetooth" || modelData.provider === "native-clipboard" || modelData.provider === "native-applet" || Placement.isVolumeNotifier(modelData) || panel.menuReadEnabled || (panel.placementController !== null && panel.placementController.operational) || modelData.recoveryOnly === true
                             focusPolicy: enabled ? Qt.StrongFocus : Qt.NoFocus
                             function requestMenu() {
                                 if (modelData.recoveryOnly) return
@@ -247,11 +248,12 @@ Window {
                             }
                             onClicked: if (modelData.recoveryOnly) panel.recoveryRequested(modelData.provider)
                             TapHandler {
-                                enabled: !modelData.recoveryOnly && (modelData.provider === "native-network" || modelData.provider === "native-bluetooth" || modelData.provider === "native-clipboard" || modelData.provider === "native-applet")
+                                enabled: !modelData.recoveryOnly && (modelData.provider === "native-network" || modelData.provider === "native-bluetooth" || modelData.provider === "native-clipboard" || modelData.provider === "native-applet" || Placement.isVolumeNotifier(modelData))
                                 acceptedButtons: Qt.LeftButton
                                 gesturePolicy: TapHandler.DragThreshold
                                 onTapped: {
-                                    if (modelData.provider === "native-applet") panel.nativeAppletRequested(String(modelData.itemId))
+                                    if (Placement.isVolumeNotifier(modelData)) panel.nativeVolumeRequested()
+                                    else if (modelData.provider === "native-applet") panel.nativeAppletRequested(String(modelData.itemId))
                                     else if (modelData.provider === "native-clipboard") panel.nativeClipboardRequested()
                                     else if (modelData.provider === "native-bluetooth") panel.nativeBluetoothRequested()
                                     else panel.nativeNetworkRequested()

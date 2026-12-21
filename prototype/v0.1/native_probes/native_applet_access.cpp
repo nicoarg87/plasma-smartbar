@@ -19,6 +19,7 @@
 
 namespace {
 const QString volumeId = QStringLiteral("org.kde.plasma.volume");
+const QString mixerId = QStringLiteral("smartbar.audio.mixer");
 struct Spec { const char *id; const char *title; const char *icon; };
 const Spec specs[] = {
     {"org.kde.plasma.vault", "Bóvedas", "folder-encrypted"},
@@ -137,9 +138,8 @@ void NativeAppletAccess::scan(bool volumeOnly) {
     const auto config = configured();
     if (config.state != ConfigState::Available) {
         qInfo() << "SmartBar applets: configuracion=" << (config.state == ConfigState::Unavailable ? "unavailable" : "read_error");
-        setVolumeState(config.state == ConfigState::Unavailable ? QStringLiteral("service_unavailable") :
-            volumeOnly ? QStringLiteral("detection_error") : QStringLiteral("unknown"));
-        return;
+        // Configuration is advisory for initial placement only. A missing or
+        // unreadable KDE profile must not hide otherwise verified local applets.
     }
     int unavailable = 0, invalid = 0, noExecutable = 0;
     const auto windowed = QStandardPaths::findExecutable(QStringLiteral("plasmawindowed"));
@@ -150,10 +150,7 @@ void NativeAppletAccess::scan(bool volumeOnly) {
         const bool volume = id == volumeId;
         if (volumeOnly && !volume) continue;
         if (volume && !volumeOnly) m_volumeIndex = m_entries.size();
-        if (!config.ids.contains(id)) {
-            if (volume) setVolumeState(QStringLiteral("not_configured"));
-            continue;
-        }
+        const bool configuredInKde = config.state == ConfigState::Available && config.ids.contains(id);
         const auto result = metadata(id);
         if (result.object.isEmpty()) {
             if (result.invalid) {
@@ -161,7 +158,10 @@ void NativeAppletAccess::scan(bool volumeOnly) {
                 // Only fixed catalog ID and a finite reason; no path or user data.
                 qInfo() << "SmartBar applets: rechazo=" << id << "causa=" << result.reason;
             } else ++unavailable;
-            if (volume) setVolumeState(result.invalid ? QStringLiteral("detection_error") : QStringLiteral("dependency_missing"));
+            if (volume) setVolumeState(result.invalid ? QStringLiteral("detection_error") :
+                configuredInKde ? QStringLiteral("dependency_missing") :
+                config.state == ConfigState::Unavailable ? QStringLiteral("service_unavailable") :
+                config.state == ConfigState::ReadError ? QStringLiteral("unknown") : QStringLiteral("not_configured"));
             continue;
         }
         const auto &meta = result.object;
@@ -191,7 +191,8 @@ void NativeAppletAccess::scan(bool volumeOnly) {
             {QStringLiteral("title"), QString::fromUtf8(spec.title) + QStringLiteral(" — acceso KDE")},
             {QStringLiteral("iconName"), icon},
             {QStringLiteral("iconSource"), QStringLiteral("image://smartbar-sni/")+icon},
-            {QStringLiteral("status"), QStringLiteral("Access")}
+            {QStringLiteral("status"), QStringLiteral("Access")},
+            {QStringLiteral("catalogOnly"), !configuredInKde}
         };
         if (volumeOnly) m_entries.insert(qMin(m_volumeIndex, m_entries.size()), entry);
         else m_entries.append(entry);
@@ -200,6 +201,26 @@ void NativeAppletAccess::scan(bool volumeOnly) {
     if (volumeOnly) {
         emit entriesChanged();
         return;
+    }
+    // Optional, separately identifiable mixer; no invented system indicator.
+    // Only fixed local executable names, with no shell, no arguments or autostart.
+    auto mixer = QStandardPaths::findExecutable(QStringLiteral("pavucontrol-qt"));
+    const bool qtMixer = !mixer.isEmpty();
+    if (mixer.isEmpty()) mixer = QStandardPaths::findExecutable(QStringLiteral("pavucontrol"));
+    if (!mixer.isEmpty()) {
+        m_commands.insert(mixerId, QStringList{mixer});
+        m_entries.append(QVariantMap{
+            {QStringLiteral("provider"), QStringLiteral("native-applet")},
+            {QStringLiteral("itemId"), mixerId},
+            {QStringLiteral("service"), QStringLiteral("smartbar.local.applet")},
+            {QStringLiteral("objectPath"), QStringLiteral("/")},
+            {QStringLiteral("title"), qtMixer ? QStringLiteral("Mezclador de audio — Pavucontrol-Qt") :
+                                                QStringLiteral("Mezclador de audio — Pavucontrol")},
+            {QStringLiteral("iconName"), QStringLiteral("audio-volume-high")},
+            {QStringLiteral("iconSource"), QStringLiteral("image://smartbar-sni/audio-volume-high")},
+            {QStringLiteral("status"), QStringLiteral("Access")},
+            {QStringLiteral("catalogOnly"), true}
+        });
     }
     qInfo() << "SmartBar applets: accesos disponibles=" << m_entries.size()
             << "metadata no disponible=" << unavailable << "metadata invalida=" << invalid
@@ -233,4 +254,14 @@ bool NativeAppletAccess::open(const QString &id) {
         emit entriesChanged();
     }
     return started;
+}
+
+bool NativeAppletAccess::openVolume() {
+    if (!m_enabled) return false;
+    // This explicit local route never invokes Activate/ContextMenu on an SNI.
+    // Open Plasma's volume applet first; if unavailable use a detected mixer.
+    if (open(volumeId)) return true;
+    if (open(mixerId)) return true;
+    qWarning() << "SmartBar volumen: no hay mezclador local disponible";
+    return false;
 }

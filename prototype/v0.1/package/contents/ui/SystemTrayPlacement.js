@@ -62,6 +62,9 @@ function defaultRole(entry) {
 }
 // Build one transient index per calculation. Duplicate identities remain
 // ambiguous (never pinnable); original entry references and stable ties stay intact.
+function isVolumeNotifier(entry) {
+    return !!entry && !entry.provider && entry.recoveryOnly !== true && defaultRole(entry) === "volume"
+}
 function partitionIndexed(entries, preferences) {
     const result = {primary: [], secondary: []}
     if (!Array.isArray(entries)) return result
@@ -81,6 +84,10 @@ function partitionIndexed(entries, preferences) {
         const role = defaultRole(entry)
         const secondaryVolume = role === "volume" && entry.provider === "native-applet" && hasKmix
         const pinned = !!key && pins.has(key)
+        // Installed but not enabled in KDE: offer in the pin catalog, do not
+        // alter the visible tray except after an explicit SmartBar selection.
+        if (entry && entry.catalogOnly === true && entry.provider === "native-applet" &&
+                !pinned && !(key && saved[key])) continue
         const observerNotice = entry && entry.recoveryOnly === true && entry.provider === "sni-observer-recovery"
         const target = observerNotice ? "primary" : pinned ? "primary" : key && saved[key] ? saved[key] :
             role && !secondaryVolume ? "primary" : "secondary"

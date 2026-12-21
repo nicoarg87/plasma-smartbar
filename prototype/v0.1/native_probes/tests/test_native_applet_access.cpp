@@ -40,6 +40,14 @@ int main(int argc,char **argv) {
     check(QFile::setPermissions(exe,QFileDevice::ReadOwner|QFileDevice::WriteOwner|QFileDevice::ExeOwner),"fixture executable mode");
     NativeAppletAccess available(true);
     check(available.entries().size()==1 && available.entries().first().toMap().value("itemId").toString()==id,"available configured entry");
+    check(!available.entries().first().toMap().value("catalogOnly").toBool(),"configured entry retains placement");
+    write(cfg,"extraItems=\n");
+    NativeAppletAccess unlisted(true);
+    check(unlisted.entries().size()==1 && unlisted.entries().first().toMap().value("catalogOnly").toBool(),"installed unlisted applet available for selection");
+    check(QFile::remove(cfg),"remove KDE config fixture");
+    NativeAppletAccess independent(true);
+    check(independent.entries().size()==1 && independent.entries().first().toMap().value("catalogOnly").toBool(),"catalog independent of KDE panel");
+    write(cfg,"extraItems=org.kde.plasma.vault\n");
     check(!available.open("not-in-catalog"),"reject unknown request");
     write(meta,R"({"KPlugin":{"Id":"wrong-id"}})");
     NativeAppletAccess wrong(true); check(wrong.entries().isEmpty() && !wrong.open(id),"reject mismatched metadata");

@@ -19,7 +19,7 @@ assert.match(view, /delegate:\s*IslandButton\s*\{/);
 assert.match(view, /property bool menuReadEnabled: false/);
 assert.match(view, /enabled: [^\n]*\|\| realTray\.menuReadEnabled \|\| \(realTray\.placementController !== null && realTray\.placementController\.operational\)/);
 const native = /trayItem\.modelData\.provider === "native-network" \|\| trayItem\.modelData\.provider === "native-bluetooth" \|\| trayItem\.modelData\.provider === "native-clipboard" \|\| trayItem\.modelData\.provider === "native-applet"/;
-assert.match(view, new RegExp("enabled: !trayItem\\.modelData\\.recoveryOnly && \\(" + native.source + "\\)\\s+acceptedButtons: Qt\\.LeftButton"));
+assert.match(view, new RegExp("enabled: !trayItem\\.modelData\\.recoveryOnly && \\(" + native.source + " \\|\\| Placement\\.isVolumeNotifier\\(trayItem\\.modelData\\)\\)\\s+acceptedButtons: Qt\\.LeftButton"));
 assert.match(view, /if \(!realTray\.menuReadEnabled \|\| \(modelData\.provider === "native-network" \|\| modelData\.provider === "native-bluetooth" \|\| modelData\.provider === "native-clipboard" \|\| modelData\.provider === "native-applet"\)\) return/);
 assert.match(view, /if \(!service\.length \|\| !path\.length\) return/);
 assert.match(view, /realTray\.menuReadRequested\(service \+ path, itemTitle, point\.x\)/);
@@ -52,3 +52,5 @@ assert.match(menu, /row\.visible === true && row\.enabled === true &&\s*row\.sub
 assert.match(menu, /selecting = true\s+if \(!reader\.selectEntry\(requestedId, row\.id\)\)/);
 assert.doesNotMatch(menu, /\.activate\(|\.contextMenu\(|\.triggerMenuEntry\(/);
 console.log("OK: descubrimiento SNI sin acciones QtDBus directas; selección aislada y condicionada.");
+
+assert.match(view,/Placement\.isVolumeNotifier\(trayItem\.modelData\)[\s\S]*?nativeVolumeRequested\(\)/);

@@ -2,6 +2,7 @@
 // Comparte IslandButton, colores y fila de bandeja; las acciones no están
 // habilitadas hasta validar menús remotos, clics y foco bajo Wayland.
 import "TrayIconLabel.js" as TrayIconLabel
+import "SystemTrayPlacement.js" as Placement
 import QtQuick
 import QtQuick.Controls as QQC2
 
@@ -18,6 +19,7 @@ Repeater {
     signal nativeBluetoothRequested()
     signal nativeClipboardRequested()
     signal nativeAppletRequested(string pluginId)
+    signal nativeVolumeRequested()
     signal menuReadRequested(string registeredId, string title, real centerX)
     property color trayColor: "#010111"
     property real trayOpacity: 0.9
@@ -60,7 +62,7 @@ Repeater {
         outlineColor: realTray.trayOutlineColor
         outlineOpacity: realTray.trayOutlineOpacity
         // Solo el gesto contextual permite leer el menú, nunca ejecutar acciones.
-        enabled: trayItem.modelData.provider === "native-network" || trayItem.modelData.provider === "native-bluetooth" || trayItem.modelData.provider === "native-clipboard" || trayItem.modelData.provider === "native-applet" || realTray.menuReadEnabled || (realTray.placementController !== null && realTray.placementController.operational) || modelData.recoveryOnly === true
+        enabled: trayItem.modelData.provider === "native-network" || trayItem.modelData.provider === "native-bluetooth" || trayItem.modelData.provider === "native-clipboard" || trayItem.modelData.provider === "native-applet" || Placement.isVolumeNotifier(modelData) || realTray.menuReadEnabled || (realTray.placementController !== null && realTray.placementController.operational) || modelData.recoveryOnly === true
         focusPolicy: enabled ? Qt.StrongFocus : Qt.NoFocus
         function requestReadOnlyMenu() {
             if (modelData.recoveryOnly) return
@@ -84,11 +86,12 @@ Repeater {
             imageSource: trayItem.itemIcon
         }
         TapHandler {
-            enabled: !trayItem.modelData.recoveryOnly && (trayItem.modelData.provider === "native-network" || trayItem.modelData.provider === "native-bluetooth" || trayItem.modelData.provider === "native-clipboard" || trayItem.modelData.provider === "native-applet")
+            enabled: !trayItem.modelData.recoveryOnly && (trayItem.modelData.provider === "native-network" || trayItem.modelData.provider === "native-bluetooth" || trayItem.modelData.provider === "native-clipboard" || trayItem.modelData.provider === "native-applet" || Placement.isVolumeNotifier(trayItem.modelData))
             acceptedButtons: Qt.LeftButton
             gesturePolicy: TapHandler.DragThreshold
             onTapped: {
-                if (trayItem.modelData.provider === "native-applet") realTray.nativeAppletRequested(String(trayItem.modelData.itemId))
+                if (Placement.isVolumeNotifier(trayItem.modelData)) realTray.nativeVolumeRequested()
+                else if (trayItem.modelData.provider === "native-applet") realTray.nativeAppletRequested(String(trayItem.modelData.itemId))
                 else if (trayItem.modelData.provider === "native-clipboard") realTray.nativeClipboardRequested()
                 else if (trayItem.modelData.provider === "native-bluetooth") realTray.nativeBluetoothRequested()
                 else realTray.nativeNetworkRequested()

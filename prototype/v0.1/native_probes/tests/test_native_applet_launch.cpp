@@ -101,8 +101,22 @@ int main(int argc,char **argv) {
     expectMarker(marker,"1\norg.kde.plasma.volume\n"); check(QFile::remove(marker),"clear volume marker");
     write(cfg,("extraItems="+vault+"\n").toUtf8());
     NativeAppletAccess unconfigured(true);
-    check(unconfigured.volumeDetectionState()=="not_configured" && !unconfigured.requestVolumeRecovery(), "no invented volume");
+    check(unconfigured.volumeDetectionState()=="present" && contains(unconfigured,volume) && !unconfigured.requestVolumeRecovery(), "installed volume independent of KDE panel");
+    check(unconfigured.openVolume(),"direct native volume launch");
+    expectMarker(marker,"1\norg.kde.plasma.volume\n"); check(QFile::remove(marker),"clear marker");
+    check(QFile::remove(volumeMeta),"remove volume fixture");
+    const auto mixer=QDir(bin).filePath("pavucontrol-qt");
+    executable(mixer);
+    NativeAppletAccess alternative(true);
+    check(contains(alternative,"smartbar.audio.mixer"),"installed alternative listed");
+    check(alternative.openVolume(),"direct alternative mixer");
+    expectMarker(marker,"0\n"); check(QFile::remove(marker),"clear marker");
+    check(QFile::remove(mixer),"remove alternate fixture");
+    NativeAppletAccess noMixer(true);
+    check(!noMixer.openVolume() && !QFileInfo::exists(marker),"no invented mixer");
+
     NativeAppletAccess disabled(false);
+    check(!disabled.openVolume(),"disabled volume access");
     check(!disabled.open(contacts),"disabled provider cannot launch");
     check(!disabled.requestVolumeRecovery() && disabled.volumeDetectionState()=="disabled","disabled volume recovery");
     qInfo()<<"Applet routes, arguments and start failure passed; no real applet launched.";

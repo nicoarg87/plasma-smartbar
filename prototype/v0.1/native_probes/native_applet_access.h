@@ -13,6 +13,7 @@ public:
     explicit NativeAppletAccess(bool enabled, QObject *parent = nullptr);
     QVariantList entries() const { return m_entries; }
     Q_INVOKABLE bool open(const QString &id);
+    Q_INVOKABLE bool openVolume();
     QString volumeDetectionState() const { return m_volumeState; }
     Q_INVOKABLE bool requestVolumeRecovery();
 signals:

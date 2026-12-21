@@ -30,10 +30,10 @@ Item {
         const title = String(entry.title || entry.itemId || "Indicador KDE")
         if (entry.provider === "native-applet" &&
                 entry.itemId === "org.kde.plasma.volume")
-            return "Volumen de Plasma — acceso en ventana"
+            return "Volumen de Plasma — acceso en ventana" + (entry.catalogOnly === true ? " (disponible)" : "")
         if (!entry.provider && Placement.defaultRole(entry) === "volume")
             return title + " — indicador de bandeja"
-        return title
+        return title + (entry.catalogOnly === true ? " — disponible para añadir" : "")
     }
     function canPin(entry) {
         return !!Placement.uniqueIdentity(Array.from(entries || []), entry) && !token

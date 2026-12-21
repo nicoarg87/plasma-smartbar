@@ -36,7 +36,7 @@ assert.match(button,/id: iconLoader[\s\S]*?scale: Math.max\(1, Math.min\(control
 console.log("TRAY_MAGNIFICATION: continuous center, neighbours, boundaries, scroll and unchanged slot geometry.");
 if(process.argv[2]) {
     const dir=path.resolve(process.argv[2]);fs.mkdirSync(dir,{recursive:true});
-    for(const n of ["TrayIconWave.js","TrayIconWave.qml","SystemTrayRealView.qml","IslandButton.qml","TrayIconLabel.js","SystemTrayDrag.qml","OutlineStyle.qml","SoActivityOutline.qml"])
+    for(const n of ["TrayIconWave.js","TrayIconWave.qml","SystemTrayPlacement.js","SystemTrayRealView.qml","IslandButton.qml","TrayIconLabel.js","SystemTrayDrag.qml","OutlineStyle.qml","SoActivityOutline.qml"])
         fs.copyFileSync(path.join(ui,n),path.join(dir,n));
     // Qt CI lacks KDE Kirigami and QtQuick.Effects; substitute ONLY artwork
     // renderer and dormant task icon. Real Button, wave, drag, and taps remain.
@@ -64,6 +64,7 @@ Item {
     width: 400; height: 150
     property int activated: 0
     property int contexts: 0
+    property int volumeRequests: 0
     Row {
         id: row
         x: 20; y: 20; spacing: 4
@@ -76,10 +77,11 @@ Item {
               {title:"One",provider:"native-network",iconSource:"one.png"},
               {title:"Two",provider:"native-network",iconSource:"two.png"},
               {title:"Three",provider:"native-network",iconSource:"three.png"},
-              {title:"Four",provider:"sni",service:"fixture",objectPath:"/fixture",iconSource:"four.png"}
+              {title:"KMix",itemId:"KMix",service:"fixture",objectPath:"/fixture",iconSource:"four.png"}
             ]
             onNativeNetworkRequested: activated++
             onMenuReadRequested: contexts++
+            onNativeVolumeRequested: volumeRequests++
         }
         Rectangle { width: 40; height: 34; color: "blue" }
     }
@@ -111,8 +113,12 @@ Item {
             // Continuous through the 4 px spacing.
             mouseMove(row,second.x+42,17)
             tryVerify(function(){return Math.abs(second.iconVisualScale-1.16)<0.001 && Math.abs(third.iconVisualScale-1.16)<0.001})
+            mouseClick(fourth,20,17,Qt.LeftButton)
+            compare(volumeRequests,1)
+            compare(contexts,0)
             mouseClick(fourth,20,17,Qt.RightButton)
             compare(contexts,1)
+            compare(volumeRequests,1)
             mouseMove(row,10,17)
             tryCompare(second,"iconVisualScale",1)
             tryCompare(third,"iconVisualScale",1)

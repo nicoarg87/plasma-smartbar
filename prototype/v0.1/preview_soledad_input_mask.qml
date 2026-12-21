@@ -939,6 +939,13 @@ Window {
         onRecoveryRequested: function(provider) {
             TrayRecovery.request(provider, smartbarContinuousMode && traySecondary.visible, bar.realTrackedFullscreen, smartbarNativeNetwork, smartbarNativeBluetooth, smartbarSni, smartbarNativeApplets)
         }
+        onNativeVolumeRequested: {
+            if (smartbarContinuousMode && traySecondary.visible && !bar.realTrackedFullscreen &&
+                    smartbarNativeApplets.openVolume() && bar.autoCollapseTray === true) {
+                traySecondary.opened = false
+                bar.completeTraySelection()
+            }
+        }
         onNativeAppletRequested: function(pluginId) {
             if (smartbarContinuousMode && !bar.realTrackedFullscreen && (pluginId === "org.kde.plasma.battery" ? smartbarNativeBattery.openSettings() : smartbarNativeApplets.open(pluginId)) && bar.autoCollapseTray === true) {
                 traySecondary.opened = false
@@ -1029,6 +1036,10 @@ Window {
             smartbarNativeApplets.volumeDetectionState)
         onRequestTrayRecovery: function(provider) {
             TrayRecovery.request(provider, smartbarContinuousMode && probe.visible && bar.useRealSystemTray, bar.realTrackedFullscreen, smartbarNativeNetwork, smartbarNativeBluetooth, smartbarSni, smartbarNativeApplets)
+        }
+        onRequestNativeVolume: {
+            if (smartbarContinuousMode && probe.visible && bar.useRealSystemTray && !bar.realTrackedFullscreen &&
+                    smartbarNativeApplets.openVolume()) bar.completeTraySelection()
         }
         onRequestNativeApplet: function(pluginId) {
             if (smartbarContinuousMode && !bar.realTrackedFullscreen && (pluginId === "org.kde.plasma.battery" ? smartbarNativeBattery.openSettings() : smartbarNativeApplets.open(pluginId))) bar.completeTraySelection()
