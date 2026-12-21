@@ -4,7 +4,7 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
 const ui=path.resolve(__dirname,"../package/contents/ui");
 const read=n=>fs.readFileSync(path.join(ui,n),"utf8");
 const popup=read("SoLauncherPopup.qml"),columns=read("LauncherColumns.qml"),host=read("SmartBarContent.qml"),settings=read("SoledadSettings.qml"),behavior=read("SoledadBehaviorPage.qml"),sync=read("SoledadSettingsSync.js");
-assert.match(read("LauncherQuickAccess.qml"),/onEntriesChanged: Qt\.callLater\(reconcileEntries\)/);
+assert.match(read("LauncherQuickAccess.qml"),/onEntriesChanged: \{[\s\S]*?firstIndex = 0[\s\S]*?Qt\.callLater\(reconcileEntries\)/);
 const runtime={};
 vm.runInNewContext(read("RuntimeAppearance.js").replace(/^\.pragma library\s*/,""),runtime);
 assert.match(popup,/contentItem: LauncherColumns \{/);
