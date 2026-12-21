@@ -1,0 +1,118 @@
+name: Distribución nativa experimental
+on:
+  push:
+    branches: ["prototype/v0.1-islas-so"]
+    paths:
+      - "prototype/v0.1/distribucion/**"
+      - "prototype/v0.1/empaquetar_experimental.sh"
+      - ".github/workflows/native-packages.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  debian:
+    runs-on: ubuntu-24.04
+    container: debian:13
+    timeout-minutes: 25
+    steps:
+      - name: Dependencias Debian 13 de compilación
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates git cmake g++ nodejs python3 binutils pkg-config dpkg-dev qt6-base-dev qt6-declarative-dev libpulse-dev libglib2.0-dev
+      - uses: actions/checkout@v4
+      - name: Construir .deb como usuario sin privilegios
+        shell: bash
+        run: |
+          set -euo pipefail
+          useradd -m smartbar-build
+          chown -R smartbar-build:smartbar-build "$GITHUB_WORKSPACE"
+          mkdir -p native-out
+          chown smartbar-build:smartbar-build native-out
+          runuser -u smartbar-build -- bash prototype/v0.1/distribucion/empaquetar_nativo.sh deb native-out "$GITHUB_SHA"
+          dpkg-deb --info native-out/*.deb
+      - name: Instalar, verificar y retirar en contenedor Debian
+        shell: bash
+        run: |
+          set -euo pipefail
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ./native-out/*.deb
+          runuser -u smartbar-build -- bash prototype/v0.1/distribucion/test_instalacion_nativa.sh "$GITHUB_SHA"
+          dpkg -r plasma-smartbar-experimental
+          test ! -e /usr/bin/plasma-smartbar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: smartbar-debian13-amd64
+          path: native-out/*.deb
+          if-no-files-found: error
+          retention-days: 30
+  arch:
+    runs-on: ubuntu-24.04
+    container: archlinux:base-devel
+    timeout-minutes: 25
+    steps:
+      - name: Dependencias Arch Linux de compilación
+        shell: bash
+        run: |
+          set -euo pipefail
+          pacman -Syu --needed --noconfirm ca-certificates git cmake gcc nodejs python binutils pkgconf qt6-base qt6-declarative libpulse glib2-devel
+      - uses: actions/checkout@v4
+      - name: Construir paquete Pacman como usuario sin privilegios
+        shell: bash
+        run: |
+          set -euo pipefail
+          useradd -m smartbar-build
+          chown -R smartbar-build:smartbar-build "$GITHUB_WORKSPACE"
+          mkdir -p native-out
+          chown smartbar-build:smartbar-build native-out
+          runuser -u smartbar-build -- bash prototype/v0.1/distribucion/empaquetar_nativo.sh arch native-out "$GITHUB_SHA"
+          pacman -Qip native-out/*.pkg.tar.zst
+      - name: Instalar, verificar y retirar en contenedor Arch
+        shell: bash
+        run: |
+          set -euo pipefail
+          pacman -U --noconfirm native-out/*.pkg.tar.zst
+          runuser -u smartbar-build -- bash prototype/v0.1/distribucion/test_instalacion_nativa.sh "$GITHUB_SHA"
+          pacman -R --noconfirm plasma-smartbar-experimental
+          test ! -e /usr/bin/plasma-smartbar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: smartbar-arch-x86_64
+          path: native-out/*.pkg.tar.zst
+          if-no-files-found: error
+          retention-days: 30
+  publish:
+    needs: [debian, arch]
+    if: github.ref == 'refs/heads/prototype/v0.1-islas-so'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: smartbar-*
+          merge-multiple: true
+          path: downloads
+      - name: Publicar prerrelease experimental sin sobrescribir
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="experimental-native-${GITHUB_SHA:0:12}"
+          (
+            cd downloads
+            sha256sum *.deb *.pkg.tar.zst > SHA256SUMS
+          )
+          cat > notes.txt <<'NOTES'
+          Paquetes experimentales x86_64 para Debian 13 (Plasma 6) y Arch Linux.
+          CachyOS: si las versiones de bibliotecas no coinciden, construir localmente.
+          Probados instalación/retirada en contenedores, no sesión gráfica nativa.
+          Instalar usando APT o Pacman y luego ejecutar como usuario normal:
+          plasma-smartbar install
+          plasma-smartbar run
+          Al actualizar una sesión existente, detener previamente con plasma-smartbar stop.
+          No habilita autoinicio ni modifica preferencias o panel KDE.
+          Verificar SHA256SUMS. No es una versión estable ni beta certificada.
+          NOTES
+          gh release create "$tag" downloads/*.deb downloads/*.pkg.tar.zst downloads/SHA256SUMS \
+            --target "$GITHUB_SHA" --prerelease --title "Paquetes experimentales ${GITHUB_SHA:0:12}" --notes-file notes.txt

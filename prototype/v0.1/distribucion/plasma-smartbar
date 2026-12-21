@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+set -euo pipefail
+umask 077
+if [[ $(id -u) == 0 ]]; then printf 'SmartBar: ejecutar como usuario normal, no root.\n' >&2; exit 2; fi
+base="$(cd -- "$(dirname -- "$(readlink -f -- "$0")")/../share/plasma-smartbar-experimental" && pwd -P)"
+data="${XDG_DATA_HOME:-$HOME/.local/share}/plasma-smartbar-experimental"
+[[ "$data" == /* ]] || { printf 'SmartBar: XDG_DATA_HOME debe ser absoluto.\n' >&2; exit 2; }
+case "${1:-help}" in
+    install)
+        [[ $# == 1 ]] || exit 2
+        work="$(mktemp -d)"
+        trap 'rm -rf -- "$work"' EXIT
+        # The existing verified user manager requires a user-owned archive.
+        cp -- "$base/runtime.tar.gz" "$base/manager.py" "$base/SHA256SUMS" "$work/"
+        (cd "$work"; sha256sum -c --strict SHA256SUMS)
+        python3 "$work/manager.py" install "$work/runtime.tar.gz"
+        ;;
+    run|stop|status|rollback|enable-autostart|disable-autostart|uninstall)
+        [[ -f "$data/manager.py" ]] || { printf 'Primero ejecutá plasma-smartbar install.\n' >&2; exit 2; }
+        exec python3 "$data/manager.py" "$@"
+        ;;
+    help|--help|-h)
+        printf '%s\n' 'SmartBar experimental: install | run | stop | status | rollback | enable-autostart | disable-autostart | uninstall' \
+            'Para actualizar: stop, install, run. El paquete del sistema no activa el programa ni modifica KDE.'
+        ;;
+    *) printf 'Usá plasma-smartbar --help.\n' >&2; exit 2 ;;
+esac
