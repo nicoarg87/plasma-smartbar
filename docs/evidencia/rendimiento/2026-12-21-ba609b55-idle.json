@@ -1,0 +1,266 @@
+{
+  "schemaVersion": 3,
+  "scenario": "idle",
+  "environment": {
+    "platform": "linux",
+    "arch": "x64",
+    "node": "22.23.1",
+    "clockTicksPerSecond": 100,
+    "pageSizeBytes": 4096
+  },
+  "requestedIntervalMs": 1000,
+  "processes": [
+    {
+      "label": "soledad",
+      "samples": 61,
+      "durationMs": 62295,
+      "cpuMeanPercent": 14.03,
+      "cpuPeakIntervalPercent": 16.326,
+      "rssMeanBytes": 280631800,
+      "rssPeakBytes": 280760320,
+      "pssSamples": 61,
+      "pssMeanBytes": 153822191,
+      "pssPeakBytes": 154083328,
+      "threadPeakCount": 22,
+      "threadOmittedReads": 0,
+      "unmatchedThreadIntervals": 1,
+      "observedThreads": 22,
+      "threads": [
+        {
+          "role": "main",
+          "ordinal": 1,
+          "observedIntervals": 60,
+          "observedMs": 62294,
+          "cpuMeanPercent": 5.988
+        },
+        {
+          "role": "worker",
+          "ordinal": 2,
+          "observedIntervals": 60,
+          "observedMs": 62294,
+          "cpuMeanPercent": 5.33
+        },
+        {
+          "role": "worker",
+          "ordinal": 3,
+          "observedIntervals": 60,
+          "observedMs": 62294,
+          "cpuMeanPercent": 0.466
+        },
+        {
+          "role": "worker",
+          "ordinal": 4,
+          "observedIntervals": 60,
+          "observedMs": 62294,
+          "cpuMeanPercent": 0.433
+        },
+        {
+          "role": "worker",
+          "ordinal": 5,
+          "observedIntervals": 60,
+          "observedMs": 62294,
+          "cpuMeanPercent": 0.241
+        },
+        {
+          "role": "worker",
+          "ordinal": 6,
+          "observedIntervals": 60,
+          "observedMs": 62294,
+          "cpuMeanPercent": 0.241
+        },
+        {
+          "role": "worker",
+          "ordinal": 7,
+          "observedIntervals": 60,
+          "observedMs": 62294,
+          "cpuMeanPercent": 0.225
+        },
+        {
+          "role": "worker",
+          "ordinal": 8,
+          "observedIntervals": 60,
+          "observedMs": 62294,
+          "cpuMeanPercent": 0.225
+        }
+      ],
+      "additionalThreads": 14,
+      "gpu": {
+        "supportedSamples": 61,
+        "omittedFdinfoReads": 0,
+        "matchedEngineIntervals": 300,
+        "unmatchedEngineIntervals": 0,
+        "counterRegressions": 0,
+        "engines": [
+          {
+            "engine": "compute",
+            "busyMs": 0,
+            "matchedIntervals": 60
+          },
+          {
+            "engine": "copy",
+            "busyMs": 0,
+            "matchedIntervals": 60
+          },
+          {
+            "engine": "render",
+            "busyMs": 765.23668,
+            "matchedIntervals": 60
+          },
+          {
+            "engine": "video",
+            "busyMs": 0,
+            "matchedIntervals": 60
+          },
+          {
+            "engine": "video-enhance",
+            "busyMs": 0,
+            "matchedIntervals": 60
+          }
+        ]
+      }
+    },
+    {
+      "label": "malvina",
+      "samples": 61,
+      "durationMs": 62291,
+      "cpuMeanPercent": 0.048,
+      "cpuPeakIntervalPercent": 0.964,
+      "rssMeanBytes": 237228032,
+      "rssPeakBytes": 237228032,
+      "pssSamples": 61,
+      "pssMeanBytes": 112860345,
+      "pssPeakBytes": 112867328,
+      "threadPeakCount": 15,
+      "threadOmittedReads": 0,
+      "unmatchedThreadIntervals": 3,
+      "observedThreads": 15,
+      "threads": [
+        {
+          "role": "main",
+          "ordinal": 1,
+          "observedIntervals": 60,
+          "observedMs": 62292,
+          "cpuMeanPercent": 0.048
+        },
+        {
+          "role": "worker",
+          "ordinal": 2,
+          "observedIntervals": 60,
+          "observedMs": 62292,
+          "cpuMeanPercent": 0
+        },
+        {
+          "role": "worker",
+          "ordinal": 3,
+          "observedIntervals": 60,
+          "observedMs": 62292,
+          "cpuMeanPercent": 0
+        },
+        {
+          "role": "worker",
+          "ordinal": 4,
+          "observedIntervals": 60,
+          "observedMs": 62292,
+          "cpuMeanPercent": 0
+        },
+        {
+          "role": "worker",
+          "ordinal": 5,
+          "observedIntervals": 60,
+          "observedMs": 62292,
+          "cpuMeanPercent": 0
+        },
+        {
+          "role": "worker",
+          "ordinal": 6,
+          "observedIntervals": 60,
+          "observedMs": 62292,
+          "cpuMeanPercent": 0
+        },
+        {
+          "role": "worker",
+          "ordinal": 7,
+          "observedIntervals": 60,
+          "observedMs": 62292,
+          "cpuMeanPercent": 0
+        },
+        {
+          "role": "worker",
+          "ordinal": 8,
+          "observedIntervals": 15,
+          "observedMs": 15592,
+          "cpuMeanPercent": 0
+        }
+      ],
+      "additionalThreads": 7,
+      "gpu": {
+        "supportedSamples": 61,
+        "omittedFdinfoReads": 0,
+        "matchedEngineIntervals": 300,
+        "unmatchedEngineIntervals": 0,
+        "counterRegressions": 0,
+        "engines": [
+          {
+            "engine": "compute",
+            "busyMs": 0,
+            "matchedIntervals": 60
+          },
+          {
+            "engine": "copy",
+            "busyMs": 0,
+            "matchedIntervals": 60
+          },
+          {
+            "engine": "render",
+            "busyMs": 0,
+            "matchedIntervals": 60
+          },
+          {
+            "engine": "video",
+            "busyMs": 0,
+            "matchedIntervals": 60
+          },
+          {
+            "engine": "video-enhance",
+            "busyMs": 0,
+            "matchedIntervals": 60
+          }
+        ]
+      }
+    }
+  ],
+  "energy": {
+    "scope": "package_zones_not_processes",
+    "supportedSamples": 0,
+    "omittedReads": 122,
+    "unmatchedZoneIntervals": 0,
+    "discontinuities": 0,
+    "zones": []
+  },
+  "limitations": [
+    "CPU: porcentaje de un núcleo lógico, puede superar 100%.",
+    "RSS: memoria residente por proceso, no sumar como memoria física única.",
+    "GPU: tiempo ocupado por motor/cliente DRM observado, no porcentaje global; no sumar motores o procesos como utilización única. Sin pares no hay estimación.",
+    "Energía: dominios package completos, NO consumo por PID ni de toda la máquina; no sumar zonas; omite caídas de contador (reinicio/vuelta indeterminados).",
+    "Sin medición E/S, latencia de interfaz ni procesos hijos.",
+    "PSS puede no estar disponible; no extrapolar muestras faltantes.",
+    "Hilos: hasta 256 por muestra, ocho principales por CPU acumulada; intervalos observados, sin sumar como CPU total. El muestreo detallado agrega coste de lectura.",
+    "installedSelectionRevision identifica la selección instalada y rutas/inodo coincidentes en ambos extremos; no acredita contenido QML cargado ni integridad del manifiesto.",
+    "SHA-256 identifica el ejecutable leído antes y después; no acredita revisión Git ni archivos QML cargados. checkoutRevision solo identifica el checkout limpio observado en ambos extremos, no el código ejecutado. launch identifica evidencia local de arranque coincidente con ambos procesos, no QML cargado."
+  ],
+  "targetSelection": "unique_installed_smartbar_pair_same_executable",
+  "provenance": {
+    "executableSha256": "485af144429e9262a3ac5527055aac51ec6f48d3aa358a1cbef439fc63fb27a0",
+    "sourceRevision": null,
+    "scope": "running_executable_only",
+    "checkoutRevision": null,
+    "checkoutScope": "clean_checkout_observed_at_sample_boundaries_not_loaded_source",
+    "launch": {
+      "artifactSha256": "485af144429e9262a3ac5527055aac51ec6f48d3aa358a1cbef439fc63fb27a0",
+      "checkoutRevision": null,
+      "scope": "launch_record_matched_to_pair_not_loaded_source"
+    },
+    "installedSelectionRevision": "ba609b5546e9057326b789264c5328583477fd07",
+    "installedSelectionScope": "selected_release_paths_and_inode_at_boundaries_not_loaded_source"
+  }
+}
