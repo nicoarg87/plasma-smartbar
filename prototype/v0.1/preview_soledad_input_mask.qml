@@ -213,16 +213,24 @@ Window {
                     "SoledadOffset=" + bar.islandOffset)
     }
 
-    // Temporizador SOLO DE DIAGNOSTICO: observa cada segundo los estados
-    // en los 90s del ensayo; no mueve isla, no escribe preferencias,
-    // no modifica ventanas ni se incorpora al plasmoide o visor.
+    // El sondeo de auditoría cada segundo pertenece al ensayo de 90 s.
+    // En la sesión instalada, los roles observados ya notifican cambios;
+    // conservar informes por señal y tras asentarse, sin recorrer el modelo
+    // ni analizar perfiles 3600 veces por hora de reposo.
     Timer {
         id: diagnosticWatch
         interval: 1000
         repeat: true
-        running: true
+        running: !smartbarContinuousMode
         onTriggered: probe.reportKdeState("auditoria sin clic", false)
     }
+    // La pertenencia a un perfil también forma parte de la firma diagnóstica.
+    // Un cambio de perfiles puede ocurrir sin ninguna señal de TasksModel.
+    function reportProfileState() {
+        reportKdeState("perfiles modificados", false)
+    }
+    onPositionProfilesJsonChanged: Qt.callLater(probe.reportProfileState)
+
     // Durante arranque y cambios de fullscreen KWin puede actualizar sus
     // roles después de crear/eliminar las ventanas. Releer unos segundos,
     // sin controlar ventanas ni usar polling permanente.
@@ -247,7 +255,11 @@ Window {
             probe.recoverProfileAfterSettling()
             probe.restoreLastFullscreenPosition()
             probe.remainingStateRechecks--
-            if (probe.remainingStateRechecks <= 0) stop()
+            if (probe.remainingStateRechecks <= 0) {
+                stop()
+                if (smartbarContinuousMode)
+                    probe.reportKdeState("estados asentados", false)
+            }
         }
     }
 
@@ -466,7 +478,7 @@ Window {
                     minimized: taskMinimized, fullscreen: taskFullScreen,
                     stackingOrder: taskStackingOrder }
             }
-            onAppIdChanged: probe.scheduleWindowRecheck()
+            onAppIdChanged: probe.scheduleWindowRecheck("identidad ventana")
             onTaskActiveChanged: {
                 if (taskActive && windowUuids.length === 1 &&
                     probe.lastSoActivatedUuid.length > 0 &&

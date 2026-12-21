@@ -5,6 +5,12 @@ on:
     paths:
       - "prototype/v0.1/distribucion/**"
       - "prototype/v0.1/empaquetar_experimental.sh"
+      - "prototype/v0.1/instalar_experimental.py"
+      - "prototype/v0.1/probar_islas_juntas.sh"
+      - "prototype/v0.1/package/**"
+      - "prototype/v0.1/native_probes/**"
+      - "prototype/v0.1/preview_*_input_mask.qml"
+      - "prototype/v0.1/wallpaper-fade/**"
       - ".github/workflows/native-packages.yml"
   workflow_dispatch:
 permissions:
