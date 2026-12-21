@@ -54,6 +54,10 @@ if(process.argv[2]) {
             s=s.replace(/    popupType: layerSurfaceHosted \? QQC2.Popup.Item :\n[^\n]+\n/,"");
             s=s.replace(/^\s*(?:popup\.)?popupType: QQC2.Popup.Item\s*$/gm,"");
         }
+        // Qt 6.4 exposes AnimatedImage.sourceSize read-only. The dormant Files
+        // thumbnail is not under test; omit only this assignment in the adapter.
+        if(legacyPopup && n==="LauncherFileThumbnail.qml")
+            s=s.replace(/(AnimatedImage \{[\s\S]*?)\n\s*sourceSize: Qt.size\(192,144\)/,"$1");
         if(legacySettings && n==="LauncherFavoritesStore.qml") {
             s=s.replace("import QtCore","import Qt.labs.settings").replace("location: store.settingsLocation","fileName: store.settingsLocation.toString().replace(/^file:\\/\\//, \"\")");
         }
@@ -133,8 +137,15 @@ Item {
             popup.launcherListMotion=false
             tryCompare(app,"rowVisualScale",1)
             compare(carousel.magnificationEnabled,true)
+            const viewport=findChild(carousel,"quickAccessViewport")
+            tryVerify(function(){return viewport.itemAtIndex(0)!==null})
+            const tile=viewport.itemAtIndex(0), tileIcon=findChild(tile,"quickAccessIcon")
+            mouseMove(tile,tile.width/2,tile.height/2)
+            tryCompare(tileIcon,"scale",1)
             popup.launcherCarouselMotion=false
             compare(carousel.magnificationEnabled,false)
+            tryCompare(tileIcon,"scale",0.55)
+            mouseMove(app,app.width/2,app.height/2)
             popup.launcherListMotion=true
             tryCompare(app,"rowVisualScale",1.14)
             compare(carousel.magnificationEnabled,false)
