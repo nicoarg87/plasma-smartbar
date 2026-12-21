@@ -16,7 +16,7 @@
 | Sintaxis | Sin fallos en Node --check, Bash -n, AST Python, JSON/XML de las fuentes materializadas; 132 archivos en el primer pase producción | No sustituye qmllint/full Qt; el qmllint local es un enlace Qt5 sin ejecutable |
 | Imports y assets | 0 candidatos de import local faltante de producción, 0 referencias literales assets faltantes en árbol; 7 imports de fixtures current/reference generados explícitamente por workflow | No equivale a resolución de imports externos en Plasma real |
 | Operaciones de sistema | 50 candidatos mediante búsqueda amplia en 29 archivos; incluyen diagnósticos, limpieza temporal, invocación de ejecutables, sugerencias de comandos, no 50 defectos | Fronteras revisadas por clases; no certificación de seguridad. No se ejecutaron operaciones destructivas |
-| Aislamiento | Sin coincidencias Traps and Guns / Trap Gunner / Godot ni nombres específicos de aquel juego en código textual recuperado | No revisar otro repositorio ni afirmar inspección del historial completo |
+| Aislamiento | Sin coincidencias con los identificadores específicos del proyecto externo buscados en código textual recuperado | No revisar otro repositorio ni afirmar inspección del historial completo |
 | Pruebas Node | 168 scripts: 154 leen archivos, 62 usan VM, 21 procesos; técnicas superpuestas | No es cobertura porcentual; mantener ensayos de comportamiento Qt |
 | CI base exacta | Node 168/168 run 50804541917, Qt 20/20 run 50804541517, paquete run 50804541946, success | Aislada CI; no certifica sesión nativa integral |
 | Licencias | LICENSE MIT, inventario de gráficos CC0 autorizados, manifest tres PNG y tamaños coincidentes con árbol; paquete base validado | No inspección jurídica del contenido binario ni inventario completo de dependencias/terceros; T46 pendiente |
@@ -36,6 +36,8 @@
 | AG-09 (T46/documentación) | Coherencia documental, baja | Texto de licensingNote del manifest aún dice publicación de binarios/control hashes pendientes aunque árbol y CI paquete verifican empaquetado; notas históricas de licencias ya distinguen esto. | Alinear documentación sin relicenciar; preservar atribuciones, evidencia y archivos privados excluidos. |
 
 ## Distribución
+
+**Actualización posterior del 21/12:** el [informe de limpieza y distribución](AUDITORIA_LIMPIEZA_EMPAQUETADO_2026-12-21.md) registra corte vigente y corrige AG-09; los datos siguientes conservan la evidencia del corte auditor inicial.
 
 Corte funcional recomendado: `6c901b159884be5c55260760d16d8543b9bd3db4`; CI exacta Node y paquete Qt. HEAD `851e41448ee7cb598e7f31b32cb29bc902277174` únicamente modifica dos ficheros de pruebas; conserva los mismos binarios/fuentes de producción, no se construyó otro paquete para HEAD. La prueba Qt nativa 20/20 corresponde a `1cb007270ad593518bc02cef5ba0f54aa339b8c2`; las modificaciones de b/c no tocan C++ nativo. No afirmar que la CI nativa se ejecutó en el último SHA. El mantenedor conserva revisión anterior instalada y puede actualizar con el constructor local por SHA.
 
