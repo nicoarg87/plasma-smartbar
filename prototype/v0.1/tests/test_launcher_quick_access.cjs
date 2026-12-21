@@ -407,8 +407,14 @@ Item {
             const firstImage=findChild(firstVisual,"quickAccessSourceImage")
             tryCompare(firstImage,"status",Image.Ready)
             searchField.forceActiveFocus()
-            mouseMove(searchField,20,10)
-            tryCompare(bar,"emphasisSlot",-1)
+            tryVerify(function(){return searchField.activeFocus && !bar.activeFocus})
+            // Explicit enter/leave after changing model and geometry. QtTest
+            // may coalesce repeated mouseMove at identical scene coordinates.
+            mouseMove(first,first.width/2,first.height/2)
+            tryCompare(bar,"emphasisSlot",0)
+            mouseMove(searchField,33,18)
+            tryVerify(function(){return bar.emphasisSlot === -1},3000,
+                "hover must clear after real pointer exit")
             tryCompare(firstVisual,"scale",0.55)
             const center=firstVisual.mapToItem(fixture,firstVisual.width/2,firstVisual.height/2)
             function coloredSpan() {
@@ -435,6 +441,7 @@ Item {
             tryVerify(function(){return first.emphasized && coloredSpan()>=normal*1.5 && coloredSpan()>=26})
             const hover=coloredSpan()
             mouseMove(searchField,20,10)
+            tryCompare(firstVisual,"scale",0.55)
             tryVerify(function(){return !first.emphasized && coloredSpan()<=normal+1})
             verify(bar.focusQuickAccess())
             tryVerify(function(){return first.emphasized && coloredSpan()>=normal*1.5})
