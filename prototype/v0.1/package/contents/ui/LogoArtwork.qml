@@ -24,7 +24,11 @@ Item {
         ? animatedSource.status === Image.Error
         : staticSource.status === Image.Error
 
+    // On fractional DPRs, retain the original texture lifecycle: detaching
+    // and reattaching a mask can change edge sampling after resizing.
     readonly property bool maskRequired: cropShape !== "square"
+    readonly property bool detachedMask: !maskRequired &&
+        (Screen.devicePixelRatio === 1 || Screen.devicePixelRatio === 2)
     clip: true
 
     // El mismo recorte se aplica a una foto o a TODOS los cuadros del GIF.
@@ -95,8 +99,8 @@ Item {
         anchors.fill: parent
         visible: false
         renderTarget: Canvas.Image
-        onWidthChanged: if (artwork.maskRequired) requestPaint()
-        onHeightChanged: if (artwork.maskRequired) requestPaint()
+        onWidthChanged: if (!artwork.detachedMask) requestPaint()
+        onHeightChanged: if (!artwork.detachedMask) requestPaint()
         onPaint: {
             const ctx = getContext("2d")
             const w = width
@@ -144,8 +148,8 @@ Item {
         }
         Connections {
             target: artwork
-            function onCropShapeChanged() { if (artwork.maskRequired) shapeCanvas.requestPaint() }
-            function onMaskRequiredChanged() { if (artwork.maskRequired) shapeCanvas.requestPaint() }
+            function onCropShapeChanged() { if (!artwork.detachedMask) shapeCanvas.requestPaint() }
+            function onDetachedMaskChanged() { if (!artwork.detachedMask) shapeCanvas.requestPaint() }
         }
     }
 
@@ -154,9 +158,9 @@ Item {
         // topology for the other shapes, including fractional scaling.
         id: maskTexture
         objectName: "logoMaskTexture"
-        sourceItem: artwork.maskRequired ? shapeCanvas : null
-        hideSource: artwork.maskRequired
-        live: artwork.maskRequired
+        sourceItem: artwork.detachedMask ? null : shapeCanvas
+        hideSource: !artwork.detachedMask
+        live: !artwork.detachedMask
         anchors.fill: parent
         visible: false
     }
@@ -166,7 +170,7 @@ Item {
         anchors.fill: parent
         source: renderedSource
         maskEnabled: artwork.maskRequired
-        maskSource: artwork.maskRequired ? maskTexture : null
+        maskSource: artwork.detachedMask ? null : maskTexture
         autoPaddingEnabled: false
     }
 }

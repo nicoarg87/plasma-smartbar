@@ -88,17 +88,19 @@ Item {
         property int noMaskCases: 0
         function checkRoute() {
             let masked=root.shape!=="square"
+            let detached=!masked && (actual.Screen.devicePixelRatio===1 || actual.Screen.devicePixelRatio===2)
+            compare(actual.detachedMask,detached)
             let mask=findChild(actual,"logoMaskTexture")
             let rendered=findChild(actual,"logoRenderedSource")
             let compositor=findChild(actual,"logoCompositor")
             verify(mask!==null && rendered!==null && compositor!==null)
-            compare(mask.sourceItem!==null,masked)
-            compare(mask.live,masked)
+            compare(mask.sourceItem!==null,!detached)
+            compare(mask.live,!detached)
             verify(rendered.sourceItem!==null && rendered.live)
             compare(compositor.source,rendered)
             compare(compositor.maskEnabled,masked)
-            compare(compositor.maskSource!==null,masked)
-            return !masked
+            compare(compositor.maskSource!==null,!detached)
+            return detached
         }
         function comparePixels(label) {
             tryCompare(actual,"ready",true)
@@ -187,7 +189,7 @@ Item {
             compare(findChild(actual,"logoAnimatedSource"),gif)
             compare(gif.playing,true)
             root.shape="square"
-            tryVerify(function(){return findChild(actual,"logoMaskTexture").sourceItem===null})
+            tryCompare(actual,"detachedMask",actual.Screen.devicePixelRatio===1 || actual.Screen.devicePixelRatio===2)
             checkRoute()
             compare(findChild(actual,"logoAnimatedSource"),gif)
             compare(gif.playing,true)
