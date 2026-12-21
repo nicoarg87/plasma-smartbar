@@ -71,7 +71,11 @@ function provenance(r){
     launchCheckoutRevision:executableSha256&&launch?.artifactSha256===executableSha256&&
         launch.scope==="launch_record_matched_to_pair_not_loaded_source"?sha(launch.checkoutRevision,40):null,
     checkoutRevision:r.provenance?.checkoutScope==="clean_checkout_observed_at_sample_boundaries_not_loaded_source"?
-        sha(r.provenance.checkoutRevision,40):null,exactExecutedRevision:null};}
+        sha(r.provenance.checkoutRevision,40):null,
+    installedSelectionRevision:executableSha256&&r.targetSelection==="unique_installed_smartbar_pair_same_executable"&&
+        r.provenance?.installedSelectionScope==="selected_release_paths_and_inode_at_boundaries_not_loaded_source"?
+        sha(r.provenance.installedSelectionRevision,40):null,
+    exactExecutedRevision:null};}
 function compare(before,after){
     const a=validate(before),b=validate(after);
     if(before.scenario!==after.scenario||before.requestedIntervalMs!==after.requestedIntervalMs||
@@ -94,6 +98,7 @@ function compare(before,after){
             delta(a.soledad.pssMeanBytes+a.malvina.pssMeanBytes,b.soledad.pssMeanBytes+b.malvina.pssMeanBytes):null,
         packageMeanWatts:{before:energy(before,a.soledad.samples),after:energy(after,b.soledad.samples)},
         limitations:["Mismo escenario declarado no acredita misma carga, hardware, sesión, configuración ni revisión ejecutada.",
+            "installedSelectionRevision conserva la selección instalada observada en ambos extremos, no acredita los archivos QML cargados ni el manifiesto.",
             "CPU: porcentaje de un núcleo lógico; RSS no se suma como memoria física única. PSS requiere cobertura completa.",
             "DRM: tiempo por motor/cliente observado, no utilización global; se omiten comparaciones con cobertura desigual.",
             "Energía: valores descriptivos de una única zona package por informe; identidad de zona entre informes no acreditada, sin delta ni atribución por proceso.",
