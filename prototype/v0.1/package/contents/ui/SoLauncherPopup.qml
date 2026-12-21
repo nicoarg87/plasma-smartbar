@@ -815,8 +815,7 @@ QQC2.Popup {
                     readonly property real hardBudget: Math.max(0, modeSelector.width -
                         appFileSwitch.implicitWidth - appFileSwitch.implicitHeight - 5 * modeSelector.spacing)
                     readonly property real freeBudget: Math.max(0, hardBudget -
-                        Math.ceil(modeLabelMetrics.advanceWidth(appsModeLabel.text)) -
-                        Math.ceil(modeLabelMetrics.advanceWidth(filesModeLabel.text)))
+                        appsModeLabel.implicitWidth - filesModeLabel.implicitWidth)
                     Layout.preferredWidth: Math.min(naturalWidth, hardBudget,
                         Math.max(freeBudget, entries.length > 1 ? 66 : 34))
                     Layout.maximumWidth: Layout.preferredWidth

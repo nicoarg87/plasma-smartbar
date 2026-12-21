@@ -196,6 +196,7 @@ Window {
             boundsBehavior: Flickable.StopAtBounds
             TrayIconWave {
                 id: secondaryWave
+                parent: secondaryList
                 firstX: -secondaryList.contentX
                 itemCount: panel.sourceEntries.length
                 cellWidth: surface.cellSize
