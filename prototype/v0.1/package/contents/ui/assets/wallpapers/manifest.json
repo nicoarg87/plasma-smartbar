@@ -32,5 +32,5 @@
       "license": "CC0-1.0"
     }
   ],
-  "licensingNote": "Dedicación CC0 1.0 para las imágenes propias generadas con herramientas de IA, confirmada por el mantenedor el 21/11/2026, sobre los derechos que pueda conceder. Publicación de binarios en GitHub y control de hashes pendientes."
+  "licensingNote": "Dedicación CC0 1.0 para las imágenes propias generadas con herramientas de IA, confirmada por el mantenedor el 21/11/2026, sobre los derechos que pueda conceder. Los PNG están versionados y sus SHA-256 se comprueban al construir el paquete experimental."
 }

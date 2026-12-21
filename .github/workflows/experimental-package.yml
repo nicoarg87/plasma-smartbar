@@ -138,7 +138,15 @@ jobs:
           mkdir -p "$out"
           printf 'private-local-fixture\n' > prototype/v0.1/package/contents/ui/.smartbar-private-fixture.json
           printf '\n// uncommitted fixture\n' >> prototype/v0.1/package/contents/ui/SmartBarContent.qml
-          bash prototype/v0.1/empaquetar_experimental.sh "$out" "$GITHUB_SHA"
+          bash prototype/v0.1/empaquetar_experimental.sh "$out" "$GITHUB_SHA" --installer
+          bundle_name="plasma-smartbar-instalador-${GITHUB_SHA:0:12}-$(uname -m)"
+          bundle="$out/$bundle_name"
+          tar -xzf "$out/$bundle_name.tar.gz" -C "$out"
+          (cd "$bundle"; sha256sum -c --strict SHA256SUMS)
+          git show "$GITHUB_SHA:prototype/v0.1/instalar_experimental.py" | cmp - "$bundle/instalar_experimental.py"
+          test "$(find "$bundle" -maxdepth 1 -type f | wc -l)" -eq 4
+          cp "$bundle"/plasma-smartbar-experimental-*.tar.gz "$out/"
+          printf 'INSTALLER_BUNDLE: exact committed manager, checksums and runtime archive verified\n'
           archive="$out/plasma-smartbar-experimental-${GITHUB_SHA:0:12}-$(uname -m).tar.gz"
           mkdir "$out/unpacked"
           tar -xzf "$archive" -C "$out/unpacked"
@@ -213,24 +221,31 @@ jobs:
           cmp "$out/full-results" "$out/quick-results"
           test "$pack_before" = "$(sha256sum "$out/diagnostic-pack.json")"
           printf 'THEME_PACK_QUICK: same production validator, identical results, private pack unchanged\n'
-          before="$(sha256sum "$archive")"
-          set +e
-          bash prototype/v0.1/empaquetar_experimental.sh "$out" "$GITHUB_SHA"
-          status=$?
-          set -e
-          test "$status" -eq 6
-          test "$before" = "$(sha256sum "$archive")"
+          before="$(sha256sum "$archive" "$out/$bundle_name.tar.gz")"
+          for option in runtime installer; do
+            set +e
+            if [[ "$option" == installer ]]; then
+              bash prototype/v0.1/empaquetar_experimental.sh "$out" "$GITHUB_SHA" --installer
+            else
+              bash prototype/v0.1/empaquetar_experimental.sh "$out" "$GITHUB_SHA"
+            fi
+            status=$?
+            set -e
+            test "$status" -eq 6
+          done
+          test "$before" = "$(sha256sum "$archive" "$out/$bundle_name.tar.gz")"
           printf 'PACKAGE_ARCHIVE: committed source, authorized assets, ELF, manifest, private exclusions, no overwrite verified\n'
       - name: Instalar y retirar el paquete real en HOME aislado
         shell: bash
         run: |
           set -euo pipefail
-          archive="$RUNNER_TEMP/smartbar-package/plasma-smartbar-experimental-${GITHUB_SHA:0:12}-$(uname -m).tar.gz"
+          bundle="$RUNNER_TEMP/smartbar-package/plasma-smartbar-instalador-${GITHUB_SHA:0:12}-$(uname -m)"
+          archive="$bundle/plasma-smartbar-experimental-${GITHUB_SHA:0:12}-$(uname -m).tar.gz"
           sandbox="$(mktemp -d "$RUNNER_TEMP/smartbar-install.XXXXXXXX")"
           export HOME="$sandbox" XDG_DATA_HOME="$sandbox/data" XDG_CONFIG_HOME="$sandbox/config" XDG_STATE_HOME="$sandbox/state"
           mkdir -p "$XDG_CONFIG_HOME"
           printf 'KDE fixture\n' > "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc"
-          python3 prototype/v0.1/instalar_experimental.py install "$archive"
+          (cd "$bundle"; python3 instalar_experimental.py install "$archive")
           manager="$XDG_DATA_HOME/plasma-smartbar-experimental/manager.py"
           python3 "$manager" status
           test -x "$XDG_DATA_HOME/plasma-smartbar-experimental/releases/$GITHUB_SHA/prototype/v0.1/bin/smartbar_input_mask_probe"
@@ -244,6 +259,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: smartbar-ci-ubuntu-experimental
-          path: ${{ runner.temp }}/smartbar-package/*.tar.gz
+          path: ${{ runner.temp }}/smartbar-package/plasma-smartbar-instalador-*.tar.gz
           if-no-files-found: error
           retention-days: 7

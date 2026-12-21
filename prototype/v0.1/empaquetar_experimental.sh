@@ -5,11 +5,14 @@ set -euo pipefail
 umask 077
 HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 if [[ "${1:-}" == --help ]]; then
-    printf 'Uso: bash prototype/v0.1/empaquetar_experimental.sh DIRECTORIO_EXISTENTE [SHA_COMPLETO]\n'
+    printf 'Uso: bash prototype/v0.1/empaquetar_experimental.sh DIRECTORIO_EXISTENTE [SHA_COMPLETO|HEAD] [--installer]\n'
     printf 'Compila para el equipo actual y crea un tar.gz versionado; no instala ni toca KDE.\n'
+    printf 'Con --installer, incluye el gestor de instalación de la misma revisión y el paquete de ejecución.\n'
     exit 0
 fi
-if (( $# < 1 || $# > 2 )); then printf 'Usá --help.\n' >&2; exit 2; fi
+if (( $# < 1 || $# > 3 )) || [[ $# == 3 && "$3" != --installer ]]; then printf 'Usá --help.\n' >&2; exit 2; fi
+BUNDLE=false
+if [[ "${3:-}" == --installer ]]; then BUNDLE=true; fi
 for tool in git cmake c++ tar gzip sha256sum node readelf; do
     command -v "$tool" >/dev/null || { printf 'Falta dependencia de construcción: %s\n' "$tool" >&2; exit 3; }
 done
@@ -25,7 +28,9 @@ EPOCH="$(git -C "$ROOT" show -s --format=%ct "$REV")"
 ARCH="$(uname -m)"
 [[ "$REV" =~ ^[0-9a-f]{40}$ && "$EPOCH" =~ ^[0-9]+$ && "$ARCH" =~ ^[A-Za-z0-9_+-]+$ ]] || exit 2
 NAME="plasma-smartbar-experimental-${REV:0:12}-$ARCH.tar.gz"
+BUNDLE_NAME="plasma-smartbar-instalador-${REV:0:12}-$ARCH"
 DEST="$OUT/$NAME"
+if "$BUNDLE"; then DEST="$OUT/$BUNDLE_NAME.tar.gz"; fi
 [[ ! -e "$DEST" && ! -L "$DEST" ]] || { printf 'Ya existe el paquete; no se sobrescribe.\n' >&2; exit 6; }
 WORK="$(mktemp -d "$OUT/.smartbar-package.XXXXXXXX")"
 trap 'rm -rf -- "$WORK"' EXIT
@@ -129,7 +134,35 @@ README
     sha256sum -c --strict SHA256SUMS >/dev/null
 )
 tar --sort=name --mtime="@$EPOCH" --owner=0 --group=0 --numeric-owner -C "$PAYLOAD" -cf - . | gzip -n > "$WORK/archive.tar.gz"
+PUBLISH="$WORK/archive.tar.gz"
+if "$BUNDLE"; then
+    # Companion installer from exactly the same commit, not the working tree.
+    installer="$P/instalar_experimental.py"
+    mode="$(git -C "$ROOT" ls-tree "$REV" -- "$installer" | cut -d ' ' -f 1)"
+    [[ "$mode" == 100644 || "$mode" == 100755 ]] || { printf 'Gestor versionado no regular o ausente.\n' >&2; exit 4; }
+    bundle="$WORK/$BUNDLE_NAME"
+    mkdir -m 700 -- "$bundle"
+    mv -- "$PUBLISH" "$bundle/$NAME"
+    git -C "$ROOT" show "$REV:$installer" > "$bundle/instalar_experimental.py"
+    chmod 700 "$bundle/instalar_experimental.py"
+    cat > "$bundle/INSTALAR.txt" <<'README'
+Plasma SmartBar Islands — instalador experimental para un usuario.
+Requiere un entorno compatible con el equipo y las bibliotecas de compilación.
+Extraé este directorio completo en una carpeta nueva y verificá SHA256SUMS.
+Desde el directorio extraído, con Fish:
+  sha256sum -c --strict SHA256SUMS
+  and python3 instalar_experimental.py install plasma-smartbar-experimental-*.tar.gz
+Antes de actualizar, cerrá SmartBar mediante su gestor instalado (stop).
+No requiere root, no cambia KDE, no inicia la aplicación ni activa autoinicio.
+Para uso y rollback: https://github.com/nicoarg87/plasma-smartbar/blob/main/docs/INSTALACION_EXPERIMENTAL_T49.md
+Los hashes verifican integridad, no autenticidad de un origen desconocido.
+README
+    (cd "$bundle"; sha256sum -- "$NAME" instalar_experimental.py INSTALAR.txt > SHA256SUMS
+        sha256sum -c --strict SHA256SUMS >/dev/null)
+    PUBLISH="$WORK/installer.tar.gz"
+    tar --sort=name --mtime="@$EPOCH" --owner=0 --group=0 --numeric-owner -C "$WORK" -cf - "$BUNDLE_NAME" | gzip -n > "$PUBLISH"
+fi
 # No overwrite even if another builder published the same name meanwhile.
-ln -- "$WORK/archive.tar.gz" "$DEST" || { printf 'No se publicó; destino ocupado.\n' >&2; exit 6; }
+ln -- "$PUBLISH" "$DEST" || { printf 'No se publicó; destino ocupado.\n' >&2; exit 6; }
 printf 'Paquete experimental creado (no instalado): %s\n' "$DEST"
 sha256sum -- "$DEST"
