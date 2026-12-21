@@ -206,6 +206,7 @@ Item {
             bar.entries=fixture.catalog
             wait(120)
             const narrowWidth=checkHeader()
+            const narrowCount=bar.visibleCount
             const mode=child("launcherModeRow")
             verify(mode.height > mode.controlHeight,"carousel must wrap rather than compress text")
             compare(popup.width,285)
@@ -218,6 +219,7 @@ Item {
             verify(icon.scale>0.55 && icon.scale<1)
             tryCompare(icon,"scale",1)
             verify(icon.width*icon.scale >= 33)
+            const peak=icon.width*icon.scale
             popup.setLauncherFilesMode(true)
             wait(120)
             checkHeader()
@@ -232,7 +234,9 @@ Item {
             wait(120)
             const wide=checkHeader()
             verify(wide>narrowWidth,"expanded Files should expose more shortcuts")
-            console.log("LAUNCHER_HEADER: narrow="+narrowWidth+" expanded="+wide+" peak="+icon.width)
+            verify(bar.visibleCount>narrowCount,"expanded Files must show additional slots")
+            compare(bar.visibleCount,fixture.catalog.length)
+            console.log("LAUNCHER_HEADER: narrow="+narrowWidth+" expanded="+wide+" slots="+narrowCount+"->"+bar.visibleCount+" peak="+peak)
             popup.close()
         }
     }

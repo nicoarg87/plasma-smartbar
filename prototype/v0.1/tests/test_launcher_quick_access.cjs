@@ -11,6 +11,7 @@ assert.match(row,/inlineBudget: Math.max\(0, mainColumn.width/);
 assert.match(row,/width: Math.min\(naturalWidth, modeSelector.carouselBudget\)/);
 assert.match(row,/minimumCarouselWidth: Math.min\(quickAccess.naturalWidth, 94\)/);
 assert(!row.includes("labelFactor"));
+assert.match(row,/useWideFilesCarousel: launcher.filesMode && launcher.expandedCanvas/);
 assert.match(row,/visible: entries.length > 0 \|\| \(!launcher.filesMode && favoriteStore.writable\)/);
 assert.match(row,/onPinRequested: function\(desktopId\) \{ favoriteStore.updateQuick\(desktopId, true\) \}/);
 assert.match(row,/onRemoveRequested: function\(desktopId\) \{ favoriteStore.updateQuick\(desktopId, false\) \}/);

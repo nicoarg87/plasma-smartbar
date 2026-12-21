@@ -722,7 +722,11 @@ QQC2.Popup {
                     favoritesButton.width + 3 * spacing
                 readonly property real inlineBudget: Math.max(0, mainColumn.width - controlsWidth - spacing)
                 readonly property real minimumCarouselWidth: Math.min(quickAccess.naturalWidth, 94)
-                readonly property real carouselBudget: inlineBudget >= minimumCarouselWidth ?
+                // In the expanded Files view favor more visible shortcuts over
+                // squeezing them into a partially occupied header row.
+                readonly property bool useWideFilesCarousel: launcher.filesMode && launcher.expandedCanvas &&
+                    Math.min(quickAccess.naturalWidth, mainColumn.width) > inlineBudget
+                readonly property real carouselBudget: inlineBudget >= minimumCarouselWidth && !useWideFilesCarousel ?
                     inlineBudget : mainColumn.width
                 // Reserve the enlarged labels so the switch and star do not move.
                 LauncherModeLabel {
