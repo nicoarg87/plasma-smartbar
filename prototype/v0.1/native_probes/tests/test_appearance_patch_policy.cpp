@@ -82,6 +82,17 @@ int main(int argc,char **argv) {
         {"demoLauncherMaxSlots",20,true},{"demoLauncherMaxSlots",21,false}
     };
     for(const auto &c:cases)if(AppearancePatch::validValue(QLatin1String(c.key),c.value)!=c.valid)return fail(QLatin1String(c.key));
+    // Both Qt API spellings must retain the accepted formats and reject
+    // empty, invalid, overlong, or non-string colors before persisting.
+    const Case colors[]={
+        {"demoSoledadColor","#abc",true},{"demoSoledadColor","#aabbcc",true},
+        {"demoSoledadColor","#80aabbcc",true},{"demoSoledadColor","red",true},
+        {"demoSoledadColor","transparent",true},{"demoSoledadColor","",false},
+        {"demoSoledadColor","#12",false},{"demoSoledadColor","#xyz",false},
+        {"demoSoledadColor",QString(65,'a'),false},{"demoSoledadColor",42,false}
+    };
+    for (const auto &c:colors)
+        if (AppearancePatch::validColor(c.value)!=c.valid) return fail("color format/length");
     auto outline=defaults.value("demoOutlineConfig").toObject();
     outline.remove("grip");
     if(AppearancePatch::validValue("demoOutlineConfig",outline))return fail("missing outline");

@@ -21,7 +21,15 @@ inline bool oneOf(const QJsonValue &v, std::initializer_list<const char *> allow
 }
 inline bool validColor(const QJsonValue &v)
 {
-    return v.isString() && v.toString().size() <= 64 && QColor::isValidColor(v.toString());
+    if (!v.isString()) return false;
+    const QString name = v.toString();
+    if (name.size() > 64) return false;
+    // Qt 6.4 introduced this spelling; retain the CMake minimum Qt 6.2.
+#if QT_VERSION >= QT_VERSION_CHECK(6, 4, 0)
+    return QColor::isValidColorName(name);
+#else
+    return QColor::isValidColor(name);
+#endif
 }
 inline bool validOutline(const QJsonValue &v)
 {
