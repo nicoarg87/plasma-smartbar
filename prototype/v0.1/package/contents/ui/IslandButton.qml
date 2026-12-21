@@ -64,6 +64,8 @@ QQC2.Button {
     property real outlineWidth: 1
     property color outlineColor: "#45647a"
     property real outlineOpacity: 1
+    // Only tray indicators opt in. Visual transform never changes button geometry.
+    property real iconVisualScale: 1
     property url iconSource: ""
     property bool iconAnimated: false
     property bool iconAnimationEnabled: true
@@ -310,6 +312,9 @@ QQC2.Button {
         // Las fichas de ventanas y bandeja siguen siendo botones livianos.
         Loader {
             id: iconLoader
+            // Keep the image within the fixed button height and width.
+            scale: Math.max(1, Math.min(control.iconVisualScale,
+                control.width / Math.max(1, width), control.height / Math.max(1, height)))
             opacity: control.previewArtworkBaseOpacity
             anchors.centerIn: parent
             width: Math.max(14, control.width - 12)

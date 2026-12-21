@@ -12,6 +12,7 @@ on:
       - "prototype/v0.1/scripts/wallpaper*"
       - "prototype/v0.1/tests/tst_wallpaper_fade.qml"
       - "prototype/v0.1/tests/test_launcher_keyboard.cjs"
+      - "prototype/v0.1/tests/test_tray_magnification.cjs"
       - "prototype/v0.1/tests/test_launcher_favorites.cjs"
       - "prototype/v0.1/tests/test_launcher_quick_access.cjs"
       - "prototype/v0.1/native_probes/**"
@@ -61,6 +62,13 @@ jobs:
           dir="$RUNNER_TEMP/smartbar-malvina-editor"
           mkdir -p "$dir"
           node prototype/v0.1/tests/test_malvina_editor_scroll.cjs "$dir/tst_malvina_editor.qml"
+          QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QT_QUICK_CONTROLS_STYLE=Basic /usr/lib/qt6/bin/qmltestrunner -input "$dir" -o -,txt
+      - name: Verificar magnificación de bandeja con eventos Qt reales
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/smartbar-tray-magnification"
+          node prototype/v0.1/tests/test_tray_magnification.cjs "$dir"
           QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QT_QUICK_CONTROLS_STYLE=Basic /usr/lib/qt6/bin/qmltestrunner -input "$dir" -o -,txt
       - name: Verificar navegación del launcher con eventos Qt reales
         shell: bash

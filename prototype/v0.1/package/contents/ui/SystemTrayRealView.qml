@@ -25,16 +25,29 @@ Repeater {
     property color trayOutlineColor: "#45647a"
     property real trayOutlineOpacity: 1
 
+    TrayIconWave {
+        id: trayWave
+        parent: realTray.parent
+        itemCount: realTray.count
+        firstX: realTray.count > 0 && realTray.itemAt(0) ? realTray.itemAt(0).x : 0
+        pitch: cellWidth + (realTray.parent ? realTray.parent.spacing : 0)
+    }
+
     // Repeater crea los delegates directamente en la Row del componente padre.
     model: expanded ? sourceEntries : pinnedEntries
     delegate: IslandButton {
         id: trayItem
+        required property int index
         required property var modelData
         readonly property string itemTitle: String(modelData.title || modelData.iconName || "Indicador KDE")
         readonly property string itemIcon: String(modelData.iconSource || "")
         text: modelData.recoveryOnly ? modelData.recoveryLabel : (itemIcon.length ? "" : TrayIconLabel.fallback(modelData))
         iconSource: itemIcon
         iconFitMode: "fit"
+        iconVisualScale: trayWave.scaleFor(index)
+        Behavior on iconVisualScale {
+            SmoothedAnimation { duration: 450; velocity: -1; reversingMode: SmoothedAnimation.Eased }
+        }
         preferredButtonWidth: 40
         preferredButtonHeight: 34
         useTileColor: true

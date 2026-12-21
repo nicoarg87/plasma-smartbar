@@ -194,6 +194,13 @@ Window {
             contentHeight: height
             interactive: false // El arrastre pertenece al indicador, no al Flickable.
             boundsBehavior: Flickable.StopAtBounds
+            TrayIconWave {
+                id: secondaryWave
+                firstX: -secondaryList.contentX
+                itemCount: panel.sourceEntries.length
+                cellWidth: surface.cellSize
+                pitch: surface.cellSize
+            }
             Row {
                 id: indicatorRow
                 height: secondaryList.height
@@ -201,6 +208,7 @@ Window {
                 Repeater {
                     model: panel.sourceEntries
                     delegate: Item {
+                        required property int index
                         required property var modelData
                         width: surface.cellSize
                         height: secondaryList.height
@@ -212,6 +220,10 @@ Window {
                             text: modelData.recoveryOnly ? modelData.recoveryLabel : (modelData.iconSource ? "" : TrayIconLabel.fallback(modelData))
                             iconSource: String(modelData.iconSource || "")
                             iconFitMode: "fit"
+                            iconVisualScale: secondaryWave.scaleFor(index)
+                            Behavior on iconVisualScale {
+                                SmoothedAnimation { duration: 450; velocity: -1; reversingMode: SmoothedAnimation.Eased }
+                            }
                             useTileColor: true
                             tileColor: panel.appearanceHost.effectiveTrayButtonColor
                             tileOpacity: panel.appearanceHost.effectiveTrayButtonOpacity

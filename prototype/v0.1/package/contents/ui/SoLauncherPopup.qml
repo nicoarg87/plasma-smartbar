@@ -700,26 +700,16 @@ QQC2.Popup {
                 id: modeSelector
                 Layout.fillWidth: true
                 spacing: 5
-                // Reserve the bold text widths in both modes so switching
-                // does not move the switch or change the group's footprint.
-                FontMetrics {
-                    id: modeLabelMetrics
-                    font: launcher.filesMode ? filesModeLabel.font : appsModeLabel.font
-                }
-                QQC2.Label {
+                // Reserve the enlarged labels so the switch and star do not move.
+                LauncherModeLabel {
                     id: appsModeLabel
                     text: "Aplicaciones"
-                    Layout.preferredWidth: Math.ceil(modeLabelMetrics.advanceWidth(text))
+                    Layout.preferredWidth: implicitWidth
                     Layout.minimumWidth: 0
-                    elide: Text.ElideRight
                     Layout.alignment: Qt.AlignVCenter
-                    horizontalAlignment: Text.AlignRight
-                    Accessible.role: Accessible.Button
-                    Accessible.onPressAction: launcher.setLauncherFilesMode(false)
-                    TapHandler { onTapped: launcher.setLauncherFilesMode(false) }
-                    HoverHandler { cursorShape: Qt.PointingHandCursor }
-                    color: launcher.filesMode ? "#aab8c3" : "#ffffff"
-                    font.bold: !launcher.filesMode
+                    alignLeft: false
+                    selected: !launcher.filesMode
+                    onActivated: launcher.setLauncherFilesMode(false)
                 }
                 QQC2.Switch {
                     id: appFileSwitch
@@ -764,20 +754,14 @@ QQC2.Popup {
                     onToggled: launcher.setLauncherFilesMode(checked)
                     Accessible.name: "Elegir búsqueda entre aplicaciones y archivos"
                 }
-                QQC2.Label {
+                LauncherModeLabel {
                     id: filesModeLabel
                     text: "Archivos"
-                    Layout.preferredWidth: Math.ceil(modeLabelMetrics.advanceWidth(text))
+                    Layout.preferredWidth: implicitWidth
                     Layout.minimumWidth: 0
-                    elide: Text.ElideRight
                     Layout.alignment: Qt.AlignVCenter
-                    horizontalAlignment: Text.AlignLeft
-                    Accessible.role: Accessible.Button
-                    Accessible.onPressAction: launcher.setLauncherFilesMode(true)
-                    TapHandler { onTapped: launcher.setLauncherFilesMode(true) }
-                    HoverHandler { cursorShape: Qt.PointingHandCursor }
-                    color: launcher.filesMode ? "#ffffff" : "#aab8c3"
-                    font.bold: launcher.filesMode
+                    selected: launcher.filesMode
+                    onActivated: launcher.setLauncherFilesMode(true)
                 }
                 LauncherActionButton {
                     id: favoritesButton

@@ -58,6 +58,7 @@ if(process.argv[2]){
     const dir=path.resolve(process.argv[2]);
     fs.mkdirSync(dir,{recursive:true});
     fs.copyFileSync(path.join(ui,"LauncherKeyboard.js"),path.join(dir,"LauncherKeyboard.js"));
+    fs.copyFileSync(path.join(ui,"LauncherModeLabel.qml"),path.join(dir,"LauncherModeLabel.qml"));
     // Actual production handlers; simulated catalogue and no external launch.
     const functions=["keyboardRows","moveKeyboard","revealKeyboard","chooseCategory","activateKeyboard","handleSearchKey",
         "setLauncherFilesMode","resetAndFocus","focusInput","toggleFavorites"].map(name=>{
@@ -101,6 +102,13 @@ Item {
     function appMatches() { return [{name:"Resultado"}] }
     function selectApplication(entry) { launched=entry.name }
     `+functions+`
+    Row {
+        id: modeRow
+        x: 8; y: 125; spacing: 5
+        LauncherModeLabel { id: appsLabel; text: "Aplicaciones"; selected: !launcher.filesMode; alignLeft: false; onActivated: launcher.setLauncherFilesMode(false) }
+        QQC2.Switch { id: modeSwitch; checked: launcher.filesMode; onToggled: launcher.setLauncherFilesMode(checked) }
+        LauncherModeLabel { id: filesLabel; text: "Archivos"; selected: launcher.filesMode; onActivated: launcher.setLauncherFilesMode(true) }
+    }
     QQC2.TextField {
         id: searchInput
         width: 220
@@ -142,6 +150,30 @@ Item {
     TestCase {
         name: "LauncherKeyboardNative"
         when: windowShown
+        function test_mode_magnification() {
+            launcher.resetAndFocus()
+            tryVerify(function(){return searchInput.activeFocus})
+            tryCompare(appsLabel, "visualScale", 1.18)
+            tryCompare(filesLabel, "visualScale", 1)
+            const switchX=modeSwitch.x, rowWidth=modeRow.width
+            keyClick(Qt.Key_Tab)
+            compare(launcher.filesMode,true)
+            wait(110)
+            const early=filesLabel.visualScale
+            verify(early>1 && early<1.18, "gradual Files scale: "+early)
+            tryCompare(filesLabel,"visualScale",1.18)
+            tryCompare(appsLabel,"visualScale",1)
+            compare(modeSwitch.x,switchX)
+            compare(modeRow.width,rowWidth)
+            verify(searchInput.activeFocus)
+            mouseClick(appsLabel)
+            compare(launcher.filesMode,false)
+            tryCompare(appsLabel,"visualScale",1.18)
+            tryCompare(filesLabel,"visualScale",1)
+            compare(modeSwitch.x,switchX)
+            compare(modeRow.width,rowWidth)
+            console.log("MODE_LABEL_MOTION: at110="+early+" peak="+filesLabel.peakScale)
+        }
         function test_navigation() {
             launcher.resetAndFocus()
             tryVerify(function(){return searchInput.activeFocus})
