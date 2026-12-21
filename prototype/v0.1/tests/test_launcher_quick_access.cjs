@@ -21,7 +21,10 @@ assert.match(strip,/orientation: ListView.Horizontal/);
 assert.match(strip,/interactive: false/);
 assert.match(strip,/model: strip.displayRows/);
 assert.match(strip,/WheelHandler \{/);
-assert.match(strip,/icon.width: emphasized \? 30 : 20/);
+assert.match(strip,/scale: shortcut.emphasized \? 1 : 0.55/);
+assert.match(strip,/minimumCellSize: 26/);
+assert.match(strip,/arrowWidth: overflow \? \(width >= 66 \? 12/);
+assert.match(strip,/\(view.width - \(visibleCount - 1\) \* 2\) \/ visibleCount/);
 assert.match(strip,/strip.activeFocus && strip.selectedId === modelData.desktopId/);
 assert.match(strip,/Carousel.reveal\(chosen, firstIndex, entries.length, visibleCapacity/);
 assert.match(popup,/event.key === Qt.Key_F6 && quickAccess.visible/);
@@ -52,6 +55,8 @@ if(process.argv[2]){
     const legacy=process.argv[3]==="legacy-popup";
     fs.writeFileSync(path.join(dir,"LauncherQuickAccess.qml"),legacy?strip.replace(/^\s*popupType: QQC2\.Popup\.Item\s*$/m,""):strip);
     fs.writeFileSync(path.join(dir,"LauncherFavoriteDrag.qml"),drag);
+    // Opaque synthetic test icon; exercise actual drawn pixels, not only icon.width.
+    fs.writeFileSync(path.join(dir,"quick-test-icon.png"),Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAmElEQVR4nO3QMREAIBDAsBeBbLwiAWRkoEP2XuesfX82OkBrgA7QGqADtAboAK0BOkBrgA7QGqADtAboAK0BOkBrgA7QGqADtAboAK0BOkBrgA7QGqADtAboAK0BOkBrgA7QGqADtAboAK0BOkBrgA7QGqADtAboAK0BOkBrgA7QGqADtAboAK0BOkBrgA7QGqADtAboAO0B9Q3iWbTYSdUAAAAASUVORK5CYII=","base64"));
     for(const name of ["IslandPopupSurface.qml","OutlineStyle.qml","LauncherQuickCarousel.js","LauncherFavorites.js"])
         fs.writeFileSync(path.join(dir,name),read(name));
     fs.writeFileSync(path.join(dir,"tst_quick_access.qml"),`import QtQuick
@@ -62,7 +67,7 @@ Item {
     id: fixture
     width: 360; height: 260
     property var catalog: [
-        {desktopId:"brave.desktop",name:"Brave"},
+        {desktopId:"brave.desktop",name:"Brave",iconSource:Qt.resolvedUrl("quick-test-icon.png")},
         {desktopId:"konsole.desktop",name:"Konsole"},
         {desktopId:"dolphin.desktop",name:"Dolphin"},
         {desktopId:"vlc.desktop",name:"VLC"},
@@ -159,23 +164,23 @@ Item {
             const view=findChild(bar,"quickAccessViewport")
             const next=findChild(bar,"quickAccessNext")
             const previous=findChild(bar,"quickAccessPrevious")
-            tryCompare(view,"count",2)
-            compare(names(bar.displayRows),"Brave,Konsole")
+            tryCompare(view,"count",3)
+            compare(names(bar.displayRows),"Brave,Konsole,Dolphin")
             verify(next.enabled && previous.enabled)
             mouseClick(previous)
             tryCompare(bar,"firstIndex",5)
-            compare(names(bar.displayRows),"Firefox,Brave")
+            compare(names(bar.displayRows),"Firefox,Brave,Konsole")
             mouseClick(next)
             tryCompare(bar,"firstIndex",0)
-            compare(names(bar.displayRows),"Brave,Konsole")
+            compare(names(bar.displayRows),"Brave,Konsole,Dolphin")
             mouseWheel(view,view.width/2,view.height/2,0,-120)
             tryCompare(bar,"firstIndex",1)
-            compare(names(bar.displayRows),"Konsole,Dolphin")
+            compare(names(bar.displayRows),"Konsole,Dolphin,VLC")
             for(let i=0;i<5;i++) bar.scrollSteps(1)
             compare(bar.firstIndex,0)
             mouseWheel(view,view.width/2,view.height/2,0,120)
             tryCompare(bar,"firstIndex",5)
-            compare(names(bar.displayRows),"Firefox,Brave")
+            compare(names(bar.displayRows),"Firefox,Brave,Konsole")
             compare(names(fixture.pinned),"Brave,Konsole,Dolphin,VLC,Kate,Firefox")
             compare(bar.width,112)
             fixture.pinned=fixture.catalog.slice(0,1)
@@ -186,23 +191,24 @@ Item {
             fixture.pinned=fixture.catalog.slice()
             tryCompare(bar,"width",112)
             const view=findChild(bar,"quickAccessViewport")
-            tryCompare(view,"count",2)
+            tryCompare(view,"count",3)
             tryVerify(function(){return view.itemAtIndex(0)!==null})
             const first=view.itemAtIndex(0)
             mouseMove(first,first.width/2,first.height/2)
-            tryVerify(function(){return first.emphasized && first.icon.width===30})
+            const visual=findChild(first,"quickAccessIcon")
+            tryVerify(function(){return first.emphasized && visual.scale===1})
             compare(first.width,bar.cellSize)
             compare(bar.height,30)
             mouseMove(searchField,20,10)
-            tryVerify(function(){return !first.emphasized && first.icon.width===20})
+            tryVerify(function(){return !first.emphasized && visual.scale===0.55})
             searchField.forceActiveFocus()
             verify(bar.focusQuickAccess())
             tryVerify(function(){return bar.activeFocus})
             compare(bar.selectedIndex,0)
-            tryVerify(function(){return first.icon.width===30})
+            tryVerify(function(){return visual.scale===1})
             keyClick(Qt.Key_Left)
             compare(bar.selectedIndex,5)
-            tryVerify(function(){const slot=bar.displayRows.findIndex(e=>e.desktopId==="firefox.desktop"); const item=view.itemAtIndex(slot);return item && item.icon.width===30})
+            tryVerify(function(){const slot=bar.displayRows.findIndex(e=>e.desktopId==="firefox.desktop"); const item=view.itemAtIndex(slot);return item && findChild(item,"quickAccessIcon").scale===1})
             keyClick(Qt.Key_Return)
             compare(fixture.launches,1)
             compare(fixture.lastLaunch,"firefox.desktop")
@@ -233,9 +239,9 @@ Item {
             compare(names(fixture.pinned),"Brave,Dolphin,Konsole")
             compare(fixture.launches,0)
             fixture.pinned=fixture.catalog.slice()
-            tryCompare(bar,"visibleCapacity",2)
+            tryCompare(bar,"visibleCapacity",3)
             bar.scrollSteps(-1)
-            compare(names(bar.displayRows),"Firefox,Brave")
+            compare(names(bar.displayRows),"Firefox,Brave,Konsole")
             mouseDrag(pointer,bar.pitch+15,15,7-(bar.pitch+15),0,Qt.LeftButton)
             tryVerify(function(){return names(fixture.pinned)==="Konsole,Dolphin,VLC,Kate,Brave,Firefox"})
             compare(fixture.launches,0)
@@ -253,6 +259,44 @@ Item {
             tryVerify(function(){return names(fixture.pinned)==="Konsole,Brave,Dolphin,VLC,Kate,Firefox"})
             compare(fixture.launches,0)
             compare(bar.width,66)
+        }
+        function test_visual_density_and_rendered_scale() {
+            fixture.budget=157 // Width visible in maintainer's screenshot.
+            fixture.pinned=fixture.catalog.slice()
+            tryCompare(bar,"width",157)
+            const view=findChild(bar,"quickAccessViewport")
+            tryCompare(view,"count",4)
+            compare(names(bar.displayRows),"Brave,Konsole,Dolphin,VLC")
+            tryVerify(function(){return view.itemAtIndex(3)!==null})
+            const first=view.itemAtIndex(0), last=view.itemAtIndex(3)
+            verify(Math.abs(last.x+last.width-view.width)<=1)
+            compare(bar.height,30)
+            // Measure the synthetic icon's actual colored pixel bounds.
+            const center=first.mapToItem(fixture,first.width/2,first.height/2)
+            function coloredSpan() {
+                const img=grabImage(fixture)
+                let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity
+                for(let y=Math.floor(center.y)-19;y<=Math.ceil(center.y)+19;y++)
+                    for(let x=Math.floor(center.x)-19;x<=Math.ceil(center.x)+19;x++)
+                        if (img.red(x,y)>210 && img.green(x,y)<45 && img.blue(x,y)>110 && img.blue(x,y)<180) {
+                            minX=Math.min(x,minX);maxX=Math.max(x,maxX)
+                            minY=Math.min(y,minY);maxY=Math.max(y,maxY)
+                        }
+                return Math.min(maxX-minX+1,maxY-minY+1)
+            }
+            mouseMove(searchField,20,10)
+            tryVerify(function(){return !first.emphasized && coloredSpan()>=12})
+            const normal=coloredSpan()
+            mouseMove(first,first.width/2,first.height/2)
+            tryVerify(function(){return first.emphasized && coloredSpan()>=normal*1.5 && coloredSpan()>=26})
+            const hover=coloredSpan()
+            mouseMove(searchField,20,10)
+            tryVerify(function(){return !first.emphasized && coloredSpan()<=normal+1})
+            verify(bar.focusQuickAccess())
+            tryVerify(function(){return first.emphasized && coloredSpan()>=normal*1.5})
+            console.log("QUICK_ACCESS_PIXELS: normal="+normal+" hover="+hover+" slots="+view.count)
+            compare(bar.width,157)
+            compare(bar.height,30)
         }
         function test_theme() {
             fixture.pinned=fixture.catalog.slice(0,2)

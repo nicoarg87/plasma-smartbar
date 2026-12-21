@@ -17,13 +17,18 @@ Item {
     property string surfaceGradientDirection: "topBottom"
     property real surfaceOpacity: 1
     property color borderColor: "#7895a6"
-    readonly property int cellSize: 30
-    readonly property int pitch: cellSize + 2
-    readonly property int contentSpan: Math.max(0, entries.length * pitch - 2)
+    readonly property int preferredCellSize: 30
+    readonly property int minimumCellSize: 26
+    readonly property int contentSpan: Math.max(0, entries.length * (preferredCellSize + 2) - 2)
     readonly property int naturalWidth: Math.max(30, contentSpan + 4)
     readonly property bool overflow: contentSpan > Math.max(0, width - 4)
-    readonly property int arrowWidth: overflow ? (width >= 66 ? 16 : width >= 46 ? 10 : 8) : 0
-    readonly property int visibleCapacity: Math.max(1, Math.floor((view.width + 2) / pitch))
+    readonly property int arrowWidth: overflow ? (width >= 66 ? 12 : width >= 46 ? 10 : 8) : 0
+    readonly property int visibleCapacity: Math.max(1, Math.floor((view.width + 2) / (minimumCellSize + 2)))
+    readonly property int visibleCount: Math.min(entries.length, visibleCapacity)
+    // Spread the remainder over actual slots; no unused full slot at the right.
+    readonly property real cellSize: visibleCount > 0 ?
+        Math.max(0, (view.width - (visibleCount - 1) * 2) / visibleCount) : preferredCellSize
+    readonly property real pitch: cellSize + 2
     property int firstIndex: 0
     readonly property var displayRows: Carousel.windowRows(entries, firstIndex, visibleCapacity)
     property string selectedId: ""
@@ -169,7 +174,9 @@ Item {
         width: Math.max(0, strip.width - 4 - 2 * strip.arrowWidth)
         height: strip.height
         orientation: ListView.Horizontal
-        clip: true
+        // Only the bounded circular window is instantiated. Allow the selected
+        // icon to extend a couple of pixels beyond the strip without resizing it.
+        clip: false
         spacing: 2
         interactive: false
         model: strip.displayRows
@@ -183,13 +190,43 @@ Item {
             width: strip.cellSize
             height: view.height
             padding: 0
-            display: QQC2.AbstractButton.IconOnly
-            icon.name: modelData.icon || "application-x-executable"
-            icon.source: modelData.iconSource || ""
-            // 20 -> 30 px, exactly +50%, inside the fixed 30 px row.
-            icon.width: emphasized ? 30 : 20
-            icon.height: emphasized ? 30 : 20
+            z: emphasized ? 1 : 0
             text: modelData.name
+            contentItem: Item {
+                Item {
+                    id: iconVisual
+                    objectName: "quickAccessIcon"
+                    anchors.centerIn: parent
+                    width: Math.min(34, shortcut.width + 4)
+                    height: width
+                    // Keep a single high-resolution icon and scale its actual
+                    // rendered content, independently of the Controls style.
+                    scale: shortcut.emphasized ? 1 : 0.55
+                    Image {
+                        id: sourceImage
+                        anchors.fill: parent
+                        source: shortcut.modelData.iconSource || ""
+                        fillMode: Image.PreserveAspectFit
+                        sourceSize.width: Math.ceil(iconVisual.width)
+                        sourceSize.height: Math.ceil(iconVisual.height)
+                        visible: status === Image.Ready
+                    }
+                    QQC2.Button {
+                        anchors.fill: parent
+                        visible: sourceImage.status !== Image.Ready
+                        padding: 0
+                        display: QQC2.AbstractButton.IconOnly
+                        icon.name: shortcut.modelData.icon || "application-x-executable"
+                        icon.width: Math.floor(iconVisual.width)
+                        icon.height: Math.floor(iconVisual.height)
+                        icon.color: "transparent"
+                        focusPolicy: Qt.NoFocus
+                        hoverEnabled: false
+                        Accessible.ignored: true
+                        background: Item {}
+                    }
+                }
+            }
             Accessible.name: modelData.name
             focusPolicy: Qt.NoFocus
             hoverEnabled: false
