@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: MIT
+name: Validar logo Qt RHI
+on:
+  push:
+    branches:
+      - prototype/v0.1-islas-so
+    paths:
+      - 'prototype/v0.1/package/contents/ui/LogoArtwork.qml'
+      - 'prototype/v0.1/package/contents/ui/assets/so-tropical.gif'
+      - 'prototype/v0.1/tests/visual-logo/**'
+      - '.github/workflows/validar-logo-qt.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  logo-rhi:
+    runs-on: ubuntu-24.04
+    container: debian:13
+    timeout-minutes: 12
+    env:
+      QT_QPA_PLATFORM: xcb
+      QSG_RHI_BACKEND: opengl
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      QT_SCALE_FACTOR: '1'
+      QSG_INFO: '1'
+    steps:
+      - name: Instalar Qt y Mesa solo en contenedor CI
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates git python3 xvfb xauth libgl1-mesa-dri libglx-mesa0 libegl-mesa0 libxcb-cursor0 qt6-qpa-plugins qt6-image-formats-plugins qt6-declarative-dev-tools qml6-module-qttest qml6-module-qtquick qml6-module-qtquick-window qml6-module-qtqml qml6-module-qtqml-models qml6-module-qtqml-workerscript qml6-module-qtquick-effects
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Preparar fuentes exactas y arte de prueba
+        run: |
+          set -eu
+          dir="$RUNNER_TEMP/smartbar-logo-rhi"
+          mkdir -p "$dir/current" "$dir/reference"
+          path=prototype/v0.1/package/contents/ui/LogoArtwork.qml
+          cp "$path" "$dir/current/LogoArtwork.qml"
+          git show "a773ed766fdea127a67512c8029e537eeb8bdb08:$path" > "$dir/reference/LogoArtwork.qml"
+          test "$(git hash-object "$dir/reference/LogoArtwork.qml")" = b64a9ac553ef100c490101a8fc5ff42c7102deb2
+          cp prototype/v0.1/tests/visual-logo/tst_logo_artwork.qml "$dir/"
+          cp prototype/v0.1/package/contents/ui/assets/so-tropical.gif "$dir/"
+          python3 prototype/v0.1/tests/visual-logo/generate_images.py "$dir"
+      - name: Comparar píxeles reales con OpenGL Mesa
+        run: |
+          set -eu
+          xvfb-run -a -s '-screen 0 1280x720x24 +extension GLX' /usr/lib/qt6/bin/qmltestrunner -input "$RUNNER_TEMP/smartbar-logo-rhi" -o -,txt
