@@ -39,9 +39,12 @@ Item {
     // a stationary pointer happens to rest on another shortcut.
     readonly property int keyboardSlot: activeFocus ?
         displayRows.findIndex(entry => entry.desktopId === selectedId) : -1
-    readonly property int emphasisSlot: pointer.dragging || contextMenuGesture ? -1 :
+    // The visual wave tracks the fractional pointer position, including gaps.
+    // Click and drag hit testing stays on the original discrete slots.
+    readonly property real emphasisCenter: pointer.dragging || contextMenuGesture ? -1 :
         keyboardEmphasis && keyboardSlot >= 0 ? keyboardSlot :
-        pointer.hoverSlot >= 0 ? pointer.hoverSlot : keyboardSlot
+        pointer.hoverCenter >= 0 ? pointer.hoverCenter : keyboardSlot
+    readonly property int emphasisSlot: emphasisCenter < 0 ? -1 : Math.round(emphasisCenter)
     property var activeMenu: null
     property bool contextMenuGesture: false
     signal returnFocusRequested()
@@ -213,10 +216,17 @@ Item {
                     height: width
                     // Keep a single high-resolution icon and scale its actual
                     // rendered content, independently of the Controls style.
-                    scale: shortcut.emphasized ? 1 : shortcut.neighborEmphasized ? 0.825 : 0.55
-                    Behavior on scale {
+                    property real animatedScale: Carousel.waveScale(shortcut.index, strip.emphasisCenter)
+                    scale: Math.max(0.55, Math.min(1, animatedScale))
+                    Behavior on animatedScale {
                         enabled: strip.visible
-                        NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
+                        // Retarget smoothly as the pointer travels, rather than
+                        // restarting an ease-out on every mouse move.
+                        SmoothedAnimation {
+                            duration: 450
+                            velocity: -1
+                            reversingMode: SmoothedAnimation.Eased
+                        }
                     }
                     Image {
                         id: sourceImage
@@ -271,6 +281,9 @@ Item {
         property point pressPoint: Qt.point(0, 0)
         property bool dragging: false
         readonly property int hoverSlot: containsMouse ? strip.slotAt(mouseX, mouseY) : -1
+        readonly property real hoverCenter: containsMouse && mouseX >= 0 && mouseX < width &&
+            mouseY >= 0 && mouseY < height ?
+            Carousel.waveCenter(mouseX, strip.cellSize, strip.pitch, strip.displayRows.length) : -1
         readonly property int dropSlot: dragging ? strip.slotAt(mouseX, mouseY) : -1
         readonly property bool dropBefore: dropSlot >= 0 &&
             mouseX <= dropSlot * strip.pitch + strip.cellSize / 2

@@ -804,7 +804,11 @@ QQC2.Popup {
                         color: launcher.favoritesOpen || favoritesButton.hovered || favoritesButton.visualFocus ?
                             "#ffcf66" : "#ffffff"
                         Behavior on scale {
-                            NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
+                            SmoothedAnimation {
+                                duration: 450
+                                velocity: -1
+                                reversingMode: SmoothedAnimation.Eased
+                            }
                         }
                         style: Text.Outline
                         styleColor: "#14181c"

@@ -30,9 +30,11 @@ assert.match(strip,/orientation: ListView.Horizontal/);
 assert.match(strip,/interactive: false/);
 assert.match(strip,/model: strip.displayRows/);
 assert.match(strip,/WheelHandler \{/);
-assert.match(strip,/scale: shortcut.emphasized \? 1 : shortcut.neighborEmphasized \? 0.825 : 0.55/);
+assert.match(strip,/animatedScale: Carousel.waveScale\(shortcut.index, strip.emphasisCenter\)/);
+assert.match(strip,/Carousel.waveCenter\(mouseX, strip.cellSize, strip.pitch, strip.displayRows.length\)/);
+assert.match(strip,/pointer.hoverCenter >= 0 \? pointer.hoverCenter : keyboardSlot/);
 assert.match(strip,/Math.abs\(strip.emphasisSlot - index\) === 1/);
-assert.match(strip,/Behavior on scale \{[\s\S]*?duration: 150/);
+assert.match(strip,/Behavior on animatedScale \{[\s\S]*?SmoothedAnimation \{[\s\S]*?duration: 450[\s\S]*?velocity: -1[\s\S]*?reversingMode: SmoothedAnimation.Eased/);
 assert.match(strip,/cursorShape: Qt.ArrowCursor/);
 assert.match(drag,/cursorShape: Qt.ArrowCursor/);
 assert.doesNotMatch(strip,/Qt.OpenHandCursor|Qt.ClosedHandCursor/);
@@ -63,6 +65,26 @@ same(ctx.windowRows([],0,3),[]);
 assert.equal(ctx.reveal(0,2,3,2,1),2);
 assert.equal(ctx.reveal(2,0,3,1,-1),2);
 assert.equal(ctx.reveal(0,1,3,1,1),0);
+assert.equal(ctx.waveCenter(15,30,32,4),0);
+assert.equal(ctx.waveCenter(47,30,32,4),1);
+assert.equal(ctx.waveCenter(63,30,32,4),1.5);
+assert.equal(ctx.waveCenter(0,30,32,4),0);
+assert.equal(ctx.waveCenter(125,30,32,4),3);
+assert.equal(ctx.waveCenter(0,0,2,0),-1);
+assert.equal(ctx.waveScale(0,-1),0.55);
+assert.equal(ctx.waveScale(1,1),1);
+assert.equal(ctx.waveScale(0,1),0.825);
+assert.equal(ctx.waveScale(2,1),0.825);
+assert.equal(ctx.waveScale(3,1),0.55);
+assert.equal(ctx.waveScale(1,1.02),1);
+assert.equal(ctx.waveScale(1,1.5),ctx.waveScale(2,1.5));
+assert.ok(ctx.waveScale(1,1.5)>0.825 && ctx.waveScale(1,1.5)<1);
+for(let d=0;d<2;d+=0.01) assert.ok(ctx.waveScale(0,d)>=ctx.waveScale(0,d+0.01)-1e-12);
+for(let c=0;c<3;c+=0.01) for(let i=0;i<4;i++) {
+    const v=ctx.waveScale(i,c);
+    assert.ok(v>=0.55 && v<=1);
+    assert.ok(Math.abs(v-ctx.waveScale(i,c+0.01))<0.01);
+}
 if(process.argv[2]){
     const dir = path.resolve(process.argv[2]);
     fs.mkdirSync(dir,{recursive:true});
@@ -330,14 +352,33 @@ Item {
             scaleSpy.target=visual(1)
             scaleSpy.clear()
             mouseMove(at(1),at(1).width/2,15)
+            wait(110)
+            const early=visual(1).scale
+            verify(early>0.55 && early<0.90,"growth must still be gradual at 110 ms: "+early)
+            wait(115)
+            const middle=visual(1).scale
+            verify(middle>early && middle<0.99,"growth must progress through another intermediate frame: "+middle)
             tryCompare(visual(1),"scale",1)
             tryCompare(visual(0),"scale",0.825)
             tryCompare(visual(2),"scale",0.825)
             compare(visual(3).scale,0.55)
             verify(scaleSpy.count>1)
             compare(pointer.cursorShape,Qt.ArrowCursor)
+            // The visual wave stays live between cells, not just on a hit slot.
+            mouseMove(pointer,Math.round(bar.pitch+bar.cellSize+1),15)
+            tryVerify(function(){return pointer.hoverSlot===-1 && bar.emphasisCenter>1.4 && bar.emphasisCenter<1.6})
+            tryVerify(function(){return visual(1).scale>0.86 && visual(1).scale<0.96 &&
+                visual(2).scale>0.86 && visual(2).scale<0.96})
+            tryVerify(function(){return Math.abs(visual(1).scale-visual(2).scale)<0.03 &&
+                visual(0).scale>0.60 && visual(3).scale>0.60})
+            mouseMove(at(1),at(1).width/2,15)
+            tryCompare(visual(1),"scale",1)
             mouseMove(searchField,20,10)
+            wait(110)
+            const returnEarly=visual(1).scale
+            verify(returnEarly>0.65 && returnEarly<1,"return must also be gradual: "+returnEarly)
             for(let i=0;i<4;i++) tryCompare(visual(i),"scale",0.55)
+            console.log("QUICK_ACCESS_MOTION: at110="+early+" at225="+middle+" return110="+returnEarly)
             verify(bar.focusQuickAccess())
             keyClick(Qt.Key_Right)
             tryCompare(visual(1),"scale",1)

@@ -22,3 +22,24 @@ function reveal(index, first, count, capacity, direction) {
     if (offset < capacity) return wrap(first, count)
     return wrap(index - (direction > 0 ? Math.max(0, capacity - 1) : 0), count)
 }
+
+// Continuous visual focus; the inter-cell gap is not a gap in magnification.
+// Clamp the outer edges without wrapping the visual wave across the viewport.
+function waveCenter(x, cellSize, pitch, count) {
+    if (!Number.isFinite(x) || cellSize <= 0 || pitch <= 0 || count <= 0) return -1
+    return Math.max(0, Math.min(count - 1, (x - cellSize / 2) / pitch))
+}
+function blendScale(from, to, fraction) {
+    // Tiny stable plateaus at the centres tolerate subpixel pointer rounding.
+    if (fraction <= 0.06) return from
+    if (fraction >= 0.94) return to
+    const t = (fraction - 0.06) / 0.88
+    return from + (to - from) * t * t * (3 - 2 * t)
+}
+function waveScale(index, center) {
+    if (center < 0 || index < 0) return 0.55
+    const distance = Math.abs(index - center)
+    if (distance <= 1) return blendScale(1, 0.825, distance)
+    if (distance < 2) return blendScale(0.825, 0.55, distance - 1)
+    return 0.55
+}
