@@ -27,7 +27,7 @@ const primary=read("SystemTrayRealView.qml"),secondary=read("LayerShellTraySecon
 assert.match(primary,/TrayIconWave\s*\{[\s\S]*?parent: realTray.parent/);
 assert.match(secondary,/TrayIconWave\s*\{[\s\S]*?firstX: -secondaryList.contentX/);
 for(const qml of [primary,secondary]) {
-    assert.match(qml,/iconVisualScale: \w+\.scaleFor\(index\)/);
+    assert.match(qml,/iconVisualScale: [\w.]+\.scaleFor\(index\)/);
     assert.match(qml,/SmoothedAnimation \{ duration: 450; velocity: -1; reversingMode: SmoothedAnimation.Eased \}/);
     assert.match(qml,/preferredButtonWidth: 40/);
 }
@@ -100,6 +100,7 @@ Item {
             tryCompare(first,"iconVisualScale",1.12)
             tryCompare(third,"iconVisualScale",1.12)
             tryCompare(fourth,"iconVisualScale",1)
+            tryCompare(second.contentItem.children[0],"scale",1.2)
             compare(second.width,40)
             compare(second.height,34)
             compare(second.x,x)

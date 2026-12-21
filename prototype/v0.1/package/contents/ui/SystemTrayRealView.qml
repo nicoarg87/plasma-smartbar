@@ -25,8 +25,7 @@ Repeater {
     property color trayOutlineColor: "#45647a"
     property real trayOutlineOpacity: 1
 
-    TrayIconWave {
-        id: trayWave
+    property TrayIconWave trayWave: TrayIconWave {
         parent: realTray.parent
         itemCount: realTray.count
         firstX: realTray.count > 0 && realTray.itemAt(0) ? realTray.itemAt(0).x : 0
@@ -44,7 +43,7 @@ Repeater {
         text: modelData.recoveryOnly ? modelData.recoveryLabel : (itemIcon.length ? "" : TrayIconLabel.fallback(modelData))
         iconSource: itemIcon
         iconFitMode: "fit"
-        iconVisualScale: trayWave.scaleFor(index)
+        iconVisualScale: realTray.trayWave.scaleFor(index)
         Behavior on iconVisualScale {
             SmoothedAnimation { duration: 450; velocity: -1; reversingMode: SmoothedAnimation.Eased }
         }
