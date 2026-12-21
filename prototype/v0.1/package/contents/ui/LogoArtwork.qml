@@ -24,7 +24,12 @@ Item {
         ? animatedSource.status === Image.Error
         : staticSource.status === Image.Error
 
-    readonly property bool maskRequired: cropShape !== "square"
+    // Keep the original framebuffer path for transformed art and HiDPI.
+    // The direct path is only the untransformed rectangular case at DPR 1.
+    readonly property bool directRendering: cropShape === "square" &&
+        Screen.devicePixelRatio === 1 && imageRotation === 0 &&
+        zoom === 1 && minimumZoom <= 1 && !allowUnderfillPan &&
+        panX === 0 && panY === 0 && opacity === 1 && maximumDecodedSize === 0
     clip: true
 
     // El mismo recorte se aplica a una foto o a TODOS los cuadros del GIF.
@@ -79,100 +84,93 @@ Item {
         }
     }
 
-    // A rectangular crop needs only the existing image and rectangular clip.
-    // Allocate the offscreen textures and shape shader exclusively for masks.
-    // The image stage stays alive when switching paths, retaining its GIF.
-    Loader {
-        id: maskedRendering
-        objectName: "logoMaskPipeline"
+    ShaderEffectSource {
+        id: renderedSource
+        objectName: "logoRenderedSource"
+        sourceItem: artwork.directRendering ? null : imageStage
+        hideSource: !artwork.directRendering
+        live: !artwork.directRendering
+        recursive: true
         anchors.fill: parent
-        active: artwork.maskRequired
-        sourceComponent: Item {
-            ShaderEffectSource {
-                id: renderedSource
-                sourceItem: imageStage
-                hideSource: true
-                live: true
-                recursive: true
-                anchors.fill: parent
-                visible: false
-            }
+        visible: false
+    }
 
-            Canvas {
-                id: shapeCanvas
-                anchors.fill: parent
-                visible: false
-                renderTarget: Canvas.Image
-                onWidthChanged: requestPaint()
-                onHeightChanged: requestPaint()
-                onAvailableChanged: if (available) requestPaint()
-                onPaint: {
-                    const ctx = getContext("2d")
-                    const w = width
-                    const h = height
-                    ctx.clearRect(0, 0, w, h)
-                    ctx.fillStyle = "white"
-                    ctx.beginPath()
-                    if (artwork.cropShape === "rounded") {
-                        ctx.roundedRect(0, 0, w, h, Math.min(12, h / 3), Math.min(12, h / 3))
-                    } else if (artwork.cropShape === "capsule") {
-                        ctx.roundedRect(0, 0, w, h, h / 2, h / 2)
-                    } else if (artwork.cropShape === "oval") {
-                        ctx.ellipse(0, 0, w, h)
-                    } else if (artwork.cropShape === "circle") {
-                        ctx.arc(w / 2, h / 2, Math.min(w, h) / 2, 0, Math.PI * 2)
-                    } else if (artwork.cropShape === "diamond") {
-                        ctx.moveTo(w / 2, 0)
-                        ctx.lineTo(w, h / 2)
-                        ctx.lineTo(w / 2, h)
-                        ctx.lineTo(0, h / 2)
-                    } else if (artwork.cropShape === "heart") {
-                        ctx.moveTo(w / 2, h * 0.94)
-                        ctx.bezierCurveTo(w * 0.18, h * 0.70, 0, h * 0.44,
-                                          w * 0.09, h * 0.24)
-                        ctx.bezierCurveTo(w * 0.19, h * 0.01, w * 0.42, h * 0.09,
-                                          w / 2, h * 0.27)
-                        ctx.bezierCurveTo(w * 0.64, h * 0.03, w * 0.85, h * 0.03,
-                                          w * 0.94, h * 0.23)
-                        ctx.bezierCurveTo(w * 1.04, h * 0.46, w * 0.83, h * 0.73,
-                                          w / 2, h * 0.94)
-                    } else if (artwork.cropShape === "star") {
-                        for (let i = 0; i < 10; i++) {
-                            const angle = -Math.PI / 2 + i * Math.PI / 5
-                            const radius = (i % 2 === 0 ? 0.49 : 0.22) * Math.min(w, h)
-                            const px = w / 2 + Math.cos(angle) * radius
-                            const py = h / 2 + Math.sin(angle) * radius
-                            if (i === 0) ctx.moveTo(px, py)
-                            else ctx.lineTo(px, py)
-                        }
-                    } else {
-                        ctx.rect(0, 0, w, h)
-                    }
-                    ctx.closePath()
-                    ctx.fill()
+    Canvas {
+        id: shapeCanvas
+        anchors.fill: parent
+        visible: false
+        renderTarget: Canvas.Image
+        onWidthChanged: if (!artwork.directRendering) requestPaint()
+        onHeightChanged: if (!artwork.directRendering) requestPaint()
+        onPaint: {
+            const ctx = getContext("2d")
+            const w = width
+            const h = height
+            ctx.clearRect(0, 0, w, h)
+            ctx.fillStyle = "white"
+            ctx.beginPath()
+            if (artwork.cropShape === "rounded") {
+                ctx.roundedRect(0, 0, w, h, Math.min(12, h / 3), Math.min(12, h / 3))
+            } else if (artwork.cropShape === "capsule") {
+                ctx.roundedRect(0, 0, w, h, h / 2, h / 2)
+            } else if (artwork.cropShape === "oval") {
+                ctx.ellipse(0, 0, w, h)
+            } else if (artwork.cropShape === "circle") {
+                ctx.arc(w / 2, h / 2, Math.min(w, h) / 2, 0, Math.PI * 2)
+            } else if (artwork.cropShape === "diamond") {
+                ctx.moveTo(w / 2, 0)
+                ctx.lineTo(w, h / 2)
+                ctx.lineTo(w / 2, h)
+                ctx.lineTo(0, h / 2)
+            } else if (artwork.cropShape === "heart") {
+                ctx.moveTo(w / 2, h * 0.94)
+                ctx.bezierCurveTo(w * 0.18, h * 0.70, 0, h * 0.44,
+                                  w * 0.09, h * 0.24)
+                ctx.bezierCurveTo(w * 0.19, h * 0.01, w * 0.42, h * 0.09,
+                                  w / 2, h * 0.27)
+                ctx.bezierCurveTo(w * 0.64, h * 0.03, w * 0.85, h * 0.03,
+                                  w * 0.94, h * 0.23)
+                ctx.bezierCurveTo(w * 1.04, h * 0.46, w * 0.83, h * 0.73,
+                                  w / 2, h * 0.94)
+            } else if (artwork.cropShape === "star") {
+                for (let i = 0; i < 10; i++) {
+                    const angle = -Math.PI / 2 + i * Math.PI / 5
+                    const radius = (i % 2 === 0 ? 0.49 : 0.22) * Math.min(w, h)
+                    const px = w / 2 + Math.cos(angle) * radius
+                    const py = h / 2 + Math.sin(angle) * radius
+                    if (i === 0) ctx.moveTo(px, py)
+                    else ctx.lineTo(px, py)
                 }
-                Connections {
-                    target: artwork
-                    function onCropShapeChanged() { shapeCanvas.requestPaint() }
-                }
+            } else {
+                ctx.rect(0, 0, w, h)
             }
-
-            ShaderEffectSource {
-                id: maskTexture
-                sourceItem: shapeCanvas
-                hideSource: true
-                live: true
-                anchors.fill: parent
-                visible: false
-            }
-
-            MultiEffect {
-                anchors.fill: parent
-                source: renderedSource
-                maskEnabled: true
-                maskSource: maskTexture
-                autoPaddingEnabled: false
-            }
+            ctx.closePath()
+            ctx.fill()
         }
+        Connections {
+            target: artwork
+            function onCropShapeChanged() { if (!artwork.directRendering) shapeCanvas.requestPaint() }
+            function onDirectRenderingChanged() { if (!artwork.directRendering) shapeCanvas.requestPaint() }
+        }
+    }
+
+    ShaderEffectSource {
+        id: maskTexture
+        objectName: "logoMaskTexture"
+        sourceItem: artwork.directRendering ? null : shapeCanvas
+        hideSource: !artwork.directRendering
+        live: !artwork.directRendering
+        anchors.fill: parent
+        visible: false
+    }
+
+    MultiEffect {
+        objectName: "logoCompositor"
+        anchors.fill: parent
+        visible: !artwork.directRendering
+        source: artwork.directRendering ? null : renderedSource
+        maskEnabled: artwork.cropShape !== "square"
+        maskSource: artwork.directRendering ? null : maskTexture
+        autoPaddingEnabled: false
     }
 }
