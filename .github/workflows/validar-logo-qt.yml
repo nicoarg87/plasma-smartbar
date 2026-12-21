@@ -38,8 +38,8 @@ jobs:
           mkdir -p "$dir/current" "$dir/reference"
           path=prototype/v0.1/package/contents/ui/LogoArtwork.qml
           cp "$path" "$dir/current/LogoArtwork.qml"
-          git show "a773ed766fdea127a67512c8029e537eeb8bdb08:$path" > "$dir/reference/LogoArtwork.qml"
-          test "$(git hash-object "$dir/reference/LogoArtwork.qml")" = b64a9ac553ef100c490101a8fc5ff42c7102deb2
+          git -c safe.directory="$GITHUB_WORKSPACE" show "a773ed766fdea127a67512c8029e537eeb8bdb08:$path" > "$dir/reference/LogoArtwork.qml"
+          test "$(git -c safe.directory="$GITHUB_WORKSPACE" hash-object "$dir/reference/LogoArtwork.qml")" = b64a9ac553ef100c490101a8fc5ff42c7102deb2
           cp prototype/v0.1/tests/visual-logo/tst_logo_artwork.qml "$dir/"
           cp prototype/v0.1/package/contents/ui/assets/so-tropical.gif "$dir/"
           python3 prototype/v0.1/tests/visual-logo/generate_images.py "$dir"
