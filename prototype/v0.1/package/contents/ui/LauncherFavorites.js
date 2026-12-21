@@ -36,3 +36,15 @@ function change(ids, id, add) {
     if (!add && at >= 0) result.splice(at, 1)
     return result
 }
+
+// Move an existing shortcut relative to another existing shortcut by identity.
+// Missing/uninstalled entries keep their order; neither list is recreated from names.
+function move(ids, id, targetId, before) {
+    const result = normalize(ids)
+    if (!valid(id) || !valid(targetId) || id === targetId) return result
+    const at = result.indexOf(id)
+    if (at < 0 || result.indexOf(targetId) < 0) return result
+    result.splice(at, 1)
+    result.splice(result.indexOf(targetId) + (before ? 0 : 1), 0, id)
+    return result
+}

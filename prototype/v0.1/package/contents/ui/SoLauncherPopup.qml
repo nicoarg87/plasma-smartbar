@@ -814,13 +814,23 @@ QQC2.Popup {
                         Math.ceil(modeLabelMetrics.advanceWidth(appsModeLabel.text)) -
                         Math.ceil(modeLabelMetrics.advanceWidth(filesModeLabel.text)))
                     Layout.preferredWidth: Math.min(naturalWidth, hardBudget,
-                        Math.max(freeBudget, entries.length > 1 ? 62 : 30))
+                        Math.max(freeBudget, entries.length > 1 ? 66 : 34))
                     Layout.maximumWidth: Layout.preferredWidth
                     Layout.preferredHeight: appFileSwitch.implicitHeight
                     Layout.minimumHeight: appFileSwitch.implicitHeight
                     Layout.maximumHeight: appFileSwitch.implicitHeight
                     surfaceColor: launcher.islandColor
+                    surfaceEndColor: launcher.islandGradientEnd
+                    surfaceThirdColor: launcher.islandGradientThird
+                    surfaceGradientEnabled: launcher.islandGradientEnabled
+                    surfaceGradientCount: launcher.islandGradientColorCount
+                    surfaceGradientDirection: launcher.islandGradientDirection
+                    surfaceOpacity: launcher.islandOpacity
                     borderColor: launcher.outlineColor
+                    reorderEnabled: favoriteStore.writable
+                    onMoveRequested: function(desktopId, targetId, before) {
+                        favoriteStore.moveQuick(desktopId, targetId, before)
+                    }
                     onPinRequested: function(desktopId) { favoriteStore.updateQuick(desktopId, true) }
                     onRemoveRequested: function(desktopId) { favoriteStore.updateQuick(desktopId, false) }
                     onLaunchRequested: function(entry) { launcher.selectApplication(entry) }

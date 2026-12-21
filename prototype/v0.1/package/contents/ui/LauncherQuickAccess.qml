@@ -1,56 +1,82 @@
 // SPDX-License-Identifier: MIT
 import QtQuick
 import QtQuick.Controls as QQC2
+import "LauncherQuickCarousel.js" as Carousel
 
 Item {
     id: strip
     property var entries: []
     property bool accepting: false
+    property bool reorderEnabled: false
     property bool dropHighlighted: false
     property color surfaceColor: "#253442"
+    property color surfaceEndColor: surfaceColor
+    property color surfaceThirdColor: surfaceEndColor
+    property bool surfaceGradientEnabled: false
+    property int surfaceGradientCount: 2
+    property string surfaceGradientDirection: "topBottom"
+    property real surfaceOpacity: 1
     property color borderColor: "#7895a6"
-    readonly property int cellSize: 26
+    readonly property int cellSize: 30
     readonly property int pitch: cellSize + 2
     readonly property int contentSpan: Math.max(0, entries.length * pitch - 2)
     readonly property int naturalWidth: Math.max(30, contentSpan + 4)
     readonly property bool overflow: contentSpan > Math.max(0, width - 4)
-    readonly property int arrowWidth: overflow ? (width >= 62 ? 16 : width >= 44 ? 10 : 8) : 0
+    readonly property int arrowWidth: overflow ? (width >= 66 ? 16 : width >= 46 ? 10 : 8) : 0
+    readonly property int visibleCapacity: Math.max(1, Math.floor((view.width + 2) / pitch))
+    property int firstIndex: 0
+    readonly property var displayRows: Carousel.windowRows(entries, firstIndex, visibleCapacity)
+    property string selectedId: ""
+    readonly property int selectedIndex: entries.findIndex(entry => entry.desktopId === selectedId)
     property var activeMenu: null
     property bool contextMenuGesture: false
-    property int selectedIndex: -1
     signal returnFocusRequested()
     signal modeToggleRequested()
     signal pinRequested(string desktopId)
     signal removeRequested(string desktopId)
+    signal moveRequested(string desktopId, string targetId, bool before)
     signal launchRequested(var entry)
 
-    function selectIndex(index) {
-        if (!entries.length) {
-            selectedIndex = -1
+    function tintColor(color) {
+        // A little of the theme's contour color distinguishes this inset from
+        // the parent surface without replacing its palette with a black panel.
+        const mix = 0.28
+        return Qt.rgba(color.r * (1 - mix) + borderColor.r * mix,
+                       color.g * (1 - mix) + borderColor.g * mix,
+                       color.b * (1 - mix) + borderColor.b * mix, 1)
+    }
+    function selectIndex(index, direction) {
+        const chosen = Carousel.wrap(index, entries.length)
+        if (chosen < 0) {
+            selectedId = ""
             return
         }
-        selectedIndex = Math.max(0, Math.min(entries.length - 1, index))
-        const selected = selectedIndex
-        Qt.callLater(function() {
-            if (strip.visible && strip.activeFocus && strip.selectedIndex === selected &&
-                    selected < view.count)
-                view.positionViewAtIndex(selected, ListView.Contain)
-        })
+        selectedId = entries[chosen].desktopId
+        firstIndex = Carousel.reveal(chosen, firstIndex, entries.length, visibleCapacity, direction || 0)
     }
     function focusQuickAccess() {
         if (!visible || !entries.length) return false
         forceActiveFocus()
-        selectIndex(selectedIndex < 0 ? 0 : selectedIndex)
+        selectIndex(selectedIndex < 0 ? firstIndex : selectedIndex, 0)
         return true
     }
     onEntriesChanged: {
+        firstIndex = 0
         if (!entries.length) {
-            selectedIndex = -1
+            selectedId = ""
             if (activeFocus) returnFocusRequested()
-        } else if (selectedIndex >= entries.length) {
-            selectIndex(entries.length - 1)
+        } else if (activeFocus) {
+            selectIndex(selectedIndex < 0 ? 0 : selectedIndex, 0)
+        } else if (selectedIndex < 0) {
+            selectedId = ""
         }
     }
+    onVisibleChanged: if (!visible) {
+        firstIndex = 0
+        selectedId = ""
+    }
+    onVisibleCapacityChanged: if (activeFocus && selectedIndex >= 0)
+        firstIndex = Carousel.reveal(selectedIndex, firstIndex, entries.length, visibleCapacity, 0)
     Keys.priority: Keys.BeforeItem
     Keys.onPressed: function(event) {
         if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) {
@@ -64,10 +90,11 @@ Item {
             if (!event.isAutoRepeat) returnFocusRequested()
         } else if (event.key === Qt.Key_Left || event.key === Qt.Key_Right) {
             event.accepted = true
-            selectIndex(selectedIndex + (event.key === Qt.Key_Left ? -1 : 1))
+            const delta = event.key === Qt.Key_Left ? -1 : 1
+            selectIndex(selectedIndex < 0 ? firstIndex : selectedIndex + delta, delta)
         } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
             event.accepted = true
-            if (!event.isAutoRepeat && !contextMenuGesture && selectedIndex >= 0 && selectedIndex < entries.length)
+            if (!event.isAutoRepeat && !contextMenuGesture && selectedIndex >= 0)
                 launchRequested(entries[selectedIndex])
         }
     }
@@ -82,11 +109,20 @@ Item {
         return true
     }
     function scrollSteps(steps) {
-        if (!overflow || entries.length === 0) return
-        view.cancelFlick()
-        const start = view.originX
-        const end = start + Math.max(0, view.contentWidth - view.width)
-        view.contentX = Math.max(start, Math.min(end, view.contentX + steps * pitch))
+        if (entries.length < 2 || !steps) return
+        firstIndex = Carousel.wrap(firstIndex + steps, entries.length)
+        if (activeFocus && (selectedIndex < 0 ||
+                Carousel.visibleOffset(selectedIndex, firstIndex, entries.length) >= visibleCapacity))
+            selectedId = entries[firstIndex].desktopId
+    }
+    function slotAt(x, y) {
+        if (x < 0 || x >= view.width || y < 0 || y >= view.height) return -1
+        const slot = Math.floor(x / pitch)
+        return slot < displayRows.length && x - slot * pitch < cellSize ? slot : -1
+    }
+    function entryAt(x, y) {
+        const slot = slotAt(x, y)
+        return slot >= 0 ? displayRows[slot] : null
     }
     function requestRemoval(desktopId) {
         if (activeMenu || !desktopId) return
@@ -100,15 +136,19 @@ Item {
         menu.popup()
     }
 
-    Rectangle {
+    IslandPopupSurface {
+        objectName: "quickAccessSurface"
         anchors.fill: parent
-        radius: 8
-        color: strip.dropHighlighted ? Qt.lighter(strip.surfaceColor, 1.8) :
-            Qt.rgba(0.10 + 0.16 * strip.surfaceColor.r,
-                    0.10 + 0.16 * strip.surfaceColor.g,
-                    0.10 + 0.16 * strip.surfaceColor.b, 0.92)
-        border.width: strip.dropHighlighted ? 2 : 1
-        border.color: strip.dropHighlighted ? "#ffcf66" : strip.borderColor
+        cornerRadius: 8
+        baseColor: strip.tintColor(strip.surfaceColor)
+        endColor: strip.tintColor(strip.surfaceEndColor)
+        thirdColor: strip.tintColor(strip.surfaceThirdColor)
+        gradientEnabled: strip.surfaceGradientEnabled
+        gradientColorCount: strip.surfaceGradientCount
+        gradientDirection: strip.surfaceGradientDirection
+        baseOpacity: Math.min(1, strip.surfaceOpacity + 0.08)
+        outlineWidth: strip.dropHighlighted ? 2 : 1
+        outlineColor: strip.dropHighlighted ? "#ffcf66" : strip.borderColor
     }
     Text {
         anchors.centerIn: parent
@@ -125,59 +165,133 @@ Item {
         id: view
         objectName: "quickAccessViewport"
         x: strip.arrowWidth + 2
-        y: 2
+        y: 0
         width: Math.max(0, strip.width - 4 - 2 * strip.arrowWidth)
-        height: Math.max(0, strip.height - 4)
+        height: strip.height
         orientation: ListView.Horizontal
         clip: true
         spacing: 2
-        boundsBehavior: Flickable.StopAtBounds
-        model: strip.entries
+        interactive: false
+        model: strip.displayRows
         pixelAligned: true
         delegate: QQC2.Button {
             id: shortcut
             required property var modelData
             required property int index
-            readonly property bool emphasized: hovered ||
-                (strip.activeFocus && strip.selectedIndex === index)
+            readonly property bool emphasized: (!pointer.dragging && pointer.hoverSlot === index) ||
+                (strip.activeFocus && strip.selectedId === modelData.desktopId)
             width: strip.cellSize
             height: view.height
             padding: 0
             display: QQC2.AbstractButton.IconOnly
             icon.name: modelData.icon || "application-x-executable"
             icon.source: modelData.iconSource || ""
-            // The icon grows inside the fixed 26 px cell; the row never reflows.
-            icon.width: emphasized ? 24 : 20
-            icon.height: emphasized ? 24 : 20
+            // 20 -> 30 px, exactly +50%, inside the fixed 30 px row.
+            icon.width: emphasized ? 30 : 20
+            icon.height: emphasized ? 30 : 20
             text: modelData.name
             Accessible.name: modelData.name
             focusPolicy: Qt.NoFocus
-            hoverEnabled: true
+            hoverEnabled: false
+            opacity: pointer.dragging && pointer.pressedId === modelData.desktopId ? 0.55 : 1
             background: Rectangle {
                 radius: 5
-                color: shortcut.down || shortcut.emphasized ?
-                    Qt.rgba(1, 1, 1, 0.18) : "transparent"
+                color: shortcut.emphasized ? Qt.rgba(1, 1, 1, 0.18) : "transparent"
             }
-            QQC2.ToolTip.visible: shortcut.hovered
+            QQC2.ToolTip.visible: pointer.hoverSlot === index && !pointer.dragging && !strip.contextMenuGesture
             QQC2.ToolTip.text: shortcut.text
-            onClicked: if (!strip.contextMenuGesture) strip.launchRequested(modelData)
-            // Consume right-button events independently of Button's launch path.
-            MouseArea {
-                anchors.fill: parent
-                acceptedButtons: Qt.RightButton
-                onPressed: strip.contextMenuGesture = true
-                onClicked: strip.requestRemoval(shortcut.modelData.desktopId)
-                onCanceled: if (!strip.activeMenu) strip.contextMenuGesture = false
-                onReleased: Qt.callLater(function() {
-                    if (!strip.activeMenu) strip.contextMenuGesture = false
-                })
+            onClicked: if (!strip.contextMenuGesture && !pointer.dragging)
+                strip.launchRequested(modelData)
+        }
+    }
+    // A stable viewport-level mouse grab survives rotations/model changes
+    // during a drag. Do not launch on drop, cancel or right click.
+    MouseArea {
+        id: pointer
+        objectName: "quickAccessPointer"
+        anchors.fill: view
+        hoverEnabled: true
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        preventStealing: true
+        property string pressedId: ""
+        property point pressPoint: Qt.point(0, 0)
+        property bool dragging: false
+        readonly property int hoverSlot: containsMouse ? strip.slotAt(mouseX, mouseY) : -1
+        readonly property int dropSlot: dragging ? strip.slotAt(mouseX, mouseY) : -1
+        readonly property bool dropBefore: dropSlot >= 0 &&
+            mouseX <= dropSlot * strip.pitch + strip.cellSize / 2
+        readonly property int dragScrollDirection: !dragging || mouseY < 0 || mouseY >= height ? 0 :
+            (mouseX < 0 && mouseX >= -strip.arrowWidth - 2 ? -1 :
+             mouseX >= width && mouseX < width + strip.arrowWidth + 2 ? 1 : 0)
+        cursorShape: dragging ? Qt.ClosedHandCursor :
+            (hoverSlot >= 0 && strip.reorderEnabled ? Qt.OpenHandCursor : Qt.ArrowCursor)
+        function reset() {
+            dragging = false
+            pressedId = ""
+        }
+        onPressed: function(mouse) {
+            reset()
+            const entry = strip.entryAt(mouse.x, mouse.y)
+            if (!entry || strip.contextMenuGesture) {
+                mouse.accepted = false
+                return
+            }
+            pressedId = entry.desktopId
+            pressPoint = Qt.point(mouse.x, mouse.y)
+            if (mouse.button === Qt.RightButton) strip.contextMenuGesture = true
+        }
+        onPositionChanged: function(mouse) {
+            if (!pressedId || !(pressedButtons & Qt.LeftButton) || !strip.reorderEnabled) return
+            if (!dragging && Math.max(Math.abs(mouse.x - pressPoint.x),
+                    Math.abs(mouse.y - pressPoint.y)) >= Qt.styleHints.startDragDistance)
+                dragging = true
+        }
+        onReleased: function(mouse) {
+            const target = strip.entryAt(mouse.x, mouse.y)
+            const id = pressedId
+            const moved = dragging
+            const slot = strip.slotAt(mouse.x, mouse.y)
+            const before = slot >= 0 && mouse.x <= slot * strip.pitch + strip.cellSize / 2
+            reset()
+            if (mouse.button === Qt.RightButton) {
+                if (target && target.desktopId === id) strip.requestRemoval(id)
+                if (!strip.activeMenu) strip.contextMenuGesture = false
+                return
+            }
+            if (mouse.button !== Qt.LeftButton || strip.contextMenuGesture || !id || !target) return
+            if (moved) {
+                if (strip.reorderEnabled && target.desktopId !== id)
+                    strip.moveRequested(id, target.desktopId, before)
+            } else if (target.desktopId === id) {
+                strip.launchRequested(target)
             }
         }
+        onCanceled: {
+            reset()
+            if (!strip.activeMenu) strip.contextMenuGesture = false
+        }
+        Timer {
+            interval: 350
+            repeat: true
+            running: pointer.dragging && strip.overflow && pointer.dragScrollDirection !== 0
+            onTriggered: strip.scrollSteps(pointer.dragScrollDirection)
+        }
+    }
+    Rectangle {
+        visible: pointer.dragging && pointer.dropSlot >= 0 && pointer.dropSlot < strip.displayRows.length &&
+            strip.displayRows[pointer.dropSlot].desktopId !== pointer.pressedId
+        x: view.x + pointer.dropSlot * strip.pitch +
+            (pointer.dropBefore ? 0 : strip.cellSize - 2)
+        y: 2
+        width: 2
+        height: Math.max(0, strip.height - 4)
+        color: "#ffcf66"
+        radius: 1
     }
     WheelHandler {
         target: null
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-        enabled: strip.overflow
+        enabled: strip.entries.length > 1
         onWheel: function(event) {
             const delta = event.angleDelta.x || event.angleDelta.y ||
                 event.pixelDelta.x || event.pixelDelta.y
@@ -194,6 +308,7 @@ Item {
         height: strip.height
         padding: 0
         visible: strip.overflow
+        enabled: strip.entries.length > 1
         focusPolicy: Qt.NoFocus
         contentItem: Text {
             text: arrow.direction < 0 ? "‹" : "›"
@@ -206,19 +321,17 @@ Item {
             color: arrow.hovered && arrow.enabled ? Qt.rgba(1, 1, 1, 0.15) : "transparent"
             radius: 5
         }
-        onClicked: strip.scrollSteps(direction * Math.max(1, Math.floor(view.width / strip.pitch)))
+        onClicked: strip.scrollSteps(direction)
     }
     ScrollArrow {
         objectName: "quickAccessPrevious"
         anchors.left: parent.left
         direction: -1
-        enabled: !view.atXBeginning
         Accessible.name: "Accesos rápidos anteriores"
     }
     ScrollArrow {
         objectName: "quickAccessNext"
         anchors.right: parent.right
-        enabled: !view.atXEnd
         Accessible.name: "Accesos rápidos siguientes"
     }
     Component {

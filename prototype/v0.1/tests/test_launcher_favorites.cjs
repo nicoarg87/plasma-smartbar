@@ -13,6 +13,11 @@ same(ctx.parse("{}"),[]);
 same(ctx.change(ids,ids[0],true),ids);
 same(ctx.change(ids,ids[0],false),[ids[1]]);
 same(ctx.change(ids,"../bad.desktop",true),ids);
+same(ctx.move(ids,ids[1],ids[0],true),[ids[1],ids[0]]);
+same(ctx.move(ids,ids[0],ids[1],false),[ids[1],ids[0]]);
+same(ctx.move(ids,ids[0],"missing.desktop",true),ids);
+same(ctx.move(ids,ids[0],ids[0],true),ids);
+same(ctx.move([ids[0],"offline.desktop",ids[1]],ids[1],ids[0],true),[ids[1],ids[0],"offline.desktop"]);
 assert.equal(ctx.normalize(Array.from({length:600},(_,i)=>"app"+i+".desktop")).length,512);
 const catalog=[{desktopId:ids[1],name:"Konsole"},{desktopId:ids[0],name:"Brave",icon:"brave"},{desktopId:ids[0],name:"Duplicate"}];
 same(ctx.rows([...ids,"missing.desktop"],catalog),[catalog[1],catalog[0]]);
@@ -115,7 +120,9 @@ if(process.argv[2]){
             verify(!favorites.updateQuick("brave.desktop",true))
             verify(!favorites.updateQuick("missing.desktop",true))
             verify(favorites.updateQuick("org.kde.konsole.desktop",true))
-            verify(favorites.updateQuick("org.kde.konsole.desktop",false))
+            verify(favorites.moveQuick("org.kde.konsole.desktop","brave.desktop",true))
+            verify(!favorites.moveQuick("org.kde.konsole.desktop","missing.desktop",true))
+            verify(!favorites.moveQuick("org.kde.konsole.desktop","brave.desktop",true))
             verify(!favorites.updateQuick("../unsafe.desktop",true))
             verify(!favorites.update("../bad.desktop",true))
             verify(favorites.update("temporary.desktop",true))
@@ -123,7 +130,8 @@ if(process.argv[2]){
             favorites.writable=false
             verify(!favorites.update("brave.desktop",false))
             verify(!favorites.updateQuick("brave.desktop",false))
-            compare(JSON.stringify(favorites.quickIds),\'["brave.desktop"]\')
+            verify(!favorites.moveQuick("brave.desktop","org.kde.konsole.desktop",true))
+            compare(JSON.stringify(favorites.quickIds),\'["org.kde.konsole.desktop","brave.desktop"]\')
             compare(JSON.stringify(favorites.ids),'["brave.desktop","org.kde.konsole.desktop"]')
         `:`
             compare(JSON.stringify(favorites.ids),'["brave.desktop","org.kde.konsole.desktop"]')
@@ -132,9 +140,10 @@ if(process.argv[2]){
             compare(rows[1].name,"Konsole")
             compare(favorites.rows([{desktopId:"brave.desktop",name:"Brave"}]).length,1)
             compare(favorites.ids.length,2)
-            compare(JSON.stringify(favorites.quickIds),\'["brave.desktop"]\')
+            compare(JSON.stringify(favorites.quickIds),\'["org.kde.konsole.desktop","brave.desktop"]\')
             compare(favorites.quickRows([{desktopId:"brave.desktop",name:"Brave actualizado"}])[0].name,"Brave actualizado")
             verify(favorites.updateQuick("brave.desktop",false))
+            compare(JSON.stringify(favorites.quickIds),\'["org.kde.konsole.desktop"]\')
             compare(favorites.ids.length,2)
         `;
         fs.writeFileSync(path.join(dir,"tst_"+phase+".qml"),`import QtQuick
