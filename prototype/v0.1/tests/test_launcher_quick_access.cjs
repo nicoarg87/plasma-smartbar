@@ -269,7 +269,10 @@ Item {
             compare(names(bar.displayRows),"Brave,Konsole,Dolphin,VLC")
             tryVerify(function(){return view.itemAtIndex(3)!==null})
             const first=view.itemAtIndex(0), last=view.itemAtIndex(3)
-            verify(Math.abs(last.x+last.width-view.width)<=1)
+            tryVerify(function(){
+                return Math.abs(first.mapToItem(view,0,0).x)<=1 &&
+                    Math.abs(last.mapToItem(view,last.width,0).x-view.width)<=1
+            }, 3000, "The visible delegates must fill the viewport after Qt polishes the layout")
             compare(bar.height,30)
             // Measure the synthetic icon's actual colored pixel bounds.
             const center=first.mapToItem(fixture,first.width/2,first.height/2)

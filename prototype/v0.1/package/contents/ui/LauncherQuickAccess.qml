@@ -180,7 +180,7 @@ Item {
         spacing: 2
         interactive: false
         model: strip.displayRows
-        pixelAligned: true
+        pixelAligned: false
         delegate: QQC2.Button {
             id: shortcut
             required property var modelData
