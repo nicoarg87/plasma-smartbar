@@ -107,7 +107,12 @@ jobs:
           sudo apt-get install -y --no-install-recommends qml6-module-qt-labs-folderlistmodel
           surface_dir="$RUNNER_TEMP/smartbar-launcher-surface"
           node prototype/v0.1/tests/test_launcher_surface_motion.cjs "$surface_dir" "$adapter" "$popup_adapter"
-          /usr/lib/qt6/bin/qmltestrunner -input "$surface_dir/tst_launcher_surface.qml" -o -,txt
+          /usr/lib/qt6/bin/qmltestrunner -input "$surface_dir/tst_launcher_surface.qml" -o -,txt 2>&1 | tee "$surface_dir/result.log"
+          if grep -Eq 'Binding loop detected for property "entries"' "$surface_dir/result.log"; then
+            printf 'El enlace de entradas del carrusel volvió a entrar en ciclo.\n' >&2
+            exit 1
+          fi
+          grep -F 'QUICK_ACCESS_ENTRIES: live store binding' "$surface_dir/result.log"
       - name: Verificar importación privada de iconos Qt
         shell: bash
         run: |

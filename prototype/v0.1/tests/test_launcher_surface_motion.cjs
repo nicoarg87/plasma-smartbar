@@ -4,6 +4,7 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
 const ui=path.resolve(__dirname,"../package/contents/ui");
 const read=n=>fs.readFileSync(path.join(ui,n),"utf8");
 const popup=read("SoLauncherPopup.qml"),columns=read("LauncherColumns.qml"),host=read("SmartBarContent.qml"),settings=read("SoledadSettings.qml"),behavior=read("SoledadBehaviorPage.qml"),sync=read("SoledadSettingsSync.js");
+assert.match(read("LauncherQuickAccess.qml"),/onEntriesChanged: Qt\.callLater\(reconcileEntries\)/);
 const runtime={};
 vm.runInNewContext(read("RuntimeAppearance.js").replace(/^\.pragma library\s*/,""),runtime);
 assert.match(popup,/contentItem: LauncherColumns \{/);
@@ -129,13 +130,36 @@ Item {
             contained(child("launcherAppsList"),category)
             checkHeader()
         }
+        function populateQuickAccess(bar) {
+            // Exercise the real store-to-entries binding rather than replacing it.
+            for (const entry of fixture.catalog) bar.pinRequested(entry.desktopId)
+            tryVerify(function(){return bar.entries.length===fixture.catalog.length})
+        }
+        function test_reconcile_entries() {
+            popup.open()
+            popup.resetAndFocus()
+            tryCompare(popup,"opened",true)
+            const bar=child("launcherQuickAccess")
+            populateQuickAccess(bar)
+            tryVerify(function(){return bar.focusQuickAccess()})
+            const last=fixture.catalog[fixture.catalog.length-1].desktopId
+            bar.selectIndex(bar.entries.length-1,1)
+            compare(bar.selectedId,last)
+            bar.removeRequested(last)
+            tryVerify(function(){return bar.entries.length===fixture.catalog.length-1 && bar.selectedIndex>=0})
+            compare(bar.selectedId,bar.entries[0].desktopId)
+            bar.pinRequested(last)
+            tryVerify(function(){return bar.entries.length===fixture.catalog.length && bar.entries[bar.entries.length-1].desktopId===last})
+            console.log("QUICK_ACCESS_ENTRIES: live store binding, remove selected, recover focus, repin")
+            popup.close()
+        }
         function test_surface() {
             popup.open()
             popup.resetAndFocus()
             tryCompare(popup,"opened",true)
             const carousel=child("launcherQuickAccess"), main=child("launcherCategoryList")
             verify(carousel !== null && main !== null)
-            carousel.entries=fixture.catalog
+            populateQuickAccess(carousel)
             tryVerify(function(){return main.itemAtIndex(0)!==null && carousel.width>0})
             const cat=main.itemAtIndex(0)
             mouseMove(cat,cat.width/2,cat.height/2)
@@ -203,7 +227,7 @@ Item {
             popup.resetAndFocus()
             tryCompare(popup,"opened",true)
             const bar=child("launcherQuickAccess")
-            bar.entries=fixture.catalog
+            populateQuickAccess(bar)
             wait(120)
             const narrowWidth=checkHeader()
             const narrowCount=bar.visibleCount

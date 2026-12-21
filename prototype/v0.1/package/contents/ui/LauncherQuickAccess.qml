@@ -79,7 +79,10 @@ Item {
         selectIndex(selectedIndex < 0 ? firstIndex : selectedIndex, 0)
         return true
     }
-    onEntriesChanged: {
+    // These notifications can arrive during evaluation of the entries or
+    // geometry bindings. Read dependent bindings only after Qt has settled
+    // them; coalesce repeated catalogue/geometry updates in the same turn.
+    function reconcileEntries() {
         firstIndex = 0
         if (!entries.length) {
             selectedId = ""
@@ -90,12 +93,19 @@ Item {
             selectedId = ""
         }
     }
-    onVisibleChanged: if (!visible) {
-        firstIndex = 0
-        selectedId = ""
+    function reconcileVisibility() {
+        if (!visible) {
+            firstIndex = 0
+            selectedId = ""
+        }
     }
-    onVisibleCapacityChanged: if (activeFocus && selectedIndex >= 0)
-        firstIndex = Carousel.reveal(selectedIndex, firstIndex, entries.length, visibleCapacity, 0)
+    function reconcileCapacity() {
+        if (activeFocus && selectedIndex >= 0)
+            firstIndex = Carousel.reveal(selectedIndex, firstIndex, entries.length, visibleCapacity, 0)
+    }
+    onEntriesChanged: Qt.callLater(reconcileEntries)
+    onVisibleChanged: Qt.callLater(reconcileVisibility)
+    onVisibleCapacityChanged: Qt.callLater(reconcileCapacity)
     Keys.priority: Keys.BeforeItem
     Keys.onPressed: function(event) {
         if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) {
