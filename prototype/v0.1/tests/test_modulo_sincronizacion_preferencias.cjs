@@ -10,7 +10,7 @@ const main = fs.readFileSync(path.join(base, "SmartBarContent.qml"), "utf8");
 const source = fs.readFileSync(path.join(base, "SoledadSettingsSync.js"), "utf8");
 const keys = [...source.matchAll(/settings\.([A-Za-z]\w*)\s*=/g)].map(match => match[1]);
 const capabilities = ["runtimeThemeHost","runtimeThemeClockAvailable"];
-assert.equal(keys.filter(key=>!capabilities.includes(key)).length,166,"No descartar ni duplicar preferencias existentes");
+assert.equal(keys.filter(key=>!capabilities.includes(key)).length,169,"No descartar ni duplicar preferencias existentes");
 for (const key of capabilities) assert(keys.includes(key),"Capacidad del host sin sincronizar: "+key);
 assert.equal(new Set(keys).size, keys.length);
 const editor = fs.readFileSync(path.join(base, "SoledadSettings.qml"), "utf8");
@@ -21,7 +21,7 @@ assert(editable);
 for(const key of JSON.parse(editable[1])) assert(keys.includes(key), "Preferencia editable sin sincronizar: "+key);
 for(const key of keys) assert(editorProperties.has(key), "Destino inexistente: "+key);
 for(const match of source.matchAll(/\bhost\.(\w+)/g)) assert(hostProperties.has(match[1]), "Origen inexistente: "+match[1]);
-for(const key of ["taskAudioIndicatorEnabled","taskAudioMuteEnabled","taskAudioVolumeEnabled"])
+for(const key of ["taskAudioIndicatorEnabled","taskAudioMuteEnabled","taskAudioVolumeEnabled","launcherListMotion","launcherCarouselMotion","trayIconMotion"])
     assert(keys.includes(key));
 assert.match(main, /import "SoledadSettingsSync\.js" as SoledadSettingsSync/);
 assert.match(main, /function syncSettingsFromRoot\(\)\s*\{\s*SoledadSettingsSync\.sync\(root, soledadSettings\)/);
@@ -63,4 +63,4 @@ actual.outlineConfig.soledad.width=9;
 assert.equal(outline.soledad.width,2,"El editor no puede mutar el contorno del host");
 assert.ok(accessed.size > 125);
 assert.doesNotMatch(source, /\broot\.\w+|\bsoledadSettings\.\w+|QtCore\.Settings/);
-console.log("OK: 166 asignaciones de preferencias y 2 capacidades del host ejecutadas con dobles, sin persistencia.");
+console.log("OK: 169 asignaciones de preferencias y 2 capacidades del host ejecutadas con dobles, sin persistencia.");

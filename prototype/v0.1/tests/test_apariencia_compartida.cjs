@@ -22,6 +22,7 @@ const editorQml=read("package/contents/ui/SoledadSettings.qml");
 const viewerQml=read("preview_redimensionable.qml");
 // Preferencias funcionales nuevas del ensayo, no del visor histórico.
 const runtimeAudioKeys = ["taskAudioIndicatorEnabled","taskAudioMuteEnabled","taskAudioVolumeEnabled"];
+const runtimeMotionKeys = ["launcherListMotion","launcherCarouselMotion","trayIconMotion"];
 for(const key of api.visualKeys) {
     const editorKey=api.editorNames[key] || key;
     const matches=(code,property)=>code.split("\n").some(line=>
@@ -37,6 +38,15 @@ for(const key of api.visualKeys) {
         assert.equal(bar[key],false,"Sin coerción de cadenas");
         assert.equal(api.applyToBar(bar,{[api.savedKey(key)]:true}),1);
         assert.equal(bar[key],true);
+        const editor={baselineLoaded:true,lastAppliedSettings:{[key]:true},[key]:false,preferenceCopy:(k,v)=>v};
+        assert.deepEqual(api.captureChanges(editor),{[api.savedKey(key)]:false});
+    } else if (runtimeMotionKeys.includes(key)) {
+        assert(!matches(viewerQml,api.savedKey(key)), "Amplificación solo en el perfil del ensayo");
+        const bar = {[key]:true};
+        assert.equal(api.applyToBar(bar,{[api.savedKey(key)]:false}),1);
+        assert.equal(api.applyToBar(bar,{[api.savedKey(key)]:"true"}),0);
+        assert.equal(bar[key],false);
+        assert.equal(api.applyToBar(bar,{[api.savedKey(key)]:true}),1);
         const editor={baselineLoaded:true,lastAppliedSettings:{[key]:true},[key]:false,preferenceCopy:(k,v)=>v};
         assert.deepEqual(api.captureChanges(editor),{[api.savedKey(key)]:false});
     } else assert(matches(viewerQml,api.savedKey(key)),
@@ -62,7 +72,7 @@ const completeTheme = {version:1};
 for (const key of api.visualKeys) completeTheme[api.editorNames[key] || key] = true;
 const themePatch = api.themeToPatch(completeTheme);
 assert(themePatch);
-for (const key of runtimeAudioKeys) assert(!Object.hasOwn(themePatch,api.savedKey(key)),"El tema no modifica audio");
+for (const key of [...runtimeAudioKeys,...runtimeMotionKeys]) assert(!Object.hasOwn(themePatch,api.savedKey(key)),"El tema no modifica preferencias funcionales");
 for (const key of ["panelHeight","soledadHeight","malvinaHeight"]) {
     assert(api.visualKeys.includes(key));
     assert(!Object.hasOwn(themePatch,api.savedKey(key)), "La altura personal no pertenece al tema");

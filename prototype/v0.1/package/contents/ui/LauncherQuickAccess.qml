@@ -220,8 +220,7 @@ Item {
                     property real animatedScale: strip.magnificationEnabled ? Carousel.waveScale(shortcut.index, strip.emphasisCenter) : 0.55
                     scale: Math.max(0.55, Math.min(1, animatedScale))
                     Behavior on animatedScale {
-                        enabled: strip.magnificationEnabled
-                        enabled: strip.visible
+                        enabled: strip.magnificationEnabled && strip.visible
                         // Retarget smoothly as the pointer travels, rather than
                         // restarting an ease-out on every mouse move.
                         SmoothedAnimation {

@@ -19,6 +19,9 @@ const required = [
   "settings.launcherMaxSlots",
   "settings.autoCollapseSO",
   "settings.autoCollapseTray",
+  "settings.launcherListMotion",
+  "settings.launcherCarouselMotion",
+  "settings.trayIconMotion",
   "settings.showSharedLayout()",
   "settings.showSoledadShape()",
   "switchColorDialog.open()"
@@ -36,6 +39,6 @@ assert.equal((view.match(/^\s*id:\s*\w+/gm) || []).length, 1,
 assert.ok(!view.includes("id: collapseScroll"),
   "el id anterior de la extracción debe estar eliminado");
 assert.equal((view.match(/QQC2.Button \{/g) || []).length, 5);
-assert.equal((view.match(/QQC2.CheckBox \{/g) || []).length, 3);
+assert.equal((view.match(/QQC2.CheckBox \{/g) || []).length, 6);
 assert.equal((view.match(/QQC2.ComboBox \{/g) || []).length, 4);
-console.log("OK: módulo de comportamiento Soledad, 15 contratos y controles originales.");
+console.log("OK: módulo de comportamiento Soledad, controles originales y tres preferencias de ampliación.");

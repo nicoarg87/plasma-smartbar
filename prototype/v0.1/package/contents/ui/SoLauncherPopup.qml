@@ -702,8 +702,8 @@ QQC2.Popup {
             }
             RowLayout {
                 id: modeSelector
-                    objectName: "launcherModeRow"
                 Layout.fillWidth: true
+                objectName: "launcherModeRow"
                 Layout.minimumWidth: 0
                 Layout.maximumWidth: mainColumn.width
                 spacing: 5
