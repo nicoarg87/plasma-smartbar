@@ -10,6 +10,7 @@ Repeater {
     property var sourceEntries: []
     property var pinnedEntries: []
     property bool expanded: false
+    property bool magnificationEnabled: true
     property bool menuReadEnabled: false
     property var placementController: null
     signal recoveryRequested(string provider)
@@ -27,6 +28,7 @@ Repeater {
 
     property TrayIconWave trayWave: TrayIconWave {
         parent: realTray.parent
+        magnificationEnabled: realTray.magnificationEnabled
         itemCount: realTray.count
         firstX: realTray.count > 0 && realTray.itemAt(0) ? realTray.itemAt(0).x : 0
         pitch: cellWidth + (realTray.parent ? realTray.parent.spacing : 0)
@@ -45,6 +47,7 @@ Repeater {
         iconFitMode: "fit"
         iconVisualScale: realTray.trayWave.scaleFor(index)
         Behavior on iconVisualScale {
+            enabled: realTray.magnificationEnabled
             SmoothedAnimation { duration: 450; velocity: -1; reversingMode: SmoothedAnimation.Eased }
         }
         preferredButtonWidth: 40

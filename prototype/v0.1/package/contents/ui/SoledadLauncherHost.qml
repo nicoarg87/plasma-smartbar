@@ -64,6 +64,8 @@ SoLauncherPopup {
         availableScreenWidth: host.width
         maxVisibleSlots: host.launcherMaxSlots
         iconsWithNames: host.launcherIconsWithNames
+        launcherListMotion: host.launcherListMotion
+        launcherCarouselMotion: host.launcherCarouselMotion
         switchShape: host.launcherSwitchShape
         switchCustomColor: host.launcherSwitchColorOverride
         switchColor: host.displayLauncherSwitchColor

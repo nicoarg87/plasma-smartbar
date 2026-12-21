@@ -117,6 +117,17 @@ Item {
             tryCompare(second,"iconVisualScale",1)
             tryCompare(third,"iconVisualScale",1)
             tryCompare(fourth,"iconVisualScale",1)
+            mouseMove(second,20,17)
+            tryCompare(second,"iconVisualScale",1.2)
+            tray.magnificationEnabled = false
+            tryCompare(second,"iconVisualScale",1)
+            tryCompare(first,"iconVisualScale",1)
+            mouseClick(second)
+            compare(activated,2)
+            tray.magnificationEnabled = true
+            mouseMove(row,10,17)
+            mouseMove(second,20,17)
+            tryCompare(second,"iconVisualScale",1.2)
             console.log("TRAY_MOTION: at110="+early+" center=1.2 neighbors=1.12 slot=40x34")
         }
     }

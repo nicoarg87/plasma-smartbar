@@ -107,6 +107,9 @@ inline bool validValue(const QString &key, const QJsonValue &value)
     if (key == QLatin1String("demoLauncherOpacityOverride")) return value.isBool();
     if (key == QLatin1String("demoLauncherOpacity")) return number(value, 0, 1, false);
     if (key == QLatin1String("demoLauncherIconsWithNames")) return value.isBool();
+    if (key == QLatin1String("demoLauncherListMotion")) return value.isBool();
+    if (key == QLatin1String("demoLauncherCarouselMotion")) return value.isBool();
+    if (key == QLatin1String("demoTrayIconMotion")) return value.isBool();
     if (key == QLatin1String("demoMalvinaOptionsOpacityOverride")) return value.isBool();
     if (key == QLatin1String("demoMalvinaOptionsOpacity")) return number(value, 0, 1, false);
     if (key == QLatin1String("demoSoTextLabel")) return value.isString() && value.toString().size() <= 24;
@@ -159,7 +162,7 @@ inline bool validValue(const QString &key, const QJsonValue &value)
 }
 inline bool validPatch(const QJsonObject &patch)
 {
-    if (patch.isEmpty() || patch.size() > 110) return false;
+    if (patch.isEmpty() || patch.size() > 113) return false;
     for (auto it = patch.constBegin(); it != patch.constEnd(); ++it)
         if (!validValue(it.key(), it.value())) return false;
     return true;

@@ -6,6 +6,7 @@ import "LauncherQuickCarousel.js" as Carousel
 Item {
     id: strip
     property var entries: []
+    property bool magnificationEnabled: true
     property bool accepting: false
     property bool reorderEnabled: false
     property bool dropHighlighted: false
@@ -216,9 +217,10 @@ Item {
                     height: width
                     // Keep a single high-resolution icon and scale its actual
                     // rendered content, independently of the Controls style.
-                    property real animatedScale: Carousel.waveScale(shortcut.index, strip.emphasisCenter)
+                    property real animatedScale: strip.magnificationEnabled ? Carousel.waveScale(shortcut.index, strip.emphasisCenter) : 0.55
                     scale: Math.max(0.55, Math.min(1, animatedScale))
                     Behavior on animatedScale {
+                        enabled: strip.magnificationEnabled
                         enabled: strip.visible
                         // Retarget smoothly as the pointer travels, rather than
                         // restarting an ease-out on every mouse move.

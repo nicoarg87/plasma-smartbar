@@ -162,6 +162,9 @@ function sync(host, settings) {
         settings.launcherOpacityOverride = host.launcherOpacityOverride
         settings.launcherOpacity = host.launcherOpacity
         settings.launcherIconsWithNames = host.launcherIconsWithNames
+        settings.launcherListMotion = host.launcherListMotion
+        settings.launcherCarouselMotion = host.launcherCarouselMotion
+        settings.trayIconMotion = host.trayIconMotion
         settings.malvinaOptionsOpacityOverride = host.malvinaOptionsOpacityOverride
         settings.malvinaOptionsOpacity = host.malvinaOptionsOpacity
         settings.autoCollapseTray = host.autoCollapseTray

@@ -39,8 +39,10 @@ for(const fragment of [
     "availableScreenWidth",
     "property int primaryWidth: realLaunchEnabled ? sharedColumnWidth : 285",
     "property int categoryWidth: realLaunchEnabled ? sharedColumnWidth : 280",
-    "Layout.preferredWidth: launcher.categoryWidth - 13",
-    "launcher.primaryWidth) - (launcher.realLaunchEnabled ? 13 : 18)",
+    "contentItem: LauncherColumns {",
+    "expanded: launcher.showCategoryPanel",
+    "categoryOnRight: launcher.categoryLayout === 0",
+    "Layout.maximumWidth: mainColumn.width",
     "Math.floor((Math.max(320, availableScreenWidth) - 42) / 2)",
     "spacing: launcher.realLaunchEnabled ? 2 : 5",
     "spacing: launcher.realLaunchEnabled ? 2 : 4",
@@ -48,6 +50,9 @@ for(const fragment of [
     "height: launcher.realLaunchEnabled ? 30 : 31",
     "QQC2.ToolTip.text: text"
 ]) assert(popup.includes(fragment),"Falta ajuste de tamaños: "+fragment);
+const columns=fs.readFileSync(path.join(base,"package/contents/ui/LauncherColumns.qml"),"utf8");
+assert(columns.includes("(width - laneGap) / 2"));
+assert.equal((columns.match(/clip: true/g)||[]).length,2);
 const widthMatch=popup.match(/readonly property int sharedColumnWidth: ([\s\S]*?)\n    property int primaryWidth:/);
 assert(widthMatch);
 const columnWidth=new Function("maxInstalledTextWidth","iconsWithNames","availableScreenWidth","return "+widthMatch[1]);

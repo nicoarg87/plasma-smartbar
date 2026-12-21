@@ -30,7 +30,7 @@ assert.match(strip,/orientation: ListView.Horizontal/);
 assert.match(strip,/interactive: false/);
 assert.match(strip,/model: strip.displayRows/);
 assert.match(strip,/WheelHandler \{/);
-assert.match(strip,/animatedScale: Carousel.waveScale\(shortcut.index, strip.emphasisCenter\)/);
+assert.match(strip,/animatedScale: strip.magnificationEnabled \? Carousel.waveScale\(shortcut.index, strip.emphasisCenter\) : 0.55/);
 assert.match(strip,/Carousel.waveCenter\(mouseX, strip.cellSize, strip.pitch, strip.displayRows.length\)/);
 assert.match(strip,/pointer.hoverCenter >= 0 \? pointer.hoverCenter : keyboardSlot/);
 assert.match(strip,/Math.abs\(strip.emphasisSlot - index\) === 1/);

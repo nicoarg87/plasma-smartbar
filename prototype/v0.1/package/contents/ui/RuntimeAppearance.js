@@ -27,6 +27,7 @@ var visualKeys = [
     "launcherCategoryLayout","launcherSwitchShape",
     "launcherSwitchColorOverride","launcherSwitchColor","launcherMaxSlots",
     "launcherOpacityOverride","launcherOpacity","launcherIconsWithNames",
+    "launcherListMotion","launcherCarouselMotion","trayIconMotion",
     "malvinaOptionsOpacityOverride","malvinaOptionsOpacity",
     "soTextLabel","soTextColor","soTextBackground",
     "soTextBackgroundOpacity","soTextFontFamily","soTextFontSize",
@@ -98,6 +99,9 @@ function applyToBar(bar,values) {
                 const max = name === "panelHeight" ? 120 : 116
                 if (typeof values[key] !== "number" || !Number.isFinite(values[key]) || values[key] < min || values[key] > max) continue
                 bar[name] = values[key]
+            } else if (name === "launcherListMotion" || name === "launcherCarouselMotion" || name === "trayIconMotion") {
+                if (typeof values[key] !== "boolean") continue
+                bar[name] = values[key]
             } else if (name === "autoCollapseTray" || name.indexOf("taskAudio") === 0) {
                 bar[name] = values[key] === true
             } else bar[name] = values[key]
@@ -168,7 +172,8 @@ function withoutThemeGeometry(patch) {
 var themeBehaviorKeys = [
     "autoCollapseSO", "autoCollapseTray", "autoReturnRight",
     "soLeftClickOpensLauncher", "taskCloseMode",
-    "taskAudioIndicatorEnabled", "taskAudioMuteEnabled", "taskAudioVolumeEnabled"
+    "taskAudioIndicatorEnabled", "taskAudioMuteEnabled", "taskAudioVolumeEnabled",
+    "launcherListMotion", "launcherCarouselMotion", "trayIconMotion"
 ]
 // Regla aprobada exclusivamente para los temas del pack «Playa 24hs»:
 // mantener las opacidades a 60 % sin reescribir los presets originales.

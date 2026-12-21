@@ -262,6 +262,8 @@ QQC2.Popup {
     }
     // Iconos de tema KDE (sin modo de solo iconos: el nombre siempre visible).
     property bool iconsWithNames: true
+    property bool launcherListMotion: true
+    property bool launcherCarouselMotion: true
     // En la sesión real, los DOS paneles tienen siempre la MISMA anchura.
     // Se ajusta al texto más largo hasta el límite físico de pantalla.
     // El visor antiguo conserva sus medidas históricas.
@@ -509,8 +511,25 @@ QQC2.Popup {
         id: action
         implicitHeight: 34
         hoverEnabled: true
+        property bool magnifyRow: false
+        property bool keyboardEmphasis: false
+        readonly property bool rowHover: action.hovered || rowPointer.hovered
+        // Only list rows reserve scale headroom and animate the default icon+text.
+        property real rowVisualScale: magnifyRow && launcher.launcherListMotion && (rowHover || keyboardEmphasis) ? 1.14 : 1
+        clip: magnifyRow
+        HoverHandler { id: rowPointer; enabled: action.magnifyRow; cursorShape: Qt.ArrowCursor }
+        Behavior on rowVisualScale {
+            enabled: action.magnifyRow && launcher.launcherListMotion
+            SmoothedAnimation { duration: 450; velocity: -1; reversingMode: SmoothedAnimation.Eased }
+        }
+        Binding {
+            target: action.contentItem
+            property: "scale"
+            value: action.rowVisualScale
+            when: action.magnifyRow && action.contentItem !== null
+        }
         // Un nombre largo jamás se pierde: tooltip completo si no cabe.
-        QQC2.ToolTip.visible: hovered && text.length > 0 && !launcher.filesMode
+        QQC2.ToolTip.visible: rowHover && text.length > 0 && !launcher.filesMode
         QQC2.ToolTip.text: text
         background: IslandPopupSurface {
             baseColor: launcher.islandColor
@@ -520,7 +539,7 @@ QQC2.Popup {
             gradientEnabled: launcher.islandGradientEnabled
             gradientDirection: launcher.islandGradientDirection
             baseOpacity: Math.max(0.32, Math.min(1, launcher.islandOpacity *
-                (action.down ? 1 : action.highlighted ? 0.92 : action.hovered ? 0.85 : 0.66)))
+                (action.down ? 1 : action.highlighted ? 0.92 : action.rowHover ? 0.85 : 0.66)))
             breathingFactor: launcher.islandBreathingFactor
             outlineColor: launcher.outlineColor
             outlineOpacity: Math.min(1, launcher.outlineOpacity *
@@ -600,32 +619,13 @@ QQC2.Popup {
         outlineStyle: launcher.outlineStyle
         cornerRadius: 12
     }
-    contentItem: RowLayout {
-        spacing: 9
-        layoutDirection: launcher.categoryLayout === 0 ? Qt.RightToLeft : Qt.LeftToRight
-        IslandPopupSurface {
-            visible: launcher.showCategoryPanel
-            // Misma anchura útil que la columna principal, proporción 1:1.
-            Layout.preferredWidth: launcher.categoryWidth - 13
-            Layout.minimumWidth: launcher.categoryWidth - 13
-            Layout.fillHeight: true
-            cornerRadius: 9
-            baseColor: launcher.islandColor
-            endColor: launcher.islandGradientEnd
-            thirdColor: launcher.islandGradientThird
-            gradientColorCount: launcher.islandGradientColorCount
-            gradientEnabled: launcher.islandGradientEnabled
-            gradientDirection: launcher.islandGradientDirection
-            baseOpacity: launcher.islandOpacity
-            breathingFactor: launcher.islandBreathingFactor
-            opaqueAtMaximum: true
-            outlineColor: launcher.outlineColor
-            outlineOpacity: launcher.outlineOpacity
-            outlineWidth: launcher.outlineWidth
-            outlineStyle: launcher.outlineStyle
+    contentItem: LauncherColumns {
+        expanded: launcher.showCategoryPanel
+        categoryOnRight: launcher.categoryLayout === 0
+        categoryContent: [
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: 9
+                anchors.margins: 0
                 QQC2.Label {
                     text: launcher.selectedCategory
                     color: "white"
@@ -639,15 +639,22 @@ QQC2.Popup {
                 QQC2.ScrollView {
                     Layout.fillHeight: true
                     Layout.fillWidth: true
+                    Layout.minimumWidth: 0
+                    Layout.maximumWidth: parent.width
                     clip: true
                     QQC2.ScrollBar.horizontal.policy: QQC2.ScrollBar.AlwaysOff
                     ListView {
                         id: appsList
+                         objectName: "launcherAppsList"
                         clip: true
                         spacing: launcher.realLaunchEnabled ? 2 : 5
                         model: launcher.appsForCategory()
                         delegate: LauncherActionButton {
                             id: categoryAppRow
+                            magnifyRow: true
+                            keyboardEmphasis: launcher.keyboardIndex === index && launcher.showCategoryPanel
+                            leftPadding: Math.max(6, width * 0.065)
+                            rightPadding: leftPadding
                             required property var modelData
                             required property int index
                             highlighted: launcher.keyboardIndex === index && launcher.showCategoryPanel
@@ -677,15 +684,12 @@ QQC2.Popup {
                     }
                 }
             }
-        }
+        ]
+        primaryContent: [
         ColumnLayout {
-            // En modo Archivos ocupa todo el recuadro que se abrió para
-            // la categoría, sin dejar un panel vacío y sin volver a estrecharse.
-            Layout.preferredWidth: (launcher.filesMode ? launcher.width :
-                                    launcher.primaryWidth) - (launcher.realLaunchEnabled ? 13 : 18)
-            Layout.minimumWidth: (launcher.filesMode ? launcher.width :
-                                  launcher.primaryWidth) - (launcher.realLaunchEnabled ? 13 : 18)
-            Layout.fillHeight: true
+            id: mainColumn
+            objectName: "launcherPrimaryColumn"
+            anchors.fill: parent
             spacing: 7
             QQC2.Label {
                 id: launcherTitle
@@ -698,7 +702,10 @@ QQC2.Popup {
             }
             RowLayout {
                 id: modeSelector
+                    objectName: "launcherModeRow"
                 Layout.fillWidth: true
+                Layout.minimumWidth: 0
+                Layout.maximumWidth: mainColumn.width
                 spacing: 5
                 // Reserve the enlarged labels so the switch and star do not move.
                 LauncherModeLabel {
@@ -708,6 +715,7 @@ QQC2.Popup {
                     Layout.minimumWidth: 0
                     Layout.alignment: Qt.AlignVCenter
                     alignLeft: false
+                    magnificationEnabled: launcher.launcherListMotion
                     selected: !launcher.filesMode
                     onActivated: launcher.setLauncherFilesMode(false)
                 }
@@ -760,6 +768,7 @@ QQC2.Popup {
                     Layout.preferredWidth: implicitWidth
                     Layout.minimumWidth: 0
                     Layout.alignment: Qt.AlignVCenter
+                    magnificationEnabled: launcher.launcherListMotion
                     selected: launcher.filesMode
                     onActivated: launcher.setLauncherFilesMode(true)
                 }
@@ -784,10 +793,11 @@ QQC2.Popup {
                         text: "★"
                         font.bold: true
                         font.pixelSize: Math.min(23, appFileSwitch.implicitHeight - 6)
-                        scale: favoritesButton.hovered || favoritesButton.visualFocus ? 1.6 : 1
+                        scale: launcher.launcherCarouselMotion && (favoritesButton.hovered || favoritesButton.visualFocus) ? 1.6 : 1
                         color: launcher.favoritesOpen || favoritesButton.hovered || favoritesButton.visualFocus ?
                             "#ffcf66" : "#ffffff"
                         Behavior on scale {
+                            enabled: launcher.launcherCarouselMotion
                             SmoothedAnimation {
                                 duration: 450
                                 velocity: -1
@@ -804,6 +814,8 @@ QQC2.Popup {
                 }
                 LauncherQuickAccess {
                     id: quickAccess
+                    objectName: "launcherQuickAccess"
+                    magnificationEnabled: launcher.launcherCarouselMotion
                     visible: !launcher.filesMode &&
                         (favoriteStore.writable || launcher.favoritesOpen || entries.length > 0)
                     accepting: !launcher.filesMode && favoriteStore.writable
@@ -844,7 +856,9 @@ QQC2.Popup {
             }
             QQC2.TextField {
                 id: searchInput
+                objectName: "launcherSearchInput"
                 Layout.fillWidth: true
+                Layout.minimumWidth: 0
                 color: "white"
                 background: IslandPopupSurface {
                     cornerRadius: 8
@@ -990,10 +1004,13 @@ QQC2.Popup {
             }
             StackLayout {
                 Layout.fillWidth: true
+                Layout.minimumWidth: 0
+                Layout.maximumWidth: mainColumn.width
                 Layout.fillHeight: true
                 currentIndex: launcher.filesMode ? 1 : 0
                 ListView {
                     id: categoryList
+                    objectName: "launcherCategoryList"
                     clip: true
                     spacing: launcher.realLaunchEnabled ? 2 : 4
                     QQC2.ScrollBar.vertical: QQC2.ScrollBar { policy: QQC2.ScrollBar.AsNeeded }
@@ -1007,6 +1024,10 @@ QQC2.Popup {
                     }
                     delegate: LauncherActionButton {
                         id: mainAppRow
+                        magnifyRow: true
+                        keyboardEmphasis: !launcher.showCategoryPanel && launcher.keyboardIndex === index
+                        leftPadding: Math.max(6, width * 0.065)
+                        rightPadding: leftPadding
                         required property var modelData
                         required property int index
                         width: categoryList.width - 5
@@ -1164,7 +1185,7 @@ QQC2.Popup {
                 }
             }
         }
-
+        ]
     }
     // Do not instantiate the directory enumerator until explicitly requested.
     Loader {

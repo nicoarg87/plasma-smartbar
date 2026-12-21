@@ -7,6 +7,7 @@ Item {
     id: control
     property alias text: label.text
     property bool selected: false
+    property bool magnificationEnabled: true
     property bool alignLeft: true
     readonly property real peakScale: 1.18
     readonly property real visualScale: label.scale
@@ -32,8 +33,9 @@ Item {
         elide: Text.ElideRight
         color: control.selected ? "#ffffff" : "#aab8c3"
         font.bold: control.selected
-        scale: control.selected ? control.peakScale : 1
+        scale: control.magnificationEnabled && control.selected ? control.peakScale : 1
         Behavior on scale {
+            enabled: control.magnificationEnabled
             SmoothedAnimation { duration: 450; velocity: -1; reversingMode: SmoothedAnimation.Eased }
         }
     }

@@ -78,6 +78,21 @@ QQC2.ScrollView {
                         onActivated: function(i) { settings.launcherIconsWithNames = i === 0 }
                     }
                     QQC2.Label {
+                        text: "Ampliación suave"
+                        color: "white"
+                        font.bold: true
+                    }
+                    QQC2.CheckBox {
+                        text: "Aplicaciones instaladas (categorías, programas y modo)"
+                        checked: settings.launcherListMotion
+                        onToggled: settings.launcherListMotion = checked
+                    }
+                    QQC2.CheckBox {
+                        text: "Carrusel de favoritos y estrella"
+                        checked: settings.launcherCarouselMotion
+                        onToggled: settings.launcherCarouselMotion = checked
+                    }
+                    QQC2.Label {
                         text: "Ubicación del panel de aplicaciones"
                         color: "white"
                         font.bold: true
@@ -162,6 +177,12 @@ QQC2.ScrollView {
                         text: "Cajón de sistema (bandeja)"
                         font.bold: true
                         color: "white"
+                    }
+                    QQC2.CheckBox {
+                        visible: settings.behaviorScope === "shared"
+                        text: "Bandeja: ampliación suave de los íconos"
+                        checked: settings.trayIconMotion
+                        onToggled: settings.trayIconMotion = checked
                     }
                     QQC2.CheckBox {
                         visible: settings.behaviorScope === "shared"

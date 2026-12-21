@@ -24,7 +24,7 @@ inline bool parseAppearancePatch(const QString &text, QJsonObject &patch)
     patch = incoming.object();
     if (!AppearancePatch::validPatch(patch)) {
         qWarning() << "SmartBar apariencia: cambios inválidos, no se guardó";
-        if (patch.isEmpty() || patch.size() > 110)
+        if (patch.isEmpty() || patch.size() > 113)
             qWarning() << "SmartBar temas: validación=cantidad_campos_invalida";
         const QRegularExpression safe(QStringLiteral("^demo[A-Za-z0-9]{1,64}$"));
         for (auto it = patch.constBegin(); it != patch.constEnd(); ++it) {

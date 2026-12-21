@@ -76,6 +76,9 @@ int main(int argc,char **argv) {
         {"demoSoTextLabel",QString(24,'a'),true},{"demoSoTextLabel",QString(25,'a'),false},
         {"demoSoLogoPath","file:///home/example/imagen con espacio.gif",true},{"demoSoLogoPath","",true},
         {"demoSoActivityTrailPercent",85,true},{"demoSoActivityTrailPercent",86,false},
+        {"demoLauncherListMotion",false,true},{"demoLauncherListMotion","false",false},
+        {"demoLauncherCarouselMotion",true,true},{"demoLauncherCarouselMotion",0,false},
+        {"demoTrayIconMotion",false,true},{"demoTrayIconMotion","true",false},
         {"demoLauncherMaxSlots",20,true},{"demoLauncherMaxSlots",21,false}
     };
     for(const auto &c:cases)if(AppearancePatch::validValue(QLatin1String(c.key),c.value)!=c.valid)return fail(QLatin1String(c.key));

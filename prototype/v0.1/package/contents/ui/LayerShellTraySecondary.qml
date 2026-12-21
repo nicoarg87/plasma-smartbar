@@ -197,6 +197,7 @@ Window {
             TrayIconWave {
                 id: secondaryWave
                 parent: secondaryList
+                magnificationEnabled: panel.appearanceHost.trayIconMotion !== false
                 firstX: -secondaryList.contentX
                 itemCount: panel.sourceEntries.length
                 cellWidth: surface.cellSize
@@ -223,6 +224,7 @@ Window {
                             iconFitMode: "fit"
                             iconVisualScale: secondaryWave.scaleFor(index)
                             Behavior on iconVisualScale {
+                                enabled: secondaryWave.magnificationEnabled
                                 SmoothedAnimation { duration: 450; velocity: -1; reversingMode: SmoothedAnimation.Eased }
                             }
                             useTileColor: true

@@ -875,6 +875,9 @@ Item {
     property bool launcherOpacityOverride: false
     property real launcherOpacity: 0.9
     property bool launcherIconsWithNames: true
+    property bool launcherListMotion: true
+    property bool launcherCarouselMotion: true
+    property bool trayIconMotion: true
     property bool malvinaOptionsOpacityOverride: false
     property real malvinaOptionsOpacity: 0.9
     property real launcherAvailableHeight: 450
@@ -2125,6 +2128,11 @@ Item {
                     console.warn("SmartBar Aplicar: opciones pendientes de integrar:",
                                  unmanaged.join(", "))
                 }
+            } else if (soledadSettings.baselineLoaded) {
+                // Preview without a runtime profile: apply only to this view.
+                root.launcherListMotion = soledadSettings.launcherListMotion
+                root.launcherCarouselMotion = soledadSettings.launcherCarouselMotion
+                root.trayIconMotion = soledadSettings.trayIconMotion
             }
         }
         onRestorePersonalDefaultRequested: root.requestRestorePersonalDefault()
@@ -2455,6 +2463,7 @@ Item {
                 // bloqueadas hasta integrar menús SNI bajo Wayland.
                 SystemTrayRealView {
                     id: primaryTrayView
+                    magnificationEnabled: root.trayIconMotion
                     placementController: root.trayPlacementController
                     sourceEntries: root.trayPlacement.primary
                     pinnedEntries: root.useRealSystemTray ? root.trayPinnedEntries : []
