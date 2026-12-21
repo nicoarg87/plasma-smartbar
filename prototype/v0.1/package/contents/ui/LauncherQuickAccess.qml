@@ -32,7 +32,16 @@ Item {
     property int firstIndex: 0
     readonly property var displayRows: Carousel.windowRows(entries, firstIndex, visibleCapacity)
     property string selectedId: ""
+    property bool keyboardEmphasis: false
     readonly property int selectedIndex: entries.findIndex(entry => entry.desktopId === selectedId)
+    // The most recent navigation input wins. Only physically adjacent
+    // visible slots are neighbours; the keyboard remains visible even if
+    // a stationary pointer happens to rest on another shortcut.
+    readonly property int keyboardSlot: activeFocus ?
+        displayRows.findIndex(entry => entry.desktopId === selectedId) : -1
+    readonly property int emphasisSlot: pointer.dragging || contextMenuGesture ? -1 :
+        keyboardEmphasis && keyboardSlot >= 0 ? keyboardSlot :
+        pointer.hoverSlot >= 0 ? pointer.hoverSlot : keyboardSlot
     property var activeMenu: null
     property bool contextMenuGesture: false
     signal returnFocusRequested()
@@ -62,6 +71,7 @@ Item {
     function focusQuickAccess() {
         if (!visible || !entries.length) return false
         forceActiveFocus()
+        keyboardEmphasis = true
         selectIndex(selectedIndex < 0 ? firstIndex : selectedIndex, 0)
         return true
     }
@@ -95,6 +105,7 @@ Item {
             if (!event.isAutoRepeat) returnFocusRequested()
         } else if (event.key === Qt.Key_Left || event.key === Qt.Key_Right) {
             event.accepted = true
+            keyboardEmphasis = true
             const delta = event.key === Qt.Key_Left ? -1 : 1
             selectIndex(selectedIndex < 0 ? firstIndex : selectedIndex + delta, delta)
         } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
@@ -165,7 +176,7 @@ Item {
     }
     HoverHandler { id: emptyHover; enabled: strip.entries.length === 0 }
     QQC2.ToolTip.visible: emptyHover.hovered && strip.accepting
-    QQC2.ToolTip.text: "Arrastrá un favorito aquí"
+    QQC2.ToolTip.text: "Arrastrá una aplicación aquí"
     ListView {
         id: view
         objectName: "quickAccessViewport"
@@ -185,12 +196,13 @@ Item {
             id: shortcut
             required property var modelData
             required property int index
-            readonly property bool emphasized: (!pointer.dragging && pointer.hoverSlot === index) ||
-                (strip.activeFocus && strip.selectedId === modelData.desktopId)
+            readonly property bool emphasized: strip.emphasisSlot === index
+            readonly property bool neighborEmphasized: strip.emphasisSlot >= 0 &&
+                Math.abs(strip.emphasisSlot - index) === 1
             width: strip.cellSize
             height: view.height
             padding: 0
-            z: emphasized ? 1 : 0
+            z: emphasized ? 2 : neighborEmphasized ? 1 : 0
             text: modelData.name
             contentItem: Item {
                 Item {
@@ -201,7 +213,11 @@ Item {
                     height: width
                     // Keep a single high-resolution icon and scale its actual
                     // rendered content, independently of the Controls style.
-                    scale: shortcut.emphasized ? 1 : 0.55
+                    scale: shortcut.emphasized ? 1 : shortcut.neighborEmphasized ? 0.825 : 0.55
+                    Behavior on scale {
+                        enabled: strip.visible
+                        NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
+                    }
                     Image {
                         id: sourceImage
                         anchors.fill: parent
@@ -260,8 +276,7 @@ Item {
         readonly property int dragScrollDirection: !dragging || mouseY < 0 || mouseY >= height ? 0 :
             (mouseX < 0 && mouseX >= -strip.arrowWidth - 2 ? -1 :
              mouseX >= width && mouseX < width + strip.arrowWidth + 2 ? 1 : 0)
-        cursorShape: dragging ? Qt.ClosedHandCursor :
-            (hoverSlot >= 0 && strip.reorderEnabled ? Qt.OpenHandCursor : Qt.ArrowCursor)
+        cursorShape: Qt.ArrowCursor
         function reset() {
             dragging = false
             pressedId = ""
@@ -277,7 +292,9 @@ Item {
             pressPoint = Qt.point(mouse.x, mouse.y)
             if (mouse.button === Qt.RightButton) strip.contextMenuGesture = true
         }
+        onEntered: strip.keyboardEmphasis = false
         onPositionChanged: function(mouse) {
+            strip.keyboardEmphasis = false
             if (!pressedId || !(pressedButtons & Qt.LeftButton) || !strip.reorderEnabled) return
             if (!dragging && Math.max(Math.abs(mouse.x - pressPoint.x),
                     Math.abs(mouse.y - pressPoint.y)) >= Qt.styleHints.startDragDistance)
@@ -333,6 +350,7 @@ Item {
             const delta = event.angleDelta.x || event.angleDelta.y ||
                 event.pixelDelta.x || event.pixelDelta.y
             if (delta !== 0) {
+                strip.keyboardEmphasis = false
                 strip.scrollSteps(delta > 0 ? -1 : 1)
                 event.accepted = true
             }

@@ -14,18 +14,32 @@ assert.match(row,/visible: !launcher.filesMode/);
 assert.match(row,/onPinRequested: function\(desktopId\) \{ favoriteStore.updateQuick\(desktopId, true\) \}/);
 assert.match(row,/onRemoveRequested: function\(desktopId\) \{ favoriteStore.updateQuick\(desktopId, false\) \}/);
 assert.match(row,/onLaunchRequested: function\(entry\) \{ launcher.selectApplication\(entry\) \}/);
-assert.match(popup,/LauncherFavoriteDrag \{[\s\S]*?enabled: launcher.favoritesOpen && favoriteStore.writable[\s\S]*?dropTarget: quickAccess/);
+const dragSources=popup.match(/LauncherFavoriteDrag \{[\s\S]*?\n\s*\}/g);
+assert.equal(dragSources.length,2);
+for(const source of dragSources) {
+    assert.match(source,/enabled: favoriteStore.canPin\(desktopId\)/);
+    assert.match(source,/dropTarget: quickAccess/);
+}
+assert.match(popup,/catalog: launcher.currentApplications/);
+assert.match(row,/accepting: !launcher.filesMode && favoriteStore.writable/);
+assert.match(row,/favoriteStore.writable \|\| launcher.favoritesOpen \|\| entries.length > 0/);
 assert.match(store,/settings.setValue\("quickDesktopIds", JSON.stringify\(next\)\)/);
-assert.match(store,/\(add && !contains\(id\)\)/);
+assert.match(store,/\(add && !canPin\(id\)\)/);
+assert.match(store,/catalog.some\(entry => entry && entry.desktopId === id\)/);
 assert.match(strip,/orientation: ListView.Horizontal/);
 assert.match(strip,/interactive: false/);
 assert.match(strip,/model: strip.displayRows/);
 assert.match(strip,/WheelHandler \{/);
-assert.match(strip,/scale: shortcut.emphasized \? 1 : 0.55/);
+assert.match(strip,/scale: shortcut.emphasized \? 1 : shortcut.neighborEmphasized \? 0.825 : 0.55/);
+assert.match(strip,/Math.abs\(strip.emphasisSlot - index\) === 1/);
+assert.match(strip,/Behavior on scale \{[\s\S]*?duration: 150/);
+assert.match(strip,/cursorShape: Qt.ArrowCursor/);
+assert.match(drag,/cursorShape: Qt.ArrowCursor/);
+assert.doesNotMatch(strip,/Qt.OpenHandCursor|Qt.ClosedHandCursor/);
 assert.match(strip,/minimumCellSize: 26/);
 assert.match(strip,/arrowWidth: overflow \? \(width >= 66 \? 12/);
 assert.match(strip,/\(view.width - \(visibleCount - 1\) \* 2\) \/ visibleCount/);
-assert.match(strip,/strip.activeFocus && strip.selectedId === modelData.desktopId/);
+assert.match(strip,/keyboardEmphasis && keyboardSlot >= 0/);
 assert.match(strip,/Carousel.reveal\(chosen, firstIndex, entries.length, visibleCapacity/);
 assert.match(popup,/event.key === Qt.Key_F6 && quickAccess.visible/);
 assert.match(strip,/event.accepted = true/);
@@ -78,8 +92,28 @@ Item {
     property int launches: 0
     property string lastLaunch: ""
     property int modeToggles: 0
+    property bool useStore: false
+    property alias quickAccess: bar
+    QtObject {
+        id: launcher
+        property bool filesMode: false
+        property bool favoritesOpen: false
+        function selectApplication(entry) { fixture.launches++; fixture.lastLaunch=entry.desktopId }
+    }
+    LauncherFavoritesStore {
+        id: favoriteStore
+        writable: true
+        catalog: fixture.catalog
+        settingsLocation: Qt.resolvedUrl("direct-quick.ini")
+    }
+    SignalSpy { id: scaleSpy; signalName: "scaleChanged" }
     QQC2.TextField { id: searchField; x: 15; y: 65; width: 150; height: 30 }
     function pin(id) {
+        if (useStore) {
+            favoriteStore.updateQuick(id,true)
+            pinned=favoriteStore.quickRows(catalog)
+            return
+        }
         if (pinned.some(entry => entry.desktopId === id)) return
         const found = catalog.find(entry => entry.desktopId === id)
         if (found) pinned = pinned.concat([found])
@@ -91,7 +125,8 @@ Item {
     LauncherQuickAccess {
         id: bar
         x: 170; y: 20; width: Math.min(fixture.budget, naturalWidth); height: 30
-        accepting: true
+        visible: !launcher.filesMode && (favoriteStore.writable || launcher.favoritesOpen || entries.length > 0)
+        accepting: !launcher.filesMode && favoriteStore.writable
         reorderEnabled: true
         entries: fixture.pinned
         onPinRequested: function(id) { fixture.pin(id) }
@@ -114,13 +149,33 @@ Item {
             onActivate: { fixture.launches++; fixture.lastLaunch = "brave.desktop" }
         }
     }
+    QQC2.Button {
+        id: categorySource
+        x: 15; y: 165; width: 120; height: 30
+        property var modelData: fixture.catalog[2]
+        text: modelData.name
+        onClicked: launcher.selectApplication(modelData)
+        ${dragSources[0]}
+    }
+    QQC2.Button {
+        id: lookupSource
+        x: 15; y: 205; width: 120; height: 30
+        property var modelData: fixture.catalog[3]
+        text: typeof modelData === "string" ? modelData : modelData.name
+        onClicked: launcher.selectApplication(modelData)
+        ${dragSources[1]}
+    }
     TestCase {
         name: "LauncherQuickAccess"
         when: windowShown
         function names(rows) { return rows.map(entry => entry.name).join(",") }
         function init() {
             fixture.pinned=[]; fixture.launches=0; fixture.lastLaunch=""; fixture.budget=112
-            fixture.modeToggles=0; searchField.forceActiveFocus()
+            fixture.modeToggles=0; fixture.useStore=false
+            launcher.filesMode=false; launcher.favoritesOpen=false
+            favoriteStore.writable=true
+            searchField.forceActiveFocus()
+            mouseMove(searchField,20,10)
         }
         function test_drag_drop_and_click() {
             compare(bar.width,30)
@@ -156,6 +211,43 @@ Item {
             tryVerify(function(){return fixture.pinned.length===0})
             compare(fixture.launches,2)
             tryVerify(function(){return !bar.contextMenuGesture})
+        }
+        function test_direct_pin_from_category_and_lookup() {
+            fixture.useStore=true
+            for (const id of favoriteStore.quickIds.slice()) favoriteStore.updateQuick(id,false)
+            compare(favoriteStore.ids.length,0)
+            verify(bar.visible && bar.accepting && !launcher.favoritesOpen)
+            compare(bar.width,30)
+            function pinFrom(button) {
+                const dest=button.mapFromItem(bar,bar.width/2,bar.height/2)
+                mouseDrag(button,40,15,dest.x-40,dest.y-15,Qt.LeftButton)
+            }
+            pinFrom(categorySource)
+            tryVerify(function(){return fixture.pinned.length===1})
+            compare(favoriteStore.quickIds[0],"dolphin.desktop")
+            compare(favoriteStore.ids.length,0)
+            pinFrom(lookupSource)
+            tryVerify(function(){return fixture.pinned.length===2})
+            compare(names(fixture.pinned),"Dolphin,VLC")
+            compare(favoriteStore.ids.length,0)
+            compare(fixture.launches,0)
+            pinFrom(lookupSource)
+            compare(fixture.pinned.length,2)
+            mouseClick(categorySource,40,15)
+            compare(fixture.launches,1)
+            compare(fixture.lastLaunch,"dolphin.desktop")
+            launcher.filesMode=true
+            verify(!bar.visible && !bar.accepting)
+            launcher.filesMode=false
+            lookupSource.modelData="Internet"
+            pinFrom(lookupSource)
+            compare(favoriteStore.quickIds.length,2)
+            lookupSource.modelData=fixture.catalog[3]
+            favoriteStore.writable=false
+            verify(!bar.accepting)
+            verify(!favoriteStore.updateQuick("kate.desktop",true))
+            favoriteStore.writable=true
+            compare(favoriteStore.ids.length,0)
         }
         function test_carousel() {
             fixture.pinned=fixture.catalog.slice()
@@ -225,6 +317,42 @@ Item {
             tryVerify(function(){return searchField.activeFocus})
             compare(bar.width,112)
         }
+        function test_wave_animation() {
+            fixture.budget=157
+            fixture.pinned=fixture.catalog.slice()
+            const view=findChild(bar,"quickAccessViewport")
+            const pointer=findChild(bar,"quickAccessPointer")
+            tryCompare(view,"count",4)
+            tryVerify(function(){return view.itemAtIndex(3)!==null})
+            function visual(i){return findChild(view.itemAtIndex(i),"quickAccessIcon")}
+            function at(i){return view.itemAtIndex(i)}
+            for(let i=0;i<4;i++) tryCompare(visual(i),"scale",0.55)
+            scaleSpy.target=visual(1)
+            scaleSpy.clear()
+            mouseMove(at(1),at(1).width/2,15)
+            tryCompare(visual(1),"scale",1)
+            tryCompare(visual(0),"scale",0.825)
+            tryCompare(visual(2),"scale",0.825)
+            compare(visual(3).scale,0.55)
+            verify(scaleSpy.count>1)
+            compare(pointer.cursorShape,Qt.ArrowCursor)
+            mouseMove(searchField,20,10)
+            for(let i=0;i<4;i++) tryCompare(visual(i),"scale",0.55)
+            verify(bar.focusQuickAccess())
+            keyClick(Qt.Key_Right)
+            tryCompare(visual(1),"scale",1)
+            tryCompare(visual(0),"scale",0.825)
+            tryCompare(visual(2),"scale",0.825)
+            compare(visual(3).scale,0.55)
+            mouseMove(at(0),at(0).width/2,15)
+            tryCompare(visual(0),"scale",1)
+            keyClick(Qt.Key_Right)
+            tryCompare(visual(2),"scale",1)
+            tryCompare(visual(1),"scale",0.825)
+            tryCompare(visual(3),"scale",0.825)
+            compare(bar.width,157)
+            compare(bar.height,30)
+        }
         function test_reorder() {
             fixture.pinned=fixture.catalog.slice(0,3)
             tryCompare(bar,"visibleCapacity",3)
@@ -290,6 +418,10 @@ Item {
             mouseMove(searchField,20,10)
             tryVerify(function(){return !first.emphasized && coloredSpan()>=12})
             const normal=coloredSpan()
+            const second=view.itemAtIndex(1)
+            mouseMove(second,second.width/2,second.height/2)
+            tryVerify(function(){return first.neighborEmphasized && coloredSpan()>=normal*1.4})
+            const neighbor=coloredSpan()
             mouseMove(first,first.width/2,first.height/2)
             tryVerify(function(){return first.emphasized && coloredSpan()>=normal*1.5 && coloredSpan()>=26})
             const hover=coloredSpan()
@@ -297,7 +429,7 @@ Item {
             tryVerify(function(){return !first.emphasized && coloredSpan()<=normal+1})
             verify(bar.focusQuickAccess())
             tryVerify(function(){return first.emphasized && coloredSpan()>=normal*1.5})
-            console.log("QUICK_ACCESS_PIXELS: normal="+normal+" hover="+hover+" slots="+view.count)
+            console.log("QUICK_ACCESS_PIXELS: normal="+normal+" neighbor="+neighbor+" hover="+hover+" slots="+view.count)
             compare(bar.width,157)
             compare(bar.height,30)
         }

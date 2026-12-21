@@ -12,7 +12,7 @@ MouseArea {
     property bool dragging: false
     acceptedButtons: Qt.LeftButton
     preventStealing: true
-    cursorShape: dragging ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+    cursorShape: Qt.ArrowCursor
 
     function targetPoint(mouse) {
         return dropTarget.mapFromItem(gesture, mouse.x, mouse.y)

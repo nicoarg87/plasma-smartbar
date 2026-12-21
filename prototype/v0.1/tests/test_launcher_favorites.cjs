@@ -29,7 +29,7 @@ assert(popup.includes("if (favoritesOpen) return favoriteRows()"));
 assert(popup.includes("return favoriteStore.rows(currentApplications).filter"));
 assert(popup.includes('Accessible.name: "Favoritos"'));
 const star=popup.slice(popup.indexOf('objectName: "launcherFavoritesButton"'),popup.indexOf("Item { Layout.fillWidth: true; Layout.minimumWidth: 0 }",popup.indexOf('objectName: "launcherFavoritesButton"')));
-for(const token of ['text: "Favoritos"','text: "★"','font.bold: true','style: Text.Outline','styleColor: "#14181c"', 'color: launcher.favoritesOpen ? "#ffcf66" : "#ffffff"','horizontalAlignment: Text.AlignHCenter','verticalAlignment: Text.AlignVCenter'])
+for(const token of ['text: "Favoritos"','text: "★"','font.bold: true','style: Text.Outline','styleColor: "#14181c"', 'scale: favoritesButton.hovered || favoritesButton.visualFocus ? 1.6 : 1','"#ffcf66"','Behavior on scale','duration: 150','horizontalAlignment: Text.AlignHCenter','verticalAlignment: Text.AlignVCenter'])
     assert(star.includes(token), "missing star visibility contract: " + token);
 assert(!star.includes('text: "☆"'));
 assert(popup.indexOf("id: launcherTitle") < popup.indexOf("id: modeSelector"));
@@ -101,13 +101,13 @@ if(process.argv[2]){
     const starStart=popup.lastIndexOf("LauncherActionButton {",popup.indexOf('objectName: "launcherFavoritesButton"'));
     const starEnd=popup.indexOf("LauncherQuickAccess {",starStart);
     assert(starStart>=0 && starEnd>starStart);
-    const starSource=popup.slice(starStart,starEnd).replace("LauncherActionButton {","QQC2.Button {\n                    id: fixtureStar");
+    const starSource=popup.slice(starStart,starEnd) .replace("LauncherActionButton {","QQC2.Button {\n                    hoverEnabled: true").replaceAll("favoritesButton","fixtureStar");
     const fixturePath=path.join(dir,"tst_menu_lazy.qml");
     const originalFixture=fs.readFileSync(fixturePath,"utf8");
     const fixture=originalFixture
         .replace("import QtTest\nItem {\n","import QtTest\nimport QtQuick.Layouts\nItem {\n    id: launcher\n    property bool favoritesOpen: false\n    function toggleFavorites() { favoritesOpen = !favoritesOpen }\n")
-        .replace("    TestCase {\n", "    RowLayout {\n        id: fixtureModeRow\n        x: 12; y: 120; width: 285; height: 30; spacing: 5\n        QQC2.Label { id: fixtureAppsLabel; text: \"Aplicaciones\"; Layout.alignment: Qt.AlignVCenter }\n        QQC2.Switch { id: appFileSwitch; implicitWidth: 58; implicitHeight: 30; Layout.alignment: Qt.AlignVCenter }\n        QQC2.Label { id: fixtureFilesLabel; text: \"Archivos\"; Layout.alignment: Qt.AlignVCenter }\n        "+starSource+"\n        Item { Layout.fillWidth: true; Layout.minimumWidth: 0 }\n    }\n    TestCase {\n")
-        .replace("        function test_lifecycle() {","        function test_star_alignment() {\n            favoriteStore.writable = true\n            tryCompare(fixtureStar, \"height\", appFileSwitch.height)\n            compare(fixtureStar.width, appFileSwitch.implicitHeight)\n            compare(fixtureStar.y + fixtureStar.height/2, appFileSwitch.y + appFileSwitch.height/2)\n            compare(fixtureAppsLabel.x, 0)\n            verify(fixtureAppsLabel.x < appFileSwitch.x && appFileSwitch.x < fixtureFilesLabel.x)\n            verify(fixtureFilesLabel.x + fixtureFilesLabel.width <= fixtureStar.x)\n            verify(fixtureStar.x + fixtureStar.width < fixtureModeRow.width)\n            compare(fixtureStar.contentItem.text, \"★\")\n            compare(fixtureStar.contentItem.color, Qt.rgba(1,1,1,1))\n            const switchX = appFileSwitch.x\n            mouseClick(fixtureStar)\n            verify(launcher.favoritesOpen)\n            compare(fixtureStar.contentItem.color, Qt.rgba(1,207/255,102/255,1))\n            compare(appFileSwitch.x, switchX)\n            mouseClick(fixtureStar)\n            verify(!launcher.favoritesOpen)\n        }\n        function test_lifecycle() {");
+        .replace("    TestCase {\n", "    RowLayout {\n        id: fixtureModeRow\n        x: 12; y: 120; width: 285; height: 30; spacing: 5\n        QQC2.Label { id: fixtureAppsLabel; text: \"Aplicaciones\"; Layout.alignment: Qt.AlignVCenter }\n        QQC2.Switch { id: appFileSwitch; implicitWidth: 58; implicitHeight: 30; Layout.alignment: Qt.AlignVCenter }\n        QQC2.Label { id: fixtureFilesLabel; text: \"Archivos\"; Layout.alignment: Qt.AlignVCenter }\n        "+starSource+"\n        Item { Layout.fillWidth: true; Layout.minimumWidth: 0 }\n    }\n    SignalSpy { id: starMotion; target: fixtureStar.contentItem; signalName: \"scaleChanged\" }\n    TestCase {\n")
+        .replace("        function test_lifecycle() {","        function test_star_alignment() {\n            favoriteStore.writable = true\n            tryCompare(fixtureStar, \"height\", appFileSwitch.height)\n            compare(fixtureStar.width, appFileSwitch.implicitHeight)\n            compare(fixtureStar.y + fixtureStar.height/2, appFileSwitch.y + appFileSwitch.height/2)\n            compare(fixtureAppsLabel.x, 0)\n            verify(fixtureAppsLabel.x < appFileSwitch.x && appFileSwitch.x < fixtureFilesLabel.x)\n            verify(fixtureFilesLabel.x + fixtureFilesLabel.width <= fixtureStar.x)\n            verify(fixtureStar.x + fixtureStar.width < fixtureModeRow.width)\n            compare(fixtureStar.contentItem.text, \"★\")\n            mouseMove(button,20,15)\n            tryCompare(fixtureStar.contentItem, \"scale\", 1)\n            compare(fixtureStar.contentItem.color, Qt.rgba(1,1,1,1))\n            starMotion.clear()\n            mouseMove(fixtureStar,fixtureStar.width/2,fixtureStar.height/2)\n            tryCompare(fixtureStar.contentItem, \"scale\", 1.6)\n            verify(starMotion.count > 1)\n            compare(fixtureStar.contentItem.color, Qt.rgba(1,207/255,102/255,1))\n            compare(fixtureStar.height, 30)\n            const switchX = appFileSwitch.x\n            mouseClick(fixtureStar)\n            verify(launcher.favoritesOpen)\n            compare(fixtureStar.contentItem.color, Qt.rgba(1,207/255,102/255,1))\n            compare(appFileSwitch.x, switchX)\n            mouseClick(fixtureStar)\n            verify(!launcher.favoritesOpen)\n            mouseMove(button,20,15)\n            tryCompare(fixtureStar.contentItem, \"scale\", 1)\n            compare(fixtureStar.contentItem.color, Qt.rgba(1,1,1,1))\n        }\n        function test_lifecycle() {");
     assert(fixture.includes("id: fixtureStar") && fixture.includes("function test_star_alignment()"));
     fs.writeFileSync(fixturePath,fixture);
     for(const phase of ["write","read"]){
@@ -119,6 +119,9 @@ if(process.argv[2]){
             verify(favorites.updateQuick("brave.desktop",true))
             verify(!favorites.updateQuick("brave.desktop",true))
             verify(!favorites.updateQuick("missing.desktop",true))
+            verify(favorites.updateQuick("dolphin.desktop",true))
+            verify(!favorites.contains("dolphin.desktop"))
+            verify(!favorites.updateQuick("dolphin.desktop",true))
             verify(favorites.updateQuick("org.kde.konsole.desktop",true))
             verify(favorites.moveQuick("org.kde.konsole.desktop","brave.desktop",true))
             verify(!favorites.moveQuick("org.kde.konsole.desktop","missing.desktop",true))
@@ -131,7 +134,7 @@ if(process.argv[2]){
             verify(!favorites.update("brave.desktop",false))
             verify(!favorites.updateQuick("brave.desktop",false))
             verify(!favorites.moveQuick("brave.desktop","org.kde.konsole.desktop",true))
-            compare(JSON.stringify(favorites.quickIds),\'["org.kde.konsole.desktop","brave.desktop"]\')
+            compare(JSON.stringify(favorites.quickIds),\'["org.kde.konsole.desktop","brave.desktop","dolphin.desktop"]\')
             compare(JSON.stringify(favorites.ids),'["brave.desktop","org.kde.konsole.desktop"]')
         `:`
             compare(JSON.stringify(favorites.ids),'["brave.desktop","org.kde.konsole.desktop"]')
@@ -140,10 +143,11 @@ if(process.argv[2]){
             compare(rows[1].name,"Konsole")
             compare(favorites.rows([{desktopId:"brave.desktop",name:"Brave"}]).length,1)
             compare(favorites.ids.length,2)
-            compare(JSON.stringify(favorites.quickIds),\'["org.kde.konsole.desktop","brave.desktop"]\')
+            compare(JSON.stringify(favorites.quickIds),\'["org.kde.konsole.desktop","brave.desktop","dolphin.desktop"]\')
             compare(favorites.quickRows([{desktopId:"brave.desktop",name:"Brave actualizado"}])[0].name,"Brave actualizado")
+            verify(!favorites.contains("dolphin.desktop"))
             verify(favorites.updateQuick("brave.desktop",false))
-            compare(JSON.stringify(favorites.quickIds),\'["org.kde.konsole.desktop"]\')
+            compare(JSON.stringify(favorites.quickIds),\'["org.kde.konsole.desktop","dolphin.desktop"]\')
             compare(favorites.ids.length,2)
         `;
         fs.writeFileSync(path.join(dir,"tst_"+phase+".qml"),`import QtQuick
@@ -153,6 +157,7 @@ Item {
     LauncherFavoritesStore {
         id: favorites
         writable: true
+        catalog: [{desktopId:"brave.desktop"},{desktopId:"org.kde.konsole.desktop"},{desktopId:"dolphin.desktop"}]
         settingsLocation: Qt.resolvedUrl("favorites.ini")
     }
     TestCase {

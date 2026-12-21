@@ -9,6 +9,7 @@ QtObject {
     property url settingsLocation: ""
     property var ids: []
     property var quickIds: []
+    property var catalog: []
     property Settings settings: Settings {
         category: "plasma-smartbar-v01-launcher-favorites"
         location: store.settingsLocation
@@ -18,8 +19,12 @@ QtObject {
         quickIds = Favorites.parse(settings.value("quickDesktopIds", "[]"))
     }
     function quickRows(catalog) { return Favorites.rows(quickIds, catalog) }
+    function canPin(id) {
+        return writable && Favorites.valid(id) &&
+            catalog.some(entry => entry && entry.desktopId === id)
+    }
     function updateQuick(id, add) {
-        if (!writable || !Favorites.valid(id) || (add && !contains(id))) return false
+        if (!writable || !Favorites.valid(id) || (add && !canPin(id))) return false
         return saveQuick(Favorites.change(quickIds, id, add))
     }
     function moveQuick(id, targetId, before) {

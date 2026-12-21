@@ -29,6 +29,7 @@ QQC2.Popup {
     LauncherFavoritesStore {
         id: favoriteStore
         writable: launcher.realLaunchEnabled && launcher.catalogIsReal
+        catalog: launcher.currentApplications
         onIdsChanged: if (launcher.favoritesOpen) launcher.keyboardIndex = -1
     }
     property bool filesMode: false
@@ -664,6 +665,13 @@ QQC2.Popup {
                                 store: favoriteStore
                                 surfaceColor: launcher.islandColor
                             }
+                            LauncherFavoriteDrag {
+                                anchors.fill: parent
+                                enabled: favoriteStore.canPin(desktopId)
+                                desktopId: modelData.desktopId || ""
+                                dropTarget: quickAccess
+                                onActivate: launcher.selectApplication(modelData)
+                            }
                         }
                     }
                 }
@@ -771,6 +779,7 @@ QQC2.Popup {
                     font.bold: launcher.filesMode
                 }
                 LauncherActionButton {
+                    id: favoritesButton
                     objectName: "launcherFavoritesButton"
                     Layout.preferredWidth: appFileSwitch.implicitHeight
                     Layout.minimumWidth: appFileSwitch.implicitHeight
@@ -790,19 +799,25 @@ QQC2.Popup {
                         text: "★"
                         font.bold: true
                         font.pixelSize: Math.min(23, appFileSwitch.implicitHeight - 6)
-                        color: launcher.favoritesOpen ? "#ffcf66" : "#ffffff"
+                        scale: favoritesButton.hovered || favoritesButton.visualFocus ? 1.6 : 1
+                        color: launcher.favoritesOpen || favoritesButton.hovered || favoritesButton.visualFocus ?
+                            "#ffcf66" : "#ffffff"
+                        Behavior on scale {
+                            NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
+                        }
                         style: Text.Outline
                         styleColor: "#14181c"
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                     }
+                    HoverHandler { cursorShape: Qt.ArrowCursor }
                     onClicked: launcher.toggleFavorites()
                 }
                 LauncherQuickAccess {
                     id: quickAccess
                     visible: !launcher.filesMode &&
-                        (launcher.favoritesOpen || entries.length > 0)
-                    accepting: launcher.favoritesOpen && favoriteStore.writable
+                        (favoriteStore.writable || launcher.favoritesOpen || entries.length > 0)
+                    accepting: !launcher.filesMode && favoriteStore.writable
                     entries: favoriteStore.quickRows(launcher.currentApplications)
                     Layout.alignment: Qt.AlignVCenter
                     Layout.minimumWidth: Layout.preferredWidth
@@ -1032,9 +1047,8 @@ QQC2.Popup {
                         }
                         LauncherFavoriteDrag {
                             anchors.fill: parent
-                            enabled: launcher.favoritesOpen && favoriteStore.writable &&
-                                typeof modelData === "object" && favoriteStore.contains(modelData.desktopId)
-                            desktopId: typeof modelData === "object" ? modelData.desktopId || "" : ""
+                            enabled: favoriteStore.canPin(desktopId)
+                            desktopId: typeof modelData === "object" && modelData ? modelData.desktopId || "" : ""
                             dropTarget: quickAccess
                             onActivate: launcher.selectApplication(modelData)
                         }
