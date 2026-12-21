@@ -214,7 +214,7 @@ for (const forbidden of [
     "requestToggleMaximized("
 ]) assert(!traceBlock.includes(forbidden), "Traza invasiva: " + forbidden);
 assert(traceBlock.includes("interval: 1000") &&
-       traceBlock.includes("running: true") && traceBlock.includes("repeat: true"),
+       traceBlock.includes("running: !smartbarContinuousMode") && traceBlock.includes("repeat: true"),
        "La traza es de un segundo, solo durante el ensayo");
 assert(qml.includes("interval: 90000") && qml.includes("probe.close()"),
        "La traza termina con el ensayo");
@@ -721,7 +721,8 @@ for (const marker of [
     "probe.refreshExternalWindow()",
     "probe.recoverProfileAfterSettling()",
     "probe.remainingStateRechecks--",
-    "if (probe.remainingStateRechecks <= 0) stop()",
+    "if (probe.remainingStateRechecks <= 0) {",
+    'probe.reportKdeState("estados asentados", false)',
     "function recoverProfileAfterSettling()",
     "trackedFullscreen || bar.draggingIslandGrip",
     "!bar.activeRealAppHasSavedPosition",
