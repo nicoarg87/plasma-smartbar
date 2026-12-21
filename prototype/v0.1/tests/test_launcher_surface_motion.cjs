@@ -4,7 +4,9 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
 const ui=path.resolve(__dirname,"../package/contents/ui");
 const read=n=>fs.readFileSync(path.join(ui,n),"utf8");
 const popup=read("SoLauncherPopup.qml"),columns=read("LauncherColumns.qml"),host=read("SmartBarContent.qml"),settings=read("SoledadSettings.qml"),behavior=read("SoledadBehaviorPage.qml"),sync=read("SoledadSettingsSync.js");
-assert.match(read("LauncherQuickAccess.qml"),/onEntriesChanged: \{[\s\S]*?firstIndex = 0[\s\S]*?Qt\.callLater\(reconcileEntries\)/);
+assert.match(popup,/onQuickIdsChanged: launcher\.refreshQuickAccess\(\)/);
+assert.match(popup,/quickAccess\.entries = favoriteStore\.quickRows\(currentApplications\)/);
+assert.doesNotMatch(popup,/entries:\s*favoriteStore\.quickRows\(/);
 const runtime={};
 vm.runInNewContext(read("RuntimeAppearance.js").replace(/^\.pragma library\s*/,""),runtime);
 assert.match(popup,/contentItem: LauncherColumns \{/);
@@ -131,7 +133,7 @@ Item {
             checkHeader()
         }
         function populateQuickAccess(bar) {
-            // Exercise the real store-to-entries binding rather than replacing it.
+            // Exercise the real store-to-entries change path rather than replacing it.
             for (const entry of fixture.catalog) bar.pinRequested(entry.desktopId)
             tryVerify(function(){return bar.entries.length===fixture.catalog.length})
         }
@@ -150,7 +152,7 @@ Item {
             compare(bar.selectedId,bar.entries[0].desktopId)
             bar.pinRequested(last)
             tryVerify(function(){return bar.entries.length===fixture.catalog.length && bar.entries[bar.entries.length-1].desktopId===last})
-            console.log("QUICK_ACCESS_ENTRIES: live store binding, remove selected, recover focus, repin")
+            console.log("QUICK_ACCESS_ENTRIES: live store updates, remove selected, recover focus, repin")
             popup.close()
         }
         function test_surface() {

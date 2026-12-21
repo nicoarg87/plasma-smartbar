@@ -31,11 +31,23 @@ QQC2.Popup {
         writable: launcher.realLaunchEnabled && launcher.catalogIsReal
         catalog: launcher.currentApplications
         onIdsChanged: if (launcher.favoritesOpen) launcher.keyboardIndex = -1
+        onQuickIdsChanged: launcher.refreshQuickAccess()
     }
     property bool filesMode: false
     property int keyboardIndex: -1
     onSelectedCategoryChanged: keyboardIndex = -1
-    onCurrentApplicationsChanged: keyboardIndex = -1
+    onCurrentApplicationsChanged: {
+        keyboardIndex = -1
+        refreshQuickAccess()
+    }
+    Component.onCompleted: refreshQuickAccess()
+    // The store and the catalogue are the only sources of quick-access rows.
+    // Update imperatively on their change signals: a binding directly on the
+    // strip's entries can reenter itself while its dependent layout reacts.
+    function refreshQuickAccess() {
+        if (favoriteStore && quickAccess)
+            quickAccess.entries = favoriteStore.quickRows(currentApplications)
+    }
     property bool browseRequested: false
     property url currentFolder: homeFolder
     readonly property bool fileResultsRequested: visible && filesMode &&
@@ -835,7 +847,6 @@ QQC2.Popup {
                     magnificationEnabled: launcher.launcherCarouselMotion
                     visible: entries.length > 0 || (!launcher.filesMode && favoriteStore.writable)
                     accepting: !launcher.filesMode && favoriteStore.writable
-                    entries: favoriteStore.quickRows(launcher.currentApplications)
                     // Keep the same object and order across mode changes.
                     width: Math.min(naturalWidth, modeSelector.carouselBudget)
                     height: modeSelector.controlHeight

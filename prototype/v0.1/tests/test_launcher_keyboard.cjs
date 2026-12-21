@@ -48,7 +48,7 @@ state.toggleFavorites();assert(!state.favoritesOpen);assert.equal(state.keyboard
 state.toggleFavorites();assert(key("Tab"));assert(!state.favoritesOpen);assert(state.filesMode);
 assert(qml.includes("appsModeLabel.implicitWidth +"));
 assert(!qml.includes("modeLabelMetrics"), "no dangling width reference");
-assert(qml.includes("onCurrentApplicationsChanged: keyboardIndex = -1"));
+assert.match(qml,/onCurrentApplicationsChanged: \{\s*keyboardIndex = -1\s*refreshQuickAccess\(\)/);
 assert(qml.includes("onSelectedCategoryChanged: keyboardIndex = -1"));
 assert(qml.includes("onTextChanged: {\n                    launcher.keyboardIndex = -1"));
 assert(qml.includes("Keys.onPressed: function(event) { launcher.handleSearchKey(event) }"));
