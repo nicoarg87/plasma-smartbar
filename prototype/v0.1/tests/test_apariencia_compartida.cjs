@@ -177,6 +177,11 @@ assert(malvinaProbe.includes('validOrder(value, ["duck","yahoo","google"])'),
 assert(malvinaProbe.includes('validOrder(value, ["chatgpt","claude","gemini"])'),
        "Validar prioridad IA recuperada");
 assert(native.includes("Q_INVOKABLE QString readAppearanceJson() const"));
+assert.match(native,/readAppearanceJson\(\) const\s*\{[\s\S]*?readAppearanceProfileBytes\(path, bytes\) != AppearanceReadState::Valid/);
+const readProfile=read("native_probes/appearance_profile_read.h");
+assert.match(readProfile,/O_NOFOLLOW \| O_NONBLOCK/);
+assert.match(readProfile,/::fstat\(fd, &st\).*S_ISREG\(st.st_mode\)/);
+assert.match(readProfile,/readAppearanceForMerge[\s\S]*?readAppearanceProfileBytes\(path, raw\)/);
 assert(native.includes("Q_INVOKABLE bool saveAppearancePatch("));
 const store=read("native_probes/appearance_profile_store.h");
 assert(native.includes('#include "appearance_profile_store.h"'));

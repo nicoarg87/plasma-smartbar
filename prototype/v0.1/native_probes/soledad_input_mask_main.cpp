@@ -141,11 +141,8 @@ public:
     // No se modifica la configuración del visor histórico ni la de KDE.
     Q_INVOKABLE QString readAppearanceJson() const {
         const QString path = qEnvironmentVariable("SMARTBAR_SHARED_APPEARANCE_PATH");
-        if (path.isEmpty() || !QFileInfo(path).isFile()) return {};
-        QFile file(path);
-        if (!file.open(QIODevice::ReadOnly)) return {};
-        const QByteArray bytes = file.read(200001);
-        if (bytes.size() > 200000) return {};
+        QByteArray bytes;
+        if (readAppearanceProfileBytes(path, bytes) != AppearanceReadState::Valid) return {};
         return QString::fromUtf8(bytes);
     }
 
