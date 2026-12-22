@@ -33,6 +33,8 @@ jobs:
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates git python3 xvfb xauth libgl1-mesa-dri libglx-mesa0 libegl-mesa0 libxcb-cursor0 qt6-qpa-plugins qt6-declarative-dev-tools qml6-module-qttest qml6-module-qtquick qml6-module-qtquick-window qml6-module-qtqml qml6-module-qtqml-models qml6-module-qtqml-workerscript
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Comparar píxeles y costo de Canvas real
         shell: bash
         run: |
