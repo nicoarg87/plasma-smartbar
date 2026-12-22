@@ -1,0 +1,272 @@
+{
+  "task": "T40-EB15",
+  "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+  "base": "f120bbaf7c30d7631a62c0f70d089085dd3b7433",
+  "commit": "926480148be1e373141ca2b4f3aa1eec547d2e36",
+  "scope": "Reutilizar parámetros invariantes de la órbita de SoActivityOutline sin cambios de trazos, píxeles, frecuencia, geometría o preferencias; probar invalidación y medir cálculos aislados.",
+  "productionBlob": "f03cabc727fc2a9d0ed8a10ba57f650d879c0848",
+  "node": {
+    "local": "v24.24.0",
+    "phaseTraceCases": 7200,
+    "previousPathCases": 750,
+    "previousHaloPhaseSamples": 1200,
+    "ci": {
+      "run": 51120264070,
+      "job": 157863719378,
+      "passed": 172,
+      "total": 172
+    },
+    "modeledGeometryBuilds": {
+      "paints": 1200,
+      "baseline": 1200,
+      "cached": 1,
+      "conditions": "invariant active orbital geometry/style, phase-only paints; not instrumented CPU or power"
+    }
+  },
+  "qt": {
+    "run": 51120264719,
+    "job": 157863721671,
+    "backend": "Qt Quick software (offscreen runner; internal timer disabled identically in both copies)",
+    "passed": 22,
+    "total": 22,
+    "priorPixelCases": 150,
+    "identityPhaseChecks": 12,
+    "patternUnchanged": true,
+    "geometryStyleInvalidation": 7,
+    "independentParameters": true,
+    "motionEffectActiveRestore": true,
+    "exactPixels": true
+  },
+  "isolatedNodeMicrobenchmark": {
+    "description": "Actual functions extracted from candidate; precompiled JS, checksum over phase offset and dash array, CPU process microseconds with warm-up 30000 iterations per style; 200000 iterations per sample, five alternating order pairs, includes first pair and V8/JIT effects. Not QML, Canvas, whole process, physical hardware, CPU percentage, GPU or energy; no extrapolation.",
+    "scriptAsExecuted": "\"use strict\";\nconst fs=require(\"node:fs\");\nconst assert=require(\"node:assert/strict\");\nconst source=fs.readFileSync(\"eb15-local/prototype/v0.1/package/contents/ui/SoActivityOutline.qml\",\"utf8\");\nfunction extract(name){const start=source.indexOf(\"function \"+name+\"(\"),a=source.indexOf(\"{\",start);let d=1,i=a+1;for(;d&&i<source.length;i++){if(source[i]===\"{\")d++;if(source[i]===\"}\")d--;}assert.equal(d,0);return source.slice(start,i);}\nconst factory=new Function(\"trailStyle\",`const width=120,height=80,shape=\"star\",strokeSize=1,borderMarginX=14,trailPercent=85;\n${[\"perimeterForShape\",\"orbitDashPattern\",\"buildOrbitGeometry\"].map(extract).join(\"\\n\")}\nfunction run(cached,count) {\n const geometry=cached?buildOrbitGeometry():null;\n let sum=0;\n for(let i=0;i<count;i++){\n  const stroke=Math.max(0.5,Math.min(2,strokeSize));\n  const margin=borderMarginX-stroke/2-0.5;\n  const p=cached?geometry.perimeter:perimeterForShape(margin);\n  const pattern=cached?geometry.pattern:orbitDashPattern(p,stroke);\n  sum+=-(i%1200/1200)*p+pattern[i%pattern.length]+pattern.length;\n }\n return sum;\n}\nreturn run;`);\nconst result={node:process.version,shape:\"star\",width:120,height:80,trailPercent:85,strokeSize:1,borderMarginX:14,iterations:200000,pairs:[]};\nfor(const style of [\"solid\",\"dotted\",\"dashed\"]){\n const run=factory(style);\n assert.equal(run(false,30000),run(true,30000));\n for(let pair=0;pair<5;pair++){\n  const rec={style,pair};\n  for(const cached of pair%2?[true,false]:[false,true]){\n   const start=process.cpuUsage();\n   const checksum=run(cached,result.iterations);\n   const delta=process.cpuUsage(start);\n   rec[cached?\"cached\":\"baseline\"]={cpuUs:delta.user+delta.system,checksum};\n  }\n  assert.equal(rec.baseline.checksum,rec.cached.checksum);\n  result.pairs.push(rec);\n }\n}\nconsole.log(JSON.stringify(result,null,2));\n",
+    "data": {
+      "node": "v24.24.0",
+      "shape": "star",
+      "width": 120,
+      "height": 80,
+      "trailPercent": 85,
+      "strokeSize": 1,
+      "borderMarginX": 14,
+      "iterations": 200000,
+      "pairs": [
+        {
+          "style": "solid",
+          "pair": 0,
+          "baseline": {
+            "cpuUs": 10834,
+            "checksum": 438438.659915211
+          },
+          "cached": {
+            "cpuUs": 4560,
+            "checksum": 438438.659915211
+          }
+        },
+        {
+          "style": "solid",
+          "pair": 1,
+          "cached": {
+            "cpuUs": 385,
+            "checksum": 438438.659915211
+          },
+          "baseline": {
+            "cpuUs": 843,
+            "checksum": 438438.659915211
+          }
+        },
+        {
+          "style": "solid",
+          "pair": 2,
+          "baseline": {
+            "cpuUs": 763,
+            "checksum": 438438.659915211
+          },
+          "cached": {
+            "cpuUs": 377,
+            "checksum": 438438.659915211
+          }
+        },
+        {
+          "style": "solid",
+          "pair": 3,
+          "cached": {
+            "cpuUs": 432,
+            "checksum": 438438.659915211
+          },
+          "baseline": {
+            "cpuUs": 697,
+            "checksum": 438438.659915211
+          }
+        },
+        {
+          "style": "solid",
+          "pair": 4,
+          "baseline": {
+            "cpuUs": 739,
+            "checksum": 438438.659915211
+          },
+          "cached": {
+            "cpuUs": 425,
+            "checksum": 438438.659915211
+          }
+        },
+        {
+          "style": "dotted",
+          "pair": 0,
+          "baseline": {
+            "cpuUs": 40081,
+            "checksum": -480101.40588181413
+          },
+          "cached": {
+            "cpuUs": 899,
+            "checksum": -480101.40588181413
+          }
+        },
+        {
+          "style": "dotted",
+          "pair": 1,
+          "cached": {
+            "cpuUs": 946,
+            "checksum": -480101.40588181413
+          },
+          "baseline": {
+            "cpuUs": 39968,
+            "checksum": -480101.40588181413
+          }
+        },
+        {
+          "style": "dotted",
+          "pair": 2,
+          "baseline": {
+            "cpuUs": 40227,
+            "checksum": -480101.40588181413
+          },
+          "cached": {
+            "cpuUs": 973,
+            "checksum": -480101.40588181413
+          }
+        },
+        {
+          "style": "dotted",
+          "pair": 3,
+          "cached": {
+            "cpuUs": 900,
+            "checksum": -480101.40588181413
+          },
+          "baseline": {
+            "cpuUs": 40360,
+            "checksum": -480101.40588181413
+          }
+        },
+        {
+          "style": "dotted",
+          "pair": 4,
+          "baseline": {
+            "cpuUs": 40313,
+            "checksum": -480101.40588181413
+          },
+          "cached": {
+            "cpuUs": 891,
+            "checksum": -480101.40588181413
+          }
+        },
+        {
+          "style": "dashed",
+          "pair": 0,
+          "baseline": {
+            "cpuUs": 21481,
+            "checksum": -7363290.575380705
+          },
+          "cached": {
+            "cpuUs": 943,
+            "checksum": -7363290.575380705
+          }
+        },
+        {
+          "style": "dashed",
+          "pair": 1,
+          "cached": {
+            "cpuUs": 987,
+            "checksum": -7363290.575380705
+          },
+          "baseline": {
+            "cpuUs": 24182,
+            "checksum": -7363290.575380705
+          }
+        },
+        {
+          "style": "dashed",
+          "pair": 2,
+          "baseline": {
+            "cpuUs": 22013,
+            "checksum": -7363290.575380705
+          },
+          "cached": {
+            "cpuUs": 988,
+            "checksum": -7363290.575380705
+          }
+        },
+        {
+          "style": "dashed",
+          "pair": 3,
+          "cached": {
+            "cpuUs": 986,
+            "checksum": -7363290.575380705
+          },
+          "baseline": {
+            "cpuUs": 22122,
+            "checksum": -7363290.575380705
+          }
+        },
+        {
+          "style": "dashed",
+          "pair": 4,
+          "baseline": {
+            "cpuUs": 21755,
+            "checksum": -7363290.575380705
+          },
+          "cached": {
+            "cpuUs": 970,
+            "checksum": -7363290.575380705
+          }
+        }
+      ]
+    },
+    "medians": {
+      "solid": {
+        "baselineCpuUsMedian": 763,
+        "cachedCpuUsMedian": 425,
+        "checkSumsIdentical": true
+      },
+      "dotted": {
+        "baselineCpuUsMedian": 40227,
+        "cachedCpuUsMedian": 900,
+        "checkSumsIdentical": true
+      },
+      "dashed": {
+        "baselineCpuUsMedian": 22013,
+        "cachedCpuUsMedian": 986,
+        "checkSumsIdentical": true
+      }
+    }
+  },
+  "packages": {
+    "experimental": {
+      "run": 51120266796,
+      "job": 157863728975,
+      "status": "success"
+    },
+    "arch": {
+      "run": 51120264844,
+      "job": 157863722028,
+      "status": "success"
+    },
+    "debian": {
+      "run": 51120264844,
+      "job": 157863721468,
+      "status": "success",
+      "audioTests": "5/5"
+    }
+  },
+  "next": "T40-EB16: perfilar costo real aislado del contorno SoActivityOutline en Qt (modo fijo, respiración, órbita y órbita luminosa), separar cadencia/paints y CPU, decidir si hay otra optimización de geometría demostrable sin sacrificar píxeles ni frecuencia; no repetir cachés cerradas. T47/T50 y energía física pendientes; T56 último tramo, sin beta pública."
+}

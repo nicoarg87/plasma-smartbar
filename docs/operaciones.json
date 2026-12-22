@@ -1732,5 +1732,17 @@
     "commit": "926480148be1e373141ca2b4f3aa1eec547d2e36",
     "evidence": "Tres blobs exactos releídos; Node v24.24.0 local OUTLINE_PATHS 750, OUTLINE_HALO_CACHE 1200, OUTLINE_ORBIT_CACHE 7200 comparaciones de trazos equivalentes; 1200→1 construcciones modeladas por perfil constante, no CPU/energía. Runs 51120264070 Node, 51120264719 Qt software, 51120266796 paquete local, 51120264844 distribución Debian/Arch en curso.",
     "next": "Verificar logs por SHA, identidad de objeto entre fases y mutaciones Qt, equivalencia de píxeles y paquetes. Cerrar P08 después de verificar; no inferir CPU físico."
+  },
+  {
+    "operation": "2026-12-22-t40-eb15-orbit-geometry-01",
+    "type": "checkpoint",
+    "commit": "926480148be1e373141ca2b4f3aa1eec547d2e36",
+    "evidence": "Node 172/172 run 51120264070 job 157863719378; Qt 22/22 run 51120264719 job 157863721671, SO_OUTLINE_ORBIT_CACHE 12 fases, 7 invalidaciones, patrón y píxeles exactos; paquete 51120266796 job 157863728975, Debian/Arch 51120264844 jobs 157863721468/157863722028, NATIVE_PACKAGE_INSTALL y audio 5/5; logs cotejados. Microensayo aislado Node cinco pares por estilo, igual checksum 15/15, no extrapolar.",
+    "next": "T40-EB16: perfilar costo real aislado del contorno SoActivityOutline en Qt (modo fijo, respiración, órbita y órbita luminosa), separar cadencia/paints y CPU, decidir si hay otra optimización de geometría demostrable sin sacrificar píxeles ni frecuencia; no repetir cachés cerradas. T47/T50 y energía física pendientes; T56 último tramo, sin beta pública."
+  },
+  {
+    "operation": "2026-12-22-t40-eb15-orbit-geometry-01",
+    "type": "close",
+    "progressId": "2026-12-22-eb15-orbita-verificado"
   }
 ]

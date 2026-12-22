@@ -2964,5 +2964,69 @@
       ],
       "next": "T40-EB15: evaluar reutilización de parámetros invariantes del modo órbita de SoActivityOutline (perimeterForShape y orbitDashPattern recalculados por fase) conservando exactitud de trazos y píxeles, invalidación de geometría/forma/estilo y animación; no repetir cache halo ni guardas cerradas. T47/T50 y energía física pendientes; T56 último tramo, sin beta pública."
     }
+  },
+  {
+    "id": "2026-12-22-eb15-orbita-verificado",
+    "kind": "progress",
+    "task": "T40-EB15",
+    "stage": "caché de geometría orbital verificada",
+    "evidence": {
+      "task": "T40-EB15",
+      "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+      "status": "verified",
+      "scope": "Reutilizar parámetros invariantes de la órbita de SoActivityOutline sin cambios de trazos, píxeles, frecuencia, geometría o preferencias; probar invalidación y medir cálculos aislados.",
+      "acceptance": "Trazos exactos, píxeles Qt equivalentes respecto de referencia histórica, identidad de cache entre fases y reconstrucción al variar dependencias; restauración modo/actividad; Node y paquetes exactos, documentación sincronizada.",
+      "outcome": "corrected",
+      "commits": [
+        "926480148be1e373141ca2b4f3aa1eec547d2e36"
+      ],
+      "requiredChecks": [
+        "static",
+        "node",
+        "ci",
+        "document"
+      ],
+      "checks": [
+        {
+          "kind": "static",
+          "result": "pass",
+          "evidence": "Tres blobs exactos releídos y hash-object local; binding depende de geometría y estilo, sin fase; misma fórmula, trazado, desplazamiento, frecuencia, preferencias y alcance."
+        },
+        {
+          "kind": "node",
+          "result": "pass",
+          "evidence": "Node local v24.24.0 750 comandos, 1200 fases halo, 7200 trazas orbitales equivalentes; 172/172 CI 51120264070 job 157863719378. Microensayo CPU Node 15/15 checksum idéntico, solo funciones aisladas, no extrapolar Qt/energía."
+        },
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "Qt 22/22 run 51120264719 job 157863721671, 150 píxeles previos, 12 fases misma identidad/patrón, 7 invalidaciones, restauración y píxeles exactos; paquete 51120266796 job 157863728975 y Debian/Arch 51120264844 jobs 157863721468/157863722028 success NATIVE_PACKAGE_INSTALL, audio Debian 5/5, logs cotejados por SHA."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Estado, Plan, Estabilización beta y registro de métricas asociados por blob exacto en cierre; verificar relectura y CI documental antes de comunicar."
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "43dae88dfe080ff8cb4f2140f2fef2a2dc4a3fa4"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "b72308e1131b911f14e77d6637d271c013df957f"
+        },
+        {
+          "path": "docs/ESTABILIZACION_BETA_2026-12-21.md",
+          "blob": "44f1be3a21609b5cf216abcca05346a68ae82099"
+        },
+        {
+          "path": "docs/evidencia/rendimiento/2026-12-22-eb15-orbita.json",
+          "blob": "eac519a9db3a66d5984d4a2ea6fa3d19ce3540bc"
+        }
+      ],
+      "next": "T40-EB16: perfilar costo real aislado del contorno SoActivityOutline en Qt (modo fijo, respiración, órbita y órbita luminosa), separar cadencia/paints y CPU, decidir si hay otra optimización de geometría demostrable sin sacrificar píxeles ni frecuencia; no repetir cachés cerradas. T47/T50 y energía física pendientes; T56 último tramo, sin beta pública."
+    }
   }
 ]
