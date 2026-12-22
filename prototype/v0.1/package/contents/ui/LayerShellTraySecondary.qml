@@ -148,7 +148,7 @@ Window {
             gradientEnabled: panel.appearanceHost.soledadGradientEnabled
             gradientDirection: panel.appearanceHost.soledadGradientDirection
             baseOpacity: panel.appearanceHost.soledadOpacity
-            breathingFactor: gradientEnabled ? panel.appearanceHost.gradientBreathingFactor : 1
+            breathingFactor: panel.visible && gradientEnabled ? panel.appearanceHost.gradientBreathingFactor : 1
             outlineColor: panel.appearanceHost.displayOutlineSoColor
             outlineOpacity: panel.appearanceHost.outlineConfig.soledad.opacity
             outlineWidth: panel.appearanceHost.outlineConfig.soledad.width

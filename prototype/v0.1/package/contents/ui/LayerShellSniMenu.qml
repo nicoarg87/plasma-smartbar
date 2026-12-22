@@ -224,7 +224,7 @@ Window {
             gradientEnabled: !menu.solidBackground && menu.appearanceHost.soledadGradientEnabled
             gradientDirection: menu.appearanceHost ? menu.appearanceHost.soledadGradientDirection : "topBottom"
             baseOpacity: menu.solidBackground ? 1 : menu.appearanceHost.soledadOpacity
-            breathingFactor: gradientEnabled ? menu.appearanceHost.gradientBreathingFactor : 1
+            breathingFactor: menu.visible && gradientEnabled ? menu.appearanceHost.gradientBreathingFactor : 1
             outlineColor: menu.appearanceHost ? menu.appearanceHost.displayOutlineSoColor : "#5d7c90"
             outlineOpacity: menu.appearanceHost ? menu.appearanceHost.outlineConfig.soledad.opacity : 1
             outlineWidth: menu.appearanceHost ? menu.appearanceHost.outlineConfig.soledad.width : 1

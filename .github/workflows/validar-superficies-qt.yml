@@ -11,6 +11,13 @@ on:
       - 'prototype/v0.1/package/contents/ui/SoActivityOutline.qml'
       - 'prototype/v0.1/package/contents/ui/SoledadPaletteSampler.qml'
       - 'prototype/v0.1/package/contents/ui/PaletteExtractor.js'
+      - 'prototype/v0.1/package/contents/ui/SoledadTaskPreviewSurface.qml'
+      - 'prototype/v0.1/package/contents/ui/IslandPopupSurface.qml'
+      - 'prototype/v0.1/package/contents/ui/OutlineStyle.qml'
+      - 'prototype/v0.1/package/contents/ui/LayerShellSniMenu.qml'
+      - 'prototype/v0.1/package/contents/ui/LayerShellTraySecondary.qml'
+      - 'prototype/v0.1/package/contents/ui/LayerShellTaskThumbnail.qml'
+      - 'prototype/v0.1/package/contents/ui/LayerShellTaskGroupPicker.qml'
       - 'prototype/v0.1/tests/visual/**'
       - '.github/workflows/validar-superficies-qt.yml'
   workflow_dispatch:
@@ -40,7 +47,7 @@ jobs:
           dir="$RUNNER_TEMP/smartbar-visual"
           mkdir -p "$dir/current" "$dir/reference"
           cp prototype/v0.1/tests/visual/tst_*.qml "$dir/"
-          cp prototype/v0.1/package/contents/ui/{SoledadPaletteSampler.qml,PaletteExtractor.js} "$dir/current/"
+          cp prototype/v0.1/package/contents/ui/{SoledadPaletteSampler.qml,PaletteExtractor.js,SoledadTaskPreviewSurface.qml,IslandPopupSurface.qml,OutlineStyle.qml} "$dir/current/"
           printf 'P3\n2 2\n255\n64 139 204 64 139 204 64 139 204 64 139 204\n' > "$dir/sample.ppm"
           printf 'P3\n2 2\n255\n52 164 100 52 164 100 52 164 100 52 164 100\n' > "$dir/second.ppm"
           for name in SoledadIslandSurface.qml SoledadTipBackground.qml SoActivityOutline.qml; do

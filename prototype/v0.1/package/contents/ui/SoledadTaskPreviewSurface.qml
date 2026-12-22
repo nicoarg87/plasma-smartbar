@@ -13,7 +13,9 @@ IslandPopupSurface {
     gradientEnabled: appearanceHost ? appearanceHost.soledadGradientEnabled : false
     gradientDirection: appearanceHost ? appearanceHost.soledadGradientDirection : "topBottom"
     baseOpacity: appearanceHost ? appearanceHost.soledadOpacity : 1
-    breathingFactor: gradientEnabled ? appearanceHost.gradientBreathingFactor : 1
+    // Window visibility is explicit: a hidden Window need not hide its Item tree.
+    property bool breathingExposed: true
+    breathingFactor: breathingExposed && gradientEnabled ? appearanceHost.gradientBreathingFactor : 1
     outlineColor: appearanceHost ? appearanceHost.displayOutlineSoColor : "#5d7c90"
     outlineOpacity: appearanceHost ? appearanceHost.outlineConfig.soledad.opacity : 1
     outlineWidth: appearanceHost ? appearanceHost.outlineConfig.soledad.width : 1

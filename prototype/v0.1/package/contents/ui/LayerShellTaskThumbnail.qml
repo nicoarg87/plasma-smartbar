@@ -69,6 +69,7 @@ Window {
             id: theme
             anchors.fill: parent
             appearanceHost: preview.appearanceHost
+            breathingExposed: preview.visible
         }
 
         KPipeWire.PipeWireSourceItem {

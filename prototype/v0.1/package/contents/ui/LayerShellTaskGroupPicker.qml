@@ -115,6 +115,7 @@ Window {
             id: theme
             anchors.fill: parent
             appearanceHost: chooser.appearanceHost
+            breathingExposed: chooser.visible
         }
 
         Column {
