@@ -3028,5 +3028,70 @@
       ],
       "next": "T40-EB16: perfilar costo real aislado del contorno SoActivityOutline en Qt (modo fijo, respiración, órbita y órbita luminosa), separar cadencia/paints y CPU, decidir si hay otra optimización de geometría demostrable sin sacrificar píxeles ni frecuencia; no repetir cachés cerradas. T47/T50 y energía física pendientes; T56 último tramo, sin beta pública."
     }
+  },
+  {
+    "id": "2026-12-22-eb16-perfil-contorno-verificado",
+    "kind": "progress",
+    "task": "T40-EB16",
+    "stage": "perfil Qt medido y etiqueta de prueba corregida",
+    "evidence": {
+      "task": "T40-EB16",
+      "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+      "status": "verified",
+      "scope": "Cuantificar CPU y paints de SoActivityOutline real Qt aislado: modos fijo y animados, comparación EB15 antes/después con igual geometría y cadencia; evaluar prioridad sin cambios productivos ni extrapolar energía física.",
+      "acceptance": "Tres muestras por cada uno de 10 pares modo/variante en cada backend, 6 s por ventana posterior a calentamiento, coherencia de cadencia y geometría, CPU de proceso aislado por /proc ticks, identidad de píxeles antes/después Qt, suite Node completa y P08; no extrapolar a energía física ni modificar runtime.",
+      "outcome": "no-defect",
+      "commits": [
+        "6364fc2681cf55eb612e97e6c7de4e170e1b11d7",
+        "99d02afe750a5e04396ec7c9e30ca41019da786f"
+      ],
+      "requiredChecks": [
+        "static",
+        "node",
+        "ci",
+        "document"
+      ],
+      "checks": [
+        {
+          "kind": "static",
+          "result": "pass",
+          "evidence": "528→531, tres blobs ensayo y único cambio final etiqueta, código productivo idéntico. Python/YAML y agregador de 30 filas sintéticas comprobados."
+        },
+        {
+          "kind": "node",
+          "result": "pass",
+          "evidence": "Node local 750/1200/7200 y CI 172/172 runs 51122832234 job 157872719004 y 51124229158 job 157877606327."
+        },
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "Run 51122832491 jobs 157872720275/157872720980 60 muestras reales, 42 activas 120 paints exactos, 18 cero, pixels 6/6 cada backend; Qt final 22/22 run 51124229135 job 157877606143. Logs releídos, RHI corroborado QRhi/GraphicsInfo aunque etiqueta histórica errónea. No extrapolar energía."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Documentación y datos 60 muestras vinculados a blobs; verificar relectura y CI documental."
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "6c46027d704b7b2c0b81fe7d06c3516c6067bcd1"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "968cb1b338f23e45f22d8f6d481096e1e8de4c5a"
+        },
+        {
+          "path": "docs/ESTABILIZACION_BETA_2026-12-21.md",
+          "blob": "92e1462d90b53b43deae704ec47e711e857b541e"
+        },
+        {
+          "path": "docs/evidencia/rendimiento/2026-12-22-eb16-perfil-contorno-qt.json",
+          "blob": "1e4bea05149232a5e849943cd75ebabf303611a9"
+        }
+      ],
+      "next": "T40-EB17: investigar el costo de respiración luminosa de SoActivityOutline (5,666/6,832% en el tester) mediante controles aislados Qt con igual cadencia, geometría y trazos, diferenciar variación de alfa de costo de pintado/transferencia y probar candidatos solo si conservan píxeles exactos. No reabrir caché orbital ni respiración del fondo EB14 sin evidencia nueva; T47/T50, energía física pendientes y T56 último tramo, sin beta pública."
+    }
   }
 ]

@@ -1774,5 +1774,17 @@
     "commit": "99d02afe750a5e04396ec7c9e30ca41019da786f",
     "evidence": "Perfil exacto 6364fc2 run 51122832491 jobs 157872720275 software/157872720980 OpenGL RHI llvmpipe success; 60/60 samples, 42 activas 120 paints, 18 fijas cero; CPU mediana breathe 5,6663/6,8320%, órbita 0,9999/2,9994%, luminosa 1,4999/3,1661%; diferencias EB15 software inconsistentes/RHI luminosa 0,1666 y estrella 0,1670 puntos pareados, resolución ~0,167 puntos/tick, no energía. 6/6 píxeles por backend; etiqueta histórica hardcode 'software' en visual RHI contradicha por QRhi real y perfil GraphicsInfo; corregida en único blob de prueba 99d02af, sin cambio runtime ni ensayo CPU. Node 172/172 run 51122832234, job 157872719004. CI final Node 51124229158 y Qt 51124229135 en curso.",
     "next": "Cotejar Qt y Node del último corte de etiqueta, sincronizar datos 60 muestras/alcance y preparar EB17 enfocado en respiración del contorno."
+  },
+  {
+    "operation": "2026-12-22-t40-eb16-profile-outline-01",
+    "type": "checkpoint",
+    "commit": "99d02afe750a5e04396ec7c9e30ca41019da786f",
+    "evidence": "Relectura completa de 60 muestras 51122832491 y jobs success; CI final Node 172/172 51124229158 y Qt 22/22 51124229135 aprobadas, etiqueta software dinámica; P08 y documentación sincronizada.",
+    "next": "T40-EB17: investigar el costo de respiración luminosa de SoActivityOutline (5,666/6,832% en el tester) mediante controles aislados Qt con igual cadencia, geometría y trazos, diferenciar variación de alfa de costo de pintado/transferencia y probar candidatos solo si conservan píxeles exactos. No reabrir caché orbital ni respiración del fondo EB14 sin evidencia nueva; T47/T50, energía física pendientes y T56 último tramo, sin beta pública."
+  },
+  {
+    "operation": "2026-12-22-t40-eb16-profile-outline-01",
+    "type": "close",
+    "progressId": "2026-12-22-eb16-perfil-contorno-verificado"
   }
 ]

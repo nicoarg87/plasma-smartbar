@@ -1,0 +1,1679 @@
+{
+  "task": "T40-EB16",
+  "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+  "profileCommit": "6364fc2681cf55eb612e97e6c7de4e170e1b11d7",
+  "finalTestOnlyCommit": "99d02afe750a5e04396ec7c9e30ca41019da786f",
+  "runtimeCommit": "926480148be1e373141ca2b4f3aa1eec547d2e36",
+  "referenceCommit": "f120bbaf7c30d7631a62c0f70d089085dd3b7433",
+  "run": 51122832491,
+  "environment": "Debian 13 Qt 6.8.2 Xvfb, software and OpenGL RHI Mesa llvmpipe; no physical GPU, KWin, whole SmartBar or energy",
+  "geometry": [
+    120,
+    80
+  ],
+  "warmupMs": 1500,
+  "measurementMs": 6000,
+  "reports": {
+    "software": {
+      "job": 157872720275,
+      "runs": [
+        {
+          "backend": "software",
+          "cpuPercent": 0.1667,
+          "cpuTicks": 1,
+          "dpr": 1,
+          "durationMs": 6000.227,
+          "effect": "off",
+          "height": 80,
+          "paints": 0,
+          "phaseChanges": 0,
+          "scenario": "off",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 1,
+          "variant": "current",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 0.3333,
+          "cpuTicks": 2,
+          "dpr": 1,
+          "durationMs": 6001.151,
+          "effect": "steady",
+          "height": 80,
+          "paints": 0,
+          "phaseChanges": 0,
+          "scenario": "steady",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 1,
+          "variant": "current",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 0.3333,
+          "cpuTicks": 2,
+          "dpr": 1,
+          "durationMs": 6000.397,
+          "effect": "glow",
+          "height": 80,
+          "paints": 0,
+          "phaseChanges": 0,
+          "scenario": "glow",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 1,
+          "variant": "current",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 5.9988,
+          "cpuTicks": 36,
+          "dpr": 1,
+          "durationMs": 6001.183,
+          "effect": "breathe",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "scenario": "breathe",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 1,
+          "variant": "current",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 1.1665,
+          "cpuTicks": 7,
+          "dpr": 1,
+          "durationMs": 6001.109,
+          "effect": "orbit",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "scenario": "orbit",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 1,
+          "variant": "reference",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 0.9999,
+          "cpuTicks": 6,
+          "dpr": 1,
+          "durationMs": 6000.364,
+          "effect": "orbit",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "scenario": "orbit",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 1,
+          "variant": "current",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 1.3333,
+          "cpuTicks": 8,
+          "dpr": 1,
+          "durationMs": 6000.341,
+          "effect": "orbitGlow",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "scenario": "orbitGlow",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 1,
+          "variant": "reference",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 1.4999,
+          "cpuTicks": 9,
+          "dpr": 1,
+          "durationMs": 6000.265,
+          "effect": "orbitGlow",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "scenario": "orbitGlow",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 1,
+          "variant": "current",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 1.833,
+          "cpuTicks": 11,
+          "dpr": 1,
+          "durationMs": 6001.107,
+          "effect": "orbitGlow",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "scenario": "starDottedOrbitGlow",
+          "shape": "star",
+          "ticksPerSecond": 100,
+          "trailPercent": 85,
+          "trailStyle": "dotted",
+          "trial": 1,
+          "variant": "reference",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 1.9999,
+          "cpuTicks": 12,
+          "dpr": 1,
+          "durationMs": 6000.41,
+          "effect": "orbitGlow",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "scenario": "starDottedOrbitGlow",
+          "shape": "star",
+          "ticksPerSecond": 100,
+          "trailPercent": 85,
+          "trailStyle": "dotted",
+          "trial": 1,
+          "variant": "current",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 1.8332,
+          "cpuTicks": 11,
+          "dpr": 1,
+          "durationMs": 6000.581,
+          "effect": "orbitGlow",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 121,
+          "scenario": "starDottedOrbitGlow",
+          "shape": "star",
+          "ticksPerSecond": 100,
+          "trailPercent": 85,
+          "trailStyle": "dotted",
+          "trial": 2,
+          "variant": "current",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 1.9997,
+          "cpuTicks": 12,
+          "dpr": 1,
+          "durationMs": 6000.821,
+          "effect": "orbitGlow",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "scenario": "starDottedOrbitGlow",
+          "shape": "star",
+          "ticksPerSecond": 100,
+          "trailPercent": 85,
+          "trailStyle": "dotted",
+          "trial": 2,
+          "variant": "reference",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 1.1664,
+          "cpuTicks": 7,
+          "dpr": 1,
+          "durationMs": 6001.127,
+          "effect": "orbitGlow",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "scenario": "orbitGlow",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 2,
+          "variant": "current",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 1.3333,
+          "cpuTicks": 8,
+          "dpr": 1,
+          "durationMs": 6000.247,
+          "effect": "orbitGlow",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "scenario": "orbitGlow",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 2,
+          "variant": "reference",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 1.1665,
+          "cpuTicks": 7,
+          "dpr": 1,
+          "durationMs": 6000.665,
+          "effect": "orbit",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "scenario": "orbit",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 2,
+          "variant": "current",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 0.8332,
+          "cpuTicks": 5,
+          "dpr": 1,
+          "durationMs": 6001.092,
+          "effect": "orbit",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "scenario": "orbit",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 2,
+          "variant": "reference",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 5.6656,
+          "cpuTicks": 34,
+          "dpr": 1,
+          "durationMs": 6001.117,
+          "effect": "breathe",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "scenario": "breathe",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 2,
+          "variant": "current",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 0.3333,
+          "cpuTicks": 2,
+          "dpr": 1,
+          "durationMs": 6001.023,
+          "effect": "glow",
+          "height": 80,
+          "paints": 0,
+          "phaseChanges": 0,
+          "scenario": "glow",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 2,
+          "variant": "current",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 0.1666,
+          "cpuTicks": 1,
+          "dpr": 1,
+          "durationMs": 6000.942,
+          "effect": "steady",
+          "height": 80,
+          "paints": 0,
+          "phaseChanges": 0,
+          "scenario": "steady",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 2,
+          "variant": "current",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 0.1667,
+          "cpuTicks": 1,
+          "dpr": 1,
+          "durationMs": 6000.369,
+          "effect": "off",
+          "height": 80,
+          "paints": 0,
+          "phaseChanges": 0,
+          "scenario": "off",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 2,
+          "variant": "current",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 0.3333,
+          "cpuTicks": 2,
+          "dpr": 1,
+          "durationMs": 6000.828,
+          "effect": "off",
+          "height": 80,
+          "paints": 0,
+          "phaseChanges": 0,
+          "scenario": "off",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 3,
+          "variant": "current",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 0.3333,
+          "cpuTicks": 2,
+          "dpr": 1,
+          "durationMs": 6001.092,
+          "effect": "steady",
+          "height": 80,
+          "paints": 0,
+          "phaseChanges": 0,
+          "scenario": "steady",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 3,
+          "variant": "current",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 0.1667,
+          "cpuTicks": 1,
+          "dpr": 1,
+          "durationMs": 6000.288,
+          "effect": "glow",
+          "height": 80,
+          "paints": 0,
+          "phaseChanges": 0,
+          "scenario": "glow",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 3,
+          "variant": "current",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 5.6663,
+          "cpuTicks": 34,
+          "dpr": 1,
+          "durationMs": 6000.422,
+          "effect": "breathe",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "scenario": "breathe",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 3,
+          "variant": "current",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 0.9999,
+          "cpuTicks": 6,
+          "dpr": 1,
+          "durationMs": 6000.544,
+          "effect": "orbit",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "scenario": "orbit",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 3,
+          "variant": "reference",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 0.9999,
+          "cpuTicks": 6,
+          "dpr": 1,
+          "durationMs": 6000.509,
+          "effect": "orbit",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "scenario": "orbit",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 3,
+          "variant": "current",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 1.3331,
+          "cpuTicks": 8,
+          "dpr": 1,
+          "durationMs": 6001.094,
+          "effect": "orbitGlow",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 121,
+          "scenario": "orbitGlow",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 3,
+          "variant": "reference",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 1.4999,
+          "cpuTicks": 9,
+          "dpr": 1,
+          "durationMs": 6000.551,
+          "effect": "orbitGlow",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "scenario": "orbitGlow",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 3,
+          "variant": "current",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 1.6664,
+          "cpuTicks": 10,
+          "dpr": 1,
+          "durationMs": 6001.052,
+          "effect": "orbitGlow",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "scenario": "starDottedOrbitGlow",
+          "shape": "star",
+          "ticksPerSecond": 100,
+          "trailPercent": 85,
+          "trailStyle": "dotted",
+          "trial": 3,
+          "variant": "reference",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 1.6665,
+          "cpuTicks": 10,
+          "dpr": 1,
+          "durationMs": 6000.736,
+          "effect": "orbitGlow",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "scenario": "starDottedOrbitGlow",
+          "shape": "star",
+          "ticksPerSecond": 100,
+          "trailPercent": 85,
+          "trailStyle": "dotted",
+          "trial": 3,
+          "variant": "current",
+          "width": 120
+        }
+      ],
+      "paired": {
+        "orbit": {
+          "beforeMinusAfterCpuPoints": [
+            0.1666,
+            -0.3333,
+            0
+          ],
+          "medianPoints": 0
+        },
+        "orbitGlow": {
+          "beforeMinusAfterCpuPoints": [
+            -0.1666,
+            0.1669,
+            -0.1668
+          ],
+          "medianPoints": -0.1666
+        },
+        "starDottedOrbitGlow": {
+          "beforeMinusAfterCpuPoints": [
+            -0.1669,
+            0.1665,
+            -0.0001
+          ],
+          "medianPoints": -0.0001
+        }
+      },
+      "summary": {
+        "breathe/current": {
+          "cpuMedianPercent": 5.6663,
+          "cpuPercent": [
+            5.9988,
+            5.6656,
+            5.6663
+          ],
+          "cpuRangePercent": [
+            5.6656,
+            5.9988
+          ],
+          "paints": [
+            120,
+            120,
+            120
+          ],
+          "phaseChanges": [
+            120,
+            120,
+            120
+          ]
+        },
+        "glow/current": {
+          "cpuMedianPercent": 0.3333,
+          "cpuPercent": [
+            0.3333,
+            0.3333,
+            0.1667
+          ],
+          "cpuRangePercent": [
+            0.1667,
+            0.3333
+          ],
+          "paints": [
+            0,
+            0,
+            0
+          ],
+          "phaseChanges": [
+            0,
+            0,
+            0
+          ]
+        },
+        "off/current": {
+          "cpuMedianPercent": 0.1667,
+          "cpuPercent": [
+            0.1667,
+            0.1667,
+            0.3333
+          ],
+          "cpuRangePercent": [
+            0.1667,
+            0.3333
+          ],
+          "paints": [
+            0,
+            0,
+            0
+          ],
+          "phaseChanges": [
+            0,
+            0,
+            0
+          ]
+        },
+        "orbit/current": {
+          "cpuMedianPercent": 0.9999,
+          "cpuPercent": [
+            0.9999,
+            1.1665,
+            0.9999
+          ],
+          "cpuRangePercent": [
+            0.9999,
+            1.1665
+          ],
+          "paints": [
+            120,
+            120,
+            120
+          ],
+          "phaseChanges": [
+            120,
+            120,
+            120
+          ]
+        },
+        "orbit/reference": {
+          "cpuMedianPercent": 0.9999,
+          "cpuPercent": [
+            1.1665,
+            0.8332,
+            0.9999
+          ],
+          "cpuRangePercent": [
+            0.8332,
+            1.1665
+          ],
+          "paints": [
+            120,
+            120,
+            120
+          ],
+          "phaseChanges": [
+            120,
+            120,
+            120
+          ]
+        },
+        "orbitGlow/current": {
+          "cpuMedianPercent": 1.4999,
+          "cpuPercent": [
+            1.4999,
+            1.1664,
+            1.4999
+          ],
+          "cpuRangePercent": [
+            1.1664,
+            1.4999
+          ],
+          "paints": [
+            120,
+            120,
+            120
+          ],
+          "phaseChanges": [
+            120,
+            120,
+            120
+          ]
+        },
+        "orbitGlow/reference": {
+          "cpuMedianPercent": 1.3333,
+          "cpuPercent": [
+            1.3333,
+            1.3333,
+            1.3331
+          ],
+          "cpuRangePercent": [
+            1.3331,
+            1.3333
+          ],
+          "paints": [
+            120,
+            120,
+            120
+          ],
+          "phaseChanges": [
+            120,
+            120,
+            121
+          ]
+        },
+        "starDottedOrbitGlow/current": {
+          "cpuMedianPercent": 1.8332,
+          "cpuPercent": [
+            1.9999,
+            1.8332,
+            1.6665
+          ],
+          "cpuRangePercent": [
+            1.6665,
+            1.9999
+          ],
+          "paints": [
+            120,
+            120,
+            120
+          ],
+          "phaseChanges": [
+            120,
+            121,
+            120
+          ]
+        },
+        "starDottedOrbitGlow/reference": {
+          "cpuMedianPercent": 1.833,
+          "cpuPercent": [
+            1.833,
+            1.9997,
+            1.6664
+          ],
+          "cpuRangePercent": [
+            1.6664,
+            1.9997
+          ],
+          "paints": [
+            120,
+            120,
+            120
+          ],
+          "phaseChanges": [
+            120,
+            120,
+            120
+          ]
+        },
+        "steady/current": {
+          "cpuMedianPercent": 0.3333,
+          "cpuPercent": [
+            0.3333,
+            0.1666,
+            0.3333
+          ],
+          "cpuRangePercent": [
+            0.1666,
+            0.3333
+          ],
+          "paints": [
+            0,
+            0,
+            0
+          ],
+          "phaseChanges": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "pixel": [
+        "2026-12-22T17:27:31.1823819Z Config: Using QtTest library 6.8.2, Qt 6.8.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 14.2.0), debian 13",
+        "2026-12-22T17:27:31.1833453Z QDEBUG : qmltestrunner::SoledadOutlinePixels::test_exact_strokes() qml: SO_OUTLINE_QT pixel_equivalence_cases=150 backend=software deterministic_phases",
+        "2026-12-22T17:27:31.1839858Z QDEBUG : qmltestrunner::SoledadOutlinePixels::test_orbit_geometry_cache() qml: SO_OUTLINE_ORBIT_CACHE phase_reuse=12 pattern_unchanged=true geometry_style_invalidation=7 independent_parameters=true motion_effect_active_restore=true exact_pixels=true",
+        "2026-12-22T17:27:31.1842265Z Totals: 6 passed, 0 failed, 0 skipped, 0 blacklisted, 16958ms"
+      ]
+    },
+    "opengl": {
+      "job": 157872720980,
+      "runs": [
+        {
+          "backend": "opengl",
+          "cpuPercent": 0.1667,
+          "cpuTicks": 1,
+          "dpr": 1,
+          "durationMs": 6000.339,
+          "effect": "off",
+          "height": 80,
+          "paints": 0,
+          "phaseChanges": 0,
+          "scenario": "off",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 1,
+          "variant": "current",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 0.3333,
+          "cpuTicks": 2,
+          "dpr": 1,
+          "durationMs": 6000.939,
+          "effect": "steady",
+          "height": 80,
+          "paints": 0,
+          "phaseChanges": 0,
+          "scenario": "steady",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 1,
+          "variant": "current",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 0.4999,
+          "cpuTicks": 3,
+          "dpr": 1,
+          "durationMs": 6000.812,
+          "effect": "glow",
+          "height": 80,
+          "paints": 0,
+          "phaseChanges": 0,
+          "scenario": "glow",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 1,
+          "variant": "current",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 6.832,
+          "cpuTicks": 41,
+          "dpr": 1,
+          "durationMs": 6001.187,
+          "effect": "breathe",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "scenario": "breathe",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 1,
+          "variant": "current",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 2.9999,
+          "cpuTicks": 18,
+          "dpr": 1,
+          "durationMs": 6000.205,
+          "effect": "orbit",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "scenario": "orbit",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 1,
+          "variant": "reference",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 2.9994,
+          "cpuTicks": 18,
+          "dpr": 1,
+          "durationMs": 6001.182,
+          "effect": "orbit",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "scenario": "orbit",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 1,
+          "variant": "current",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 3.3327,
+          "cpuTicks": 20,
+          "dpr": 1,
+          "durationMs": 6001.095,
+          "effect": "orbitGlow",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "scenario": "orbitGlow",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 1,
+          "variant": "reference",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 3.1661,
+          "cpuTicks": 19,
+          "dpr": 1,
+          "durationMs": 6001.151,
+          "effect": "orbitGlow",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "scenario": "orbitGlow",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 1,
+          "variant": "current",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 3.6662,
+          "cpuTicks": 22,
+          "dpr": 1,
+          "durationMs": 6000.775,
+          "effect": "orbitGlow",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "scenario": "starDottedOrbitGlow",
+          "shape": "star",
+          "ticksPerSecond": 100,
+          "trailPercent": 85,
+          "trailStyle": "dotted",
+          "trial": 1,
+          "variant": "reference",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 3.3327,
+          "cpuTicks": 20,
+          "dpr": 1,
+          "durationMs": 6001.182,
+          "effect": "orbitGlow",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "scenario": "starDottedOrbitGlow",
+          "shape": "star",
+          "ticksPerSecond": 100,
+          "trailPercent": 85,
+          "trailStyle": "dotted",
+          "trial": 1,
+          "variant": "current",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 3.333,
+          "cpuTicks": 20,
+          "dpr": 1,
+          "durationMs": 6000.565,
+          "effect": "orbitGlow",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 121,
+          "scenario": "starDottedOrbitGlow",
+          "shape": "star",
+          "ticksPerSecond": 100,
+          "trailPercent": 85,
+          "trailStyle": "dotted",
+          "trial": 2,
+          "variant": "current",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 3.4997,
+          "cpuTicks": 21,
+          "dpr": 1,
+          "durationMs": 6000.592,
+          "effect": "orbitGlow",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 121,
+          "scenario": "starDottedOrbitGlow",
+          "shape": "star",
+          "ticksPerSecond": 100,
+          "trailPercent": 85,
+          "trailStyle": "dotted",
+          "trial": 2,
+          "variant": "reference",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 2.9996,
+          "cpuTicks": 18,
+          "dpr": 1,
+          "durationMs": 6000.708,
+          "effect": "orbitGlow",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 121,
+          "scenario": "orbitGlow",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 2,
+          "variant": "current",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 3.333,
+          "cpuTicks": 20,
+          "dpr": 1,
+          "durationMs": 6000.646,
+          "effect": "orbitGlow",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 121,
+          "scenario": "orbitGlow",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 2,
+          "variant": "reference",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 3.1661,
+          "cpuTicks": 19,
+          "dpr": 1,
+          "durationMs": 6000.994,
+          "effect": "orbit",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "scenario": "orbit",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 2,
+          "variant": "current",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 2.9998,
+          "cpuTicks": 18,
+          "dpr": 1,
+          "durationMs": 6000.305,
+          "effect": "orbit",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "scenario": "orbit",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 2,
+          "variant": "reference",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 6.6656,
+          "cpuTicks": 40,
+          "dpr": 1,
+          "durationMs": 6000.92,
+          "effect": "breathe",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "scenario": "breathe",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 2,
+          "variant": "current",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 0.3333,
+          "cpuTicks": 2,
+          "dpr": 1,
+          "durationMs": 6001.118,
+          "effect": "glow",
+          "height": 80,
+          "paints": 0,
+          "phaseChanges": 0,
+          "scenario": "glow",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 2,
+          "variant": "current",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 0.6665,
+          "cpuTicks": 4,
+          "dpr": 1,
+          "durationMs": 6001.111,
+          "effect": "steady",
+          "height": 80,
+          "paints": 0,
+          "phaseChanges": 0,
+          "scenario": "steady",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 2,
+          "variant": "current",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 0.3333,
+          "cpuTicks": 2,
+          "dpr": 1,
+          "durationMs": 6000.857,
+          "effect": "off",
+          "height": 80,
+          "paints": 0,
+          "phaseChanges": 0,
+          "scenario": "off",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 2,
+          "variant": "current",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 0.3333,
+          "cpuTicks": 2,
+          "dpr": 1,
+          "durationMs": 6000.456,
+          "effect": "off",
+          "height": 80,
+          "paints": 0,
+          "phaseChanges": 0,
+          "scenario": "off",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 3,
+          "variant": "current",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 0.4999,
+          "cpuTicks": 3,
+          "dpr": 1,
+          "durationMs": 6000.694,
+          "effect": "steady",
+          "height": 80,
+          "paints": 0,
+          "phaseChanges": 0,
+          "scenario": "steady",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 3,
+          "variant": "current",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 0.3333,
+          "cpuTicks": 2,
+          "dpr": 1,
+          "durationMs": 6001.034,
+          "effect": "glow",
+          "height": 80,
+          "paints": 0,
+          "phaseChanges": 0,
+          "scenario": "glow",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 3,
+          "variant": "current",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 7.1656,
+          "cpuTicks": 43,
+          "dpr": 1,
+          "durationMs": 6000.853,
+          "effect": "breathe",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 121,
+          "scenario": "breathe",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 3,
+          "variant": "current",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 2.8329,
+          "cpuTicks": 17,
+          "dpr": 1,
+          "durationMs": 6000.89,
+          "effect": "orbit",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 121,
+          "scenario": "orbit",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 3,
+          "variant": "reference",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 2.833,
+          "cpuTicks": 17,
+          "dpr": 1,
+          "durationMs": 6000.637,
+          "effect": "orbit",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "scenario": "orbit",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 3,
+          "variant": "current",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 3.1665,
+          "cpuTicks": 19,
+          "dpr": 1,
+          "durationMs": 6000.36,
+          "effect": "orbitGlow",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "scenario": "orbitGlow",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 3,
+          "variant": "reference",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 3.1662,
+          "cpuTicks": 19,
+          "dpr": 1,
+          "durationMs": 6000.808,
+          "effect": "orbitGlow",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "scenario": "orbitGlow",
+          "shape": "capsule",
+          "ticksPerSecond": 100,
+          "trailPercent": 22,
+          "trailStyle": "solid",
+          "trial": 3,
+          "variant": "current",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 3.4996,
+          "cpuTicks": 21,
+          "dpr": 1,
+          "durationMs": 6000.685,
+          "effect": "orbitGlow",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "scenario": "starDottedOrbitGlow",
+          "shape": "star",
+          "ticksPerSecond": 100,
+          "trailPercent": 85,
+          "trailStyle": "dotted",
+          "trial": 3,
+          "variant": "reference",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 3.3326,
+          "cpuTicks": 20,
+          "dpr": 1,
+          "durationMs": 6001.31,
+          "effect": "orbitGlow",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "scenario": "starDottedOrbitGlow",
+          "shape": "star",
+          "ticksPerSecond": 100,
+          "trailPercent": 85,
+          "trailStyle": "dotted",
+          "trial": 3,
+          "variant": "current",
+          "width": 120
+        }
+      ],
+      "paired": {
+        "orbit": {
+          "beforeMinusAfterCpuPoints": [
+            0.0005,
+            -0.1663,
+            -0.0001
+          ],
+          "medianPoints": -0.0001
+        },
+        "orbitGlow": {
+          "beforeMinusAfterCpuPoints": [
+            0.1666,
+            0.3334,
+            0.0003
+          ],
+          "medianPoints": 0.1666
+        },
+        "starDottedOrbitGlow": {
+          "beforeMinusAfterCpuPoints": [
+            0.3335,
+            0.1667,
+            0.167
+          ],
+          "medianPoints": 0.167
+        }
+      },
+      "summary": {
+        "breathe/current": {
+          "cpuMedianPercent": 6.832,
+          "cpuPercent": [
+            6.832,
+            6.6656,
+            7.1656
+          ],
+          "cpuRangePercent": [
+            6.6656,
+            7.1656
+          ],
+          "paints": [
+            120,
+            120,
+            120
+          ],
+          "phaseChanges": [
+            120,
+            120,
+            121
+          ]
+        },
+        "glow/current": {
+          "cpuMedianPercent": 0.3333,
+          "cpuPercent": [
+            0.4999,
+            0.3333,
+            0.3333
+          ],
+          "cpuRangePercent": [
+            0.3333,
+            0.4999
+          ],
+          "paints": [
+            0,
+            0,
+            0
+          ],
+          "phaseChanges": [
+            0,
+            0,
+            0
+          ]
+        },
+        "off/current": {
+          "cpuMedianPercent": 0.3333,
+          "cpuPercent": [
+            0.1667,
+            0.3333,
+            0.3333
+          ],
+          "cpuRangePercent": [
+            0.1667,
+            0.3333
+          ],
+          "paints": [
+            0,
+            0,
+            0
+          ],
+          "phaseChanges": [
+            0,
+            0,
+            0
+          ]
+        },
+        "orbit/current": {
+          "cpuMedianPercent": 2.9994,
+          "cpuPercent": [
+            2.9994,
+            3.1661,
+            2.833
+          ],
+          "cpuRangePercent": [
+            2.833,
+            3.1661
+          ],
+          "paints": [
+            120,
+            120,
+            120
+          ],
+          "phaseChanges": [
+            120,
+            120,
+            120
+          ]
+        },
+        "orbit/reference": {
+          "cpuMedianPercent": 2.9998,
+          "cpuPercent": [
+            2.9999,
+            2.9998,
+            2.8329
+          ],
+          "cpuRangePercent": [
+            2.8329,
+            2.9999
+          ],
+          "paints": [
+            120,
+            120,
+            120
+          ],
+          "phaseChanges": [
+            120,
+            120,
+            121
+          ]
+        },
+        "orbitGlow/current": {
+          "cpuMedianPercent": 3.1661,
+          "cpuPercent": [
+            3.1661,
+            2.9996,
+            3.1662
+          ],
+          "cpuRangePercent": [
+            2.9996,
+            3.1662
+          ],
+          "paints": [
+            120,
+            120,
+            120
+          ],
+          "phaseChanges": [
+            120,
+            121,
+            120
+          ]
+        },
+        "orbitGlow/reference": {
+          "cpuMedianPercent": 3.3327,
+          "cpuPercent": [
+            3.3327,
+            3.333,
+            3.1665
+          ],
+          "cpuRangePercent": [
+            3.1665,
+            3.333
+          ],
+          "paints": [
+            120,
+            120,
+            120
+          ],
+          "phaseChanges": [
+            120,
+            121,
+            120
+          ]
+        },
+        "starDottedOrbitGlow/current": {
+          "cpuMedianPercent": 3.3327,
+          "cpuPercent": [
+            3.3327,
+            3.333,
+            3.3326
+          ],
+          "cpuRangePercent": [
+            3.3326,
+            3.333
+          ],
+          "paints": [
+            120,
+            120,
+            120
+          ],
+          "phaseChanges": [
+            120,
+            121,
+            120
+          ]
+        },
+        "starDottedOrbitGlow/reference": {
+          "cpuMedianPercent": 3.4997,
+          "cpuPercent": [
+            3.6662,
+            3.4997,
+            3.4996
+          ],
+          "cpuRangePercent": [
+            3.4996,
+            3.6662
+          ],
+          "paints": [
+            120,
+            120,
+            120
+          ],
+          "phaseChanges": [
+            120,
+            121,
+            120
+          ]
+        },
+        "steady/current": {
+          "cpuMedianPercent": 0.4999,
+          "cpuPercent": [
+            0.3333,
+            0.6665,
+            0.4999
+          ],
+          "cpuRangePercent": [
+            0.3333,
+            0.6665
+          ],
+          "paints": [
+            0,
+            0,
+            0
+          ],
+          "phaseChanges": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "pixel": [
+        "2026-12-22T17:27:30.7090954Z Config: Using QtTest library 6.8.2, Qt 6.8.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 14.2.0), debian 13",
+        "2026-12-22T17:27:30.7098863Z QDEBUG : qmltestrunner::SoledadOutlinePixels::test_exact_strokes() qml: SO_OUTLINE_QT pixel_equivalence_cases=150 backend=software deterministic_phases",
+        "2026-12-22T17:27:30.7105398Z QDEBUG : qmltestrunner::SoledadOutlinePixels::test_orbit_geometry_cache() qml: SO_OUTLINE_ORBIT_CACHE phase_reuse=12 pattern_unchanged=true geometry_style_invalidation=7 independent_parameters=true motion_effect_active_restore=true exact_pixels=true",
+        "2026-12-22T17:27:30.7111999Z Totals: 6 passed, 0 failed, 0 skipped, 0 blacklisted, 17282ms",
+        "2026-12-22T17:27:30.7123319Z qt.rhi.general: OpenGL VENDOR: Mesa RENDERER: llvmpipe (LLVM 19.1.7, 256 bits) VERSION: 4.5 (Compatibility Profile) Mesa 25.0.7-2+deb13u1"
+      ]
+    }
+  },
+  "limitations": "Three pairs, 100 CPU ticks/s approximately 0.167 CPU percentage points per tick; no conclusion about overall CPU reduction or energy. Old visual label hardcoded software in both jobs; actual RHI established by Qt logs and GraphicsInfo validation for all samples; label-only change tested separately.",
+  "next": "T40-EB17: investigar el costo de respiración luminosa de SoActivityOutline (5,666/6,832% en el tester) mediante controles aislados Qt con igual cadencia, geometría y trazos, diferenciar variación de alfa de costo de pintado/transferencia y probar candidatos solo si conservan píxeles exactos. No reabrir caché orbital ni respiración del fondo EB14 sin evidencia nueva; T47/T50, energía física pendientes y T56 último tramo, sin beta pública."
+}
