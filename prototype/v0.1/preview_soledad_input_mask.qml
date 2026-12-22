@@ -775,7 +775,7 @@ Window {
         id: taskThumbnail
         appearanceHost: bar
         audioProvider: smartbarTaskAudio
-        audioState: probe.audioForWindows([windowUuid])
+        audioState: taskThumbnail.visible ? probe.audioForWindows([windowUuid]) : AudioPolicy.stateForIdentities([], [])
         audioMuteEnabled: bar.taskAudioMuteEnabled
         audioVolumeEnabled: bar.taskAudioVolumeEnabled
         runtimeActive: smartbarContinuousMode
@@ -861,7 +861,7 @@ Window {
         id: groupPicker
         appearanceHost: bar
         audioProvider: smartbarTaskAudio
-        audioState: probe.audioForWindows(groupUuids)
+        audioState: groupPicker.visible ? probe.audioForWindows(groupUuids) : AudioPolicy.stateForIdentities([], [])
         audioMuteEnabled: bar.taskAudioMuteEnabled
         audioVolumeEnabled: bar.taskAudioVolumeEnabled
         runtimeActive: smartbarContinuousMode
