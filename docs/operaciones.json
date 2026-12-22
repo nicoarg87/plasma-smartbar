@@ -1669,5 +1669,12 @@
       "document"
     ],
     "next": "Ensayar reutilización de textura con opacidad de nodo (sin modificar runtime hasta prueba), comparar píxel a píxel incluyendo alpha, fondos, formas y recortes, medir repintados y costo CPU de procesos Qt aislados. Si no hay equivalencia exacta, descartar y evaluar alternativa sin sacrificar apariencia."
+  },
+  {
+    "operation": "2026-12-22-t40-eb14-superficie-respiracion-01",
+    "type": "checkpoint",
+    "commit": "140498da7a192ca8819fae27e895b13fe5ac6193",
+    "evidence": "Cinco blobs exactos cotejados, diff exclusivamente test/CI. Generador Python, estructura de recortes y sintaxis YAML/Bash aprobados; Node dirigido test_exclusive_soledad_surface 240 trazas visibles exactas, ocultas 1200→0; entorno local qmltestrunner wrapper Qt5 sin binario y sin Qt6 runner. CI exacta 51116202490 matriz software/OpenGL RHI y 51116202180 Node, en curso. Candidato solo de ensayo: opacity de nodo y textura opaca para degradado de Canvas normal, no afecta tip con contorno fijo.",
+    "next": "Leer BREATH_PIXELS y BREATH_PROFILE_RESULT de ambos jobs, verificar 384 casos baseline exactos, recortes, conteos y tres pares CPU por backend; si candidato no conserva píxeles exactos, descartar y evaluar alternativa de invalidación exactamente equivalente; no entrar a runtime hasta criterio verificado."
   }
 ]

@@ -1,0 +1,10 @@
+{
+  "task": "T40-EB14",
+  "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+  "status": "pending",
+  "scope": "evaluar y reducir, solo con equivalencia visual estricta, redibujado del fondo visible de Soledad durante respiración de 50 ms; conservar cadencia, fase, colores, alpha, contorno, formas, recortes, geometría y preferencias",
+  "acceptance": "384 combinaciones por backend con control idéntico, equivalencia estricta de candidato (o rechazo explícito), recorte sólido, cadencia 50 ms y perfil CPU de tres pares por backend y conteo de paints; regresiones Node y documentación. No inferir consumo físico.",
+  "stage": "CI de comparación visual y costo real aislado",
+  "evidence": "Cinco blobs exactos cotejados, diff exclusivamente test/CI. Generador Python, estructura de recortes y sintaxis YAML/Bash aprobados; Node dirigido test_exclusive_soledad_surface 240 trazas visibles exactas, ocultas 1200→0; entorno local qmltestrunner wrapper Qt5 sin binario y sin Qt6 runner. CI exacta 51116202490 matriz software/OpenGL RHI y 51116202180 Node, en curso. Candidato solo de ensayo: opacity de nodo y textura opaca para degradado de Canvas normal, no afecta tip con contorno fijo.",
+  "next": "Leer BREATH_PIXELS y BREATH_PROFILE_RESULT de ambos jobs, verificar 384 casos baseline exactos, recortes, conteos y tres pares CPU por backend; si candidato no conserva píxeles exactos, descartar y evaluar alternativa de invalidación exactamente equivalente; no entrar a runtime hasta criterio verificado."
+}
