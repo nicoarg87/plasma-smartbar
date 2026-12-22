@@ -1634,5 +1634,12 @@
       "document"
     ],
     "next": "Medir CPU de hilo y despertares del dispatcher Qt con proveedor deshabilitado y habilitado ante servidor PulseAudio privado y flujo de prueba; conservar refresco, reintento, timeouts y escritura. Ejecutar regresiones nativas pertinentes en CI."
+  },
+  {
+    "operation": "2026-12-22-t40-eb13-task-audio-idle-01",
+    "type": "checkpoint",
+    "commit": "44367061a062a9031daaf6902ceeb67925e9f86c",
+    "evidence": "Cinco blobs exactos releídos; solo pruebas/CI, TaskAudio productivo intacto. Bash -n y YAML parseados. Entorno local sin Qt6Core/libpulse dev (pkg-config) y prueba del servidor privado retornó socket(): Operation not permitted / Connection refused (exit 1), sin tocar audio del usuario. CI por SHA exacto: 51111168042 Qt/SNI, 51111168068 Debian/Arch (alternativa Debian con PulseAudio privado y pruebas audio), 51111168272 Node y 51111168135 paquete, en curso.",
+    "next": "Leer logs TASK_AUDIO_IDLE de ambos escenarios (tres pares de 6 s), resultados audio_ready/pulse/no_pulse, verificar estabilidad de inventario, calcular diferencia CPU de hilo y despertares dispatcher; no inferir energía. Cerrar EB13 si se satisface criterio, o corregir ensayo."
   }
 ]
