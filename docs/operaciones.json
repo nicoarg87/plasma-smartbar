@@ -1607,5 +1607,17 @@
     "commit": "334173bafb7ccab62e11cf50abf19f34df678057",
     "evidence": "Cinco blobs experimentales exactos releídos. Node local test_popup_audio_visibility falla en referencia sin guardas (240 llamadas, 4800 visitas, 240 accesos a streams) y aprueba con guardas (0 en los tres; estados visibles exactos y reapertura actualizada); test_task_audio_real también aprueba. CI por SHA exacto: 51106095433 Node, 51106095820 Qt superficies, 51106095638 paquete, 51106095607 Debian/Arch; pendientes de resultado.",
     "next": "Obtener resultado Qt POPUP_AUDIO_QT (240→0 llamadas, estado visible exacto y volumen al reabrir), Node completo y paquetes; corregir cualquier fallo y cerrar P08. T40 global y T56 pendientes."
+  },
+  {
+    "operation": "2026-12-22-t40-eb12-audio-popups-01",
+    "type": "checkpoint",
+    "commit": "334173bafb7ccab62e11cf50abf19f34df678057",
+    "evidence": "CI por SHA exacto Node 172/172, Qt 20/20 POPUP_AUDIO_QT 240→0, visible exacto y recuperación volumen 63; tres paquetes success y logs comprobados. Sin inferir consumo físico.",
+    "next": "T40-EB13: evaluar costo real de mantenimiento TaskAudio (80 ms) con criterio de latencia, recuperación de suscripciones, reintento, identidad y guardas; preservar funciones y no modificar sin evidencia. T56 al final; T47/T50 y energía pendientes."
+  },
+  {
+    "operation": "2026-12-22-t40-eb12-audio-popups-01",
+    "type": "close",
+    "progressId": "2026-12-22-eb12-audio-popups-verificado"
   }
 ]

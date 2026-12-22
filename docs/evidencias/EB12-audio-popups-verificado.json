@@ -1,0 +1,54 @@
+{
+  "task": "T40-EB12",
+  "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+  "status": "verified",
+  "scope": "evitar resolución de audio de miniatura individual y selector agrupado mientras sus ventanas están ocultas; conservar estado actual de audio al revelar y no modificar proveedor, acciones ni controles",
+  "acceptance": "240 resoluciones/4800 visitas simuladas de referencia a cero ocultas, equivalencia de estado en ambas superficies al revelar/actualizar y recuperar última información; Qt QML real aislado, contrato de proveedor y escritura intacto, Node y paquete/CI por SHA exacto; no inferir porcentaje CPU/energía.",
+  "outcome": "corrected",
+  "commits": [
+    "334173bafb7ccab62e11cf50abf19f34df678057"
+  ],
+  "requiredChecks": [
+    "static",
+    "node",
+    "ci",
+    "document"
+  ],
+  "checks": [
+    {
+      "kind": "static",
+      "result": "pass",
+      "evidence": "Cinco blobs exactos comprobados, guardas de las dos ventanas en host y fixture QML cotejadas; proveedor/acciones/controles sin cambios."
+    },
+    {
+      "kind": "node",
+      "result": "pass",
+      "evidence": "Test dirigido local falla referencia (240 llamadas/4800 visitas/240 accesos a streams), aprueba candidato 0/0/0 y equivalencia visible. test_task_audio_real local aprobado; run exacto 51106095433 job 157813771302 success, 172/172 y POPUP_AUDIO_NODE comprobado."
+    },
+    {
+      "kind": "ci",
+      "result": "pass",
+      "evidence": "Qt superficies 51106095820 job 157813773674 success, 20/20, POPUP_AUDIO_QT 240→0, estado visible exacto, volumen reabierto 63; POPUP_BREATHING 24/24. Paquete 51106095638 job 157813773092 success PACKAGE_INSTALL y SNI_QML_TRANSPORT; Debian/Arch 51106095607 jobs 157813772475/157813771363 NATIVE_PACKAGE_INSTALL success, logs comprobados. Fixture aislado sin Wayland físico ni servidor audio."
+    },
+    {
+      "kind": "document",
+      "result": "pass",
+      "evidence": "Estado, Plan y Estabilización beta asociados a blobs del cierre; comprobar relectura exacta tras publicación antes de notificar."
+    }
+  ],
+  "documentation": [
+    {
+      "path": "docs/ESTADO_PROYECTO.md",
+      "blob": "5305ce73e18d6939a7e73f211ce543d58e36f07d"
+    },
+    {
+      "path": "docs/PLAN_SANEAMIENTO.md",
+      "blob": "cd17902f5b5da6c2960ca106c4b7ba1e4c036699"
+    },
+    {
+      "path": "docs/ESTABILIZACION_BETA_2026-12-21.md",
+      "blob": "6e5371e47a9b0c68c4919fe5fc82170eb19bb03e"
+    }
+  ],
+  "next": "T40-EB13: evaluar costo real de mantenimiento TaskAudio (80 ms) con criterio de latencia, recuperación de suscripciones, reintento, identidad y guardas; preservar funciones y no modificar sin evidencia. T56 al final; T47/T50 y energía pendientes."
+}
