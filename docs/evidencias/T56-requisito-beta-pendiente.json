@@ -1,0 +1,10 @@
+{
+  "task": "T56/#50",
+  "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+  "scope": "gesto de barra de título clic izquierdo sostenido + rueda y su trazabilidad en puertas de aceptación beta",
+  "acceptance": "Rotación circular en ambos sentidos, solo cuando se sostiene izquierdo sobre zona arrastrable verificada, final inmediato al soltar, conservar arrastre/rueda sola/control de pestañas y fullscreen, no intervenir KWin/panel ni capturar globalmente; acreditar compatibilidad SSD/CSD o decisión expresa sobre alcance. Mantener visible como pendiente de beta.",
+  "status": "pending",
+  "stage": "Registro de requisito previo a beta; implementación segura no demostrada",
+  "evidence": "Issue #50 abierto (solicitud 15/12; cuatro comentarios 16/12, incluido último #issuecomment-7775597154). Se recuperaron íntegros y contrastaron Estado/Manual/Plan y tabla beta: T56 estaba diferida en Estado/Plan, ausente en tabla beta. No se ejecutó una prueba funcional ni se modificó runtime. Las alternativas ya investigadas en 16/12 no satisfacen simultáneamente semántica CSD, rueda, botón/liberación y conservación de gestos.",
+  "next": "Mantener T56 abierta en el hito beta; reabrir evaluación si surge integración oficial/aislada que aporte evidencia nueva, o si mantenedor decide limitación de compatibilidad. Continuar optimización T40 independiente sin declarar beta lista ni exigir diagnóstico manual redundante."
+}
