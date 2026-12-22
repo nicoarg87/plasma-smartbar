@@ -1744,5 +1744,21 @@
     "operation": "2026-12-22-t40-eb15-orbit-geometry-01",
     "type": "close",
     "progressId": "2026-12-22-eb15-orbita-verificado"
+  },
+  {
+    "operation": "2026-12-22-t40-eb16-profile-outline-01",
+    "type": "start",
+    "task": "T40-EB16",
+    "scope": "Cuantificar CPU y paints de SoActivityOutline real Qt aislado: modos fijo y animados, comparación EB15 antes/después con igual geometría y cadencia; evaluar prioridad sin cambios productivos ni extrapolar energía física.",
+    "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+    "baseMain": "b6001c16dd75b4ad4c0b40e221d6f59837b47da8",
+    "baseExperimental": "926480148be1e373141ca2b4f3aa1eec547d2e36",
+    "requiredChecks": [
+      "static",
+      "node",
+      "ci",
+      "document"
+    ],
+    "next": "Publicar fixture de perfil Qt y ejecutar software/OpenGL RHI, tres muestras por escenario con 6 s medidos y calentamiento; cotejar datos, píxeles y cadencia, determinar si conviene seguir optimizando geometría."
   }
 ]
