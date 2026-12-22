@@ -1641,5 +1641,17 @@
     "commit": "44367061a062a9031daaf6902ceeb67925e9f86c",
     "evidence": "Cinco blobs exactos releídos; solo pruebas/CI, TaskAudio productivo intacto. Bash -n y YAML parseados. Entorno local sin Qt6Core/libpulse dev (pkg-config) y prueba del servidor privado retornó socket(): Operation not permitted / Connection refused (exit 1), sin tocar audio del usuario. CI por SHA exacto: 51111168042 Qt/SNI, 51111168068 Debian/Arch (alternativa Debian con PulseAudio privado y pruebas audio), 51111168272 Node y 51111168135 paquete, en curso.",
     "next": "Leer logs TASK_AUDIO_IDLE de ambos escenarios (tres pares de 6 s), resultados audio_ready/pulse/no_pulse, verificar estabilidad de inventario, calcular diferencia CPU de hilo y despertares dispatcher; no inferir energía. Cerrar EB13 si se satisface criterio, o corregir ensayo."
+  },
+  {
+    "operation": "2026-12-22-t40-eb13-task-audio-idle-01",
+    "type": "checkpoint",
+    "commit": "44367061a062a9031daaf6902ceeb67925e9f86c",
+    "evidence": "CI exacto Node 172/172, Qt/SNI Ubuntu 22/22, Debian audio 5/5 y paquetes experimental/Debian/Arch success; 24 muestras totales con inventario estable. Diferencias medias CPU hilo Debian 0,111731/0,114744 puntos, Ubuntu 0,082225/0,089188; 2→77 señales awake cada 6 s. Sin cambios productivos ni medición de energía. Conservar mecanismo.",
+    "next": "T40-EB14: evaluar costo y propagación de actualizaciones del degradado respirante en la superficie visible de Soledad (temporizador 50 ms), no repetir guardas de popups EB10; conservar fase, cadencia, píxeles, tema, geometría y preferencias. T47/T50 y energía física pendientes; T56 último tramo, sin beta pública."
+  },
+  {
+    "operation": "2026-12-22-t40-eb13-task-audio-idle-01",
+    "type": "close",
+    "progressId": "2026-12-22-eb13-task-audio-idle-verificado"
   }
 ]

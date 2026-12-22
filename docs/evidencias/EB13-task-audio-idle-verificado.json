@@ -1,0 +1,52 @@
+{
+  "task": "T40-EB13",
+  "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+  "status": "verified",
+  "scope": "cuantificar costo real aislado de mantenimiento del proveedor TaskAudio en reposo, con y sin reproducción, y preservar tiempo de reacción, identidad, recuperación y acciones; no cambiar runtime sin evidencia de oportunidad",
+  "acceptance": "Medir tres pares de muestras de 6 s con event loop Qt real, deshabilitado/habilitado, servidor privado con 0 y 1 flujo, inventario estable y guardas; validar muting/volumen, timeout, recuperación, opcionalidad, sin extrapolación física. Decidir si costo justifica cambio de runtime.",
+  "outcome": "no-defect",
+  "commits": [
+    "44367061a062a9031daaf6902ceeb67925e9f86c"
+  ],
+  "requiredChecks": [
+    "static",
+    "ci",
+    "document"
+  ],
+  "checks": [
+    {
+      "kind": "static",
+      "result": "pass",
+      "evidence": "Cinco archivos de prueba/CI cotejados exactos, diff productivo vacío; TaskAudio original y habilitación solo Soledad verificados, Bash -n de shell/CI y YAML válidos."
+    },
+    {
+      "kind": "ci",
+      "result": "pass",
+      "evidence": "Debian 51111168068 job 157831598080 audio 5/5 y Ubuntu 51111168042 job 157831596959 CTest 22/22, 12 muestras por job TASK_AUDIO_IDLE, inventario estable, diferencias CPU hilo 0,111731/0,114744 y 0,082225/0,089188 puntos, 2→77 señales awake, no energía. Node 172/172 51111168272 job 157831597125, paquete 51111168135 job 157831597471 y Arch job 157831597507 success, logs cotejados; Debian NATIVE_PACKAGE_INSTALL aprobado."
+    },
+    {
+      "kind": "document",
+      "result": "pass",
+      "evidence": "Estado, Plan, Estabilización y datos de muestras asociados a blobs del cierre; verificar relectura exacta después de publicación antes de comunicar cierre."
+    }
+  ],
+  "documentation": [
+    {
+      "path": "docs/ESTADO_PROYECTO.md",
+      "blob": "d6ea7b19c058390acb3ba1abbfb11e0c567ce134"
+    },
+    {
+      "path": "docs/PLAN_SANEAMIENTO.md",
+      "blob": "6ad10cf6a5e1bf6e2b2300f67193f680ac4e41d1"
+    },
+    {
+      "path": "docs/ESTABILIZACION_BETA_2026-12-21.md",
+      "blob": "a6ba4e8eb8d727bfa0ae9651ac21bf25ff4bc337"
+    },
+    {
+      "path": "docs/evidencia/rendimiento/2026-12-22-eb13-task-audio-idle.json",
+      "blob": "67a507a1000898af0353e12a37b9206a0b547322"
+    }
+  ],
+  "next": "T40-EB14: evaluar costo y propagación de actualizaciones del degradado respirante en la superficie visible de Soledad (temporizador 50 ms), no repetir guardas de popups EB10; conservar fase, cadencia, píxeles, tema, geometría y preferencias. T47/T50 y energía física pendientes; T56 último tramo, sin beta pública."
+}

@@ -1,0 +1,354 @@
+{
+  "task": "T40-EB13",
+  "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+  "cut": "44367061a062a9031daaf6902ceeb67925e9f86c",
+  "scope": "cuantificar costo real aislado de mantenimiento del proveedor TaskAudio en reposo, con y sin reproducción, y preservar tiempo de reacción, identidad, recuperación y acciones; no cambiar runtime sin evidencia de oportunidad",
+  "method": "Qt real QCoreApplication event loop, isolated PulseAudio private null sink, 3 paired 6s samples per scenario, alternated order, thread CPU clock excludes other threads and daemon; dispatcher awake is signal count not physical wakeups",
+  "debian": {
+    "run": 51111168068,
+    "job": 157831598080,
+    "rows": [
+      {
+        "streams": 0,
+        "trial": 1,
+        "enabled": 0,
+        "wallNs": 6006114854,
+        "cpuNs": 91170,
+        "awake": 2,
+        "changes": 0,
+        "cpuPercent": 0.001517952989848036,
+        "awakePerSec": 0.3329939650867689
+      },
+      {
+        "streams": 0,
+        "trial": 1,
+        "enabled": 1,
+        "wallNs": 6000390214,
+        "cpuNs": 6715519,
+        "awake": 77,
+        "changes": 0,
+        "cpuPercent": 0.11191803800245315,
+        "awakePerSec": 12.832498763221269
+      },
+      {
+        "streams": 0,
+        "trial": 2,
+        "enabled": 1,
+        "wallNs": 6000267366,
+        "cpuNs": 6815984,
+        "awake": 77,
+        "changes": 0,
+        "cpuPercent": 0.11359467144117924,
+        "awakePerSec": 12.832761492648459
+      },
+      {
+        "streams": 0,
+        "trial": 2,
+        "enabled": 0,
+        "wallNs": 6006134849,
+        "cpuNs": 106424,
+        "awake": 2,
+        "changes": 0,
+        "cpuPercent": 0.0017719215881028582,
+        "awakePerSec": 0.33299285651786403
+      },
+      {
+        "streams": 0,
+        "trial": 3,
+        "enabled": 0,
+        "wallNs": 6006195364,
+        "cpuNs": 97760,
+        "awake": 2,
+        "changes": 0,
+        "cpuPercent": 0.0016276526831936731,
+        "awakePerSec": 0.3329895014717007
+      },
+      {
+        "streams": 0,
+        "trial": 3,
+        "enabled": 1,
+        "wallNs": 6000408459,
+        "cpuNs": 6876314,
+        "awake": 77,
+        "changes": 0,
+        "cpuPercent": 0.11459743194125778,
+        "awakePerSec": 12.832459744387544
+      },
+      {
+        "streams": 1,
+        "trial": 1,
+        "enabled": 0,
+        "wallNs": 6006150670,
+        "cpuNs": 120660,
+        "awake": 2,
+        "changes": 0,
+        "cpuPercent": 0.0020089406115414684,
+        "awakePerSec": 0.33299197937037434
+      },
+      {
+        "streams": 1,
+        "trial": 1,
+        "enabled": 1,
+        "wallNs": 6000343052,
+        "cpuNs": 7106706,
+        "awake": 77,
+        "changes": 0,
+        "cpuPercent": 0.11843832824910291,
+        "awakePerSec": 12.83259962517223
+      },
+      {
+        "streams": 1,
+        "trial": 2,
+        "enabled": 1,
+        "wallNs": 6000442950,
+        "cpuNs": 7049979,
+        "awake": 77,
+        "changes": 0,
+        "cpuPercent": 0.11749097622867992,
+        "awakePerSec": 12.83238598243818
+      },
+      {
+        "streams": 1,
+        "trial": 2,
+        "enabled": 0,
+        "wallNs": 6006147026,
+        "cpuNs": 115964,
+        "awake": 2,
+        "changes": 0,
+        "cpuPercent": 0.0019307552661965088,
+        "awakePerSec": 0.3329921814005224
+      },
+      {
+        "streams": 1,
+        "trial": 3,
+        "enabled": 0,
+        "wallNs": 6006146971,
+        "cpuNs": 103888,
+        "awake": 2,
+        "changes": 0,
+        "cpuPercent": 0.0017296946029061798,
+        "awakePerSec": 0.3329921844498267
+      },
+      {
+        "streams": 1,
+        "trial": 3,
+        "enabled": 1,
+        "wallNs": 6001028102,
+        "cpuNs": 6839458,
+        "awake": 77,
+        "changes": 0,
+        "cpuPercent": 0.11397143762283951,
+        "awakePerSec": 12.831134714123024
+      }
+    ],
+    "summary": [
+      {
+        "streams": 0,
+        "baseCount": 3,
+        "activeCount": 3,
+        "baseCpuMean": 0.0016391757537148558,
+        "activeCpuMean": 0.11337004712829672,
+        "pairedDeltaMean": 0.11173087137458187,
+        "pairedDeltaRange": [
+          0.1104000850126051,
+          0.1129697792580641
+        ],
+        "baseAwakeMean": 0.33299210769211124,
+        "activeAwakeMean": 12.83257333341909,
+        "allStable": true
+      },
+      {
+        "streams": 1,
+        "baseCount": 3,
+        "activeCount": 3,
+        "baseCpuMean": 0.0018897968268813854,
+        "activeCpuMean": 0.11663358070020745,
+        "pairedDeltaMean": 0.11474378387332607,
+        "pairedDeltaRange": [
+          0.11224174301993334,
+          0.11642938763756144
+        ],
+        "baseAwakeMean": 0.33299211507357446,
+        "activeAwakeMean": 12.83204010724448,
+        "allStable": true
+      }
+    ]
+  },
+  "ubuntu": {
+    "run": 51111168042,
+    "job": 157831596959,
+    "rows": [
+      {
+        "streams": 0,
+        "trial": 1,
+        "enabled": 0,
+        "wallNs": 6006109833,
+        "cpuNs": 84666,
+        "awake": 2,
+        "changes": 0,
+        "cpuPercent": 0.0014096645308550753,
+        "awakePerSec": 0.33299424346374584
+      },
+      {
+        "streams": 0,
+        "trial": 1,
+        "enabled": 1,
+        "wallNs": 6000320584,
+        "cpuNs": 5196155,
+        "awake": 77,
+        "changes": 0,
+        "cpuPercent": 0.08659795634679375,
+        "awakePerSec": 12.832647676412885
+      },
+      {
+        "streams": 0,
+        "trial": 2,
+        "enabled": 1,
+        "wallNs": 6000674487,
+        "cpuNs": 4906637,
+        "awake": 77,
+        "changes": 0,
+        "cpuPercent": 0.08176809141422105,
+        "awakePerSec": 12.831890842740192
+      },
+      {
+        "streams": 0,
+        "trial": 2,
+        "enabled": 0,
+        "wallNs": 6005599033,
+        "cpuNs": 61581,
+        "awake": 2,
+        "changes": 0,
+        "cpuPercent": 0.0010253931316696347,
+        "awakePerSec": 0.33302256594392254
+      },
+      {
+        "streams": 0,
+        "trial": 3,
+        "enabled": 0,
+        "wallNs": 6006108777,
+        "cpuNs": 78196,
+        "awake": 2,
+        "changes": 0,
+        "cpuPercent": 0.0013019411220030921,
+        "awakePerSec": 0.3329943020111239
+      },
+      {
+        "streams": 0,
+        "trial": 3,
+        "enabled": 1,
+        "wallNs": 6000586123,
+        "cpuNs": 4923184,
+        "awake": 77,
+        "changes": 0,
+        "cpuPercent": 0.08204505191800578,
+        "awakePerSec": 12.832079803814858
+      },
+      {
+        "streams": 1,
+        "trial": 1,
+        "enabled": 0,
+        "wallNs": 6003907760,
+        "cpuNs": 79909,
+        "awake": 2,
+        "changes": 0,
+        "cpuPercent": 0.0013309498279167433,
+        "awakePerSec": 0.33311637685786166
+      },
+      {
+        "streams": 1,
+        "trial": 1,
+        "enabled": 1,
+        "wallNs": 6000450357,
+        "cpuNs": 5387403,
+        "awake": 77,
+        "changes": 0,
+        "cpuPercent": 0.08978331090957478,
+        "awakePerSec": 12.832370142046656
+      },
+      {
+        "streams": 1,
+        "trial": 2,
+        "enabled": 1,
+        "wallNs": 6000241154,
+        "cpuNs": 5341116,
+        "awake": 77,
+        "changes": 0,
+        "cpuPercent": 0.0890150222785529,
+        "awakePerSec": 12.83281755245266
+      },
+      {
+        "streams": 1,
+        "trial": 2,
+        "enabled": 0,
+        "wallNs": 6006115142,
+        "cpuNs": 77285,
+        "awake": 2,
+        "changes": 0,
+        "cpuPercent": 0.0012867718678843804,
+        "awakePerSec": 0.33299394911933244
+      },
+      {
+        "streams": 1,
+        "trial": 3,
+        "enabled": 0,
+        "wallNs": 6006121103,
+        "cpuNs": 80339,
+        "awake": 2,
+        "changes": 0,
+        "cpuPercent": 0.0013376187163437554,
+        "awakePerSec": 0.3329936186270069
+      },
+      {
+        "streams": 1,
+        "trial": 3,
+        "enabled": 1,
+        "wallNs": 6000725479,
+        "cpuNs": 5563994,
+        "awake": 77,
+        "changes": 0,
+        "cpuPercent": 0.09272202202003116,
+        "awakePerSec": 12.831781801961682
+      }
+    ],
+    "summary": [
+      {
+        "streams": 0,
+        "baseCount": 3,
+        "activeCount": 3,
+        "baseCpuMean": 0.0012456662615092675,
+        "activeCpuMean": 0.08347036655967353,
+        "pairedDeltaMean": 0.08222470029816427,
+        "pairedDeltaRange": [
+          0.08074269828255141,
+          0.08518829181593868
+        ],
+        "baseAwakeMean": 0.3330037038062641,
+        "activeAwakeMean": 12.832206107655978,
+        "allStable": true
+      },
+      {
+        "streams": 1,
+        "baseCount": 3,
+        "activeCount": 3,
+        "baseCpuMean": 0.001318446804048293,
+        "activeCpuMean": 0.0905067850693863,
+        "pairedDeltaMean": 0.089188338265338,
+        "pairedDeltaRange": [
+          0.08772825041066852,
+          0.0913844033036874
+        ],
+        "baseAwakeMean": 0.33303464820140033,
+        "activeAwakeMean": 12.832323165486999,
+        "allStable": true
+      }
+    ]
+  },
+  "decision": "conservar 80 ms; costo bajo en escenario aislado, no evidencia de ahorro energético o de latencia para cambiar",
+  "limitations": [
+    "no CachyOS hardware or KWin/Wayland",
+    "not total PulseAudio daemon CPU",
+    "0 and 1 stream only",
+    "not physical energy or actual CPU wake interrupts"
+  ]
+}
