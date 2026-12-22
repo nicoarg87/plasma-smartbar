@@ -1676,5 +1676,12 @@
     "commit": "140498da7a192ca8819fae27e895b13fe5ac6193",
     "evidence": "Cinco blobs exactos cotejados, diff exclusivamente test/CI. Generador Python, estructura de recortes y sintaxis YAML/Bash aprobados; Node dirigido test_exclusive_soledad_surface 240 trazas visibles exactas, ocultas 1200→0; entorno local qmltestrunner wrapper Qt5 sin binario y sin Qt6 runner. CI exacta 51116202490 matriz software/OpenGL RHI y 51116202180 Node, en curso. Candidato solo de ensayo: opacity de nodo y textura opaca para degradado de Canvas normal, no afecta tip con contorno fijo.",
     "next": "Leer BREATH_PIXELS y BREATH_PROFILE_RESULT de ambos jobs, verificar 384 casos baseline exactos, recortes, conteos y tres pares CPU por backend; si candidato no conserva píxeles exactos, descartar y evaluar alternativa de invalidación exactamente equivalente; no entrar a runtime hasta criterio verificado."
+  },
+  {
+    "operation": "2026-12-22-t40-eb14-superficie-respiracion-01",
+    "type": "checkpoint",
+    "commit": "140498da7a192ca8819fae27e895b13fe5ac6193",
+    "evidence": "Run 51116202490 success OpenGL job 157849371784 y software 157849372402: matriz 384/384 referencia exacta por backend; candidato 32/384 en ambos, 352 no idénticas por backend (primer caso 924/11176 píxeles distintos, diferencia máxima primer caso 1 canal), recortes sólidos exactos. 120→0 paints/6s; mediana CPU software 1,833→1,000%, OpenGL Mesa 2,166→1,833% núcleo; cadencia 120–121 fases. Node 172/172 run 51116202180 job 157849370587. Rechazar candidato por píxeles; simulación JS del factor real 1200 ticks con opacity .6 y speed/depth .6/.6, .3/.7, .1/.6: cero alfas consecutivas idénticas; a opacity cero 1200 idénticas, oportunidad exacta y acotada. No medir energía ni extrapolar.",
+    "next": "Aplicar únicamente guarda de opacidad exactamente cero en las dos superficies Soledad, con repintado existente cuando cambia opacidad y al revelar, conservar trazo tip, no tocar timer ni efecto de opacidad positiva. Verificar Node y Qt real software/RHI, recortes y fase, restauración y píxeles exactos; explicitar que no mejora perfil habitual 60%."
   }
 ]
