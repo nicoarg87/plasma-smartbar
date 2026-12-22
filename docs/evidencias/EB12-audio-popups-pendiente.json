@@ -1,0 +1,10 @@
+{
+  "task": "T40-EB12",
+  "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+  "scope": "evitar resolución de audio de miniatura individual y selector agrupado mientras sus ventanas están ocultas; conservar estado actual de audio al revelar y no modificar proveedor, acciones ni controles",
+  "acceptance": "240 resoluciones/4800 visitas simuladas de referencia a cero ocultas, equivalencia de estado en ambas superficies al revelar/actualizar y recuperar última información; Qt QML real aislado, contrato de proveedor y escritura intacto, Node y paquete/CI por SHA exacto; no inferir porcentaje CPU/energía.",
+  "status": "pending",
+  "stage": "CI exacta de guardas de resolución audio miniaturas",
+  "evidence": "Cinco blobs experimentales exactos releídos. Node local test_popup_audio_visibility falla en referencia sin guardas (240 llamadas, 4800 visitas, 240 accesos a streams) y aprueba con guardas (0 en los tres; estados visibles exactos y reapertura actualizada); test_task_audio_real también aprueba. CI por SHA exacto: 51106095433 Node, 51106095820 Qt superficies, 51106095638 paquete, 51106095607 Debian/Arch; pendientes de resultado.",
+  "next": "Obtener resultado Qt POPUP_AUDIO_QT (240→0 llamadas, estado visible exacto y volumen al reabrir), Node completo y paquetes; corregir cualquier fallo y cerrar P08. T40 global y T56 pendientes."
+}
