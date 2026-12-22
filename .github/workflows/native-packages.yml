@@ -36,6 +36,16 @@ jobs:
           chown smartbar-build:smartbar-build native-out
           runuser -u smartbar-build -- bash prototype/v0.1/distribucion/empaquetar_nativo.sh deb native-out "$GITHUB_SHA"
           dpkg-deb --info native-out/*.deb
+      - name: Medir lectura estable de apariencia con Qt Core
+        shell: bash
+        run: |
+          runuser -u smartbar-build -- bash -c '
+            set -euo pipefail
+            work=$(mktemp -d)
+            trap '\''rm -f -- "$work/appearance-read"; rmdir -- "$work"'\'' EXIT
+            g++ -std=c++17 -O2 -fPIC prototype/v0.1/native_probes/tests/test_appearance_profile_read.cpp $(pkg-config --cflags --libs Qt6Core) -o "$work/appearance-read"
+            "$work/appearance-read"
+          '
       - name: Instalar, verificar y retirar en contenedor Debian
         shell: bash
         run: |
