@@ -1,0 +1,62 @@
+{
+  "task": "DO-01",
+  "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+  "scope": "reconciliación íntegra de diario histórico y validación estricta de continuidad vigente",
+  "acceptance": "Preservar exactamente 170 eventos y 57 registros existentes; auditar las 48 operaciones sin promover cierres disputados; conservar criterios estrictos para nuevas operaciones, comprobar pruebas negativas y CI append-only.",
+  "status": "verified",
+  "outcome": "corrected",
+  "requiredChecks": [
+    "static",
+    "node",
+    "ci",
+    "document"
+  ],
+  "commits": [
+    "b553ac5ec973afc0a1cb87dc8cbf25dc38feb5d4"
+  ],
+  "checks": [
+    {
+      "kind": "static",
+      "result": "pass",
+      "evidence": "SHA Git original de operaciones 07b794a y progreso b73bb204 comprobados localmente; 170/57 prefijos SHA-256 fijados y auditoría completa de 48 operaciones, 71 errores del recorrido antiguo, 8 comienzos superpuestos; core inspect estricto conservado."
+    },
+    {
+      "kind": "node",
+      "result": "pass",
+      "evidence": "Node real v24.24.0: 32 casos del control original, 28 de reconciliación y antimanipulación, recorrido con --previous sobre el diario anterior; coherencia operativa aprobada."
+    },
+    {
+      "kind": "ci",
+      "result": "pass",
+      "evidence": "Run 50938238375 job 157247458100 success del SHA b553ac5ec973afc0a1cb87dc8cbf25dc38feb5d4: P08, registros publicados, 19 casos de coherencia, 32+28 de diario y verificación append-only aprobados; logs releídos."
+    },
+    {
+      "kind": "document",
+      "result": "pass",
+      "evidence": "Ocho blobs de implementación, manifest y docs publicados y releídos exactos; transición única de reconciliación clasifica 16 discrepantes, 9 sin cierre y un huérfano como no cerrados."
+    }
+  ],
+  "documentation": [
+    {
+      "path": "docs/reconciliacion_diario_2026-12-21.json",
+      "blob": "65363506d52be5c74b7f4111de05d33ae6a94786"
+    },
+    {
+      "path": "docs/CONTINUIDAD_CHATGPT.md",
+      "blob": "bc3e2aacef4808924e6219124d3cb174bbb33d46"
+    },
+    {
+      "path": "docs/ESTADO_PROYECTO.md",
+      "blob": "4510c9ef9497b125a8cfc346aa1e4fc61d905100"
+    },
+    {
+      "path": "docs/PLAN_SANEAMIENTO.md",
+      "blob": "523ce9bebe47fc2fb34644ddc40d143b40264124"
+    },
+    {
+      "path": "docs/ESTABILIZACION_BETA_2026-12-21.md",
+      "blob": "73c6c3fa62a14afdfec6e07420b181c424b76b4c"
+    }
+  ],
+  "next": "Medición física acumulativa T39/T40 en CachyOS; la sesión nativa no está disponible en el entorno Debian remoto. Mantener pendientes funcionales separados."
+}

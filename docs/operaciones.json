@@ -1469,5 +1469,31 @@
       "document"
     ],
     "next": "Verificar por CI el prefijo histórico, las 48 clasificaciones y la continuidad estricta; cerrar DO-01 con P08 y pasar a medición nativa acumulativa."
+  },
+  {
+    "operation": "2026-12-21-reconciliar-diario-01",
+    "type": "checkpoint",
+    "commit": "b553ac5ec973afc0a1cb87dc8cbf25dc38feb5d4",
+    "evidence": "CI 50938238375 job 157247458100 success; 32+28 casos y prefijo append-only verificados; 48 operaciones clasificadas; 26 históricas no cerradas. Ocho blobs exactos releídos.",
+    "next": "Cerrar DO-01 con P08; iniciar medición nativa acumulativa T39/T40."
+  },
+  {
+    "operation": "2026-12-21-reconciliar-diario-01",
+    "type": "close",
+    "progressId": "2026-12-21-do01-cierre"
+  },
+  {
+    "operation": "2026-12-21-t39-t40-medicion-acumulada-01",
+    "type": "start",
+    "task": "T39/T40-EB09",
+    "scope": "medición nativa acumulativa antes/después del corte experimental 4ffcc49 en el mismo CachyOS, sin cambios funcionales",
+    "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+    "baseMain": "b553ac5ec973afc0a1cb87dc8cbf25dc38feb5d4",
+    "baseExperimental": "4ffcc49a75c10f4d6f46f125820899c174854659",
+    "requiredChecks": [
+      "native",
+      "document"
+    ],
+    "next": "Ejecutar el procedimiento autorizado con el mantenedor (Fish, sin sudo, sin alterar KDE/preferencias), obtener JSON antes/después o solo después si ya está instalado el corte; verificar resultados y compararlos."
   }
 ]

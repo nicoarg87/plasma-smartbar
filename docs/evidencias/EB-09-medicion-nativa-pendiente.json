@@ -1,0 +1,10 @@
+{
+  "task": "T39/T40-EB09",
+  "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+  "scope": "medición nativa acumulativa antes/después del corte experimental 4ffcc49 en el mismo CachyOS, sin cambios funcionales",
+  "acceptance": "Muestras de 61 instantes/1000 ms por isla, proceso instalado único, selección comprobada, misma sesión y configuración, CPU/PSS/hilos/DRM/energía si disponible; no atribuir energía ni causalidad sin cobertura.",
+  "status": "pending",
+  "stage": "Preparada comparación nativa; falta ejecución en el equipo del mantenedor",
+  "evidence": "Corte experimental 4ffcc49a75c10f4d6f46f125820899c174854659 verificado EB-08 y archivos de empaquetado/instalación/medidor comprobados por SHA. Entorno actual Debian 13, WAYLAND_DISPLAY ausente, sin gestor instalado ni GPU física observada; no puede medir la sesión CachyOS. Referencia EB-05 CPU conjunta 14,078% y PSS 254,328 MiB; no A/B controlado.",
+  "next": "Ejecutar el procedimiento autorizado con el mantenedor (Fish, sin sudo, sin alterar KDE/preferencias), obtener JSON antes/después o solo después si ya está instalado el corte; verificar resultados y compararlos."
+}
