@@ -1653,5 +1653,21 @@
     "operation": "2026-12-22-t40-eb13-task-audio-idle-01",
     "type": "close",
     "progressId": "2026-12-22-eb13-task-audio-idle-verificado"
+  },
+  {
+    "operation": "2026-12-22-t40-eb14-superficie-respiracion-01",
+    "type": "start",
+    "task": "T40-EB14",
+    "scope": "evaluar y reducir, solo con equivalencia visual estricta, redibujado del fondo visible de Soledad durante respiración de 50 ms; conservar cadencia, fase, colores, alpha, contorno, formas, recortes, geometría y preferencias",
+    "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+    "baseMain": "73a89586f2122d6b20bb0ca43ce6553446279bf9",
+    "baseExperimental": "44367061a062a9031daaf6902ceeb67925e9f86c",
+    "requiredChecks": [
+      "static",
+      "node",
+      "ci",
+      "document"
+    ],
+    "next": "Ensayar reutilización de textura con opacidad de nodo (sin modificar runtime hasta prueba), comparar píxel a píxel incluyendo alpha, fondos, formas y recortes, medir repintados y costo CPU de procesos Qt aislados. Si no hay equivalencia exacta, descartar y evaluar alternativa sin sacrificar apariencia."
   }
 ]
