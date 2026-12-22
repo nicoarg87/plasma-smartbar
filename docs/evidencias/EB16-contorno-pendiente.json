@@ -1,0 +1,10 @@
+{
+  "task": "T40-EB16",
+  "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+  "status": "pending",
+  "scope": "Cuantificar CPU y paints de SoActivityOutline real Qt aislado: modos fijo y animados, comparación EB15 antes/después con igual geometría y cadencia; evaluar prioridad sin cambios productivos ni extrapolar energía física.",
+  "acceptance": "Tres muestras por cada uno de 10 pares modo/variante en cada backend, 6 s por ventana posterior a calentamiento, coherencia de cadencia y geometría, CPU de proceso aislado por /proc ticks, identidad de píxeles antes/después Qt, suite Node completa y P08; no extrapolar a energía física ni modificar runtime.",
+  "stage": "perfil real Qt en CI",
+  "evidence": "Corte solo tres blobs de ensayo/CI (528→531 blobs; los 528 previos idénticos); Python compilado, YAML válido y Node dirigido 750 comandos/1200 halo/7200 órbita aprobado, archivos exactos releídos. Runs 51122832491 software/OpenGL RHI y 51122832234 Node en curso. 30 muestras por backend programadas de 6 s con 1,5 s warmup; código real de Canvas y Timer intacto, comparación visual congelada separada.",
+  "next": "Leer jobs y logs por SHA; confirmar 30 muestras por backend y equivalencia de las pruebas Qt reales, comparar medianas/rangos y diferencias pareadas, documentar limitaciones y decidir prioridad."
+}

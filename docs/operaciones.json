@@ -1760,5 +1760,12 @@
       "document"
     ],
     "next": "Publicar fixture de perfil Qt y ejecutar software/OpenGL RHI, tres muestras por escenario con 6 s medidos y calentamiento; cotejar datos, píxeles y cadencia, determinar si conviene seguir optimizando geometría."
+  },
+  {
+    "operation": "2026-12-22-t40-eb16-profile-outline-01",
+    "type": "checkpoint",
+    "commit": "6364fc2681cf55eb612e97e6c7de4e170e1b11d7",
+    "evidence": "Corte solo tres blobs de ensayo/CI (528→531 blobs; los 528 previos idénticos); Python compilado, YAML válido y Node dirigido 750 comandos/1200 halo/7200 órbita aprobado, archivos exactos releídos. Runs 51122832491 software/OpenGL RHI y 51122832234 Node en curso. 30 muestras por backend programadas de 6 s con 1,5 s warmup; código real de Canvas y Timer intacto, comparación visual congelada separada.",
+    "next": "Leer jobs y logs por SHA; confirmar 30 muestras por backend y equivalencia de las pruebas Qt reales, comparar medianas/rangos y diferencias pareadas, documentar limitaciones y decidir prioridad."
   }
 ]
