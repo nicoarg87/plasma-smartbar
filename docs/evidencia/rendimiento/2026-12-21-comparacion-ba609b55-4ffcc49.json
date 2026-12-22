@@ -1,0 +1,195 @@
+{
+  "schemaVersion": 1,
+  "scenario": "idle",
+  "comparison": "descriptive_not_controlled",
+  "provenance": {
+    "before": {
+      "executableSha256": "485af144429e9262a3ac5527055aac51ec6f48d3aa358a1cbef439fc63fb27a0",
+      "launchCheckoutRevision": null,
+      "checkoutRevision": null,
+      "installedSelectionRevision": "ba609b5546e9057326b789264c5328583477fd07",
+      "exactExecutedRevision": null
+    },
+    "after": {
+      "executableSha256": "cb6e7d955af6b49de40491b1071122f17d6b99a17e503cb585575c4bbc29e110",
+      "launchCheckoutRevision": null,
+      "checkoutRevision": null,
+      "installedSelectionRevision": "4ffcc49a75c10f4d6f46f125820899c174854659",
+      "exactExecutedRevision": null
+    }
+  },
+  "processes": [
+    {
+      "label": "soledad",
+      "cpuMeanPercent": {
+        "before": 14.03,
+        "after": 11.936,
+        "change": -2.0939999999999994,
+        "relativePercent": -14.925160370634352
+      },
+      "cpuPeakIntervalPercent": {
+        "before": 16.326,
+        "after": 22.182,
+        "change": 5.855999999999998,
+        "relativePercent": 35.86916574788679
+      },
+      "rssMeanBytes": {
+        "before": 280631800,
+        "after": 280429820,
+        "change": -201980,
+        "relativePercent": -0.07197331164892931
+      },
+      "pssMeanBytes": {
+        "before": 153822191,
+        "after": 154508674,
+        "change": 686483,
+        "relativePercent": 0.44628346244268485
+      },
+      "drmBusyMsPerSecond": [
+        {
+          "engine": "compute",
+          "busyMsPerSecond": {
+            "before": 0,
+            "after": 0,
+            "change": 0,
+            "relativePercent": null
+          }
+        },
+        {
+          "engine": "copy",
+          "busyMsPerSecond": {
+            "before": 0,
+            "after": 0,
+            "change": 0,
+            "relativePercent": null
+          }
+        },
+        {
+          "engine": "render",
+          "busyMsPerSecond": {
+            "before": 12.284078657998233,
+            "after": 5.338250096388639,
+            "change": -6.945828561609594,
+            "relativePercent": -56.543341629346585
+          }
+        },
+        {
+          "engine": "video",
+          "busyMsPerSecond": {
+            "before": 0,
+            "after": 0,
+            "change": 0,
+            "relativePercent": null
+          }
+        },
+        {
+          "engine": "video-enhance",
+          "busyMsPerSecond": {
+            "before": 0,
+            "after": 0,
+            "change": 0,
+            "relativePercent": null
+          }
+        }
+      ]
+    },
+    {
+      "label": "malvina",
+      "cpuMeanPercent": {
+        "before": 0.048,
+        "after": 0.016,
+        "change": -0.032,
+        "relativePercent": -66.66666666666667
+      },
+      "cpuPeakIntervalPercent": {
+        "before": 0.964,
+        "after": 0.964,
+        "change": 0,
+        "relativePercent": 0
+      },
+      "rssMeanBytes": {
+        "before": 237228032,
+        "after": 236572672,
+        "change": -655360,
+        "relativePercent": -0.2762574028350916
+      },
+      "pssMeanBytes": {
+        "before": 112860345,
+        "after": 112427008,
+        "change": -433337,
+        "relativePercent": -0.383958599453156
+      },
+      "drmBusyMsPerSecond": [
+        {
+          "engine": "compute",
+          "busyMsPerSecond": {
+            "before": 0,
+            "after": 0,
+            "change": 0,
+            "relativePercent": null
+          }
+        },
+        {
+          "engine": "copy",
+          "busyMsPerSecond": {
+            "before": 0,
+            "after": 0,
+            "change": 0,
+            "relativePercent": null
+          }
+        },
+        {
+          "engine": "render",
+          "busyMsPerSecond": {
+            "before": 0,
+            "after": 0,
+            "change": 0,
+            "relativePercent": null
+          }
+        },
+        {
+          "engine": "video",
+          "busyMsPerSecond": {
+            "before": 0,
+            "after": 0,
+            "change": 0,
+            "relativePercent": null
+          }
+        },
+        {
+          "engine": "video-enhance",
+          "busyMsPerSecond": {
+            "before": 0,
+            "after": 0,
+            "change": 0,
+            "relativePercent": null
+          }
+        }
+      ]
+    }
+  ],
+  "combinedCpuMeanPercent": {
+    "before": 14.078,
+    "after": 11.952,
+    "change": -2.1259999999999994,
+    "relativePercent": -15.101576928540982
+  },
+  "combinedPssMeanBytes": {
+    "before": 266682536,
+    "after": 266935682,
+    "change": 253146,
+    "relativePercent": 0.09492410106674552
+  },
+  "packageMeanWatts": {
+    "before": null,
+    "after": null
+  },
+  "limitations": [
+    "Mismo escenario declarado no acredita misma carga, hardware, sesión, configuración ni revisión ejecutada.",
+    "installedSelectionRevision conserva la selección instalada observada en ambos extremos, no acredita los archivos QML cargados ni el manifiesto.",
+    "CPU: porcentaje de un núcleo lógico; RSS no se suma como memoria física única. PSS requiere cobertura completa.",
+    "DRM: tiempo por motor/cliente observado, no utilización global; se omiten comparaciones con cobertura desigual.",
+    "Energía: valores descriptivos de una única zona package por informe; identidad de zona entre informes no acreditada, sin delta ni atribución por proceso.",
+    "null significa dato no comparable o no disponible; base cero no admite variación relativa."
+  ]
+}
