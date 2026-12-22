@@ -1523,5 +1523,40 @@
       "document"
     ],
     "next": "Demostrar notificaciones redundantes con panel cerrado, conservar fase/valores exactos al mostrar, verificar regresión local Node y Qt real, CI Node/Qt y paquete, no inferir ahorro CPU nativo."
+  },
+  {
+    "operation": "2026-12-21-t40-eb10-popup-breathing-01",
+    "type": "checkpoint",
+    "commit": "993cb5d8b203270a402bad2f9297e5743068d146",
+    "evidence": "CI exacta de EB10 y 8 blobs recuperados; Node 171/171, Qt 17/17 y 24 píxeles, SNI 20/20, paquetes aprobados; Estado y Plan ya sincronizados.",
+    "next": "T40-EB11: medir lectura nativa Qt del perfil estable antes de decidir si justifica un cambio de sincronización; respetar relectura real tras Aplicar y guardas; T56 sigue al final."
+  },
+  {
+    "operation": "2026-12-21-t40-eb10-popup-breathing-01",
+    "type": "close",
+    "progressId": "2026-12-22-eb10-cierre-recuperado"
+  },
+  {
+    "operation": "2026-12-22-t40-eb11-apariencia-idle-01",
+    "type": "start",
+    "task": "T40-EB11",
+    "scope": "cuantificar costo aislado de lectura estable del perfil compartido mediante descriptor real Qt y comparación UTF-8; decidir si justifica cambiar sondeo sin introducir regresiones",
+    "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+    "baseMain": "27499429dba20c32a045b5e804ce0358764065b6",
+    "baseExperimental": "993cb5d8b203270a402bad2f9297e5743068d146",
+    "requiredChecks": [
+      "static",
+      "node",
+      "ci",
+      "document"
+    ],
+    "next": "Prueba sola publicada en corte ca53ed282d411e5b0c25d3f796f41c4be5474bce; obtener CI exacta, 1000 iteraciones por 10000/190000/200000 B, tiempo CPU del hilo y pared, no extrapolar a energía ni declarar coste Qt/QML completo."
+  },
+  {
+    "operation": "2026-12-22-t40-eb11-apariencia-idle-01",
+    "type": "checkpoint",
+    "commit": "ca53ed282d411e5b0c25d3f796f41c4be5474bce",
+    "evidence": "Dos blobs de prueba y workflow exactos releídos; CI exacta 51101656847/51101656812/51101656862/51101656843 solicitadas. Ningún cambio productivo. Inicio del diario asentado después de publicar el ensayo por omisión de procedimiento; el cierre previo EB10 se recuperó antes de abrir este registro.",
+    "next": "Prueba sola publicada en corte ca53ed282d411e5b0c25d3f796f41c4be5474bce; obtener CI exacta, 1000 iteraciones por 10000/190000/200000 B, tiempo CPU del hilo y pared, no extrapolar a energía ni declarar coste Qt/QML completo."
   }
 ]

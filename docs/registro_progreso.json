@@ -2655,5 +2655,65 @@
       ],
       "next": "T40: aislar trabajo recurrente restante de Soledad (hilo principal y fuentes de eventos), sin inferir identidad por ordinal, preservar estética/funciones. Mantener T40 global, T47/T50 y A/B físico estricto pendientes; no repetir medición hasta cambio relevante ni publicar beta."
     }
+  },
+  {
+    "id": "2026-12-22-eb10-cierre-recuperado",
+    "kind": "progress",
+    "task": "T40-EB10",
+    "stage": "cierre formal recuperado tras interrupción del chat",
+    "evidence": {
+      "task": "T40-EB10",
+      "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+      "status": "verified",
+      "scope": "evitar actualizaciones de respiración en cuatro ventanas flotantes Soledad cerradas sin alterar la fase visible ni comportamiento aprobado",
+      "acceptance": "Cuatro ventanas ocultas: cero notificaciones de respiración frente a 120 por superficie de referencia, 24 comparaciones exactas de píxeles visibles, guardas productivas, Node, Qt y paquetes por SHA exacto; no certificar consumo nativo.",
+      "outcome": "corrected",
+      "commits": [
+        "993cb5d8b203270a402bad2f9297e5743068d146"
+      ],
+      "requiredChecks": [
+        "static",
+        "node",
+        "ci",
+        "document"
+      ],
+      "checks": [
+        {
+          "kind": "static",
+          "result": "pass",
+          "evidence": "Ocho blobs del corte exacto recuperados y cotejados; guardas de exposición y degradado, fixture y contrato productivo."
+        },
+        {
+          "kind": "node",
+          "result": "pass",
+          "evidence": "Run 50944520612 job 157268569534, SHA exacto, POPUP_BREATHING_BINDINGS y 171/171, log releído."
+        },
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "Run 50944520564 job 157268569222: 17/17; POPUP_BREATHING 120→0, 24 píxeles exactos. Run 50944520593 job 157268569432: 20/20. Run 50944520526 job 157268569022: PACKAGE_INSTALL; run 50944520547 jobs 157268571168/157268572505 NATIVE_PACKAGE_INSTALL. Todos success por SHA exacto y logs comprobados."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Estado, Plan y Estabilización beta publicados en main, releídos; coinciden alcance y CI del corte."
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "edc1eb6dd06f97508354171bd495c4ba2679dccf"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "5a9201b6e6408aa9979046662eae83beadadb54e"
+        },
+        {
+          "path": "docs/ESTABILIZACION_BETA_2026-12-21.md",
+          "blob": "6d93be57c012f236abd2d740e015832b57988265"
+        }
+      ],
+      "next": "T40-EB11: medir lectura nativa Qt del perfil estable antes de decidir si justifica un cambio de sincronización; respetar relectura real tras Aplicar y guardas; T56 sigue al final."
+    }
   }
 ]
