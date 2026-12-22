@@ -1,0 +1,51 @@
+{
+  "task": "T39/T40-EB09",
+  "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+  "scope": "medición nativa acumulativa antes/después del corte experimental 4ffcc49 en el mismo CachyOS, sin cambios funcionales",
+  "acceptance": "61 muestras a 1000 ms por isla, selección instalada y huella comprobadas, CPU/PSS/hilos/DRM y cobertura de energía. Rama alternativa del diario: solo adquisición y comparación descriptiva con EB-05; misma sesión/configuración no acreditadas, por lo que no se cierra aceptación A/B física estricta ni T40 global y no se atribuye causalidad o energía.",
+  "status": "verified",
+  "outcome": "corrected",
+  "commits": [
+    "4ffcc49a75c10f4d6f46f125820899c174854659",
+    "36c2314f2f8331121128585fc33cdd23774078f5"
+  ],
+  "requiredChecks": [
+    "native",
+    "document"
+  ],
+  "checks": [
+    {
+      "kind": "native",
+      "result": "pass",
+      "evidence": "Registro completo aportado por mantenedor: compilación, selección 4ffcc49, 61/61 para ambas islas, 30 s de asentamiento; comparador exacto ejecutado localmente, modo descriptive_not_controlled. CPU conjunta 14,078→11,952%; PSS +0,241 MiB, DRM render SO −56,54%, energía sin cobertura. Verificación limitada a adquisición/contraste descriptivo, no comparación controlada."
+    },
+    {
+      "kind": "document",
+      "result": "pass",
+      "evidence": "Commit main 36c2314f2f8331121128585fc33cdd23774078f5 publicado y cinco blobs cotejados íntegramente por relectura GitHub; historial de medición y limitaciones asentados."
+    }
+  ],
+  "documentation": [
+    {
+      "path": "docs/evidencia/rendimiento/2026-12-21-4ffcc49-idle.json",
+      "blob": "46caf7f97afbf71bd7662ce56d06fa6ce62762c1"
+    },
+    {
+      "path": "docs/evidencia/rendimiento/2026-12-21-comparacion-ba609b55-4ffcc49.json",
+      "blob": "1724a31ccfbfec65e2c271a7cca10b2bd72b7628"
+    },
+    {
+      "path": "docs/ESTADO_PROYECTO.md",
+      "blob": "a0d5a645b71a8096f6aef0714954bd89c049898b"
+    },
+    {
+      "path": "docs/PLAN_SANEAMIENTO.md",
+      "blob": "a5cf3714753459d6fe920824f7bf6cd4fded6607"
+    },
+    {
+      "path": "docs/ESTABILIZACION_BETA_2026-12-21.md",
+      "blob": "8b30f5294d0df39417deb4ab7fe3af2050d8dcf7"
+    }
+  ],
+  "next": "T40: aislar trabajo recurrente restante de Soledad (hilo principal y fuentes de eventos), sin inferir identidad por ordinal, preservar estética/funciones. Mantener T40 global, T47/T50 y A/B físico estricto pendientes; no repetir medición hasta cambio relevante ni publicar beta."
+}
