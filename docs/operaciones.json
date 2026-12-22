@@ -1709,5 +1709,21 @@
     "operation": "2026-12-22-t40-eb14-superficie-respiracion-01",
     "type": "close",
     "progressId": "2026-12-22-eb14-respiracion-superficie-verificado"
+  },
+  {
+    "operation": "2026-12-22-t40-eb15-orbit-geometry-01",
+    "type": "start",
+    "task": "T40-EB15",
+    "scope": "Reutilizar parámetros invariantes de la órbita de SoActivityOutline sin cambios de trazos, píxeles, frecuencia, geometría o preferencias; probar invalidación y medir cálculos aislados.",
+    "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+    "baseMain": "fc8d29d628b3a4fe60b64a36500a75b520f00d82",
+    "baseExperimental": "f120bbaf7c30d7631a62c0f70d089085dd3b7433",
+    "requiredChecks": [
+      "static",
+      "node",
+      "ci",
+      "document"
+    ],
+    "next": "Implementar caché derivada de geometría/estilo, verificar comandos equivalentes y Qt real con cambios de fase y de parámetros; ejecutar CI y paquetes por SHA."
   }
 ]
