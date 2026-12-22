@@ -1584,5 +1584,21 @@
     "operation": "2026-12-22-t40-eb11-apariencia-idle-01",
     "type": "close",
     "progressId": "2026-12-22-eb11-apariencia-verificado"
+  },
+  {
+    "operation": "2026-12-22-t40-eb12-audio-popups-01",
+    "type": "start",
+    "task": "T40-EB12",
+    "scope": "evitar resolución de audio de miniatura individual y selector agrupado mientras sus ventanas están ocultas; conservar estado actual de audio al revelar y no modificar proveedor, acciones ni controles",
+    "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+    "baseMain": "e43d01d7d0097b203bd3ac30e5fbada23f644b97",
+    "baseExperimental": "0f5da07873b6c1879fb968cfb09b708649b534fb",
+    "requiredChecks": [
+      "static",
+      "node",
+      "ci",
+      "document"
+    ],
+    "next": "Demostrar ejecución innecesaria de audioForWindows en enlaces cerrados con cambios de streams/modelo, aplicar guardas de visibilidad, comprobar recuperación exacta de estado de audio con fixture QML y Node, sin afirmar ahorro CPU físico."
   }
 ]
