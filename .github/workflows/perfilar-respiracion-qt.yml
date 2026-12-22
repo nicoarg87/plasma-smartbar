@@ -7,6 +7,8 @@ on:
       - 'prototype/v0.1/tests/profile-breathing/**'
       - 'prototype/v0.1/package/contents/ui/SoledadIslandSurface.qml'
       - 'prototype/v0.1/package/contents/ui/SoledadBreathingMath.js'
+      - 'prototype/v0.1/package/contents/ui/SoledadTipBackground.qml'
+      - 'prototype/v0.1/tests/visual/tst_exclusive_surfaces.qml'
       - '.github/workflows/perfilar-respiracion-qt.yml'
   workflow_dispatch:
 permissions:
@@ -40,7 +42,14 @@ jobs:
           else
             export QSG_RHI_BACKEND=opengl
           fi
-          xvfb-run -a -s '-screen 0 1280x720x24 +extension GLX' python3 prototype/v0.1/tests/profile-breathing/profile.py --runner /usr/lib/qt6/bin/qmltestrunner --ui prototype/v0.1/package/contents/ui --backend "${{ matrix.backend }}" --output profile.json
+          ref="$RUNNER_TEMP/respiracion-reference"
+          mkdir -p "$ref"
+          for name in SoledadIslandSurface.qml SoledadTipBackground.qml; do
+            git -c safe.directory="$GITHUB_WORKSPACE" show "44367061a062a9031daaf6902ceeb67925e9f86c:prototype/v0.1/package/contents/ui/$name" > "$ref/$name"
+          done
+          test "$(git -c safe.directory="$GITHUB_WORKSPACE" hash-object "$ref/SoledadIslandSurface.qml")" = c75b9952bc60366d729f306f51f3e68305bff000
+          test "$(git -c safe.directory="$GITHUB_WORKSPACE" hash-object "$ref/SoledadTipBackground.qml")" = 637627824d9f799b67387687f598899f8e2c62c6
+          xvfb-run -a -s '-screen 0 1280x720x24 +extension GLX' python3 prototype/v0.1/tests/profile-breathing/profile.py --runner /usr/lib/qt6/bin/qmltestrunner --ui prototype/v0.1/package/contents/ui --reference-dir "$ref" --visual prototype/v0.1/tests/visual/tst_exclusive_surfaces.qml --backend "${{ matrix.backend }}" --output profile.json
       - uses: actions/upload-artifact@v4
         with:
           name: smartbar-breathing-${{ matrix.backend }}

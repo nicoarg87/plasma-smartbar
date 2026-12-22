@@ -86,6 +86,63 @@ Item {
     TestCase {
         name: "ExclusiveSoledadSurfaces"
         when: windowShown
+        function test_zero_opacity_breathing_and_restore() {
+            tryVerify(function() { return currentNormal.available && referenceNormal.available })
+            let caseCount=0
+            let referencePaints=0
+            let currentPaints=0
+            for (const shape of ["square","capsule","leftTip","leftRoundRightSquare"]) {
+                const tip=shape==="leftTip"
+                appearance.soledadShape=shape
+                appearance.soledadGradientEnabled=true
+                appearance.soledadOpacity=0
+                appearance.gradientBreathingFactor=0.5
+                currentSpy.target=tip?currentTip:currentNormal
+                referenceSpy.target=tip?referenceTip:referenceNormal
+                const currentSurface=tip?currentTip:currentNormal
+                const referenceSurface=tip?referenceTip:referenceNormal
+                currentSpy.clear(); referenceSpy.clear()
+                currentSurface.requestPaint(); referenceSurface.requestPaint()
+                tryVerify(function(){return currentSpy.count>0 && referenceSpy.count>0})
+                wait(40)
+                const zero=grabImage(currentBox)
+                verify(zero.equals(grabImage(referenceBox)),"zero baseline mismatch")
+                verify(Qt.colorEqual(zero.pixel(150,22),currentBox.color),"zero fill is not transparent")
+                if(tip) {
+                    let hasStroke=false
+                    for(let y=0;y<zero.height&&!hasStroke;y++)
+                        for(let x=0;x<zero.width&&!hasStroke;x++)
+                            hasStroke=!Qt.colorEqual(zero.pixel(x,y),currentBox.color)
+                    verify(hasStroke,"tip stroke must remain visible")
+                }
+                currentSpy.clear(); referenceSpy.clear()
+                for(let i=0;i<20;i++) {
+                    appearance.gradientBreathingFactor=i%2 ? 0.61 : 0.82
+                    wait(50)
+                }
+                verify(referenceSpy.count>=18,"reference did not repaint")
+                compare(currentSpy.count,0)
+                referencePaints+=referenceSpy.count
+                currentPaints+=currentSpy.count
+                verify(zero.equals(grabImage(currentBox)),"zero opacity changed during breathing")
+                verify(zero.equals(grabImage(referenceBox)),"reference zero opacity changed")
+                currentSpy.clear(); referenceSpy.clear()
+                appearance.soledadOpacity=0.6
+                tryVerify(function(){return currentSpy.count>0 && referenceSpy.count>0})
+                wait(40)
+                const restored=grabImage(currentBox)
+                verify(restored.equals(grabImage(referenceBox)),"restored phase differs")
+                verify(!Qt.colorEqual(restored.pixel(150,22),currentBox.color),"positive opacity did not restore")
+                currentSpy.clear(); referenceSpy.clear()
+                appearance.gradientBreathingFactor=0.38
+                tryVerify(function(){return currentSpy.count>0 && referenceSpy.count>0})
+                wait(40)
+                verify(grabImage(currentBox).equals(grabImage(referenceBox)),"positive breathing differs")
+                ++caseCount
+            }
+            console.log("SO_SURFACE_ZERO_ALPHA "+JSON.stringify({cases:caseCount,referencePaints:referencePaints,currentPaints:currentPaints,exactRestore:true,tipStroke:true,
+                backend:currentNormal.GraphicsInfo.api===GraphicsInfo.OpenGL?"opengl":currentNormal.GraphicsInfo.api===GraphicsInfo.Software?"software":"other"}))
+        }
         function test_pixel_equivalence_and_reveal() {
             tryVerify(function() { return currentNormal.available && referenceNormal.available })
             let cases = 0
@@ -129,7 +186,7 @@ Item {
                 }
             }
             compare(cases, 64)
-            console.log("SO_SURFACE_QT pixel_equivalence_cases=" + cases + " backend=software")
+            console.log("SO_SURFACE_QT pixel_equivalence_cases=" + cases + " backend=" + (currentNormal.GraphicsInfo.api===GraphicsInfo.OpenGL?"opengl":currentNormal.GraphicsInfo.api===GraphicsInfo.Software?"software":"other"))
         }
     }
 }

@@ -22,6 +22,12 @@ def candidate(source):
                         if (host.soledadGradientEnabled) canvas.requestVisiblePaint()
                     }
 """
+    guarded = handler.replace("if (host.soledadGradientEnabled)",
+        "// At exactly zero fill opacity, phase cannot change the pixels.\n"
+        "                        // Opacity changes and reveal already invalidate the texture.\n"
+        "                        if (host.soledadGradientEnabled && host.soledadOpacity !== 0)")
+    if guarded in source:
+        handler = guarded
     alpha = "host.soledadOpacity * host.gradientBreathingFactor"
     assert source.count(handler) == 1 and source.count(alpha) == 4
     assert source.count("    required property var host\n") == 1
@@ -91,6 +97,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--runner", required=True)
     parser.add_argument("--ui", type=Path, required=True)
+    parser.add_argument("--reference-dir", type=Path, required=True)
+    parser.add_argument("--visual", type=Path, required=True)
     parser.add_argument("--backend", choices=["software", "opengl"], required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
@@ -103,6 +111,22 @@ def main():
         shutil.copyfile(args.ui/"SoledadBreathingMath.js", work/"SoledadBreathingMath.js")
         for name in ["tst_pixels.qml", "tst_cost.qml", "SurfaceHost.qml"]:
             shutil.copyfile(Path(__file__).with_name(name), work/name)
+        # Real production and exact fixed pre-guard reference, separate from cached experiment.
+        (work/"current").mkdir()
+        (work/"reference").mkdir()
+        for name in ["SoledadIslandSurface.qml", "SoledadTipBackground.qml"]:
+            shutil.copyfile(args.ui/name, work/"current"/name)
+            shutil.copyfile(args.reference_dir/name, work/"reference"/name)
+        shutil.copyfile(args.visual, work/"tst_exclusive_surfaces.qml")
+        check = subprocess.run([args.runner, "-input", str(work/"tst_exclusive_surfaces.qml"), "-o", "-,txt"],
+                               capture_output=True, text=True, timeout=120)
+        print(check.stdout, check.stderr, flush=True)
+        if check.returncode:
+            raise RuntimeError("exact zero-opacity regression failed")
+        zero = [json.loads(line.split("SO_SURFACE_ZERO_ALPHA ", 1)[1]) for line in check.stdout.splitlines()
+                if "SO_SURFACE_ZERO_ALPHA " in line]
+        if len(zero)!=1 or zero[0]["cases"]!=4 or zero[0]["currentPaints"]!=0 or zero[0]["backend"]!=args.backend:
+            raise ValueError("invalid zero-opacity regression")
         # Candidate discrepancies are evidence against deployment, not a failed diagnostic.
         pixel = subprocess.run([args.runner, "-input", str(work/"tst_pixels.qml"), "-o", "-,txt"],
                                capture_output=True, text=True, timeout=180)
@@ -131,7 +155,7 @@ def main():
                    for mode in ("reference", "cached")}
         report = dict(backend=args.backend, referenceSha256=hashlib.sha256(source.encode()).hexdigest(),
                       candidateSha256=hashlib.sha256(cached.encode()).hexdigest(),
-                      pixels=records[0], runs=runs, summary=summary,
+                      pixels=records[0], zeroOpacity=zero[0], runs=runs, summary=summary,
                       limitation="Qt isolated tester process, no KWin or physical GPU/energy")
         args.output.write_text(json.dumps(report, indent=2)+"\n")
         print("BREATH_PROFILE_RESULT "+json.dumps(summary, sort_keys=True), flush=True)

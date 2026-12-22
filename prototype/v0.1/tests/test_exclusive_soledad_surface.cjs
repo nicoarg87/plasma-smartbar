@@ -15,7 +15,8 @@ for(const name of names){
     const gate=new Function("visible","requestPaint",paintGate);
     const handler=s.match(/function onGradientBreathingFactorChanged\(\) \{([\s\S]*?)\}/)[1];
     const tick=new Function("host","canvas",handler);
-    const legacy=new Function("host","canvas",handler.replace("requestVisiblePaint","requestPaint"));
+    const legacy=new Function("host","canvas",handler.replace(" && host.soledadOpacity !== 0","").replace("requestVisiblePaint","requestPaint"));
+    assert.match(handler,/host\.soledadOpacity !== 0/);
     const body=s.slice(s.indexOf("onPaint: {")+10,s.lastIndexOf("\n                }"));
     const guard="if (width <= 0 || height <= 0 || !visible) return";
     assert(body.includes(guard));
@@ -27,7 +28,7 @@ for(const name of names){
     assert.equal((s.match(/\brequestPaint\(\)/g)||[]).length,1);
     for(const shape of ["leftTip","square","capsule","leftRoundRightSquare","leftSquareRightRound"]){
         for(const gradient of [false,true]){
-            const host={soledadShape:shape,soledadGradientEnabled:gradient};
+            const host={soledadShape:shape,soledadGradientEnabled:gradient,soledadOpacity:.6};
             const visible=isVisible(host);
             let before=0,after=0;
             legacy(host,{requestPaint(){before++;}});
@@ -36,6 +37,16 @@ for(const name of names){
             for(let i=0;i<1200;i++)tick(host,canvas);
             assert.equal(before,gradient?1200:0);
             assert.equal(after,gradient&&visible?1200:0);
+            let zeroBefore=0,zeroAfter=0,nonzeroAfter=0;
+            for(let i=0;i<1200;i++) {
+                legacy({...host,soledadOpacity:0},{requestPaint(){zeroBefore++;}});
+                tick({...host,soledadOpacity:0},{requestVisiblePaint(){gate(visible,()=>zeroAfter++);}});
+                tick({...host,soledadOpacity:.0001},{requestVisiblePaint(){gate(visible,()=>nonzeroAfter++);}});
+            }
+            assert.equal(zeroBefore,gradient?1200:0);
+            assert.equal(zeroAfter,0);
+            assert.equal(nonzeroAfter,gradient&&visible?1200:0);
+            assert.match(s,/function onSoledadOpacityChanged\(\) \{ canvas.requestVisiblePaint\(\) \}/);
             // Reveal invalidates the texture once, using the latest state.
             let reveal=0;gate(false,()=>reveal++);gate(true,()=>reveal++);
             assert.equal(reveal,1);
@@ -68,4 +79,4 @@ for(const name of names){
         }
     }
 }
-console.log("EXCLUSIVE_SO_SURFACE hidden_requests_before=1200 after=0 visible_requests=1200 visible_canvas_trace_cases="+cases+"; synthetic handler and Canvas commands, not actual render count");
+console.log("EXCLUSIVE_SO_SURFACE hidden_requests_before=1200 after=0 visible_positive_requests=1200 zero_opacity_requests=0 restored_positive_requests=1200 visible_canvas_trace_cases="+cases+"; synthetic handler and Canvas commands, not actual render count");

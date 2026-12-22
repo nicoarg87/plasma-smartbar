@@ -26,7 +26,9 @@ Canvas {
                     function onSoledadGradientColorCountChanged() { canvas.requestVisiblePaint() }
                     function onSoledadGradientDirectionChanged() { canvas.requestVisiblePaint() }
                     function onGradientBreathingFactorChanged() {
-                        if (host.soledadGradientEnabled) canvas.requestVisiblePaint()
+                        // At exactly zero fill opacity, phase cannot change the pixels.
+                        // Opacity changes and reveal already invalidate the texture.
+                        if (host.soledadGradientEnabled && host.soledadOpacity !== 0) canvas.requestVisiblePaint()
                     }
                     function onSoledadOpacityChanged() { canvas.requestVisiblePaint() }
                     function onSoledadShapeChanged() { canvas.requestVisiblePaint() }
