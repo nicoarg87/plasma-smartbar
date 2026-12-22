@@ -115,6 +115,14 @@ target_link_libraries(test_audio_ready PRIVATE Qt6::Core PkgConfig::TEST_PULSE)
 add_test(NAME audio_ready COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/run_private_pulse.sh" "$<TARGET_FILE:test_audio_ready>")
 set_tests_properties(audio_ready PROPERTIES TIMEOUT 65)
 
+# T40-EB13: real isolated event loop, no runtime instrumentation.
+add_executable(test_audio_idle test_audio_idle.cpp ../task_audio.h ../task_audio_process_identity.h)
+target_compile_definitions(test_audio_idle PRIVATE SMARTBAR_HAS_PULSE=1)
+target_link_libraries(test_audio_idle PRIVATE Qt6::Core PkgConfig::TEST_PULSE)
+add_test(NAME audio_idle_empty COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/run_private_pulse.sh" "$<TARGET_FILE:test_audio_idle>" --no-playback)
+add_test(NAME audio_idle_playback COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/run_private_pulse.sh" "$<TARGET_FILE:test_audio_idle>")
+set_tests_properties(audio_idle_empty audio_idle_playback PROPERTIES TIMEOUT 60)
+
 # T39: medir el consumidor SNI real sin usar el watcher del escritorio.
 find_package(Qt6 6.2 REQUIRED COMPONENTS Quick)
 add_executable(test_sni_refresh_latency test_sni_refresh_latency.cpp

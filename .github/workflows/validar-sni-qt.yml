@@ -49,4 +49,5 @@ jobs:
         run: |
           ctest --test-dir "${RUNNER_TEMP}/smartbar-sni-test" --output-on-failure
           grep APPEARANCE_NATIVE_IDLE "${RUNNER_TEMP}/smartbar-sni-test/Testing/Temporary/LastTest.log"
+          grep TASK_AUDIO_IDLE "${RUNNER_TEMP}/smartbar-sni-test/Testing/Temporary/LastTest.log"
           grep SNI_LATENCY "${RUNNER_TEMP}/smartbar-sni-test/Testing/Temporary/LastTest.log"

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
 set -euo pipefail
+[[ $# -eq 1 || ( $# -eq 2 && "$2" == --no-playback ) ]] || exit 2
 root=$(mktemp -d)
 server_pid=
 player_pid=
@@ -35,10 +36,15 @@ for ((i=0; i<100; i++)); do
     sleep 0.1
 done
 timeout 2 pactl info >/dev/null
-pacat --playback --raw --format=s16le --rate=44100 --channels=1 --device=smartbar_test --client-name=SmartBarFixture --stream-name=SmartBarFixture </dev/zero >"$root/player.log" 2>&1 &
-player_pid=$!
+export SMARTBAR_TEST_EXPECT_STREAM=0
+if [[ ${2:-} != --no-playback ]]; then
+    export SMARTBAR_TEST_EXPECT_STREAM=1
+    pacat --playback --raw --format=s16le --rate=44100 --channels=1 --device=smartbar_test --client-name=SmartBarFixture --stream-name=SmartBarFixture </dev/zero >"$root/player.log" 2>&1 &
+    player_pid=$!
+fi
 export SMARTBAR_TEST_PULSE_PID="$server_pid"
 if ! "$1"; then
-    cat "$root/server.log" "$root/player.log"
+    cat "$root/server.log"
+    if [[ -f "$root/player.log" ]]; then cat "$root/player.log"; fi
     exit 1
 fi

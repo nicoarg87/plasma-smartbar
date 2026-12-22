@@ -46,6 +46,20 @@ jobs:
             g++ -std=c++17 -O2 -fPIC prototype/v0.1/native_probes/tests/test_appearance_profile_read.cpp $(pkg-config --cflags --libs Qt6Core) -o "$work/appearance-read"
             "$work/appearance-read"
           '
+      - name: Medir y comprobar proveedor de audio privado (Qt real)
+        shell: bash
+        run: |
+          set -euo pipefail
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends pulseaudio pulseaudio-utils
+          runuser -u smartbar-build -- bash -c '
+            set -euo pipefail
+            work=$(mktemp -d)
+            trap '\''rm -rf -- "$work"'\'' EXIT
+            cmake -S prototype/v0.1/native_probes/tests -B "$work" -DCMAKE_BUILD_TYPE=Release
+            cmake --build "$work" --parallel 2 --target test_audio_idle test_audio_ready test_audio_pulse test_audio_no_pulse
+            ctest --test-dir "$work" --output-on-failure -R "^audio_(idle_empty|idle_playback|ready|pulse|no_pulse)$"
+            grep TASK_AUDIO_IDLE "$work/Testing/Temporary/LastTest.log"
+          '
       - name: Instalar, verificar y retirar en contenedor Debian
         shell: bash
         run: |
