@@ -1619,5 +1619,20 @@
     "operation": "2026-12-22-t40-eb12-audio-popups-01",
     "type": "close",
     "progressId": "2026-12-22-eb12-audio-popups-verificado"
+  },
+  {
+    "operation": "2026-12-22-t40-eb13-task-audio-idle-01",
+    "type": "start",
+    "task": "T40-EB13",
+    "scope": "cuantificar costo real aislado de mantenimiento del proveedor TaskAudio en reposo, con y sin reproducción, y preservar tiempo de reacción, identidad, recuperación y acciones; no cambiar runtime sin evidencia de oportunidad",
+    "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+    "baseMain": "fa621756d06fdaff6f316eb45c9c1eb8bcb27cb9",
+    "baseExperimental": "334173bafb7ccab62e11cf50abf19f34df678057",
+    "requiredChecks": [
+      "static",
+      "ci",
+      "document"
+    ],
+    "next": "Medir CPU de hilo y despertares del dispatcher Qt con proveedor deshabilitado y habilitado ante servidor PulseAudio privado y flujo de prueba; conservar refresco, reintento, timeouts y escritura. Ejecutar regresiones nativas pertinentes en CI."
   }
 ]
