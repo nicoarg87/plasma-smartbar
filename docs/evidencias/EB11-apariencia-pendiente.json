@@ -1,0 +1,10 @@
+{
+  "task": "T40-EB11",
+  "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+  "scope": "cuantificar costo aislado de lectura estable del perfil compartido mediante descriptor real Qt y comparación UTF-8; decidir si justifica cambiar sondeo sin introducir regresiones",
+  "acceptance": "Lecturas con descriptor real, 1000 comparaciones por tamaño 10/190/200 kB, tiempo CPU del hilo y pared, CI completa; preservar funcionamiento y seguridad.",
+  "status": "pending",
+  "stage": "esperar prueba Qt real por SHA exacto, analizar resultado y cerrar EB11",
+  "evidence": "Corte ca53ed282d411e5b0c25d3f796f41c4be5474bce, dos blobs exactos; Node 171/171 run 51101656812 job 157798130491; paquete run 51101656862 job 157798133041, Arch/Debian run 51101656843 jobs 157798135651/157798136320 success con logs; Qt run 51101656847 job 157798130853 en instalación de dependencias. Diario reconciliado ac50b4fcc8652a1235d3b1e85b5b2d9368869356 CI 51102225956 success; logs Qt en curso 404, entorno local sin cabeceras Qt6.",
+  "next": "Obtener resultado Qt exacto; si falla, corregir ejecución y verificar, si aprueba comparar costo por intervalo 1750 ms, conservar mecanismo si no se demuestra ahorro relevante; cerrar registro y continuar T40."
+}

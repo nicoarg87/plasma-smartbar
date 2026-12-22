@@ -1558,5 +1558,12 @@
     "commit": "ca53ed282d411e5b0c25d3f796f41c4be5474bce",
     "evidence": "Dos blobs de prueba y workflow exactos releídos; CI exacta 51101656847/51101656812/51101656862/51101656843 solicitadas. Ningún cambio productivo. Inicio del diario asentado después de publicar el ensayo por omisión de procedimiento; el cierre previo EB10 se recuperó antes de abrir este registro.",
     "next": "Prueba sola publicada en corte ca53ed282d411e5b0c25d3f796f41c4be5474bce; obtener CI exacta, 1000 iteraciones por 10000/190000/200000 B, tiempo CPU del hilo y pared, no extrapolar a energía ni declarar coste Qt/QML completo."
+  },
+  {
+    "operation": "2026-12-22-t40-eb11-apariencia-idle-01",
+    "type": "checkpoint",
+    "commit": "ca53ed282d411e5b0c25d3f796f41c4be5474bce",
+    "evidence": "Corte ca53ed282d411e5b0c25d3f796f41c4be5474bce, dos blobs exactos; Node 171/171 run 51101656812 job 157798130491; paquete run 51101656862 job 157798133041, Arch/Debian run 51101656843 jobs 157798135651/157798136320 success con logs; Qt run 51101656847 job 157798130853 en instalación de dependencias. Diario reconciliado ac50b4fcc8652a1235d3b1e85b5b2d9368869356 CI 51102225956 success; logs Qt en curso 404, entorno local sin cabeceras Qt6.",
+    "next": "Obtener resultado Qt exacto; si falla, corregir ejecución y verificar, si aprueba comparar costo por intervalo 1750 ms, conservar mecanismo si no se demuestra ahorro relevante; cerrar registro y continuar T40."
   }
 ]
