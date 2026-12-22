@@ -1,0 +1,64 @@
+{
+  "task": "EB-08/T40",
+  "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+  "status": "verified",
+  "scope": "Componente LogoArtwork: medición aislada y supresión de feedback recursivo; no certificar rendimiento global nativo, energía ni beta",
+  "acceptance": "Perfil A/B con mismo GIF/ventana/backend, 3 repeticiones por modo y rangos separados, todos los cuadros y matriz de píxeles exactos, reproducción conservada, Node y paquetes aprobados",
+  "outcome": "corrected",
+  "commits": [
+    "4893d1aeba6208db9c25463c853b2c56edbe2fa2",
+    "a1192018c98eb1b6192c8c64d258325ce98f8fdd",
+    "4ffcc49a75c10f4d6f46f125820899c174854659"
+  ],
+  "requiredChecks": [
+    "static",
+    "node",
+    "ci",
+    "document"
+  ],
+  "checks": [
+    {
+      "kind": "static",
+      "result": "pass",
+      "evidence": "Cinco blobs candidato y workflow final releídos, árboles de 518 blobs equivalentes salvo workflow; Python compila, YAML válido, procfs real validado, 21/24 registros recalculados."
+    },
+    {
+      "kind": "node",
+      "result": "pass",
+      "evidence": "Run 50931673904 job 157225324228: 170/170, log releído."
+    },
+    {
+      "kind": "ci",
+      "result": "pass",
+      "evidence": "Run 50930459533 job 157221241896: 21 muestras; run 50931438107 job 157224542550: 24 A/B, 68,18–71,12% menor CPU de logo animado y 97,05% detenido. Run 50931673951 jobs 157225324847/157225324756/157225324253: 321/321 píxeles y reproducción. Run 50931437976 job 157224541493: Qt/paquete; run 50931437860 jobs 157224541153/157224541838: Debian/Arch, logs cotejados."
+    },
+    {
+      "kind": "document",
+      "result": "pass",
+      "evidence": "Documentos y muestras en main; cotejar blobs tras publicación antes de comunicar cierre."
+    }
+  ],
+  "documentation": [
+    {
+      "path": "docs/evidencia/rendimiento/2026-12-21-perfil-logo-qt-base.json",
+      "blob": "8b23fbe4479a6a44d528084e84c2e1fd3d8f0eb1"
+    },
+    {
+      "path": "docs/ESTADO_PROYECTO.md",
+      "blob": "9d90d259923c7b2b55b6fd10cada32f1a2549dc5"
+    },
+    {
+      "path": "docs/PLAN_SANEAMIENTO.md",
+      "blob": "fc5ffa7d66ae9a032554a38ec4123e5c1a17a911"
+    },
+    {
+      "path": "docs/ESTABILIZACION_BETA_2026-12-21.md",
+      "blob": "689c17a805895294c60cb624b23267b11292b621"
+    },
+    {
+      "path": "docs/evidencia/rendimiento/2026-12-21-perfil-logo-qt-ab.json",
+      "blob": "8824947c688a4c372d2fdcb11522c34db7aaa7af"
+    }
+  ],
+  "next": "T40/T50 globales pendientes; contrastar efecto acumulado en CachyOS real en una medición controlada cuando proceda, no distribuir beta aún."
+}
