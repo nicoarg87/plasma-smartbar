@@ -1,5 +1,7 @@
 # Estabilización previa a beta — 21/12/2026
 
+**21/12/2026 — orden de trabajo ratificado por el mantenedor:** completar primero saneamiento, revisión de políticas, estabilidad y rendimiento; reservar gesto de barra de título T56/#50 para el final del ciclo previo a beta, sin reducir alcance ni levantar salvaguardas. T56 no se considera cancelada. Se inicia T40-EB10: en el corte `4ffcc49a75c10f4d6f46f125820899c174854659`, las dos miniaturas de tareas y las dos ventanas flotantes de bandeja enlazan el factor de respiración continuamente aunque sus ventanas estén cerradas. Comprobar y eliminar únicamente trabajo de enlaces ocultos, con conservación exacta de fase/colores/geometría cuando se exponen, sin interferir con acciones. No atribuir porcentaje de CPU ni energía sin medición física. Plantilla main `c58cc896c7ab8898f33f79f3a4bf20e053494e6e`.
+
 ## Decisión del mantenedor y alcance
 
 El mantenedor ratifica congelar funciones nuevas, corregir rendimiento, estabilidad y compatibilidad antes de distribuir una beta oficial. Conservar diseño, animaciones, configuraciones, perfiles y panel KDE. No cambiar la denominación formal experimental. Diagnóstico #26 sigue vigente; transporte, retención e interfaz reservados, no activar envío. Referencia rectora main `c58cc896c7ab8898f33f79f3a4bf20e053494e6e`; aislamiento proyecto Plasma SmartBar Islands verificado, sin intervención en repos ajenos.

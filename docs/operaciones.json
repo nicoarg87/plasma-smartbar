@@ -1507,5 +1507,21 @@
     "operation": "2026-12-21-t39-t40-medicion-acumulada-01",
     "type": "close",
     "progressId": "2026-12-21-eb09-native-descriptive"
+  },
+  {
+    "operation": "2026-12-21-t40-eb10-popup-breathing-01",
+    "type": "start",
+    "task": "T40-EB10",
+    "scope": "evitar actualizaciones de respiración en cuatro ventanas flotantes Soledad cerradas sin alterar la fase visible ni comportamiento aprobado",
+    "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+    "baseMain": "792773d92f80bf22a874456c1b4e378585c09906",
+    "baseExperimental": "4ffcc49a75c10f4d6f46f125820899c174854659",
+    "requiredChecks": [
+      "static",
+      "node",
+      "ci",
+      "document"
+    ],
+    "next": "Demostrar notificaciones redundantes con panel cerrado, conservar fase/valores exactos al mostrar, verificar regresión local Node y Qt real, CI Node/Qt y paquete, no inferir ahorro CPU nativo."
   }
 ]
