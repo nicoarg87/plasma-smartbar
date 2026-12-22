@@ -1725,5 +1725,12 @@
       "document"
     ],
     "next": "Implementar caché derivada de geometría/estilo, verificar comandos equivalentes y Qt real con cambios de fase y de parámetros; ejecutar CI y paquetes por SHA."
+  },
+  {
+    "operation": "2026-12-22-t40-eb15-orbit-geometry-01",
+    "type": "checkpoint",
+    "commit": "926480148be1e373141ca2b4f3aa1eec547d2e36",
+    "evidence": "Tres blobs exactos releídos; Node v24.24.0 local OUTLINE_PATHS 750, OUTLINE_HALO_CACHE 1200, OUTLINE_ORBIT_CACHE 7200 comparaciones de trazos equivalentes; 1200→1 construcciones modeladas por perfil constante, no CPU/energía. Runs 51120264070 Node, 51120264719 Qt software, 51120266796 paquete local, 51120264844 distribución Debian/Arch en curso.",
+    "next": "Verificar logs por SHA, identidad de objeto entre fases y mutaciones Qt, equivalencia de píxeles y paquetes. Cerrar P08 después de verificar; no inferir CPU físico."
   }
 ]
