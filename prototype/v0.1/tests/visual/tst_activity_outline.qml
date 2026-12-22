@@ -237,7 +237,9 @@ Item {
                 }
             }
             compare(cases, 150)
-            console.log("SO_OUTLINE_QT pixel_equivalence_cases=" + cases + " backend=software deterministic_phases")
+            const backend = currentOutline.GraphicsInfo.api === GraphicsInfo.OpenGL ? "opengl" :
+                            currentOutline.GraphicsInfo.api === GraphicsInfo.Software ? "software" : "other"
+            console.log("SO_OUTLINE_QT pixel_equivalence_cases=" + cases + " backend=" + backend + " deterministic_phases")
         }
     }
 }
