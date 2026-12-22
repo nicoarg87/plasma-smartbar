@@ -106,16 +106,25 @@ function selfTest() {
 }
 if(require.main===module) {
     try {
-        if(process.argv[2]==="--self-test") selfTest();
-        else {
-            const root=path.resolve(__dirname,"..");
+        const root=path.resolve(__dirname,"..");
+        const read=p=>JSON.parse(fs.readFileSync(p,"utf8"));
+        const migration=require("./reconcile_legacy_journal.cjs");
+        const events=read(path.join(root,"docs/operaciones.json"));
+        const progress=read(path.join(root,"docs/registro_progreso.json"));
+        const manifest=read(path.join(root,migration.MANIFEST_PATH));
+        if(process.argv[2]==="--self-test") {
+            selfTest();
+            migration.selfTest(events,progress,manifest,inspect);
+        } else {
             const args=process.argv.slice(2);
             if(args.length && !(args.length===2 && args[0]==="--previous")) throw Error("Uso: validate_operation_journal.cjs [--self-test | --previous archivo.json]");
-            const read=p=>JSON.parse(fs.readFileSync(p,"utf8"));
-            const result=inspect(read(path.join(root,"docs/operaciones.json")),read(path.join(root,"docs/registro_progreso.json")),args.length?read(args[1]):[]);
+            const result=migration.inspectReconciled(events,progress,args.length?read(args[1]):[],manifest,inspect);
             if(result.errors.length) {console.error(result.errors.join("\n"));process.exitCode=1;}
-            else if(result.active) console.log("OPERACIÓN ABIERTA: "+result.active.start.operation+" | "+result.active.start.task+" | Reanudar: "+result.active.next);
-            else console.log("Diario válido; sin operación abierta. Consultar Estado para la próxima tarea.");
+            else {
+                console.log("HISTORIAL RECONCILIADO: "+JSON.stringify(result.legacy)+"; discrepantes y pendientes NO cerrados.");
+                if(result.active) console.log("OPERACIÓN ABIERTA: "+result.active.start.operation+" | "+result.active.start.task+" | Reanudar: "+result.active.next);
+                else console.log("Diario vigente válido; sin operación abierta. Consultar Estado para la próxima tarea.");
+            }
         }
     } catch(e){console.error(e.message);process.exitCode=1;}
 }

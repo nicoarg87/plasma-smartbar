@@ -1444,5 +1444,30 @@
     "commit": "963f01914632441ac2ed3e59b0a2f8a3e5de2c5b",
     "evidence": "Mantenedor confirma reinicio y arranque automático de SmartBar el 14/12. CI exacta Node 148/148 run 49219328917 job 151417068498 y PACKAGE_ARCHIVE/PACKAGE_INSTALL run 49219328870 job 151417068227 logs releídos. Hito 3619c5f, Plan 4a032c9, Estado aef2026, procedimiento 66b7444 y Roadmap a16449d publicados y releídos. P08 inicial rechazó un SHA documental mal transcrito; nueva lectura directa de blobs y ejecución validate literal e315ed11 sin errores. T49/hito 02 cerrados en alcance piloto personal; no certificar compatibilidad general, energía ni rollback nativo.",
     "next": "T47 ampliación de compatibilidad Qt/Plasma. T52 elegible tras hito, según prioridad y diseño detallado; preservar T39/T40 y #26/T50 pendientes."
+  },
+  {
+    "operation": "reconciliacion-historica-2026-12-21",
+    "type": "reconcile-legacy",
+    "baseMain": "ff9105d20f6f68eef373526b3d83dac21dc2bfda",
+    "eventCount": 170,
+    "progressCount": 57,
+    "manifest": "docs/reconciliacion_diario_2026-12-21.json",
+    "manifestSha256": "0e03f529f79d9a9ed1fb24f4dbe55c240bbbe47c3de4b7fd3b82a40b0e7ce4d1"
+  },
+  {
+    "operation": "2026-12-21-reconciliar-diario-01",
+    "type": "start",
+    "task": "DO-01",
+    "scope": "reconciliación íntegra de diario histórico y validación estricta de continuidad vigente",
+    "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+    "baseMain": "ff9105d20f6f68eef373526b3d83dac21dc2bfda",
+    "baseExperimental": "4ffcc49a75c10f4d6f46f125820899c174854659",
+    "requiredChecks": [
+      "static",
+      "node",
+      "ci",
+      "document"
+    ],
+    "next": "Verificar por CI el prefijo histórico, las 48 clasificaciones y la continuidad estricta; cerrar DO-01 con P08 y pasar a medición nativa acumulativa."
   }
 ]
