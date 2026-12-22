@@ -1,0 +1,612 @@
+{
+  "task": "T40-EB14",
+  "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+  "experiment": {
+    "sha": "140498da7a192ca8819fae27e895b13fe5ac6193",
+    "run": 51116202490,
+    "results": [
+      {
+        "job": 157849371784,
+        "pixels": {
+          "cases": 384,
+          "baselineExact": 384,
+          "candidateExact": 32,
+          "firstMismatch": {
+            "shape": "square",
+            "direction": "leftRight",
+            "count": 2,
+            "alpha": 0.25,
+            "factor": 0.35,
+            "different": 924,
+            "maxChannel": 1
+          },
+          "referencePaints": 20,
+          "candidatePaints": 0,
+          "solidCutouts": true,
+          "backend": "opengl"
+        },
+        "runs": [
+          {
+            "backend": "opengl",
+            "cpuPercent": 2.666,
+            "cpuTicks": 16,
+            "dpr": 1,
+            "durationMs": 6001,
+            "height": 44,
+            "mode": "reference",
+            "paints": 120,
+            "phaseChanges": 120,
+            "ticksPerSecond": 100,
+            "trial": 1,
+            "width": 600
+          },
+          {
+            "backend": "opengl",
+            "cpuPercent": 1.833,
+            "cpuTicks": 11,
+            "dpr": 1,
+            "durationMs": 6000,
+            "height": 44,
+            "mode": "cached",
+            "paints": 0,
+            "phaseChanges": 120,
+            "ticksPerSecond": 100,
+            "trial": 1,
+            "width": 600
+          },
+          {
+            "backend": "opengl",
+            "cpuPercent": 2,
+            "cpuTicks": 12,
+            "dpr": 1,
+            "durationMs": 6001,
+            "height": 44,
+            "mode": "cached",
+            "paints": 0,
+            "phaseChanges": 120,
+            "ticksPerSecond": 100,
+            "trial": 2,
+            "width": 600
+          },
+          {
+            "backend": "opengl",
+            "cpuPercent": 2,
+            "cpuTicks": 12,
+            "dpr": 1,
+            "durationMs": 6001,
+            "height": 44,
+            "mode": "reference",
+            "paints": 120,
+            "phaseChanges": 120,
+            "ticksPerSecond": 100,
+            "trial": 2,
+            "width": 600
+          },
+          {
+            "backend": "opengl",
+            "cpuPercent": 2.166,
+            "cpuTicks": 13,
+            "dpr": 1,
+            "durationMs": 6001,
+            "height": 44,
+            "mode": "reference",
+            "paints": 120,
+            "phaseChanges": 120,
+            "ticksPerSecond": 100,
+            "trial": 3,
+            "width": 600
+          },
+          {
+            "backend": "opengl",
+            "cpuPercent": 1.5,
+            "cpuTicks": 9,
+            "dpr": 1,
+            "durationMs": 6001,
+            "height": 44,
+            "mode": "cached",
+            "paints": 0,
+            "phaseChanges": 120,
+            "ticksPerSecond": 100,
+            "trial": 3,
+            "width": 600
+          }
+        ],
+        "summary": {
+          "cached": {
+            "cpuMedianPercent": 1.833,
+            "cpuRangePercent": [
+              1.5,
+              2
+            ],
+            "paints": [
+              0,
+              0,
+              0
+            ],
+            "phaseChanges": [
+              120,
+              120,
+              120
+            ]
+          },
+          "reference": {
+            "cpuMedianPercent": 2.166,
+            "cpuRangePercent": [
+              2,
+              2.666
+            ],
+            "paints": [
+              120,
+              120,
+              120
+            ],
+            "phaseChanges": [
+              120,
+              120,
+              120
+            ]
+          }
+        }
+      },
+      {
+        "job": 157849372402,
+        "pixels": {
+          "cases": 384,
+          "baselineExact": 384,
+          "candidateExact": 32,
+          "firstMismatch": {
+            "shape": "square",
+            "direction": "leftRight",
+            "count": 2,
+            "alpha": 0.25,
+            "factor": 0.35,
+            "different": 11176,
+            "maxChannel": 1
+          },
+          "referencePaints": 20,
+          "candidatePaints": 0,
+          "solidCutouts": true,
+          "backend": "software"
+        },
+        "runs": [
+          {
+            "backend": "software",
+            "cpuPercent": 2,
+            "cpuTicks": 12,
+            "dpr": 1,
+            "durationMs": 6001,
+            "height": 44,
+            "mode": "reference",
+            "paints": 120,
+            "phaseChanges": 121,
+            "ticksPerSecond": 100,
+            "trial": 1,
+            "width": 600
+          },
+          {
+            "backend": "software",
+            "cpuPercent": 1,
+            "cpuTicks": 6,
+            "dpr": 1,
+            "durationMs": 6001,
+            "height": 44,
+            "mode": "cached",
+            "paints": 0,
+            "phaseChanges": 120,
+            "ticksPerSecond": 100,
+            "trial": 1,
+            "width": 600
+          },
+          {
+            "backend": "software",
+            "cpuPercent": 1,
+            "cpuTicks": 6,
+            "dpr": 1,
+            "durationMs": 6001,
+            "height": 44,
+            "mode": "cached",
+            "paints": 0,
+            "phaseChanges": 120,
+            "ticksPerSecond": 100,
+            "trial": 2,
+            "width": 600
+          },
+          {
+            "backend": "software",
+            "cpuPercent": 1.833,
+            "cpuTicks": 11,
+            "dpr": 1,
+            "durationMs": 6001,
+            "height": 44,
+            "mode": "reference",
+            "paints": 120,
+            "phaseChanges": 121,
+            "ticksPerSecond": 100,
+            "trial": 2,
+            "width": 600
+          },
+          {
+            "backend": "software",
+            "cpuPercent": 1.833,
+            "cpuTicks": 11,
+            "dpr": 1,
+            "durationMs": 6001,
+            "height": 44,
+            "mode": "reference",
+            "paints": 120,
+            "phaseChanges": 120,
+            "ticksPerSecond": 100,
+            "trial": 3,
+            "width": 600
+          },
+          {
+            "backend": "software",
+            "cpuPercent": 0.833,
+            "cpuTicks": 5,
+            "dpr": 1,
+            "durationMs": 6001,
+            "height": 44,
+            "mode": "cached",
+            "paints": 0,
+            "phaseChanges": 120,
+            "ticksPerSecond": 100,
+            "trial": 3,
+            "width": 600
+          }
+        ],
+        "summary": {
+          "cached": {
+            "cpuMedianPercent": 1,
+            "cpuRangePercent": [
+              0.833,
+              1
+            ],
+            "paints": [
+              0,
+              0,
+              0
+            ],
+            "phaseChanges": [
+              120,
+              120,
+              120
+            ]
+          },
+          "reference": {
+            "cpuMedianPercent": 1.833,
+            "cpuRangePercent": [
+              1.833,
+              2
+            ],
+            "paints": [
+              120,
+              120,
+              120
+            ],
+            "phaseChanges": [
+              121,
+              121,
+              120
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "guard": {
+    "sha": "b241c4937e99d3807a8b5fd72163175542a2f792",
+    "finalSha": "f120bbaf7c30d7631a62c0f70d089085dd3b7433",
+    "run": 51117671066,
+    "results": [
+      {
+        "job": 157854595184,
+        "zero": {
+          "cases": 4,
+          "referencePaints": 80,
+          "currentPaints": 0,
+          "exactRestore": true,
+          "tipStroke": true,
+          "backend": "opengl"
+        },
+        "pixels": {
+          "cases": 384,
+          "baselineExact": 384,
+          "candidateExact": 32,
+          "firstMismatch": {
+            "shape": "square",
+            "direction": "leftRight",
+            "count": 2,
+            "alpha": 0.25,
+            "factor": 0.35,
+            "different": 924,
+            "maxChannel": 1
+          },
+          "referencePaints": 20,
+          "candidatePaints": 0,
+          "solidCutouts": true,
+          "backend": "opengl"
+        },
+        "runs": [
+          {
+            "backend": "opengl",
+            "cpuPercent": 3.5,
+            "cpuTicks": 21,
+            "dpr": 1,
+            "durationMs": 6000,
+            "height": 44,
+            "mode": "reference",
+            "paints": 120,
+            "phaseChanges": 120,
+            "ticksPerSecond": 100,
+            "trial": 1,
+            "width": 600
+          },
+          {
+            "backend": "opengl",
+            "cpuPercent": 3,
+            "cpuTicks": 18,
+            "dpr": 1,
+            "durationMs": 6001,
+            "height": 44,
+            "mode": "cached",
+            "paints": 0,
+            "phaseChanges": 121,
+            "ticksPerSecond": 100,
+            "trial": 1,
+            "width": 600
+          },
+          {
+            "backend": "opengl",
+            "cpuPercent": 3,
+            "cpuTicks": 18,
+            "dpr": 1,
+            "durationMs": 6001,
+            "height": 44,
+            "mode": "cached",
+            "paints": 0,
+            "phaseChanges": 120,
+            "ticksPerSecond": 100,
+            "trial": 2,
+            "width": 600
+          },
+          {
+            "backend": "opengl",
+            "cpuPercent": 3.5,
+            "cpuTicks": 21,
+            "dpr": 1,
+            "durationMs": 6001,
+            "height": 44,
+            "mode": "reference",
+            "paints": 120,
+            "phaseChanges": 120,
+            "ticksPerSecond": 100,
+            "trial": 2,
+            "width": 600
+          },
+          {
+            "backend": "opengl",
+            "cpuPercent": 3.5,
+            "cpuTicks": 21,
+            "dpr": 1,
+            "durationMs": 6000,
+            "height": 44,
+            "mode": "reference",
+            "paints": 120,
+            "phaseChanges": 121,
+            "ticksPerSecond": 100,
+            "trial": 3,
+            "width": 600
+          },
+          {
+            "backend": "opengl",
+            "cpuPercent": 3,
+            "cpuTicks": 18,
+            "dpr": 1,
+            "durationMs": 6000,
+            "height": 44,
+            "mode": "cached",
+            "paints": 0,
+            "phaseChanges": 120,
+            "ticksPerSecond": 100,
+            "trial": 3,
+            "width": 600
+          }
+        ],
+        "summary": {
+          "cached": {
+            "cpuMedianPercent": 3,
+            "cpuRangePercent": [
+              3,
+              3
+            ],
+            "paints": [
+              0,
+              0,
+              0
+            ],
+            "phaseChanges": [
+              121,
+              120,
+              120
+            ]
+          },
+          "reference": {
+            "cpuMedianPercent": 3.5,
+            "cpuRangePercent": [
+              3.5,
+              3.5
+            ],
+            "paints": [
+              120,
+              120,
+              120
+            ],
+            "phaseChanges": [
+              120,
+              120,
+              121
+            ]
+          }
+        }
+      },
+      {
+        "job": 157854595975,
+        "zero": {
+          "cases": 4,
+          "referencePaints": 80,
+          "currentPaints": 0,
+          "exactRestore": true,
+          "tipStroke": true,
+          "backend": "software"
+        },
+        "pixels": {
+          "cases": 384,
+          "baselineExact": 384,
+          "candidateExact": 32,
+          "firstMismatch": {
+            "shape": "square",
+            "direction": "leftRight",
+            "count": 2,
+            "alpha": 0.25,
+            "factor": 0.35,
+            "different": 11176,
+            "maxChannel": 1
+          },
+          "referencePaints": 20,
+          "candidatePaints": 0,
+          "solidCutouts": true,
+          "backend": "software"
+        },
+        "runs": [
+          {
+            "backend": "software",
+            "cpuPercent": 1.5,
+            "cpuTicks": 9,
+            "dpr": 1,
+            "durationMs": 6001,
+            "height": 44,
+            "mode": "reference",
+            "paints": 120,
+            "phaseChanges": 120,
+            "ticksPerSecond": 100,
+            "trial": 1,
+            "width": 600
+          },
+          {
+            "backend": "software",
+            "cpuPercent": 0.833,
+            "cpuTicks": 5,
+            "dpr": 1,
+            "durationMs": 6000,
+            "height": 44,
+            "mode": "cached",
+            "paints": 0,
+            "phaseChanges": 120,
+            "ticksPerSecond": 100,
+            "trial": 1,
+            "width": 600
+          },
+          {
+            "backend": "software",
+            "cpuPercent": 0.667,
+            "cpuTicks": 4,
+            "dpr": 1,
+            "durationMs": 6001,
+            "height": 44,
+            "mode": "cached",
+            "paints": 0,
+            "phaseChanges": 120,
+            "ticksPerSecond": 100,
+            "trial": 2,
+            "width": 600
+          },
+          {
+            "backend": "software",
+            "cpuPercent": 1.5,
+            "cpuTicks": 9,
+            "dpr": 1,
+            "durationMs": 6001,
+            "height": 44,
+            "mode": "reference",
+            "paints": 120,
+            "phaseChanges": 120,
+            "ticksPerSecond": 100,
+            "trial": 2,
+            "width": 600
+          },
+          {
+            "backend": "software",
+            "cpuPercent": 1.5,
+            "cpuTicks": 9,
+            "dpr": 1,
+            "durationMs": 6000,
+            "height": 44,
+            "mode": "reference",
+            "paints": 120,
+            "phaseChanges": 120,
+            "ticksPerSecond": 100,
+            "trial": 3,
+            "width": 600
+          },
+          {
+            "backend": "software",
+            "cpuPercent": 0.833,
+            "cpuTicks": 5,
+            "dpr": 1,
+            "durationMs": 6000,
+            "height": 44,
+            "mode": "cached",
+            "paints": 0,
+            "phaseChanges": 120,
+            "ticksPerSecond": 100,
+            "trial": 3,
+            "width": 600
+          }
+        ],
+        "summary": {
+          "cached": {
+            "cpuMedianPercent": 0.833,
+            "cpuRangePercent": [
+              0.667,
+              0.833
+            ],
+            "paints": [
+              0,
+              0,
+              0
+            ],
+            "phaseChanges": [
+              120,
+              120,
+              120
+            ]
+          },
+          "reference": {
+            "cpuMedianPercent": 1.5,
+            "cpuRangePercent": [
+              1.5,
+              1.5
+            ],
+            "paints": [
+              120,
+              120,
+              120
+            ],
+            "phaseChanges": [
+              120,
+              120,
+              120
+            ]
+          }
+        }
+      }
+    ],
+    "decision": "reject cached opacity candidate; apply guard at exactly zero only"
+  },
+  "limitations": [
+    "no physical GPU/KWin/Wayland or energy measurement",
+    "isolated process CPU, not whole SmartBar",
+    "zero guard does not reduce paints at positive opacity",
+    "first pixel mismatch maxChannel is local to first case"
+  ]
+}

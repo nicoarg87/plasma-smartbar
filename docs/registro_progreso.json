@@ -2898,5 +2898,71 @@
       ],
       "next": "T40-EB14: evaluar costo y propagación de actualizaciones del degradado respirante en la superficie visible de Soledad (temporizador 50 ms), no repetir guardas de popups EB10; conservar fase, cadencia, píxeles, tema, geometría y preferencias. T47/T50 y energía física pendientes; T56 último tramo, sin beta pública."
     }
+  },
+  {
+    "id": "2026-12-22-eb14-respiracion-superficie-verificado",
+    "kind": "progress",
+    "task": "T40-EB14",
+    "stage": "candidato rechazado visualmente y guarda exacta cero verificada",
+    "evidence": {
+      "task": "T40-EB14",
+      "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+      "status": "verified",
+      "scope": "evaluar y reducir, solo con equivalencia visual estricta, redibujado del fondo visible de Soledad durante respiración de 50 ms; conservar cadencia, fase, colores, alpha, contorno, formas, recortes, geometría y preferencias",
+      "acceptance": "384 combinaciones por backend con control idéntico, equivalencia estricta de candidato (o rechazo explícito), recorte sólido, cadencia 50 ms y perfil CPU de tres pares por backend y conteo de paints; regresiones Node y documentación. No inferir consumo físico.",
+      "outcome": "corrected",
+      "commits": [
+        "140498da7a192ca8819fae27e895b13fe5ac6193",
+        "b241c4937e99d3807a8b5fd72163175542a2f792",
+        "f120bbaf7c30d7631a62c0f70d089085dd3b7433"
+      ],
+      "requiredChecks": [
+        "static",
+        "node",
+        "ci",
+        "document"
+      ],
+      "checks": [
+        {
+          "kind": "static",
+          "result": "pass",
+          "evidence": "Seis blobs corrección cotejados y workflow final exacto; comparación de 528 blobs único workflow entre runtime y final. Solo guardas de dos superficies, onOpacity/reveal restauran, fase, Paint y contorno intactos. Python y YAML/Bash válidos."
+        },
+        {
+          "kind": "node",
+          "result": "pass",
+          "evidence": "Dirigido falla referencia con guarda revertida, aprueba 1200→0 solicitudes cero y 1200 positivas/restauradas; 240 trazas previas. Node 172/172 51117336401 y final 51117670910 job 157854593428 success, logs comprobados."
+        },
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "Ensayo 51116202490 dos backends, 32/384 exactos candidato descartado; Qt 21/21 51117336637 job 157853413262, 64 píxeles y cuatro casos 80→0, tip/restore exacto. 51117336479 exit 128 por shallow checkout corregido, 51117671066 jobs 157854595184/157854595975 success 64 exactos y 80→0 cada backend, restauración/trazo exacto; paquetes 51117336476 y 51117336504 success del runtime idéntico, logs comprobados. No energía física."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Estado, Plan, Estabilización beta y métricas asociados a blobs del cierre; verificar relectura exacta tras publicación antes de comunicar."
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "91b9727f255152228e8089ae0c570d991877e814"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "1ec59cb4c958f7cdf6c10416d9d5889b4f3d967c"
+        },
+        {
+          "path": "docs/ESTABILIZACION_BETA_2026-12-21.md",
+          "blob": "5dbe3ee0809e15cc5280cf4103066c591c7082b9"
+        },
+        {
+          "path": "docs/evidencia/rendimiento/2026-12-22-eb14-respiracion-superficie.json",
+          "blob": "a1a0ea12a5cbbafbcdef8625f1061809cac03ad6"
+        }
+      ],
+      "next": "T40-EB15: evaluar reutilización de parámetros invariantes del modo órbita de SoActivityOutline (perimeterForShape y orbitDashPattern recalculados por fase) conservando exactitud de trazos y píxeles, invalidación de geometría/forma/estilo y animación; no repetir cache halo ni guardas cerradas. T47/T50 y energía física pendientes; T56 último tramo, sin beta pública."
+    }
   }
 ]
