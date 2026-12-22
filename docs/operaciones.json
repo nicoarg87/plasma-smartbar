@@ -1809,5 +1809,17 @@
     "commit": "b6e736b26197b999f54c5f0780d49b408714a413",
     "evidence": "Cuatro blobs de ensayo/CI publicados y releídos, 531→535 blobs, los 531 previos intactos. Python/YAML, transformaciones exactas fail-closed verificadas. Run 51202519907 software/OpenGL y Node 51202519597 en curso; cinco variantes, 15 muestras/backend de 6 s y 240 comparaciones visuales/backend. Original sin alterar, controles/candidato únicamente en temporarios CI.",
     "next": "Consultar logs por SHA exacto; confirmar controles visuales 240/240, cadencia y 15 muestras por backend; comparar CPU de timer, alfa fijo, externa y globalAlpha. Rechazar candidato si no exacto."
+  },
+  {
+    "operation": "2026-12-22-t40-eb17-breathing-controls-01",
+    "type": "checkpoint",
+    "commit": "b6e736b26197b999f54c5f0780d49b408714a413",
+    "evidence": "Qt 30/30 muestras run 51202519907 jobs 158148868206/158148868623, 3/3 QtTest ambos, original 5,6658/4,8326%, timer-only 0,3333/0,5000%, brillo fijo 5,6658/4,6661%, externa 5,8324/4,8331%, globalAlpha 5,4990/4,6663%; controles 480/480 y candidato 0/480 exactos, rechazado. Node 172/172 run 51202519597 job 158148867025. Sin runtime.",
+    "next": "T40-EB18: evaluar si ctx.reset() en el Canvas de SoActivityOutline es redundante dado clearRect y save/restore, mediante candidato solo de ensayo, medir costo real con igual cadencia y probar píxeles exactos incluyendo cambio de forma, tamaño, estado/efecto, reinicio y reexposición. No eliminarlo sin evidencia; si no hay ahorro medible o difieren píxeles, conservar y priorizar medición nativa acumulativa. T47/T50, energía física pendientes; T56 último tramo, sin beta pública."
+  },
+  {
+    "operation": "2026-12-22-t40-eb17-breathing-controls-01",
+    "type": "close",
+    "progressId": "2026-12-22-eb17-pulso-contorno-verificado"
   }
 ]

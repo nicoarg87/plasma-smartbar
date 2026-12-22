@@ -1,0 +1,717 @@
+{
+  "task": "T40-EB17",
+  "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+  "commit": "b6e736b26197b999f54c5f0780d49b408714a413",
+  "sourceBlob": "f03cabc727fc2a9d0ed8a10ba57f650d879c0848",
+  "run": 51202519907,
+  "environment": "Debian 13 Qt 6.8.2, Xvfb, software and OpenGL RHI Mesa llvmpipe, DPR1, process CPU not GPU or energy",
+  "geometry": [
+    120,
+    80
+  ],
+  "warmupMs": 1500,
+  "measurementMs": 6000,
+  "variants": [
+    "original",
+    "timerOnly (phase continues, no phase paint)",
+    "fixedAlpha (0.65 constant, paints/phase intact)",
+    "external (same phase recurrence via external timer)",
+    "globalAlpha (opaque cached colors; test candidate)"
+  ],
+  "samples": 30,
+  "reports": {
+    "software": {
+      "job": 158148868206,
+      "runs": [
+        {
+          "backend": "software",
+          "cpuPercent": 5.6658,
+          "cpuTicks": 34,
+          "dpr": 1,
+          "durationMs": 6000.881,
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "ticksPerSecond": 100,
+          "trial": 1,
+          "variant": "original",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 0.1667,
+          "cpuTicks": 1,
+          "dpr": 1,
+          "durationMs": 6000.506,
+          "height": 80,
+          "paints": 0,
+          "phaseChanges": 120,
+          "ticksPerSecond": 100,
+          "trial": 1,
+          "variant": "timerOnly",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 5.4992,
+          "cpuTicks": 33,
+          "dpr": 1,
+          "durationMs": 6000.828,
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 121,
+          "ticksPerSecond": 100,
+          "trial": 1,
+          "variant": "fixedAlpha",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 5.6664,
+          "cpuTicks": 34,
+          "dpr": 1,
+          "durationMs": 6000.283,
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "ticksPerSecond": 100,
+          "trial": 1,
+          "variant": "external",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 5.3328,
+          "cpuTicks": 32,
+          "dpr": 1,
+          "durationMs": 6000.641,
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "ticksPerSecond": 100,
+          "trial": 1,
+          "variant": "globalAlpha",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 5.6657,
+          "cpuTicks": 34,
+          "dpr": 1,
+          "durationMs": 6001.024,
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 121,
+          "ticksPerSecond": 100,
+          "trial": 2,
+          "variant": "globalAlpha",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 5.8331,
+          "cpuTicks": 35,
+          "dpr": 1,
+          "durationMs": 6000.244,
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "ticksPerSecond": 100,
+          "trial": 2,
+          "variant": "external",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 5.8323,
+          "cpuTicks": 35,
+          "dpr": 1,
+          "durationMs": 6001.09,
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "ticksPerSecond": 100,
+          "trial": 2,
+          "variant": "fixedAlpha",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 0.4999,
+          "cpuTicks": 3,
+          "dpr": 1,
+          "durationMs": 6001.155,
+          "height": 80,
+          "paints": 0,
+          "phaseChanges": 121,
+          "ticksPerSecond": 100,
+          "trial": 2,
+          "variant": "timerOnly",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 5.6657,
+          "cpuTicks": 34,
+          "dpr": 1,
+          "durationMs": 6000.987,
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "ticksPerSecond": 100,
+          "trial": 2,
+          "variant": "original",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 5.6662,
+          "cpuTicks": 34,
+          "dpr": 1,
+          "durationMs": 6000.506,
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "ticksPerSecond": 100,
+          "trial": 3,
+          "variant": "original",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 0.3333,
+          "cpuTicks": 2,
+          "dpr": 1,
+          "durationMs": 6001.112,
+          "height": 80,
+          "paints": 0,
+          "phaseChanges": 120,
+          "ticksPerSecond": 100,
+          "trial": 3,
+          "variant": "timerOnly",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 5.6658,
+          "cpuTicks": 34,
+          "dpr": 1,
+          "durationMs": 6000.875,
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "ticksPerSecond": 100,
+          "trial": 3,
+          "variant": "fixedAlpha",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 5.8324,
+          "cpuTicks": 35,
+          "dpr": 1,
+          "durationMs": 6000.947,
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "ticksPerSecond": 100,
+          "trial": 3,
+          "variant": "external",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 5.499,
+          "cpuTicks": 33,
+          "dpr": 1,
+          "durationMs": 6001.131,
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 121,
+          "ticksPerSecond": 100,
+          "trial": 3,
+          "variant": "globalAlpha",
+          "width": 120
+        }
+      ],
+      "pixels": {
+        "backend": "software",
+        "candidateExact": 0,
+        "cases": 240,
+        "controlsExact": 240,
+        "dpr": 1,
+        "firstMismatch": {
+          "differentPixels": 2288,
+          "maxChannel8Bit": 4,
+          "phase": 0,
+          "profile": 0,
+          "shape": "square"
+        }
+      },
+      "summary": {
+        "external": {
+          "cpuMedianPercent": 5.8324,
+          "cpuPercent": [
+            5.6664,
+            5.8331,
+            5.8324
+          ],
+          "cpuRangePercent": [
+            5.6664,
+            5.8331
+          ],
+          "paints": [
+            120,
+            120,
+            120
+          ],
+          "phaseChanges": [
+            120,
+            120,
+            120
+          ]
+        },
+        "fixedAlpha": {
+          "cpuMedianPercent": 5.6658,
+          "cpuPercent": [
+            5.4992,
+            5.8323,
+            5.6658
+          ],
+          "cpuRangePercent": [
+            5.4992,
+            5.8323
+          ],
+          "paints": [
+            120,
+            120,
+            120
+          ],
+          "phaseChanges": [
+            121,
+            120,
+            120
+          ]
+        },
+        "globalAlpha": {
+          "cpuMedianPercent": 5.499,
+          "cpuPercent": [
+            5.3328,
+            5.6657,
+            5.499
+          ],
+          "cpuRangePercent": [
+            5.3328,
+            5.6657
+          ],
+          "paints": [
+            120,
+            120,
+            120
+          ],
+          "phaseChanges": [
+            120,
+            121,
+            121
+          ]
+        },
+        "original": {
+          "cpuMedianPercent": 5.6658,
+          "cpuPercent": [
+            5.6658,
+            5.6657,
+            5.6662
+          ],
+          "cpuRangePercent": [
+            5.6657,
+            5.6662
+          ],
+          "paints": [
+            120,
+            120,
+            120
+          ],
+          "phaseChanges": [
+            120,
+            120,
+            120
+          ]
+        },
+        "timerOnly": {
+          "cpuMedianPercent": 0.3333,
+          "cpuPercent": [
+            0.1667,
+            0.4999,
+            0.3333
+          ],
+          "cpuRangePercent": [
+            0.1667,
+            0.4999
+          ],
+          "paints": [
+            0,
+            0,
+            0
+          ],
+          "phaseChanges": [
+            120,
+            121,
+            120
+          ]
+        }
+      },
+      "qt": [
+        "2026-12-22T23:55:42.5756132Z Config: Using QtTest library 6.8.2, Qt 6.8.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 14.2.0), debian 13",
+        "2026-12-22T23:55:42.5776436Z Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 20758ms"
+      ]
+    },
+    "opengl": {
+      "job": 158148868623,
+      "runs": [
+        {
+          "backend": "opengl",
+          "cpuPercent": 4.8326,
+          "cpuTicks": 29,
+          "dpr": 1,
+          "durationMs": 6000.86,
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 119,
+          "ticksPerSecond": 100,
+          "trial": 1,
+          "variant": "original",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 0.6665,
+          "cpuTicks": 4,
+          "dpr": 1,
+          "durationMs": 6001.264,
+          "height": 80,
+          "paints": 0,
+          "phaseChanges": 120,
+          "ticksPerSecond": 100,
+          "trial": 1,
+          "variant": "timerOnly",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 4.6661,
+          "cpuTicks": 28,
+          "dpr": 1,
+          "durationMs": 6000.738,
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "ticksPerSecond": 100,
+          "trial": 1,
+          "variant": "fixedAlpha",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 4.8331,
+          "cpuTicks": 29,
+          "dpr": 1,
+          "durationMs": 6000.265,
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "ticksPerSecond": 100,
+          "trial": 1,
+          "variant": "external",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 4.6663,
+          "cpuTicks": 28,
+          "dpr": 1,
+          "durationMs": 6000.512,
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 119,
+          "ticksPerSecond": 100,
+          "trial": 1,
+          "variant": "globalAlpha",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 4.8326,
+          "cpuTicks": 29,
+          "dpr": 1,
+          "durationMs": 6000.876,
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 119,
+          "ticksPerSecond": 100,
+          "trial": 2,
+          "variant": "globalAlpha",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 4.9991,
+          "cpuTicks": 30,
+          "dpr": 1,
+          "durationMs": 6001.136,
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 119,
+          "ticksPerSecond": 100,
+          "trial": 2,
+          "variant": "external",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 4.9994,
+          "cpuTicks": 30,
+          "dpr": 1,
+          "durationMs": 6000.709,
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 119,
+          "ticksPerSecond": 100,
+          "trial": 2,
+          "variant": "fixedAlpha",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 0.5,
+          "cpuTicks": 3,
+          "dpr": 1,
+          "durationMs": 6000.5,
+          "height": 80,
+          "paints": 0,
+          "phaseChanges": 120,
+          "ticksPerSecond": 100,
+          "trial": 2,
+          "variant": "timerOnly",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 4.9995,
+          "cpuTicks": 30,
+          "dpr": 1,
+          "durationMs": 6000.616,
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "ticksPerSecond": 100,
+          "trial": 2,
+          "variant": "original",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 4.666,
+          "cpuTicks": 28,
+          "dpr": 1,
+          "durationMs": 6000.843,
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "ticksPerSecond": 100,
+          "trial": 3,
+          "variant": "original",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 0.4999,
+          "cpuTicks": 3,
+          "dpr": 1,
+          "durationMs": 6000.886,
+          "height": 80,
+          "paints": 0,
+          "phaseChanges": 120,
+          "ticksPerSecond": 100,
+          "trial": 3,
+          "variant": "timerOnly",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 4.1664,
+          "cpuTicks": 25,
+          "dpr": 1,
+          "durationMs": 6000.332,
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 121,
+          "ticksPerSecond": 100,
+          "trial": 3,
+          "variant": "fixedAlpha",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 4.6661,
+          "cpuTicks": 28,
+          "dpr": 1,
+          "durationMs": 6000.762,
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 121,
+          "ticksPerSecond": 100,
+          "trial": 3,
+          "variant": "external",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 4.4995,
+          "cpuTicks": 27,
+          "dpr": 1,
+          "durationMs": 6000.678,
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 119,
+          "ticksPerSecond": 100,
+          "trial": 3,
+          "variant": "globalAlpha",
+          "width": 120
+        }
+      ],
+      "pixels": {
+        "backend": "opengl",
+        "candidateExact": 0,
+        "cases": 240,
+        "controlsExact": 240,
+        "dpr": 1,
+        "firstMismatch": {
+          "differentPixels": 2288,
+          "maxChannel8Bit": 4,
+          "phase": 0,
+          "profile": 0,
+          "shape": "square"
+        }
+      },
+      "summary": {
+        "external": {
+          "cpuMedianPercent": 4.8331,
+          "cpuPercent": [
+            4.8331,
+            4.9991,
+            4.6661
+          ],
+          "cpuRangePercent": [
+            4.6661,
+            4.9991
+          ],
+          "paints": [
+            120,
+            120,
+            120
+          ],
+          "phaseChanges": [
+            120,
+            119,
+            121
+          ]
+        },
+        "fixedAlpha": {
+          "cpuMedianPercent": 4.6661,
+          "cpuPercent": [
+            4.6661,
+            4.9994,
+            4.1664
+          ],
+          "cpuRangePercent": [
+            4.1664,
+            4.9994
+          ],
+          "paints": [
+            120,
+            120,
+            120
+          ],
+          "phaseChanges": [
+            120,
+            119,
+            121
+          ]
+        },
+        "globalAlpha": {
+          "cpuMedianPercent": 4.6663,
+          "cpuPercent": [
+            4.6663,
+            4.8326,
+            4.4995
+          ],
+          "cpuRangePercent": [
+            4.4995,
+            4.8326
+          ],
+          "paints": [
+            120,
+            120,
+            120
+          ],
+          "phaseChanges": [
+            119,
+            119,
+            119
+          ]
+        },
+        "original": {
+          "cpuMedianPercent": 4.8326,
+          "cpuPercent": [
+            4.8326,
+            4.9995,
+            4.666
+          ],
+          "cpuRangePercent": [
+            4.666,
+            4.9995
+          ],
+          "paints": [
+            120,
+            120,
+            120
+          ],
+          "phaseChanges": [
+            119,
+            120,
+            120
+          ]
+        },
+        "timerOnly": {
+          "cpuMedianPercent": 0.5,
+          "cpuPercent": [
+            0.6665,
+            0.5,
+            0.4999
+          ],
+          "cpuRangePercent": [
+            0.4999,
+            0.6665
+          ],
+          "paints": [
+            0,
+            0,
+            0
+          ],
+          "phaseChanges": [
+            120,
+            120,
+            120
+          ]
+        }
+      },
+      "qt": [
+        "2026-12-22T23:55:38.9864980Z Config: Using QtTest library 6.8.2, Qt 6.8.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 14.2.0), debian 13",
+        "2026-12-22T23:55:38.9881258Z Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 21169ms",
+        "2026-12-22T23:55:38.9891344Z qt.rhi.general: OpenGL VENDOR: Mesa RENDERER: llvmpipe (LLVM 19.1.7, 256 bits) VERSION: 4.5 (Compatibility Profile) Mesa 25.0.7-2+deb13u1"
+      ]
+    }
+  },
+  "conclusion": "Paint work dominates for this fixture: timerOnly vs original difference 5.3325 pp software / 4.3326 pp RHI. FixedAlpha same or near same cost, external similar; no physical extrapolation. Candidate 0/240 exact each backend, rejected; first mismatch 2288 pixels, max 4/255 channel in that case only. Original RHI median lower than EB16 separate host/run, not evidence of regression or gain.",
+  "next": "T40-EB18: evaluar si ctx.reset() en el Canvas de SoActivityOutline es redundante dado clearRect y save/restore, mediante candidato solo de ensayo, medir costo real con igual cadencia y probar píxeles exactos incluyendo cambio de forma, tamaño, estado/efecto, reinicio y reexposición. No eliminarlo sin evidencia; si no hay ahorro medible o difieren píxeles, conservar y priorizar medición nativa acumulativa. T47/T50, energía física pendientes; T56 último tramo, sin beta pública."
+}

@@ -3093,5 +3093,69 @@
       ],
       "next": "T40-EB17: investigar el costo de respiración luminosa de SoActivityOutline (5,666/6,832% en el tester) mediante controles aislados Qt con igual cadencia, geometría y trazos, diferenciar variación de alfa de costo de pintado/transferencia y probar candidatos solo si conservan píxeles exactos. No reabrir caché orbital ni respiración del fondo EB14 sin evidencia nueva; T47/T50, energía física pendientes y T56 último tramo, sin beta pública."
     }
+  },
+  {
+    "id": "2026-12-22-eb17-pulso-contorno-verificado",
+    "kind": "progress",
+    "task": "T40-EB17",
+    "stage": "causa aislada de costo de repintado y candidato rechazado",
+    "evidence": {
+      "task": "T40-EB17",
+      "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+      "status": "verified",
+      "scope": "Aislar costo de respiración luminosa de SoActivityOutline con controles de Timer sin paints, alfa fijo con paints, fase externa y candidato globalAlpha/paleta opaca, sin alterar runtime ni desplegar si difieren píxeles.",
+      "acceptance": "Controles visuales 240/240 por backend, candidato 240/240 exacto como condición de despliegue (o rechazo explícito), 3 muestras de 6 s por 5 variantes/backend con 20 FPS y timer-only cero paints; conservar código productivo y confirmar Node/CI/documentación. No extrapolar energía.",
+      "outcome": "no-defect",
+      "commits": [
+        "b6e736b26197b999f54c5f0780d49b408714a413"
+      ],
+      "requiredChecks": [
+        "static",
+        "node",
+        "ci",
+        "document"
+      ],
+      "checks": [
+        {
+          "kind": "static",
+          "result": "pass",
+          "evidence": "531→535 blobs, cuatro archivos ensayo/CI, 531 previos idénticos. Python/YAML/transformaciones exactas y agregador sintético aprobados."
+        },
+        {
+          "kind": "node",
+          "result": "pass",
+          "evidence": "Node dirigido local 750 comandos, 1200 halo, 7200 órbita; 172/172 run 51202519597 job 158148867025, log cotejado."
+        },
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "Run 51202519907 jobs 158148868206/158148868623 30 muestras, 119–121 fases, 24×120 paints y 6×0; QtTest 3/3 cada backend, controles 240/240 cada uno, candidato 0/240 cada uno rechazado. Medianas originales 5,6658/4,8326 y timer-only 0,3333/0,5; alfa fijo 5,6658/4,6661. Sin validación energía."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Estado, plan, estabilización y datos 30 muestras vinculados por SHA; comprobar relectura/CI documental."
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "1c1f77f31894c57f0b8de1b02770f7c479e47f67"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "8a4dfb981a239eb8c89d7c2080fc83a95824637e"
+        },
+        {
+          "path": "docs/ESTABILIZACION_BETA_2026-12-21.md",
+          "blob": "fbb396e7ff64826fceecc7662ed3631ba0007379"
+        },
+        {
+          "path": "docs/evidencia/rendimiento/2026-12-22-eb17-pulso-contorno.json",
+          "blob": "d3407d76c1ecefb156df64444c110e69eebf6ed1"
+        }
+      ],
+      "next": "T40-EB18: evaluar si ctx.reset() en el Canvas de SoActivityOutline es redundante dado clearRect y save/restore, mediante candidato solo de ensayo, medir costo real con igual cadencia y probar píxeles exactos incluyendo cambio de forma, tamaño, estado/efecto, reinicio y reexposición. No eliminarlo sin evidencia; si no hay ahorro medible o difieren píxeles, conservar y priorizar medición nativa acumulativa. T47/T50, energía física pendientes; T56 último tramo, sin beta pública."
+    }
   }
 ]
