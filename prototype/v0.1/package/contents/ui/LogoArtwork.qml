@@ -89,7 +89,9 @@ Item {
         sourceItem: imageStage
         hideSource: true
         live: true
-        recursive: true
+        // imageStage contains only images; no feedback dependency. Keep live
+        // updates on actual content changes without continuous self-invalidation.
+        recursive: false
         anchors.fill: parent
         visible: false
     }

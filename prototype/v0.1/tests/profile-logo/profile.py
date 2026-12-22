@@ -95,17 +95,22 @@ def main():
     parser.add_argument("--runner", required=True)
     parser.add_argument("--logo", type=Path, required=True)
     parser.add_argument("--gif", type=Path, required=True)
+    parser.add_argument("--reference-logo", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    modes = MODES if args.reference_logo is None else tuple(
+        mode for shape in ('square', 'capsule') for playback in ('paused', 'playing')
+        for mode in (f'ref-logo-{shape}-{playback}', f'logo-{shape}-{playback}'))
     runs = []
     with tempfile.TemporaryDirectory(prefix="smartbar-profile-") as tmp:
         work = Path(tmp)
         shutil.copyfile(args.logo, work/"LogoArtwork.qml")
+        shutil.copyfile(args.reference_logo or args.logo, work/"ReferenceLogo.qml")
         shutil.copyfile(args.gif, work/"so-tropical.gif")
         shutil.copyfile(Path(__file__).with_name("tst_profile.qml"), work/"tst_profile.qml")
         for repeat in range(3):
             # Reverse and rotate the order to reduce systematic thermal/order effects.
-            order = MODES if repeat == 0 else (MODES[::-1] if repeat == 1 else MODES[3:]+MODES[:3])
+            order = modes if repeat == 0 else (modes[::-1] if repeat == 1 else modes[3:]+modes[:3])
             for position, mode in enumerate(order):
                 result = measure(args.runner, work, mode)
                 runs.append(dict(result, repeat=repeat+1, position=position+1))
@@ -114,6 +119,7 @@ def main():
         raise ValueError("different asset geometry or frame count")
     report = {"schema":1, "environment":"Qt Quick OpenGL RHI, Xvfb, Mesa software rendering; CPU/PSS of tester only",
               "logoSha256":hashlib.sha256(args.logo.read_bytes()).hexdigest(),
+              "referenceLogoSha256":hashlib.sha256(args.reference_logo.read_bytes()).hexdigest() if args.reference_logo else None,
               "gifSha256":hashlib.sha256(args.gif.read_bytes()).hexdigest(),
               "runs":runs,
               "summary":{mode:{"cpuMedianPercent":statistics.median(r["cpuPercent"] for r in runs if r["mode"]==mode),
@@ -121,7 +127,7 @@ def main():
                                                    max(r["cpuPercent"] for r in runs if r["mode"]==mode)],
                                 "pssMedianKiB":statistics.median(r["pssMedianKiB"] for r in runs if r["mode"]==mode),
                                 "frameChanges":[r["frameChanges"] for r in runs if r["mode"]==mode]}
-                         for mode in MODES}}
+                         for mode in modes}}
     args.output.write_text(json.dumps(report, indent=2)+"\n")
     print("SMARTBAR_PROFILE_RESULT "+json.dumps(report["summary"],sort_keys=True), flush=True)
 

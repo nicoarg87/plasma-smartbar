@@ -97,6 +97,7 @@ Item {
             compare(mask.sourceItem!==null,!detached)
             compare(mask.live,!detached)
             verify(rendered.sourceItem!==null && rendered.live)
+            compare(rendered.recursive,false)
             compare(compositor.source,rendered)
             compare(compositor.maskEnabled,masked)
             compare(compositor.maskSource!==null,!detached)
@@ -163,6 +164,25 @@ Item {
             }
             compare(compared,70)
             console.log("LOGO_STATIC_PIXEL_MATRIX cases="+compared+" mismatch="+mismatches.length+" without_mask="+noMaskCases+" dpr="+actual.Screen.devicePixelRatio)
+            verify(mismatches.length===0,mismatches.join("\n"))
+        }
+        function test_each_gif_frame() {
+            resetArt(); compared=0; noMaskCases=0; mismatches=[]
+            root.animated=true; root.allowAnimation=false
+            root.artUrl=Qt.resolvedUrl("so-tropical.gif"); root.fit="crop"
+            tryCompare(actual,"ready",true); tryCompare(reference,"ready",true)
+            let a=findChild(actual,"logoAnimatedSource"), b=findChild(reference,"logoAnimatedSource")
+            verify(a.frameCount>1); compare(a.frameCount,b.frameCount)
+            for(const form of ["square","capsule"]) {
+                root.shape=form
+                for(let frame=0;frame<a.frameCount;frame++) {
+                    a.currentFrame=frame; b.currentFrame=frame
+                    tryCompare(a,"currentFrame",frame); tryCompare(b,"currentFrame",frame)
+                    comparePixels("GIF "+form+" frame "+frame)
+                }
+            }
+            compare(compared,a.frameCount*2)
+            console.log("LOGO_ALL_GIF_FRAMES cases="+compared+" mismatch="+mismatches.length)
             verify(mismatches.length===0,mismatches.join("\n"))
         }
         function test_gif_and_transitions() {

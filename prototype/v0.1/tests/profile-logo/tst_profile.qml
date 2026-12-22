@@ -9,7 +9,7 @@ Rectangle {
     width: 220; height: 100
     color: "#25354b"
     property bool running: false
-    readonly property bool isLogo: Scenario.mode.startsWith("logo-")
+    readonly property bool isLogo: Scenario.mode.includes("logo-")
     readonly property bool playing: Scenario.mode.endsWith("-playing") || Scenario.mode === "decode-only"
     property int frameChanges: 0
     property var animation: null
@@ -20,7 +20,7 @@ Rectangle {
         Loader {
             id: artwork
             anchors.fill: parent
-            sourceComponent: root.isLogo ? logo : bare
+            sourceComponent: root.isLogo ? (Scenario.mode.startsWith("ref-") ? referenceLogo : logo) : bare
         }
     }
     Component {
@@ -37,6 +37,16 @@ Rectangle {
     Component {
         id: logo
         LogoArtwork {
+            imageUrl: Qt.resolvedUrl("so-tropical.gif")
+            animateGif: true
+            animationAllowed: root.running && root.playing
+            cropShape: Scenario.mode.includes("capsule") ? "capsule" : "square"
+            fitMode: "crop"
+        }
+    }
+    Component {
+        id: referenceLogo
+        ReferenceLogo {
             imageUrl: Qt.resolvedUrl("so-tropical.gif")
             animateGif: true
             animationAllowed: root.running && root.playing
