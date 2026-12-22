@@ -1786,5 +1786,21 @@
     "operation": "2026-12-22-t40-eb16-profile-outline-01",
     "type": "close",
     "progressId": "2026-12-22-eb16-perfil-contorno-verificado"
+  },
+  {
+    "operation": "2026-12-22-t40-eb17-breathing-controls-01",
+    "type": "start",
+    "task": "T40-EB17",
+    "scope": "Aislar costo de respiración luminosa de SoActivityOutline con controles de Timer sin paints, alfa fijo con paints, fase externa y candidato globalAlpha/paleta opaca, sin alterar runtime ni desplegar si difieren píxeles.",
+    "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+    "baseMain": "7ee09aa963165b1f31e962dc9c8bb5d47cc7bc63",
+    "baseExperimental": "99d02afe750a5e04396ec7c9e30ca41019da786f",
+    "requiredChecks": [
+      "static",
+      "node",
+      "ci",
+      "document"
+    ],
+    "next": "Construir ensayo Qt de copias exactas y transformaciones verificadas, medir tres muestras por variante en dos backends, comparar 240 casos de píxeles por backend, decidir por evidencia y no desplegar candidato no exacto."
   }
 ]
