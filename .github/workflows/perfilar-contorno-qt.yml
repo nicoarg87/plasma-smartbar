@@ -1,0 +1,53 @@
+# SPDX-License-Identifier: MIT
+name: Perfilar contorno Qt aislado
+on:
+  push:
+    branches: [prototype/v0.1-islas-so]
+    paths:
+      - 'prototype/v0.1/tests/profile-outline/**'
+      - '.github/workflows/perfilar-contorno-qt.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  profile:
+    runs-on: ubuntu-24.04
+    container: debian:13
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        backend: [software, opengl]
+    env:
+      QT_QPA_PLATFORM: xcb
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      QT_SCALE_FACTOR: '1'
+      QSG_INFO: '1'
+    steps:
+      - name: Instalar Qt y Mesa solo en CI
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates git python3 xvfb xauth libgl1-mesa-dri libglx-mesa0 libegl-mesa0 libxcb-cursor0 qt6-qpa-plugins qt6-declarative-dev-tools qml6-module-qttest qml6-module-qtquick qml6-module-qtquick-window qml6-module-qtqml qml6-module-qtqml-models qml6-module-qtqml-workerscript
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Comparar EB15 con referencia y medir modos de contorno
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${{ matrix.backend }}" == software ]]; then
+            export QT_QUICK_BACKEND=software
+          else
+            export QSG_RHI_BACKEND=opengl
+          fi
+          ui=prototype/v0.1/package/contents/ui/SoActivityOutline.qml
+          ref="$RUNNER_TEMP/outline-reference.qml"
+          git -c safe.directory="$GITHUB_WORKSPACE" show "f120bbaf7c30d7631a62c0f70d089085dd3b7433:$ui" > "$ref"
+          test "$(git -c safe.directory="$GITHUB_WORKSPACE" hash-object "$ref")" = ea4147b529d8bf816e2826c6ccea318f417c4f58
+          test "$(git -c safe.directory="$GITHUB_WORKSPACE" hash-object "$ui")" = f03cabc727fc2a9d0ed8a10ba57f650d879c0848
+          xvfb-run -a -s '-screen 0 1280x720x24 +extension GLX' python3 prototype/v0.1/tests/profile-outline/profile.py --runner /usr/lib/qt6/bin/qmltestrunner --current "$ui" --reference "$ref" --visual prototype/v0.1/tests/visual/tst_activity_outline.qml --backend "${{ matrix.backend }}" --output profile.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: smartbar-outline-${{ matrix.backend }}
+          path: profile.json
+          if-no-files-found: error
