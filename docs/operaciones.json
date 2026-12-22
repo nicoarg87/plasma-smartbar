@@ -1565,5 +1565,12 @@
     "commit": "ca53ed282d411e5b0c25d3f796f41c4be5474bce",
     "evidence": "Corte ca53ed282d411e5b0c25d3f796f41c4be5474bce, dos blobs exactos; Node 171/171 run 51101656812 job 157798130491; paquete run 51101656862 job 157798133041, Arch/Debian run 51101656843 jobs 157798135651/157798136320 success con logs; Qt run 51101656847 job 157798130853 en instalación de dependencias. Diario reconciliado ac50b4fcc8652a1235d3b1e85b5b2d9368869356 CI 51102225956 success; logs Qt en curso 404, entorno local sin cabeceras Qt6.",
     "next": "Obtener resultado Qt exacto; si falla, corregir ejecución y verificar, si aprueba comparar costo por intervalo 1750 ms, conservar mecanismo si no se demuestra ahorro relevante; cerrar registro y continuar T40."
+  },
+  {
+    "operation": "2026-12-22-t40-eb11-apariencia-idle-01",
+    "type": "checkpoint",
+    "commit": "0f5da07873b6c1879fb968cfb09b708649b534fb",
+    "evidence": "Corte ca53ed282d411e5b0c25d3f796f41c4be5474bce, dos blobs exactos; Node 171/171 run 51101656812 job 157798130491; paquete run 51101656862 job 157798133041, Arch/Debian run 51101656843 jobs 157798135651/157798136320 success con logs; Qt run 51101656847 job 157798130853 en instalación de dependencias. Diario reconciliado ac50b4fcc8652a1235d3b1e85b5b2d9368869356 CI 51102225956 success; logs Qt en curso 404, entorno local sin cabeceras Qt6. El run 51101656847 terminó cancelled; job 157798130853 log: descarga progresiva desde azure.archive.ubuntu.com, cancelación tras diez minutos, compilación/no ejecutada. No defecto de SmartBar demostrado. Alternativa 0f5da07873b6c1879fb968cfb09b708649b534fb: workflow native-packages incorpora ejecución de la misma prueba C++ como usuario sin privilegios; shell bash -n aprobado y blobs de workflow/prueba cotejados. Runs exactos 51104228549 (Debian/Arch) y 51104228850 (Node).",
+    "next": "Obtener métricas APPEARANCE_NATIVE_IDLE de CI Debian y resultado Node, analizar costo por intervalo 1750 ms; si no se demuestra beneficio significativo conservar sondeo; cerrar EB11 y continuar T40."
   }
 ]
