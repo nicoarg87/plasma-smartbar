@@ -1,0 +1,59 @@
+{
+  "task": "T40-EB11",
+  "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+  "status": "verified",
+  "scope": "cuantificar costo aislado de lectura estable del perfil compartido mediante descriptor real Qt y comparación UTF-8; decidir si justifica cambiar sondeo sin introducir regresiones",
+  "acceptance": "1000 lecturas reales del descriptor y comparación QString por tamaño 10000/190000/200000 B, CPU hilo/pared, guardas y sincronización sin regresión; Node, Qt Core aislado y paquetes por corte exacto, sin inferir energía. Determinar si se justifica modificación.",
+  "outcome": "no-defect",
+  "commits": [
+    "ca53ed282d411e5b0c25d3f796f41c4be5474bce",
+    "0f5da07873b6c1879fb968cfb09b708649b534fb"
+  ],
+  "requiredChecks": [
+    "static",
+    "node",
+    "ci",
+    "document"
+  ],
+  "checks": [
+    {
+      "kind": "static",
+      "result": "pass",
+      "evidence": "Blobs prueba y workflow alternativa cotejados; bash -n aprobado; comparación GitHub 993cb5d8→0f5da078: exclusivamente tres archivos CI/prueba, ningún runtime modificado. Guardas y cadencia 1750 ms conservadas."
+    },
+    {
+      "kind": "node",
+      "result": "pass",
+      "evidence": "Run 51104228850 job 157807210798 success exacto; 171/171, APPEARANCE_IDLE dos casos ×1000, cero parseos/aplicaciones/escrituras/avisos, log comprobado."
+    },
+    {
+      "kind": "ci",
+      "result": "pass",
+      "evidence": "Ubuntu 51101656847 job 157798130853 cancelled durante descargas, no compiló; vía Debian 13 run 51104228549 job 157807209502 success: 6,188/25,997/27,369 µs CPU/lectura, 10000/190000/200000 B ×1000, guardas/permisos aprobados, NATIVE_PACKAGE_INSTALL; job Arch 157807210357 success, logs cotejados. Sin nuevo runtime, Qt/SNI 20/20 del EB10 sigue evidencia del runtime idéntico."
+    },
+    {
+      "kind": "document",
+      "result": "pass",
+      "evidence": "Estado, Plan, Estabilización beta y evidencia JSON asociados a blobs nuevos del cierre; relectura exacta exigida tras publicación antes de comunicarlo."
+    }
+  ],
+  "documentation": [
+    {
+      "path": "docs/ESTADO_PROYECTO.md",
+      "blob": "3b9662719b02f5a3861ebaac7b48a1878e12943b"
+    },
+    {
+      "path": "docs/PLAN_SANEAMIENTO.md",
+      "blob": "0d7d2f4bfcc36a083860c6fa828f9cbbd58f669b"
+    },
+    {
+      "path": "docs/ESTABILIZACION_BETA_2026-12-21.md",
+      "blob": "98e5c3c56b14773e52564582bc93683f737091ea"
+    },
+    {
+      "path": "docs/evidencia/rendimiento/2026-12-22-eb11-apariencia-qt.json",
+      "blob": "1f00ef0846f2a8cc1cb820a9efe3402b8bbd8599"
+    }
+  ],
+  "next": "T40: buscar siguiente fuente recurrente demostrable de Soledad sin reactivar el sondeo EB11; T56 sigue al final, T47/T50 y energía pendientes. No publicar beta."
+}

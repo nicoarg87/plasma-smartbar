@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "scope": "Aislado Qt Core, Debian 13 CI, fixture ASCII caché caliente; lectura acotada descriptor real, UTF-8 y QString comparison; no medir temporizador ni QML ni escritorio ni energía",
+  "sha": "0f5da07873b6c1879fb968cfb09b708649b534fb",
+  "workflowRun": 51104228549,
+  "jobId": 157807209502,
+  "pollIntervalMs": 1750,
+  "sampleSize": 1000,
+  "cases": [
+    {
+      "bytes": 10000,
+      "iterations": 1000,
+      "wallUsMean": 6.191,
+      "threadCpuUsMean": 6.188,
+      "oneIslandEstimatedCorePercent": 0.0003536,
+      "twoIslandsEstimatedCorePercent": 0.0007072
+    },
+    {
+      "bytes": 190000,
+      "iterations": 1000,
+      "wallUsMean": 26.03,
+      "threadCpuUsMean": 25.997,
+      "oneIslandEstimatedCorePercent": 0.0014855428571428572,
+      "twoIslandsEstimatedCorePercent": 0.0029710857142857144
+    },
+    {
+      "bytes": 200000,
+      "iterations": 1000,
+      "wallUsMean": 27.371,
+      "threadCpuUsMean": 27.369,
+      "oneIslandEstimatedCorePercent": 0.001563942857142857,
+      "twoIslandsEstimatedCorePercent": 0.003127885714285714
+    }
+  ],
+  "notes": "estimación aritmética por cadencia, no medición física de procesos, ni garantía de I/O frío o texto no ASCII",
+  "conclusion": "No evidencia de costo relevante que justifique alterar sincronización. Conservar mecanismo y guardas. Este corte no modifica runtime."
+}
