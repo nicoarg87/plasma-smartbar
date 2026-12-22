@@ -1802,5 +1802,12 @@
       "document"
     ],
     "next": "Construir ensayo Qt de copias exactas y transformaciones verificadas, medir tres muestras por variante en dos backends, comparar 240 casos de píxeles por backend, decidir por evidencia y no desplegar candidato no exacto."
+  },
+  {
+    "operation": "2026-12-22-t40-eb17-breathing-controls-01",
+    "type": "checkpoint",
+    "commit": "b6e736b26197b999f54c5f0780d49b408714a413",
+    "evidence": "Cuatro blobs de ensayo/CI publicados y releídos, 531→535 blobs, los 531 previos intactos. Python/YAML, transformaciones exactas fail-closed verificadas. Run 51202519907 software/OpenGL y Node 51202519597 en curso; cinco variantes, 15 muestras/backend de 6 s y 240 comparaciones visuales/backend. Original sin alterar, controles/candidato únicamente en temporarios CI.",
+    "next": "Consultar logs por SHA exacto; confirmar controles visuales 240/240, cadencia y 15 muestras por backend; comparar CPU de timer, alfa fijo, externa y globalAlpha. Rechazar candidato si no exacto."
   }
 ]
