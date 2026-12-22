@@ -1690,5 +1690,12 @@
     "commit": "b241c4937e99d3807a8b5fd72163175542a2f792",
     "evidence": "Seis blobs exactos releídos, solo dos productivos: handler de respiración requiere opacity !== 0, no altera Paint, stroke, cadencia ni preferencias; onSoledadOpacityChanged y reveal mantienen invalidación. Node local test_exclusive_soledad_surface falla con guarda revertida y aprueba candidato: 1200→0 solicitudes a opacidad cero, 1200 positivas/restauradas y 240 trazas previas exactas. Python generador y YAML/Bash válidos; CI exacta 51117336479 perfil software/RHI, 51117336637 superficies, 51117336401 Node, 51117336476 paquete, 51117336504 Debian/Arch en curso.",
     "next": "Verificar SO_SURFACE_ZERO_ALPHA 4 casos, conteos y restauración exacta con trazo de tip, SO_SURFACE_QT 64 casos y regresiones, CI Node y paquete; si falla corregir y repetir nivel afectado. No afirmar mejora a opacidad 60% ni ahorro físico."
+  },
+  {
+    "operation": "2026-12-22-t40-eb14-superficie-respiracion-01",
+    "type": "checkpoint",
+    "commit": "f120bbaf7c30d7631a62c0f70d089085dd3b7433",
+    "evidence": "Run 51117336479 jobs 157853413798/157853414697 falló antes de ejecutar Qt: exit 128 git show referencia 44367061 no disponible en checkout superficial (error de preparación propio). f120bbaf7c30d7631a62c0f70d089085dd3b7433 agrega fetch-depth:0 solamente, blob workflow cotejado, runtime idéntico. Run 51117336637 job 157853413262 success Qt superficies 21/21, SO_SURFACE_QT 64 exactos, SO_SURFACE_ZERO_ALPHA 4 casos 80→0 paints, restauración exacta, tip stroke true, regresiones POPUP_BREATHING 24 y POPUP_AUDIO_QT aprobadas; Node 172/172 run 51117336401 job 157853412902. Nuevo run 51117671066 perfilar software/RHI y 51117670910 Node, en curso; paquetes del corte productivo anterior en curso.",
+    "next": "Obtener SO_SURFACE_ZERO_ALPHA en ambos backends de CI corregida y paquetes exactos del corte de runtime; verificar equivalencia de árboles entre cortes y cerrar P08. No cambiar intervalo, estética ni afirmar ahorro a opacidad positiva."
   }
 ]
