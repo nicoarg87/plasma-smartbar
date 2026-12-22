@@ -49,6 +49,11 @@ Canvas {
     // binding; phase, intensity, spread and geometry do not rebuild it.
     readonly property var haloLayers: glows ? buildHaloLayers(accentColor, glowColor, glowGradient) : []
 
+    // La fase solo desplaza los guiones. Perímetro y patrón dependen de
+    // geometría y estilo; no reconstruirlos en cada repintado orbital.
+    readonly property var orbitGeometry: orbiting && allowMotion && enabledEffect && width >= 6 && height >= 6
+        ? buildOrbitGeometry() : null
+
     function buildHaloLayers(accent, glow, gradient) {
         const layers = []
         const steps = 9
@@ -228,6 +233,13 @@ Canvas {
         return pattern
     }
 
+    function buildOrbitGeometry() {
+        const stroke = Math.max(0.5, Math.min(2, strokeSize))
+        const margin = borderMarginX - stroke / 2 - 0.5
+        const perimeter = perimeterForShape(margin)
+        return { perimeter: perimeter, pattern: orbitDashPattern(perimeter, stroke) }
+    }
+
     onPaint: {
         const ctx = getContext("2d")
         ctx.reset()
@@ -286,8 +298,8 @@ Canvas {
         ctx.stroke()
 
         if (orbiting && allowMotion) {
-            const perimeter = perimeterForShape(margin)
-            ctx.setLineDash(orbitDashPattern(perimeter, stroke))
+            const perimeter = orbitGeometry.perimeter
+            ctx.setLineDash(orbitGeometry.pattern)
             ctx.lineDashOffset = -phase * perimeter
             if (glows && intensity > 0) {
                 // La propia estela arrastra brillo con el color exterior.

@@ -112,6 +112,96 @@ Item {
             }
             console.log("SO_OUTLINE_HALO_CACHE phase_reuse=pass palette_invalidation=pass pixel_equivalence=pass")
         }
+        function test_orbit_geometry_cache() {
+            const pair = [currentOutline, referenceOutline]
+            function setBoth(key, value) {
+                for (const item of pair) item[key] = value
+            }
+            function samePixels(label) {
+                currentSpy.clear()
+                referenceSpy.clear()
+                currentOutline.requestPaint()
+                referenceOutline.requestPaint()
+                tryVerify(function() { return currentSpy.count > 0 && referenceSpy.count > 0 })
+                wait(40)
+                verify(grabImage(currentBox).equals(grabImage(referenceBox)), label)
+            }
+            setBoth("activeForState", true)
+            setBoth("effectStyle", "orbitGlow")
+            setBoth("allowMotion", true)
+            setBoth("shape", "star")
+            setBoth("trailStyle", "dotted")
+            setBoth("trailPercent", 85)
+            setBoth("strokeSize", 1)
+            setBoth("borderMarginX", 14)
+            setBoth("borderMarginY", 11)
+            setBoth("glowIntensity", 0.7)
+            const initial = currentOutline.orbitGeometry
+            verify(initial !== null)
+            const pattern = JSON.stringify(initial.pattern)
+            for (let i = 0; i < 12; ++i) {
+                setBoth("phase", i / 12)
+                samePixels("orbit phase " + i)
+                verify(currentOutline.orbitGeometry === initial)
+                compare(JSON.stringify(initial.pattern), pattern)
+            }
+            // Each real geometric/style dependency must invalidate the binding.
+            let previous = initial
+            const changes = [["shape","oval"],["strokeSize",2],["borderMarginX",2],
+                             ["trailPercent",8],["trailStyle","dashed"]]
+            for (const change of changes) {
+                setBoth(change[0], change[1])
+                samePixels("orbit " + change[0])
+                verify(currentOutline.orbitGeometry !== previous, change[0])
+                previous = currentOutline.orbitGeometry
+            }
+            for (const dims of [[110,80],[110,70]]) {
+                for (const box of [currentBox,referenceBox]) {
+                    box.width = dims[0]; box.height = dims[1]
+                }
+                samePixels("orbit dimensions")
+                verify(currentOutline.orbitGeometry !== previous)
+                previous = currentOutline.orbitGeometry
+            }
+            // Vertical trace margin, palette and phase do not affect the
+            // historical horizontal-margin perimeter calculation.
+            setBoth("borderMarginY", 2)
+            setBoth("accentColor", "#e12266")
+            setBoth("phase", 0.41)
+            samePixels("orbit independent parameters")
+            verify(currentOutline.orbitGeometry === previous)
+            setBoth("allowMotion", false)
+            samePixels("motion off")
+            compare(currentOutline.orbitGeometry, null)
+            setBoth("allowMotion", true)
+            samePixels("motion restored")
+            verify(currentOutline.orbitGeometry !== null)
+            setBoth("effectStyle", "steady")
+            samePixels("steady")
+            compare(currentOutline.orbitGeometry, null)
+            setBoth("effectStyle", "orbit")
+            samePixels("orbit restored")
+            verify(currentOutline.orbitGeometry !== null)
+            setBoth("activeForState", false)
+            compare(currentOutline.orbitGeometry, null)
+            setBoth("activeForState", true)
+            samePixels("active restored")
+            verify(currentOutline.orbitGeometry !== null)
+            // Restore all changed values for test-order independence.
+            for (const box of [currentBox,referenceBox]) {
+                box.width = 120; box.height = 80
+            }
+            setBoth("accentColor", "#35d7ff")
+            setBoth("shape", "capsule")
+            setBoth("trailStyle", "solid")
+            setBoth("trailPercent", 22)
+            setBoth("strokeSize", 1)
+            setBoth("borderMarginX", 14)
+            setBoth("borderMarginY", 11)
+            setBoth("effectStyle", "off")
+            setBoth("activeForState", false)
+            console.log("SO_OUTLINE_ORBIT_CACHE phase_reuse=12 pattern_unchanged=true geometry_style_invalidation=7 independent_parameters=true motion_effect_active_restore=true exact_pixels=true")
+        }
         function test_exact_strokes() {
             const blank = grabImage(currentBox)
             let cases = 0
