@@ -1,0 +1,581 @@
+{
+  "task": "T40-EB18",
+  "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+  "experimentCommit": "94e9b37cdcfc37397dc5c0d922c00127e0553077",
+  "productionSourceBlob": "f03cabc727fc2a9d0ed8a10ba57f650d879c0848",
+  "runtimeBase": "926480148be1e373141ca2b4f3aa1eec547d2e36",
+  "ciRun": 51204932407,
+  "nodeRun": 51204932219,
+  "nodeJob": 158156909204,
+  "environment": {
+    "qt": "6.8.2",
+    "os": "Debian 13",
+    "display": "Xvfb",
+    "opengl": "Mesa llvmpipe",
+    "dpr": 1,
+    "ticksPerSecond": 100
+  },
+  "criterion": "Medir tres pares por efecto (breathe y orbitGlow) en software y OpenGL; mínimo mediano de 0,33 puntos porcentuales, tres pares positivos en al menos un backend para breathe y sin regresión material en otros grupos; igualdad absoluta de píxeles y ampliación de DPR si se justifica cambio real.",
+  "result": "keep-reset",
+  "limitation": "Solo proceso QtTest aislado, sin GPU física, escritorio completo, Qt CachyOS ni medición de energía. No certifica equivalencia a otros DPR.",
+  "groups": {
+    "software": {
+      "job": 158156910249,
+      "rows": [
+        {
+          "backend": "software",
+          "cpuPercent": 4.333,
+          "cpuTicks": 26,
+          "dpr": 1,
+          "durationMs": 6000.402,
+          "effect": "breathe",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "ticksPerSecond": 100,
+          "trial": 1,
+          "variant": "original",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 4.6659,
+          "cpuTicks": 28,
+          "dpr": 1,
+          "durationMs": 6000.928,
+          "effect": "breathe",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 119,
+          "ticksPerSecond": 100,
+          "trial": 1,
+          "variant": "noReset",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 1.3333,
+          "cpuTicks": 8,
+          "dpr": 1,
+          "durationMs": 6000.372,
+          "effect": "orbitGlow",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "ticksPerSecond": 100,
+          "trial": 1,
+          "variant": "original",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 1.3331,
+          "cpuTicks": 8,
+          "dpr": 1,
+          "durationMs": 6001.054,
+          "effect": "orbitGlow",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "ticksPerSecond": 100,
+          "trial": 1,
+          "variant": "noReset",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 1.3331,
+          "cpuTicks": 8,
+          "dpr": 1,
+          "durationMs": 6000.912,
+          "effect": "orbitGlow",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 121,
+          "ticksPerSecond": 100,
+          "trial": 2,
+          "variant": "noReset",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 1.3332,
+          "cpuTicks": 8,
+          "dpr": 1,
+          "durationMs": 6000.506,
+          "effect": "orbitGlow",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "ticksPerSecond": 100,
+          "trial": 2,
+          "variant": "original",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 4.6665,
+          "cpuTicks": 28,
+          "dpr": 1,
+          "durationMs": 6000.239,
+          "effect": "breathe",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 119,
+          "ticksPerSecond": 100,
+          "trial": 2,
+          "variant": "noReset",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 4.4997,
+          "cpuTicks": 27,
+          "dpr": 1,
+          "durationMs": 6000.375,
+          "effect": "breathe",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 119,
+          "ticksPerSecond": 100,
+          "trial": 2,
+          "variant": "original",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 4.9995,
+          "cpuTicks": 30,
+          "dpr": 1,
+          "durationMs": 6000.659,
+          "effect": "breathe",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 119,
+          "ticksPerSecond": 100,
+          "trial": 3,
+          "variant": "original",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 4.3326,
+          "cpuTicks": 26,
+          "dpr": 1,
+          "durationMs": 6001.076,
+          "effect": "breathe",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 119,
+          "ticksPerSecond": 100,
+          "trial": 3,
+          "variant": "noReset",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 1.3333,
+          "cpuTicks": 8,
+          "dpr": 1,
+          "durationMs": 6000.17,
+          "effect": "orbitGlow",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 121,
+          "ticksPerSecond": 100,
+          "trial": 3,
+          "variant": "original",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 1.3332,
+          "cpuTicks": 8,
+          "dpr": 1,
+          "durationMs": 6000.675,
+          "effect": "orbitGlow",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "ticksPerSecond": 100,
+          "trial": 3,
+          "variant": "noReset",
+          "width": 120
+        }
+      ],
+      "pixels": {
+        "backend": "software",
+        "candidateExact": 157,
+        "cases": 157,
+        "controlsExact": 157,
+        "dpr": 1,
+        "firstMismatch": null
+      },
+      "summary": {
+        "breathe": {
+          "medianSavingPP": -0.1668,
+          "noReset": {
+            "cpuMedianPercent": 4.6659,
+            "cpuPercent": [
+              4.6659,
+              4.6665,
+              4.3326
+            ],
+            "cpuRangePercent": [
+              4.3326,
+              4.6665
+            ],
+            "paints": [
+              120,
+              120,
+              120
+            ]
+          },
+          "original": {
+            "cpuMedianPercent": 4.4997,
+            "cpuPercent": [
+              4.333,
+              4.4997,
+              4.9995
+            ],
+            "cpuRangePercent": [
+              4.333,
+              4.9995
+            ],
+            "paints": [
+              120,
+              120,
+              120
+            ]
+          },
+          "pairedSavingPP": [
+            -0.3329,
+            -0.1668,
+            0.6669
+          ]
+        },
+        "orbitGlow": {
+          "medianSavingPP": 0.0001,
+          "noReset": {
+            "cpuMedianPercent": 1.3331,
+            "cpuPercent": [
+              1.3331,
+              1.3331,
+              1.3332
+            ],
+            "cpuRangePercent": [
+              1.3331,
+              1.3332
+            ],
+            "paints": [
+              120,
+              120,
+              120
+            ]
+          },
+          "original": {
+            "cpuMedianPercent": 1.3333,
+            "cpuPercent": [
+              1.3333,
+              1.3332,
+              1.3333
+            ],
+            "cpuRangePercent": [
+              1.3332,
+              1.3333
+            ],
+            "paints": [
+              120,
+              120,
+              120
+            ]
+          },
+          "pairedSavingPP": [
+            0.0002,
+            0.0001,
+            0.0001
+          ]
+        }
+      }
+    },
+    "opengl": {
+      "job": 158156909537,
+      "rows": [
+        {
+          "backend": "opengl",
+          "cpuPercent": 5.3325,
+          "cpuTicks": 32,
+          "dpr": 1,
+          "durationMs": 6000.976,
+          "effect": "breathe",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 121,
+          "ticksPerSecond": 100,
+          "trial": 1,
+          "variant": "original",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 5.4993,
+          "cpuTicks": 33,
+          "dpr": 1,
+          "durationMs": 6000.734,
+          "effect": "breathe",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "ticksPerSecond": 100,
+          "trial": 1,
+          "variant": "noReset",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 2.4998,
+          "cpuTicks": 15,
+          "dpr": 1,
+          "durationMs": 6000.417,
+          "effect": "orbitGlow",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 121,
+          "ticksPerSecond": 100,
+          "trial": 1,
+          "variant": "original",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 2.4997,
+          "cpuTicks": 15,
+          "dpr": 1,
+          "durationMs": 6000.821,
+          "effect": "orbitGlow",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 121,
+          "ticksPerSecond": 100,
+          "trial": 1,
+          "variant": "noReset",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 2.6664,
+          "cpuTicks": 16,
+          "dpr": 1,
+          "durationMs": 6000.647,
+          "effect": "orbitGlow",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "ticksPerSecond": 100,
+          "trial": 2,
+          "variant": "noReset",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 2.6663,
+          "cpuTicks": 16,
+          "dpr": 1,
+          "durationMs": 6000.739,
+          "effect": "orbitGlow",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "ticksPerSecond": 100,
+          "trial": 2,
+          "variant": "original",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 5.4993,
+          "cpuTicks": 33,
+          "dpr": 1,
+          "durationMs": 6000.783,
+          "effect": "breathe",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 121,
+          "ticksPerSecond": 100,
+          "trial": 2,
+          "variant": "noReset",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 5.6656,
+          "cpuTicks": 34,
+          "dpr": 1,
+          "durationMs": 6001.157,
+          "effect": "breathe",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 119,
+          "ticksPerSecond": 100,
+          "trial": 2,
+          "variant": "original",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 5.8325,
+          "cpuTicks": 35,
+          "dpr": 1,
+          "durationMs": 6000.868,
+          "effect": "breathe",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 121,
+          "ticksPerSecond": 100,
+          "trial": 3,
+          "variant": "original",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 5.9992,
+          "cpuTicks": 36,
+          "dpr": 1,
+          "durationMs": 6000.831,
+          "effect": "breathe",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "ticksPerSecond": 100,
+          "trial": 3,
+          "variant": "noReset",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 2.8329,
+          "cpuTicks": 17,
+          "dpr": 1,
+          "durationMs": 6000.817,
+          "effect": "orbitGlow",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "ticksPerSecond": 100,
+          "trial": 3,
+          "variant": "original",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 2.6662,
+          "cpuTicks": 16,
+          "dpr": 1,
+          "durationMs": 6001.108,
+          "effect": "orbitGlow",
+          "height": 80,
+          "paints": 120,
+          "phaseChanges": 120,
+          "ticksPerSecond": 100,
+          "trial": 3,
+          "variant": "noReset",
+          "width": 120
+        }
+      ],
+      "pixels": {
+        "backend": "opengl",
+        "candidateExact": 157,
+        "cases": 157,
+        "controlsExact": 157,
+        "dpr": 1,
+        "firstMismatch": null
+      },
+      "summary": {
+        "breathe": {
+          "medianSavingPP": -0.1667,
+          "noReset": {
+            "cpuMedianPercent": 5.4993,
+            "cpuPercent": [
+              5.4993,
+              5.4993,
+              5.9992
+            ],
+            "cpuRangePercent": [
+              5.4993,
+              5.9992
+            ],
+            "paints": [
+              120,
+              120,
+              120
+            ]
+          },
+          "original": {
+            "cpuMedianPercent": 5.6656,
+            "cpuPercent": [
+              5.3325,
+              5.6656,
+              5.8325
+            ],
+            "cpuRangePercent": [
+              5.3325,
+              5.8325
+            ],
+            "paints": [
+              120,
+              120,
+              120
+            ]
+          },
+          "pairedSavingPP": [
+            -0.1668,
+            0.1663,
+            -0.1667
+          ]
+        },
+        "orbitGlow": {
+          "medianSavingPP": 0.0001,
+          "noReset": {
+            "cpuMedianPercent": 2.6662,
+            "cpuPercent": [
+              2.4997,
+              2.6664,
+              2.6662
+            ],
+            "cpuRangePercent": [
+              2.4997,
+              2.6664
+            ],
+            "paints": [
+              120,
+              120,
+              120
+            ]
+          },
+          "original": {
+            "cpuMedianPercent": 2.6663,
+            "cpuPercent": [
+              2.4998,
+              2.6663,
+              2.8329
+            ],
+            "cpuRangePercent": [
+              2.4998,
+              2.8329
+            ],
+            "paints": [
+              120,
+              120,
+              120
+            ]
+          },
+          "pairedSavingPP": [
+            0.0001,
+            -0.0001,
+            0.1667
+          ]
+        }
+      }
+    }
+  }
+}
