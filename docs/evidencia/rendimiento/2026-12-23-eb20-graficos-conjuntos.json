@@ -1,0 +1,1085 @@
+{
+  "task": "T40-EB20",
+  "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+  "experimentalCommit": "6ccacfc990a00f090dd69095ebb748fed782999e",
+  "runtimeCommit": "926480148be1e373141ca2b4f3aa1eec547d2e36",
+  "sourceBlobs": {
+    "LogoArtwork.qml": "c7cd6579aefcd5774b9933f4455101ae94e79d10",
+    "SoActivityOutline.qml": "f03cabc727fc2a9d0ed8a10ba57f650d879c0848",
+    "SoledadIslandSurface.qml": "17592708d18dfbb1b340a0e7341068f31a89733a",
+    "SoledadBreathingMath.js": "3b6562c3d76adb268504f2cc40afd79a92458fa4",
+    "SurfaceHost.qml": "205afd68d6d455f78cbccebc4713e905b5c149c6"
+  },
+  "gifSha256": "a10b34548abae1d3e699d5b92a23f38745b349f9cf73ebc59806fce6f56f5621",
+  "ci": {
+    "node": {
+      "run": 51242882418,
+      "job": 158283342318,
+      "result": "172/172"
+    },
+    "profile": {
+      "run": 51242882549,
+      "job": 158283342664,
+      "result": "success"
+    }
+  },
+  "environment": "Debian 13, Qt 6.8.2, Xvfb/XCB, RHI OpenGL, LIBGL_ALWAYS_SOFTWARE=1; DPR 1; CPU del proceso como porcentaje de un núcleo lógico.",
+  "method": "Factorial 2³, GIF/contorno/superficie en orden de bits, 1=animado, 0=congelado manteniendo capa; 3 rondas alternadas; 6 s por proceso tras calentamiento y comprobación visual. Contrastes por ronda, excedente conjunto = CPU111 − CPU000 − suma de incrementos individuales respecto a CPU000.",
+  "acceptance": "Factorial completo 2³, 3 rondas alternadas, 6 s tras calentamiento, Qt RHI OpenGL Mesa y GIF real. Controles conservan las tres capas y congelan sólo la animación correspondiente, 20 FPS y conteo real de frames GIF/paints; comparar deltas por ronda y excedente concurrente sobre suma de controles. Umbral orientativo de interacción reproducible ≥0,5 pp, sin inferir duplicación causal. Si no hay mecanismo redundante demostrable, conservar runtime y pasar T47 con brecha T40.",
+  "rows": [
+    {
+      "backend": "opengl",
+      "case": "000",
+      "cpuPercent": 0.3333,
+      "cpuTicks": 2,
+      "dpr": 1,
+      "durationMs": 6000.476,
+      "gif": false,
+      "gifFrameCount": 16,
+      "gifFrames": 0,
+      "logoSize": [
+        104,
+        36
+      ],
+      "outline": false,
+      "outlinePaints": 0,
+      "outlineSize": [
+        132,
+        58
+      ],
+      "phaseChanges": 0,
+      "sceneFrames": 0,
+      "surface": false,
+      "surfacePaints": 0,
+      "surfaceSize": [
+        600,
+        44
+      ],
+      "ticksPerSecond": 100,
+      "trial": 1
+    },
+    {
+      "backend": "opengl",
+      "case": "001",
+      "cpuPercent": 3.1665,
+      "cpuTicks": 19,
+      "dpr": 1,
+      "durationMs": 6000.29,
+      "gif": false,
+      "gifFrameCount": 16,
+      "gifFrames": 0,
+      "logoSize": [
+        104,
+        36
+      ],
+      "outline": false,
+      "outlinePaints": 0,
+      "outlineSize": [
+        132,
+        58
+      ],
+      "phaseChanges": 120,
+      "sceneFrames": 120,
+      "surface": true,
+      "surfacePaints": 120,
+      "surfaceSize": [
+        600,
+        44
+      ],
+      "ticksPerSecond": 100,
+      "trial": 1
+    },
+    {
+      "backend": "opengl",
+      "case": "010",
+      "cpuPercent": 3.9994,
+      "cpuTicks": 24,
+      "dpr": 1,
+      "durationMs": 6000.913,
+      "gif": false,
+      "gifFrameCount": 16,
+      "gifFrames": 0,
+      "logoSize": [
+        104,
+        36
+      ],
+      "outline": true,
+      "outlinePaints": 120,
+      "outlineSize": [
+        132,
+        58
+      ],
+      "phaseChanges": 120,
+      "sceneFrames": 120,
+      "surface": false,
+      "surfacePaints": 0,
+      "surfaceSize": [
+        600,
+        44
+      ],
+      "ticksPerSecond": 100,
+      "trial": 1
+    },
+    {
+      "backend": "opengl",
+      "case": "011",
+      "cpuPercent": 3.9998,
+      "cpuTicks": 24,
+      "dpr": 1,
+      "durationMs": 6000.258,
+      "gif": false,
+      "gifFrameCount": 16,
+      "gifFrames": 0,
+      "logoSize": [
+        104,
+        36
+      ],
+      "outline": true,
+      "outlinePaints": 120,
+      "outlineSize": [
+        132,
+        58
+      ],
+      "phaseChanges": 120,
+      "sceneFrames": 120,
+      "surface": true,
+      "surfacePaints": 120,
+      "surfaceSize": [
+        600,
+        44
+      ],
+      "ticksPerSecond": 100,
+      "trial": 1
+    },
+    {
+      "backend": "opengl",
+      "case": "100",
+      "cpuPercent": 2.1665,
+      "cpuTicks": 13,
+      "dpr": 1,
+      "durationMs": 6000.501,
+      "gif": true,
+      "gifFrameCount": 16,
+      "gifFrames": 40,
+      "logoSize": [
+        104,
+        36
+      ],
+      "outline": false,
+      "outlinePaints": 0,
+      "outlineSize": [
+        132,
+        58
+      ],
+      "phaseChanges": 0,
+      "sceneFrames": 80,
+      "surface": false,
+      "surfacePaints": 0,
+      "surfaceSize": [
+        600,
+        44
+      ],
+      "ticksPerSecond": 100,
+      "trial": 1
+    },
+    {
+      "backend": "opengl",
+      "case": "101",
+      "cpuPercent": 3.4998,
+      "cpuTicks": 21,
+      "dpr": 1,
+      "durationMs": 6000.422,
+      "gif": true,
+      "gifFrameCount": 16,
+      "gifFrames": 40,
+      "logoSize": [
+        104,
+        36
+      ],
+      "outline": false,
+      "outlinePaints": 0,
+      "outlineSize": [
+        132,
+        58
+      ],
+      "phaseChanges": 121,
+      "sceneFrames": 177,
+      "surface": true,
+      "surfacePaints": 120,
+      "surfaceSize": [
+        600,
+        44
+      ],
+      "ticksPerSecond": 100,
+      "trial": 1
+    },
+    {
+      "backend": "opengl",
+      "case": "110",
+      "cpuPercent": 5.1661,
+      "cpuTicks": 31,
+      "dpr": 1,
+      "durationMs": 6000.607,
+      "gif": true,
+      "gifFrameCount": 16,
+      "gifFrames": 40,
+      "logoSize": [
+        104,
+        36
+      ],
+      "outline": true,
+      "outlinePaints": 120,
+      "outlineSize": [
+        132,
+        58
+      ],
+      "phaseChanges": 121,
+      "sceneFrames": 162,
+      "surface": false,
+      "surfacePaints": 0,
+      "surfaceSize": [
+        600,
+        44
+      ],
+      "ticksPerSecond": 100,
+      "trial": 1
+    },
+    {
+      "backend": "opengl",
+      "case": "111",
+      "cpuPercent": 6.4994,
+      "cpuTicks": 39,
+      "dpr": 1,
+      "durationMs": 6000.522,
+      "gif": true,
+      "gifFrameCount": 16,
+      "gifFrames": 40,
+      "logoSize": [
+        104,
+        36
+      ],
+      "outline": true,
+      "outlinePaints": 120,
+      "outlineSize": [
+        132,
+        58
+      ],
+      "phaseChanges": 119,
+      "sceneFrames": 161,
+      "surface": true,
+      "surfacePaints": 120,
+      "surfaceSize": [
+        600,
+        44
+      ],
+      "ticksPerSecond": 100,
+      "trial": 1
+    },
+    {
+      "backend": "opengl",
+      "case": "111",
+      "cpuPercent": 5.999,
+      "cpuTicks": 36,
+      "dpr": 1,
+      "durationMs": 6001.047,
+      "gif": true,
+      "gifFrameCount": 16,
+      "gifFrames": 40,
+      "logoSize": [
+        104,
+        36
+      ],
+      "outline": true,
+      "outlinePaints": 120,
+      "outlineSize": [
+        132,
+        58
+      ],
+      "phaseChanges": 119,
+      "sceneFrames": 196,
+      "surface": true,
+      "surfacePaints": 120,
+      "surfaceSize": [
+        600,
+        44
+      ],
+      "ticksPerSecond": 100,
+      "trial": 2
+    },
+    {
+      "backend": "opengl",
+      "case": "110",
+      "cpuPercent": 4.8326,
+      "cpuTicks": 29,
+      "dpr": 1,
+      "durationMs": 6000.861,
+      "gif": true,
+      "gifFrameCount": 16,
+      "gifFrames": 40,
+      "logoSize": [
+        104,
+        36
+      ],
+      "outline": true,
+      "outlinePaints": 120,
+      "outlineSize": [
+        132,
+        58
+      ],
+      "phaseChanges": 120,
+      "sceneFrames": 160,
+      "surface": false,
+      "surfacePaints": 0,
+      "surfaceSize": [
+        600,
+        44
+      ],
+      "ticksPerSecond": 100,
+      "trial": 2
+    },
+    {
+      "backend": "opengl",
+      "case": "101",
+      "cpuPercent": 2.9998,
+      "cpuTicks": 18,
+      "dpr": 1,
+      "durationMs": 6000.328,
+      "gif": true,
+      "gifFrameCount": 16,
+      "gifFrames": 40,
+      "logoSize": [
+        104,
+        36
+      ],
+      "outline": false,
+      "outlinePaints": 0,
+      "outlineSize": [
+        132,
+        58
+      ],
+      "phaseChanges": 120,
+      "sceneFrames": 160,
+      "surface": true,
+      "surfacePaints": 120,
+      "surfaceSize": [
+        600,
+        44
+      ],
+      "ticksPerSecond": 100,
+      "trial": 2
+    },
+    {
+      "backend": "opengl",
+      "case": "100",
+      "cpuPercent": 2.1664,
+      "cpuTicks": 13,
+      "dpr": 1,
+      "durationMs": 6000.761,
+      "gif": true,
+      "gifFrameCount": 16,
+      "gifFrames": 40,
+      "logoSize": [
+        104,
+        36
+      ],
+      "outline": false,
+      "outlinePaints": 0,
+      "outlineSize": [
+        132,
+        58
+      ],
+      "phaseChanges": 0,
+      "sceneFrames": 80,
+      "surface": false,
+      "surfacePaints": 0,
+      "surfaceSize": [
+        600,
+        44
+      ],
+      "ticksPerSecond": 100,
+      "trial": 2
+    },
+    {
+      "backend": "opengl",
+      "case": "011",
+      "cpuPercent": 5.1662,
+      "cpuTicks": 31,
+      "dpr": 1,
+      "durationMs": 6000.494,
+      "gif": false,
+      "gifFrameCount": 16,
+      "gifFrames": 0,
+      "logoSize": [
+        104,
+        36
+      ],
+      "outline": true,
+      "outlinePaints": 120,
+      "outlineSize": [
+        132,
+        58
+      ],
+      "phaseChanges": 120,
+      "sceneFrames": 120,
+      "surface": true,
+      "surfacePaints": 120,
+      "surfaceSize": [
+        600,
+        44
+      ],
+      "ticksPerSecond": 100,
+      "trial": 2
+    },
+    {
+      "backend": "opengl",
+      "case": "010",
+      "cpuPercent": 3.8328,
+      "cpuTicks": 23,
+      "dpr": 1,
+      "durationMs": 6000.819,
+      "gif": false,
+      "gifFrameCount": 16,
+      "gifFrames": 0,
+      "logoSize": [
+        104,
+        36
+      ],
+      "outline": true,
+      "outlinePaints": 120,
+      "outlineSize": [
+        132,
+        58
+      ],
+      "phaseChanges": 120,
+      "sceneFrames": 120,
+      "surface": false,
+      "surfacePaints": 0,
+      "surfaceSize": [
+        600,
+        44
+      ],
+      "ticksPerSecond": 100,
+      "trial": 2
+    },
+    {
+      "backend": "opengl",
+      "case": "001",
+      "cpuPercent": 2.9995,
+      "cpuTicks": 18,
+      "dpr": 1,
+      "durationMs": 6001.063,
+      "gif": false,
+      "gifFrameCount": 16,
+      "gifFrames": 0,
+      "logoSize": [
+        104,
+        36
+      ],
+      "outline": false,
+      "outlinePaints": 0,
+      "outlineSize": [
+        132,
+        58
+      ],
+      "phaseChanges": 120,
+      "sceneFrames": 120,
+      "surface": true,
+      "surfacePaints": 120,
+      "surfaceSize": [
+        600,
+        44
+      ],
+      "ticksPerSecond": 100,
+      "trial": 2
+    },
+    {
+      "backend": "opengl",
+      "case": "000",
+      "cpuPercent": 0.1666,
+      "cpuTicks": 1,
+      "dpr": 1,
+      "durationMs": 6000.987,
+      "gif": false,
+      "gifFrameCount": 16,
+      "gifFrames": 0,
+      "logoSize": [
+        104,
+        36
+      ],
+      "outline": false,
+      "outlinePaints": 0,
+      "outlineSize": [
+        132,
+        58
+      ],
+      "phaseChanges": 0,
+      "sceneFrames": 0,
+      "surface": false,
+      "surfacePaints": 0,
+      "surfaceSize": [
+        600,
+        44
+      ],
+      "ticksPerSecond": 100,
+      "trial": 2
+    },
+    {
+      "backend": "opengl",
+      "case": "100",
+      "cpuPercent": 2.3331,
+      "cpuTicks": 14,
+      "dpr": 1,
+      "durationMs": 6000.698,
+      "gif": true,
+      "gifFrameCount": 16,
+      "gifFrames": 40,
+      "logoSize": [
+        104,
+        36
+      ],
+      "outline": false,
+      "outlinePaints": 0,
+      "outlineSize": [
+        132,
+        58
+      ],
+      "phaseChanges": 0,
+      "sceneFrames": 80,
+      "surface": false,
+      "surfacePaints": 0,
+      "surfaceSize": [
+        600,
+        44
+      ],
+      "ticksPerSecond": 100,
+      "trial": 3
+    },
+    {
+      "backend": "opengl",
+      "case": "101",
+      "cpuPercent": 4.6662,
+      "cpuTicks": 28,
+      "dpr": 1,
+      "durationMs": 6000.639,
+      "gif": true,
+      "gifFrameCount": 16,
+      "gifFrames": 40,
+      "logoSize": [
+        104,
+        36
+      ],
+      "outline": false,
+      "outlinePaints": 0,
+      "outlineSize": [
+        132,
+        58
+      ],
+      "phaseChanges": 120,
+      "sceneFrames": 160,
+      "surface": true,
+      "surfacePaints": 120,
+      "surfaceSize": [
+        600,
+        44
+      ],
+      "ticksPerSecond": 100,
+      "trial": 3
+    },
+    {
+      "backend": "opengl",
+      "case": "110",
+      "cpuPercent": 6.3332,
+      "cpuTicks": 38,
+      "dpr": 1,
+      "durationMs": 6000.094,
+      "gif": true,
+      "gifFrameCount": 16,
+      "gifFrames": 40,
+      "logoSize": [
+        104,
+        36
+      ],
+      "outline": true,
+      "outlinePaints": 120,
+      "outlineSize": [
+        132,
+        58
+      ],
+      "phaseChanges": 120,
+      "sceneFrames": 160,
+      "surface": false,
+      "surfacePaints": 0,
+      "surfaceSize": [
+        600,
+        44
+      ],
+      "ticksPerSecond": 100,
+      "trial": 3
+    },
+    {
+      "backend": "opengl",
+      "case": "111",
+      "cpuPercent": 6.4994,
+      "cpuTicks": 39,
+      "dpr": 1,
+      "durationMs": 6000.511,
+      "gif": true,
+      "gifFrameCount": 16,
+      "gifFrames": 40,
+      "logoSize": [
+        104,
+        36
+      ],
+      "outline": true,
+      "outlinePaints": 120,
+      "outlineSize": [
+        132,
+        58
+      ],
+      "phaseChanges": 120,
+      "sceneFrames": 160,
+      "surface": true,
+      "surfacePaints": 120,
+      "surfaceSize": [
+        600,
+        44
+      ],
+      "ticksPerSecond": 100,
+      "trial": 3
+    },
+    {
+      "backend": "opengl",
+      "case": "000",
+      "cpuPercent": 0.1666,
+      "cpuTicks": 1,
+      "dpr": 1,
+      "durationMs": 6000.874,
+      "gif": false,
+      "gifFrameCount": 16,
+      "gifFrames": 0,
+      "logoSize": [
+        104,
+        36
+      ],
+      "outline": false,
+      "outlinePaints": 0,
+      "outlineSize": [
+        132,
+        58
+      ],
+      "phaseChanges": 0,
+      "sceneFrames": 0,
+      "surface": false,
+      "surfacePaints": 0,
+      "surfaceSize": [
+        600,
+        44
+      ],
+      "ticksPerSecond": 100,
+      "trial": 3
+    },
+    {
+      "backend": "opengl",
+      "case": "001",
+      "cpuPercent": 3.1665,
+      "cpuTicks": 19,
+      "dpr": 1,
+      "durationMs": 6000.332,
+      "gif": false,
+      "gifFrameCount": 16,
+      "gifFrames": 0,
+      "logoSize": [
+        104,
+        36
+      ],
+      "outline": false,
+      "outlinePaints": 0,
+      "outlineSize": [
+        132,
+        58
+      ],
+      "phaseChanges": 120,
+      "sceneFrames": 120,
+      "surface": true,
+      "surfacePaints": 120,
+      "surfaceSize": [
+        600,
+        44
+      ],
+      "ticksPerSecond": 100,
+      "trial": 3
+    },
+    {
+      "backend": "opengl",
+      "case": "010",
+      "cpuPercent": 4.4998,
+      "cpuTicks": 27,
+      "dpr": 1,
+      "durationMs": 6000.304,
+      "gif": false,
+      "gifFrameCount": 16,
+      "gifFrames": 0,
+      "logoSize": [
+        104,
+        36
+      ],
+      "outline": true,
+      "outlinePaints": 120,
+      "outlineSize": [
+        132,
+        58
+      ],
+      "phaseChanges": 121,
+      "sceneFrames": 120,
+      "surface": false,
+      "surfacePaints": 0,
+      "surfaceSize": [
+        600,
+        44
+      ],
+      "ticksPerSecond": 100,
+      "trial": 3
+    },
+    {
+      "backend": "opengl",
+      "case": "011",
+      "cpuPercent": 3.9994,
+      "cpuTicks": 24,
+      "dpr": 1,
+      "durationMs": 6000.972,
+      "gif": false,
+      "gifFrameCount": 16,
+      "gifFrames": 0,
+      "logoSize": [
+        104,
+        36
+      ],
+      "outline": true,
+      "outlinePaints": 120,
+      "outlineSize": [
+        132,
+        58
+      ],
+      "phaseChanges": 120,
+      "sceneFrames": 120,
+      "surface": true,
+      "surfacePaints": 120,
+      "surfaceSize": [
+        600,
+        44
+      ],
+      "ticksPerSecond": 100,
+      "trial": 3
+    }
+  ],
+  "contrasts": [
+    {
+      "allExcessPP": -2.1664000000000003,
+      "baseline": 0.3333,
+      "pairInteractions": {
+        "gif_outline": -0.6665000000000001,
+        "gif_surface": -1.4999000000000002,
+        "outline_surface": -2.8328
+      },
+      "singleDeltas": {
+        "gif": 1.8332000000000002,
+        "outline": 3.6661,
+        "surface": 2.8332
+      },
+      "trial": 1
+    },
+    {
+      "allExcessPP": -2.666500000000001,
+      "baseline": 0.1666,
+      "pairInteractions": {
+        "gif_outline": -0.9999999999999999,
+        "gif_surface": -1.9994999999999996,
+        "outline_surface": -1.4995
+      },
+      "singleDeltas": {
+        "gif": 1.9997999999999998,
+        "outline": 3.6662000000000003,
+        "surface": 2.8329
+      },
+      "trial": 2
+    },
+    {
+      "allExcessPP": -3.166800000000001,
+      "baseline": 0.1666,
+      "pairInteractions": {
+        "gif_outline": -0.33309999999999984,
+        "gif_surface": -0.6668000000000002,
+        "outline_surface": -3.5002999999999997
+      },
+      "singleDeltas": {
+        "gif": 2.1665,
+        "outline": 4.3332,
+        "surface": 2.9999000000000002
+      },
+      "trial": 3
+    }
+  ],
+  "medianAllExcessPP": -2.666500000000001,
+  "summary": {
+    "100": {
+      "cpuMedianPercent": 2.1665,
+      "cpuPercent": [
+        2.1665,
+        2.1664,
+        2.3331
+      ],
+      "cpuRangePercent": [
+        2.1664,
+        2.3331
+      ],
+      "gifFrames": [
+        40,
+        40,
+        40
+      ],
+      "outlinePaints": [
+        0,
+        0,
+        0
+      ],
+      "sceneFrames": [
+        80,
+        80,
+        80
+      ],
+      "surfacePaints": [
+        0,
+        0,
+        0
+      ]
+    },
+    "101": {
+      "cpuMedianPercent": 3.4998,
+      "cpuPercent": [
+        3.4998,
+        2.9998,
+        4.6662
+      ],
+      "cpuRangePercent": [
+        2.9998,
+        4.6662
+      ],
+      "gifFrames": [
+        40,
+        40,
+        40
+      ],
+      "outlinePaints": [
+        0,
+        0,
+        0
+      ],
+      "sceneFrames": [
+        177,
+        160,
+        160
+      ],
+      "surfacePaints": [
+        120,
+        120,
+        120
+      ]
+    },
+    "110": {
+      "cpuMedianPercent": 5.1661,
+      "cpuPercent": [
+        5.1661,
+        4.8326,
+        6.3332
+      ],
+      "cpuRangePercent": [
+        4.8326,
+        6.3332
+      ],
+      "gifFrames": [
+        40,
+        40,
+        40
+      ],
+      "outlinePaints": [
+        120,
+        120,
+        120
+      ],
+      "sceneFrames": [
+        162,
+        160,
+        160
+      ],
+      "surfacePaints": [
+        0,
+        0,
+        0
+      ]
+    },
+    "111": {
+      "cpuMedianPercent": 6.4994,
+      "cpuPercent": [
+        6.4994,
+        5.999,
+        6.4994
+      ],
+      "cpuRangePercent": [
+        5.999,
+        6.4994
+      ],
+      "gifFrames": [
+        40,
+        40,
+        40
+      ],
+      "outlinePaints": [
+        120,
+        120,
+        120
+      ],
+      "sceneFrames": [
+        161,
+        196,
+        160
+      ],
+      "surfacePaints": [
+        120,
+        120,
+        120
+      ]
+    },
+    "000": {
+      "cpuMedianPercent": 0.1666,
+      "cpuPercent": [
+        0.3333,
+        0.1666,
+        0.1666
+      ],
+      "cpuRangePercent": [
+        0.1666,
+        0.3333
+      ],
+      "gifFrames": [
+        0,
+        0,
+        0
+      ],
+      "outlinePaints": [
+        0,
+        0,
+        0
+      ],
+      "sceneFrames": [
+        0,
+        0,
+        0
+      ],
+      "surfacePaints": [
+        0,
+        0,
+        0
+      ]
+    },
+    "001": {
+      "cpuMedianPercent": 3.1665,
+      "cpuPercent": [
+        3.1665,
+        2.9995,
+        3.1665
+      ],
+      "cpuRangePercent": [
+        2.9995,
+        3.1665
+      ],
+      "gifFrames": [
+        0,
+        0,
+        0
+      ],
+      "outlinePaints": [
+        0,
+        0,
+        0
+      ],
+      "sceneFrames": [
+        120,
+        120,
+        120
+      ],
+      "surfacePaints": [
+        120,
+        120,
+        120
+      ]
+    },
+    "010": {
+      "cpuMedianPercent": 3.9994,
+      "cpuPercent": [
+        3.9994,
+        3.8328,
+        4.4998
+      ],
+      "cpuRangePercent": [
+        3.8328,
+        4.4998
+      ],
+      "gifFrames": [
+        0,
+        0,
+        0
+      ],
+      "outlinePaints": [
+        120,
+        120,
+        120
+      ],
+      "sceneFrames": [
+        120,
+        120,
+        120
+      ],
+      "surfacePaints": [
+        0,
+        0,
+        0
+      ]
+    },
+    "011": {
+      "cpuMedianPercent": 3.9998,
+      "cpuPercent": [
+        3.9998,
+        5.1662,
+        3.9994
+      ],
+      "cpuRangePercent": [
+        3.9994,
+        5.1662
+      ],
+      "gifFrames": [
+        0,
+        0,
+        0
+      ],
+      "outlinePaints": [
+        120,
+        120,
+        120
+      ],
+      "sceneFrames": [
+        120,
+        120,
+        120
+      ],
+      "surfacePaints": [
+        120,
+        120,
+        120
+      ]
+    }
+  },
+  "cadence": "24/24; 40 cuadros GIF por muestra activa, 120 paints por Canvas activo, 119–121 cambios de fase cuando activo; controles inactivos 0; 6000.094–6001.063 ms. Eventos frameSwapped no equivalen a FPS físico.",
+  "conclusion": "Sin excedente positivo replicado; excedente pp por ronda −2.1664, −2.6665, −3.1668; mediana −2.6665; interacciones de pares también negativas. No demuestra mecanismo causal ni ahorro nativo atribuible, ni oportunidad de eliminar trabajo sin afectar presentación. No cambiar runtime, preferencias ni diseño.",
+  "limits": "Montaje sintético con módulos productivos, no sesión completa ni medición KWin/GPU/energía/FPS física. No extrapolar CPU a hardware del mantenedor; metas T40 global pendientes. No equivalencia visual entre escenarios deliberadamente congelados; ningún cambio de runtime.",
+  "next": "T47-EB21: matriz de compatibilidad y degradación controlada antes de beta (CachyOS/Arch, Debian, Qt/Plasma/Wayland y dependencias opcionales); separar evidencia de ejecución, empaquetado y pruebas automatizadas frente a casos no verificados. Completar T50/T04-B y finalmente T56/#50. T40 global conserva brecha de metas orientativas, energía y cadencia nativa sin verificar; retomar optimización sólo con oportunidad material acreditada. Sin beta pública."
+}
