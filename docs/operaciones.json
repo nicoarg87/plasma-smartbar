@@ -1878,5 +1878,17 @@
     "commit": "960d994ef4e637c0e1b44258caf4edcd1dce253d",
     "evidence": "Base EB09 4ffcc49: 11,952% CPU conjunta y PSS 254,570 MiB; comparador blob e8c937c...; compare 9264801→94e9b37 solo 12 cambios tests/CI; helper 960d994ef4e637c0e1b44258caf4edcd1dce253d blob 440afcba6d59c4acb4888ee0988cfa69cbd90f1e releído exacto, único archivo nuevo bajo tests. Cuatro casos sintéticos verificados (paquete íntegro, alteración, alteración con manifiesto recalculado, ausente); Python compila. Node 172/172, run 51208138635 job 158167729912, log cotejado. Entorno del asistente: XDG_SESSION_TYPE/WAYLAND_DISPLAY vacíos, sin checkout del usuario ni procesos KDE/SmartBar; no es equipo físico. No hay cifra nativa nueva.",
     "next": "Mantenedor ejecuta un único bloque Fish con actualización FF, instalación local solo si revisión anterior y arranque por gestor; mantener carga/tema/alimentación comparables, esperar sin interactuar. Entregar JSON al chat; validar y comparar con EB09 sin atribuir causalidad ni repetir por rutina."
+  },
+  {
+    "operation": "2026-12-22-t40-eb19-native-accumulated-01",
+    "type": "checkpoint",
+    "commit": "960d994ef4e637c0e1b44258caf4edcd1dce253d",
+    "evidence": "Helper exacto 440afcba6d59c4acb4888ee0988cfa69cbd90f1e, 4 fixtures íntegro/alterado/manifiesto recalculado/ausente, Python válido, Node 172/172 run 51208138635 job 158167729912. JSON de usuario extraído sin rutas ni PID; selección/huellas, 61/61 cada isla, PSS y cadencia solicitada comprobadas; comparador real blob e8c937cc6fbc3cc4d7ed2a41436d54cb565793dd exit 0. Salida aportada por mantenedor: FF, cinco hashes gráficos, build local 9264801, SHA-256 paquete 8f2f4702...; stop/install/run satisfactorios, 30 s estabilización, 120 QML/JS exactos y manifiesto verificado ambos extremos, huella binaria coincide con par y registro de arranque; 61/61 muestras por isla, CPU conjunta 11,733%, PSS 253,079 MiB, DRM SO 5,78113 ms/s. Energía 0 muestras/122 omisiones; no FPS nativa ni A/B estricto. Dos JSON de datos/comparación y Estado, Plan, Estabilización publicados y releídos íntegros. T40 global, energía y compatibilidad quedan pendientes; no atribuir causalidad.",
+    "next": "T40-EB20: perfil conjunto del botón SO y superficie Soledad con los módulos gráficos productivos (LogoArtwork/GIF autorizado, SoActivityOutline respiración y SoledadIslandSurface), mismo montaje Qt y cadencia aprobada. Cuantificar el costo concurrente y cada control aislado, buscar sólo duplicación de trabajo material y conservar equivalencia exacta, sin cambiar preferencias ni programar otro ensayo marginal de Canvas por rutina. Si no se demuestra oportunidad material, documentar brecha de metas y avanzar a matriz T47, manteniendo T40 global/energía/cadencia nativa pendientes. T50/T04-B y T56/#50 último tramo previo a beta; sin beta pública."
+  },
+  {
+    "operation": "2026-12-22-t40-eb19-native-accumulated-01",
+    "type": "close",
+    "progressId": "2026-12-23-eb19-medicion-nativa-verificada"
   }
 ]
