@@ -154,3 +154,18 @@ add_test(NAME appearance_patch_policy COMMAND test_appearance_patch_policy
 set_tests_properties(appearance_patch_policy PROPERTIES TIMEOUT 15)
 add_subdirectory(".." "${CMAKE_CURRENT_BINARY_DIR}/full_bridge" EXCLUDE_FROM_ALL)
 add_dependencies(test_appearance_patch_policy smartbar_input_mask_probe)
+
+# T47-EB21: compile real battery consumer both with and without optional Qt DBus.
+foreach(suffix IN ITEMS dbus no_dbus)
+    add_executable(test_battery_${suffix} test_battery_compatibility.cpp
+        ../native_battery_indicator.cpp ../native_battery_indicator.h)
+    target_link_libraries(test_battery_${suffix} PRIVATE Qt6::Core Qt6::Gui)
+    if(suffix STREQUAL "dbus")
+        target_compile_definitions(test_battery_${suffix} PRIVATE SMARTBAR_HAS_DBUS=1)
+        target_link_libraries(test_battery_${suffix} PRIVATE Qt6::DBus)
+        add_test(NAME battery_${suffix} COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/run_private_dbus.sh" "$<TARGET_FILE:test_battery_${suffix}>")
+    else()
+        add_test(NAME battery_${suffix} COMMAND test_battery_${suffix})
+    endif()
+    set_tests_properties(battery_${suffix} PROPERTIES TIMEOUT 45 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+endforeach()
