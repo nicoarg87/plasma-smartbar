@@ -1821,5 +1821,21 @@
     "operation": "2026-12-22-t40-eb17-breathing-controls-01",
     "type": "close",
     "progressId": "2026-12-22-eb17-pulso-contorno-verificado"
+  },
+  {
+    "operation": "2026-12-22-t40-eb18-canvas-reset-01",
+    "type": "start",
+    "task": "T40-EB18",
+    "scope": "Evaluar redundancia de ctx.reset() en SoActivityOutline mediante copias de ensayo con igual cadencia y comparación exacta de píxeles, incluyendo cambios de forma, tamaño, estado y efecto, reinicio y reexposición. Conservar runtime si no hay ahorro medible o difieren píxeles.",
+    "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+    "baseMain": "5221218fabe7b4b6b6fc44322af67d6459cb9cf1",
+    "baseExperimental": "b6e736b26197b999f54c5f0780d49b408714a413",
+    "requiredChecks": [
+      "static",
+      "node",
+      "ci",
+      "document"
+    ],
+    "next": "Medir tres pares por efecto (breathe y orbitGlow) en software y OpenGL; mínimo mediano de 0,33 puntos porcentuales, tres pares positivos en al menos un backend para breathe y sin regresión material en otros grupos; igualdad absoluta de píxeles y ampliación de DPR si se justifica cambio real."
   }
 ]
