@@ -1871,5 +1871,12 @@
       "document"
     ],
     "next": "Preparar una sola operación Fish de construcción local únicamente si selección anterior al runtime objetivo, verificar manifiesto y fuentes QML/JS instalados contra Git antes/después, esperar estabilización 30 s, medir 61 muestras a 1000 ms y comparar descriptivamente con EB09; ninguna energía sin contador válido, no inferir identidad de archivos QML cargados."
+  },
+  {
+    "operation": "2026-12-22-t40-eb19-native-accumulated-01",
+    "type": "checkpoint",
+    "commit": "960d994ef4e637c0e1b44258caf4edcd1dce253d",
+    "evidence": "Base EB09 4ffcc49: 11,952% CPU conjunta y PSS 254,570 MiB; comparador blob e8c937c...; compare 9264801→94e9b37 solo 12 cambios tests/CI; helper 960d994ef4e637c0e1b44258caf4edcd1dce253d blob 440afcba6d59c4acb4888ee0988cfa69cbd90f1e releído exacto, único archivo nuevo bajo tests. Cuatro casos sintéticos verificados (paquete íntegro, alteración, alteración con manifiesto recalculado, ausente); Python compila. Node 172/172, run 51208138635 job 158167729912, log cotejado. Entorno del asistente: XDG_SESSION_TYPE/WAYLAND_DISPLAY vacíos, sin checkout del usuario ni procesos KDE/SmartBar; no es equipo físico. No hay cifra nativa nueva.",
+    "next": "Mantenedor ejecuta un único bloque Fish con actualización FF, instalación local solo si revisión anterior y arranque por gestor; mantener carga/tema/alimentación comparables, esperar sin interactuar. Entregar JSON al chat; validar y comparar con EB09 sin atribuir causalidad ni repetir por rutina."
   }
 ]
