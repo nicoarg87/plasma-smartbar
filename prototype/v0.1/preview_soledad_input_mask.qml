@@ -345,17 +345,14 @@ Window {
         }
         // Traverse from the SO button outward, mirroring the drawer layout.
         if (bar.positionMode === "right") groups.reverse()
-        const group = QuickCycle.nextGroup(groups, previousUuid, steps)
         const windows = []
         for (let i = 0; i < kdeWindowObservers.count; ++i) {
             const item = kdeWindowObservers.itemAt(i)
             if (item && item.windowUuids.length === 1) {
-                windows.push({ uuid: String(item.windowUuids[0]), row: i,
-                    active: item.taskActive, minimized: item.taskMinimized,
-                    stacking: Number(item.taskStackingOrder) })
+                windows.push({ uuid: String(item.windowUuids[0]), row: i })
             }
         }
-        const target = QuickCycle.chooseWindow(group, windows)
+        const target = QuickCycle.nextWindow(groups, windows, previousUuid, steps)
         if (!target) {
             console.warn("SmartBar SO rueda: grupos=", groups.length, "ventanas=", windows.length, "sin UUID elegible")
             return null
@@ -369,7 +366,7 @@ Window {
             probe.lastSoActivatedUuid = target.uuid
             bar.selectRealTaskApp(current.appId, current.appName)
             console.log("SmartBar SO rueda: activación solicitada; grupos=", groups.length)
-            return { uuid: target.uuid, name: group.name, icon: group.icon }
+            return { uuid: target.uuid, name: target.name, icon: target.icon }
         } catch (error) {
             console.warn("SmartBar SO: no se pudo activar tarea con rueda", String(error))
             return null
