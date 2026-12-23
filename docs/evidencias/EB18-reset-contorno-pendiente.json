@@ -1,0 +1,10 @@
+{
+  "task": "T40-EB18",
+  "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+  "status": "pending",
+  "scope": "Evaluar redundancia de ctx.reset() en SoActivityOutline mediante copias de ensayo con igual cadencia y comparación exacta de píxeles, incluyendo cambios de forma, tamaño, estado y efecto, reinicio y reexposición. Conservar runtime si no hay ahorro medible o difieren píxeles.",
+  "acceptance": "Medir tres pares por efecto (breathe y orbitGlow) en software y OpenGL; mínimo mediano de 0,33 puntos porcentuales, tres pares positivos en al menos un backend para breathe y sin regresión material en otros grupos; igualdad absoluta de píxeles y ampliación de DPR si se justifica cambio real.",
+  "stage": "CI de medición Qt y Node en curso",
+  "evidence": "4 archivos nuevos exclusivamente de ensayo/CI, relectura idéntica de los cuatro; compare confirma 4 añadidos, 0 modificados/eliminados. Python/YAML y transformación exacta de una línea verificados. CI 51204932407 y Node 51204932219 en curso; 157 comparaciones/backend y tres pares por dos efectos/backend.",
+  "next": "Revisar logs por SHA, comprobar igualdad de controles, cadencia y beneficio pareado. No desplegar candidato si falla condición visual o beneficio medible."
+}

@@ -1837,5 +1837,12 @@
       "document"
     ],
     "next": "Medir tres pares por efecto (breathe y orbitGlow) en software y OpenGL; mínimo mediano de 0,33 puntos porcentuales, tres pares positivos en al menos un backend para breathe y sin regresión material en otros grupos; igualdad absoluta de píxeles y ampliación de DPR si se justifica cambio real."
+  },
+  {
+    "operation": "2026-12-22-t40-eb18-canvas-reset-01",
+    "type": "checkpoint",
+    "commit": "94e9b37cdcfc37397dc5c0d922c00127e0553077",
+    "evidence": "4 archivos nuevos exclusivamente de ensayo/CI, relectura idéntica de los cuatro; compare confirma 4 añadidos, 0 modificados/eliminados. Python/YAML y transformación exacta de una línea verificados. CI 51204932407 y Node 51204932219 en curso; 157 comparaciones/backend y tres pares por dos efectos/backend.",
+    "next": "Revisar logs por SHA, comprobar igualdad de controles, cadencia y beneficio pareado. No desplegar candidato si falla condición visual o beneficio medible."
   }
 ]
