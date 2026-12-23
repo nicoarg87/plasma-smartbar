@@ -2018,5 +2018,12 @@
       "document"
     ],
     "next": "Reproducir rechazo y limpieza de sesión; agregar prueba Qt de imports esenciales y sesión Wayland aislada; corregir sólo defecto demostrado."
+  },
+  {
+    "operation": "2026-12-23-t47-eb22-essential-startup-01",
+    "type": "checkpoint",
+    "commit": "80df87a4b6a0101fa8e14a8438bee56def3b24f6",
+    "evidence": "Nuevo workflow exclusivo tests: YAML y bash validados localmente, blob ca1946e2915b6999accff248877d8869c9539187 releído exacto. Qt6 local no disponible; CI Debian 13 compila binario de producción, comprueba QtQuick control, ausencia de tres imports y QML raíz de ambas islas, guardas de sesión, supervisor y logs en verdadero Wayland mediante Weston headless, lock y archivos privados sentinel; prueba de viabilidad KWin virtual separada. En curso CI 51249867030 y Node 51249866835. Gestor confirma identidad del supervisor, no carga QML, diferenciación explícita; runtime intacto.",
+    "next": "Leer jobs y logs por SHA; corregir fallos de fixture o producto demostrados; registrar resultados exactos, matriz y P08."
   }
 ]
