@@ -1960,5 +1960,21 @@
     "operation": "2026-12-23-so-wheel-individual-01",
     "type": "close",
     "progressId": "2026-12-23-t60-rueda-individual-verificada"
+  },
+  {
+    "operation": "2026-12-23-t47-eb21-compatibility-01",
+    "type": "start",
+    "task": "T47-EB21",
+    "scope": "Matriz de evidencia por entorno y degradación de proveedores opcionales usando CI aislada y código productivo sin cambios. Registrar despliegue T60 aportado por mantenedor sin atribuir prueba funcional. Cubrir ausencia hardware/servicio, error de detección y ausencia de módulo/ejecutable; separar empaquetado, pruebas Qt y escritorio físico.",
+    "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+    "baseMain": "77f7c64e9f6574dd9e3f4d3cfbba123d683d870d",
+    "baseExperimental": "3ea7ad09d60fbfba961ea510398d9b7dd76ddcd1",
+    "requiredChecks": [
+      "static",
+      "node",
+      "ci",
+      "document"
+    ],
+    "next": "Cotejar logs exactos Debian/Arch y reporte CachyOS, ejecutar fixtures C++/Qt existentes para ausencia/fallo de D-Bus, Pulse y applets; agregar cobertura UPower batería en bus privado con estado ausente/error/recuperación y compilación sin DBus; no alterar runtime ni simular hardware real. Registrar matriz y brechas nativas, continuar T47 por casos concretos."
   }
 ]
