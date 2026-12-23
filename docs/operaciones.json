@@ -2002,5 +2002,21 @@
     "operation": "2026-12-23-t47-eb21-compatibility-01",
     "type": "close",
     "progressId": "2026-12-23-eb21-compatibilidad-opcional-verificada"
+  },
+  {
+    "operation": "2026-12-23-t47-eb22-essential-startup-01",
+    "type": "start",
+    "task": "T47-EB22",
+    "scope": "Rechazo y diagnóstico de dependencias esenciales; verificar arranque supervisor/Qt y viabilidad Wayland aislada, sin panel ni preferencias reales.",
+    "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+    "baseMain": "643214176f385e9289806239c1647a950f5859d9",
+    "baseExperimental": "c1649835cdf0218611a1c4e66f7264ab222b6127",
+    "requiredChecks": [
+      "static",
+      "node",
+      "ci",
+      "document"
+    ],
+    "next": "Reproducir rechazo y limpieza de sesión; agregar prueba Qt de imports esenciales y sesión Wayland aislada; corregir sólo defecto demostrado."
   }
 ]
