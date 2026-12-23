@@ -1913,5 +1913,17 @@
     "commit": "6ccacfc990a00f090dd69095ebb748fed782999e",
     "evidence": "Tres archivos exclusivos de ensayo/CI, comparación 3 añadidos/0 modificados/0 eliminados; reread idéntico. Python/YAML y agregador sintético de 24 muestras factoriales verificados. Fixture conserva tres capas, congela animaciones por escenario y cuenta fases, paints, cuadros GIF y eventos frameSwapped; fuente productiva y GIF cotejados por hash en CI. Node run 51242882418 y perfil OpenGL RHI 51242882549 en ejecución.",
     "next": "Consultar logs por SHA exacto, validar 24 muestras y cadencia, identificar interacciones y explicar límites. Si falla el montaje corregir sólo fixture; no modificar runtime sin mecanismo material demostrado."
+  },
+  {
+    "operation": "2026-12-23-t40-eb20-joint-graphics-01",
+    "type": "checkpoint",
+    "commit": "6ccacfc990a00f090dd69095ebb748fed782999e",
+    "evidence": "3 archivos test-only añadidos, 0 modificados/0 eliminados por compare; relecturas exactas. Python/YAML y agregador sintético 24 muestras; 5 huellas de módulos/host y SHA-256 GIF cotejadas en CI. 172/172 run 51242882418 job 158283342318, log cotejado. Run 51242882549 job 158283342664 éxito; 24/24 muestras (8 casos, 3 rondas). 40 cuadros GIF y 120 paints por Canvas activo, fases 119–121, inactivos 0. Mediana CPU conjunta 6,4994%, excedente conjunto −2,6665 pp, 3 rondas negativas. Qt software, sin inferir FPS física/energía; runtime intacto. Evidencia JSON, Estado, Plan y Estabilización publicados y releídos byte a byte; metas T40/energía/cadencia nativa pendientes, siguiente T47-EB21.",
+    "next": "T47-EB21: matriz de compatibilidad y degradación controlada antes de beta (CachyOS/Arch, Debian, Qt/Plasma/Wayland y dependencias opcionales); separar evidencia de ejecución, empaquetado y pruebas automatizadas frente a casos no verificados. Completar T50/T04-B y finalmente T56/#50. T40 global conserva brecha de metas orientativas, energía y cadencia nativa sin verificar; retomar optimización sólo con oportunidad material acreditada. Sin beta pública."
+  },
+  {
+    "operation": "2026-12-23-t40-eb20-joint-graphics-01",
+    "type": "close",
+    "progressId": "2026-12-23-eb20-graficos-conjuntos-verificado"
   }
 ]
