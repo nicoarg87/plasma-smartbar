@@ -17,7 +17,7 @@ jobs:
     container: debian:13
     timeout-minutes: 25
     steps:
-      - name: Qt real sin módulos KDE ni QtCore QML
+      - name: Qt real sin módulos KDE (QtCore transitivo separado en el ensayo)
         run: |
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates git cmake make g++ pkg-config nodejs python3 qt6-base-dev qt6-declarative-dev qt6-wayland qml6-module-qtqml qml6-module-qtqml-models qml6-module-qtqml-workerscript qml6-module-qtquick qml6-module-qtquick-window dbus-daemon weston
@@ -34,6 +34,14 @@ jobs:
       - name: Rechazo real de imports, supervisor y limpieza bajo Weston headless
         shell: bash
         run: |
+          set -euo pipefail
+          # Sólo en este contenedor descartable: QtCore es dependencia transitiva del SDK.
+          # Excluir su directorio QML temporalmente y restaurarlo incluso ante fallo.
+          qtcore=$(dirname "$(dpkg -L qml6-module-qtcore | grep '/QtCore/qmldir$')")
+          test -f "$qtcore/qmldir"
+          test ! -e "$qtcore.eb22-hidden"
+          mv -- "$qtcore" "$qtcore.eb22-hidden"
+          trap 'mv -- "$qtcore.eb22-hidden" "$qtcore"' EXIT
           runuser -u smartbar-test -- dbus-run-session -- bash -se <<'TEST'
           set -euo pipefail
           ulimit -c 0
@@ -54,8 +62,9 @@ jobs:
           grep -F 'objeto raíz no es una ventana Qt Quick' "$work/baseline.log"
           echo ESSENTIAL_BASELINE=QtQuick_loaded
           check_import() {
-            local label="$1" declaration="$2" expected="$3" rc=0
-            printf 'import QtQuick\n%s\nItem {}\n' "$declaration" > "$work/$label.qml"
+            local label="$1" declaration="$2" expected="$3" rc=0 root="Item {}"
+            if (( $# >= 4 )); then root="$4"; fi
+            printf 'import QtQuick\n%s\n%s\n' "$declaration" "$root" > "$work/$label.qml"
             timeout 15s "$bin" "$work/$label.qml" > "$work/$label.log" 2>&1 || rc=$?
             cat "$work/$label.log"
             test "$rc" = 3
@@ -65,7 +74,7 @@ jobs:
           }
           check_import taskmanager 'import org.kde.taskmanager 0.1 as TaskManager' 'org.kde.taskmanager'
           check_import layershell 'import org.kde.layershell 1.0 as LayerShell' 'org.kde.layershell'
-          check_import qtcore 'import QtCore as QtCore' 'QtCore'
+          check_import qtcore 'import QtCore as QtCore' 'QtCore' 'Item { QtCore.Settings {} }'
           for island in soledad malvina; do
             rc=0
             timeout 15s "$bin" "$PWD/prototype/v0.1/preview_${island}_input_mask.qml" > "$work/$island.log" 2>&1 || rc=$?
