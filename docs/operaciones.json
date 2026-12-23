@@ -1941,5 +1941,12 @@
       "document"
     ],
     "next": "Reproducir salto de UUID dentro de grupo mediante política y función host real con dobles; recorrido circular por UUID único y estable en ambos sentidos, ventanas minimizadas, altas/bajas y filas obsoletas; conservar sólo requestActivate tras revalidar UUID, no expandir ni minimizar; Node CI y paquete pertinente por SHA exacto, no afirmar prueba nativa. Retomar T47-EB21 después."
+  },
+  {
+    "operation": "2026-12-23-so-wheel-individual-01",
+    "type": "checkpoint",
+    "commit": "3ea7ad09d60fbfba961ea510398d9b7dd76ddcd1",
+    "evidence": "Reproducción con código anterior: d1→b→d1→b (d2 omitida), causa nextGroup/chooseWindow. Nuevo nextWindow conserva grupos visuales y orden de grupos, lista UUID única ordenada dentro de cada grupo, excluye filas obsoletas/ambiguas, incluye minimizadas. Host usa row+UUID individual revalidado; sólo requestActivate. Prueba Node local real sobre módulo y función host extraída con dobles aprobada, pruebas de ambas direcciones/solo un grupo/dos hermanos/orden/filas obsoletas, guardas y clics. Tres cambios de archivos cotejados por compare y relecturas. Node 51245525429 (corte final), Qt 51245519760, paquete 51245519762 (corte runtime 33bad851) en ejecución. #47 reabierto. Sin modificación de preferencias ni del panel.",
+    "next": "Comprobar logs CI exactos, equivalencia runtime del corte final respecto a 33bad851, actualizar Manual/Estado/Plan/beta y cierre P08. No enviar compilación pendiente al usuario."
   }
 ]
