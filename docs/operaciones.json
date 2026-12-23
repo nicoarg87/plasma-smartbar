@@ -1856,5 +1856,20 @@
     "operation": "2026-12-22-t40-eb18-canvas-reset-01",
     "type": "close",
     "progressId": "2026-12-22-eb18-reset-contorno-verificado"
+  },
+  {
+    "operation": "2026-12-22-t40-eb19-native-accumulated-01",
+    "type": "start",
+    "task": "T40-EB19",
+    "scope": "Adquirir una única medición nativa acumulativa instalada del runtime 926480148be1e373141ca2b4f3aa1eec547d2e36 o corte de ensayos equivalente, con procedencia de archivos QML/JS instalados, contrastar CPU/PSS/DRM respecto a EB09 y registrar limitaciones de cadencia y energía sin alterar configuración ni panel.",
+    "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+    "baseMain": "85d7b40be5c521c4162d1446e232ce5c6962685d",
+    "baseExperimental": "94e9b37cdcfc37397dc5c0d922c00127e0553077",
+    "requiredChecks": [
+      "static",
+      "native",
+      "document"
+    ],
+    "next": "Preparar una sola operación Fish de construcción local únicamente si selección anterior al runtime objetivo, verificar manifiesto y fuentes QML/JS instalados contra Git antes/después, esperar estabilización 30 s, medir 61 muestras a 1000 ms y comparar descriptivamente con EB09; ninguna energía sin contador válido, no inferir identidad de archivos QML cargados."
   }
 ]
