@@ -3498,5 +3498,75 @@
       ],
       "next": "T47-EB22: comprobar diagnóstico/rechazo limpio ante dependencias esenciales de arranque (TaskManager, QtCore.Settings, LayerShellQt/Wayland) y viabilidad de compositor anidado aislado sin modificar escritorio ni panel; dejar explícitos huecos de sesión física. T40 global con metas/energía/cadencia nativa pendientes, T50/T04-B y finalmente T56/#50 antes de beta, sin beta pública."
     }
+  },
+  {
+    "id": "2026-12-23-eb22-rechazo-esencial-verificado",
+    "kind": "progress",
+    "task": "T47-EB22",
+    "stage": "rechazo de dependencias esenciales verificado y viabilidad KWin virtual aislado",
+    "evidence": {
+      "task": "T47-EB22",
+      "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+      "scope": "Rechazo y diagnóstico de dependencias esenciales; verificar arranque supervisor/Qt y viabilidad Wayland aislada, sin panel ni preferencias reales.",
+      "acceptance": "Rechazo de imports esenciales con puente Qt real, raíz de ambas islas; guardia no Wayland y supervisor real sobre Weston privado, logs de fallo/fin, lock liberado, panel/apariencia centinela preservados; viabilidad KWin virtual no privilegiado, sin afirmar escritorio físico.",
+      "status": "verified",
+      "outcome": "no-defect",
+      "commits": [
+        "80df87a4b6a0101fa8e14a8438bee56def3b24f6",
+        "ab3beb71e82d9d92013cc01abc6f6c772fa2a3e0",
+        "9ac73613de1a80e3763568532b130db69ceea04f",
+        "5f299838255dad18d0c44c3f8bf22c842bc61274",
+        "e6f72761a7b89018f0ebdc99093cc5c593c19a4e",
+        "786a631c02fd8792d18270acd7eac7a02524b644",
+        "f3e47af6dd3fdbe7208c58ba5209a212def6ff5f"
+      ],
+      "requiredChecks": [
+        "static",
+        "node",
+        "ci",
+        "document"
+      ],
+      "checks": [
+        {
+          "kind": "static",
+          "result": "pass",
+          "evidence": "Compare c1649835→9ac73613 un workflow añadido, 0 fuentes modificadas/eliminadas; YAML/bash válidos y blob final 07adb730e6669638d58aa952666efbf15a59cb1c relectura exacta. Qt6 no disponible local."
+        },
+        {
+          "kind": "node",
+          "result": "pass",
+          "evidence": "Node instalador/exclusión/PTY/stop local aprobado y X11 guard rc2 sin estado. CI exacta 51251699698 job 158312417773 172/172, log cotejado."
+        },
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "Primer 51249867030 falló fixture QtCore instalado por SDK, TaskManager/LayerShell rc3 reales. Corrección 51251424822 y final 51251699677 job 158312417936 success: control QtQuick rc4, TaskManager/LayerShell/QtCore ausentes rc3, raíces ambas rc3, X11 rc2, Weston headless supervisor rc7 child rc3, logs de fallo/fin, lock liberado y centinelas panel/apariencia intactos. KWin original cap_sys_nice=ep EPERM, copia sin atributos y usuario sin privilegios KWIN_EXEC=unprivileged_copy y KWIN_VIRTUAL=socket_created, Accepting client connections; log leído. No cliente integral ni sesión física verificados."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Matriz, Estado, Plan y Beta publicados, relecturas exactas por commit y blob. Límites y siguiente caso EB23."
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/COMPATIBILIDAD_T47.md",
+          "blob": "543c649b8a969ef7e91356e56d4a6a6365a9aabe"
+        },
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "bf55f7e3fd00949b8ca120d748f9ed73285eae99"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "0719faf84eb4fab2c0e8d7ee0215164ae7cc0dd2"
+        },
+        {
+          "path": "docs/ESTABILIZACION_BETA_2026-12-21.md",
+          "blob": "8c6fe24496c0f0b631e2e7b21f82c9afef72a8f7"
+        }
+      ],
+      "next": "T47-EB23: ensayo de arranque real de ambas islas con módulos esenciales disponibles en KWin virtual privado; comprobar superficies, vida de ambos procesos, cierre dirigido y panel/preferencias intactos. Si faltan capacidades del montaje, registrar el límite; no inferir sesión Plasma física. T40 global con metas/energía/cadencia nativa pendientes, T50/T04-B y finalmente T56/#50 antes de beta, sin beta pública."
+    }
   }
 ]
