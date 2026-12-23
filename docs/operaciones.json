@@ -1976,5 +1976,12 @@
       "document"
     ],
     "next": "Cotejar logs exactos Debian/Arch y reporte CachyOS, ejecutar fixtures C++/Qt existentes para ausencia/fallo de D-Bus, Pulse y applets; agregar cobertura UPower batería en bus privado con estado ausente/error/recuperación y compilación sin DBus; no alterar runtime ni simular hardware real. Registrar matriz y brechas nativas, continuar T47 por casos concretos."
+  },
+  {
+    "operation": "2026-12-23-t47-eb21-compatibility-01",
+    "type": "checkpoint",
+    "commit": "37876883929c18eaf680942a40b8e660b287f62f",
+    "evidence": "Reporte T60 mantenedor FF/build/hash/instalación/supervisor iniciado, sin confirmación funcional; matriz docs/COMPATIBILIDAD_T47.md blob 730dc09e77b9378a59170788a624b39b76b622f3 publicada/releída. CI paquete Debian 13/Arch job 158292037298 y 158292037652 success, logs Qt versiones, Plasma/KWin paquetes y NATIVE_PACKAGE_INSTALL. 2 archivos añadidos y un CMake exclusivamente de pruebas modificado; compare y relecturas exactas. YAML válido; Qt6 no disponible local (pkg-config Qt6Core no encontrado). Nuevo consumidor batería con/no DBus y bus privado, 16 CTest seleccionados en dos contenedores; runs 51247718608 y Node 51247718090 en ejecución.",
+    "next": "Consultar CI por SHA exacto, verificar 16 casos por entorno y distinguir fallos de fixture/entorno/producto; actualizar matriz y Estado/Plan/Beta, P08; no declarar compatibilidad integral. No reinstalación necesaria al ser sólo tests."
   }
 ]
