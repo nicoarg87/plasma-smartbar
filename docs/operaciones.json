@@ -1948,5 +1948,17 @@
     "commit": "3ea7ad09d60fbfba961ea510398d9b7dd76ddcd1",
     "evidence": "Reproducción con código anterior: d1→b→d1→b (d2 omitida), causa nextGroup/chooseWindow. Nuevo nextWindow conserva grupos visuales y orden de grupos, lista UUID única ordenada dentro de cada grupo, excluye filas obsoletas/ambiguas, incluye minimizadas. Host usa row+UUID individual revalidado; sólo requestActivate. Prueba Node local real sobre módulo y función host extraída con dobles aprobada, pruebas de ambas direcciones/solo un grupo/dos hermanos/orden/filas obsoletas, guardas y clics. Tres cambios de archivos cotejados por compare y relecturas. Node 51245525429 (corte final), Qt 51245519760, paquete 51245519762 (corte runtime 33bad851) en ejecución. #47 reabierto. Sin modificación de preferencias ni del panel.",
     "next": "Comprobar logs CI exactos, equivalencia runtime del corte final respecto a 33bad851, actualizar Manual/Estado/Plan/beta y cierre P08. No enviar compilación pendiente al usuario."
+  },
+  {
+    "operation": "2026-12-23-so-wheel-individual-01",
+    "type": "checkpoint",
+    "commit": "3ea7ad09d60fbfba961ea510398d9b7dd76ddcd1",
+    "evidence": "V8 real sobre anterior 1d8b425f: d1→b→d1→b (d2 omitida). Compare 6ccacfc→3ea7ad0 sólo tres archivos, relecturas byte a byte; compare 33bad851→3ea7ad0 sólo prueba. UUID ordenado/deduplicado, sólo requestActivate tras revalidar fila+UUID; no cambios de UI, filtros, perfiles, datos. Node v24.24.0 local test_so_quick_task_cycle.cjs ejecutado con módulos reales y función host/handler extraída con dobles (incluye revalidación de fila obsoleta); CI exacta 172/172 run 51245525429 job 158292056695 log leído. Qt superficies 22/22 run 51245519760 job 158292036729 y paquete/instalación aislada run 51245519762 job 158292037051 success, PACKAGE_ARCHIVE/INSTALL log leído en runtime 33bad851 equivalente; no ejecución real KWin/CachyOS. Distribución Arch adicional aprobada; Debian adicional en curso al último cotejo, no criterio de cierre T60 ni afirmación de T47. Manual (ratificación), Estado, Plan, Beta publicados y relectura exacta. #47 reabierto y seguimiento. Alcance automatizado, observación de uso normal sin exigir prueba nativa.",
+    "next": "Retomar T47-EB21: matriz de compatibilidad y degradación controlada antes de beta; T40 global conserva metas, energía/cadencia nativa pendientes; T50/T04-B y finalmente T56/#50 (gesto en título no implementado). Sin beta pública."
+  },
+  {
+    "operation": "2026-12-23-so-wheel-individual-01",
+    "type": "close",
+    "progressId": "2026-12-23-t60-rueda-individual-verificada"
   }
 ]
