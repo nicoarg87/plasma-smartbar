@@ -3357,5 +3357,75 @@
       ],
       "next": "T47-EB21: matriz de compatibilidad y degradación controlada antes de beta (CachyOS/Arch, Debian, Qt/Plasma/Wayland y dependencias opcionales); separar evidencia de ejecución, empaquetado y pruebas automatizadas frente a casos no verificados. Completar T50/T04-B y finalmente T56/#50. T40 global conserva brecha de metas orientativas, energía y cadencia nativa sin verificar; retomar optimización sólo con oportunidad material acreditada. Sin beta pública."
     }
+  },
+  {
+    "id": "2026-12-23-t60-rueda-individual-verificada",
+    "kind": "progress",
+    "task": "T60/#47",
+    "stage": "corrección automatizada verificada de selección por UUID",
+    "evidence": {
+      "task": "T60/#47",
+      "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+      "scope": "Corrección funcional ratificada por el mantenedor: rueda en botón SO recorre cada ventana individual incluida otra de una aplicación agrupada, sin cambiar fichas, clics, perfiles, alcance KDE ni interfaz.",
+      "acceptance": "Reproducir salto de UUID dentro de grupo mediante política y función host real con dobles; recorrido circular por UUID único y estable en ambos sentidos, ventanas minimizadas, altas/bajas y filas obsoletas; conservar sólo requestActivate tras revalidar UUID, no expandir ni minimizar; Node CI y paquete pertinente por SHA exacto, no afirmar prueba nativa. Retomar T47-EB21 después.",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "static",
+        "node",
+        "ci",
+        "document"
+      ],
+      "commits": [
+        "0bcb0103d721cc4197655e0a08c27c95d867e90b",
+        "33bad851898f221bf52fd2998c224e4a917a5f16",
+        "3ea7ad09d60fbfba961ea510398d9b7dd76ddcd1",
+        "ffc9ed034bb62d10a7368eab98755577edf1f3be",
+        "6a1d16777160677ace65bbb996f7cb113c927f5a",
+        "dca98eee777a7d1a973e7ac9f9bd5e130e0e86e8",
+        "d210d388808d5f5abad5509a422128397595e80a"
+      ],
+      "checks": [
+        {
+          "kind": "static",
+          "result": "pass",
+          "evidence": "V8 real sobre anterior 1d8b425f: d1→b→d1→b (d2 omitida). Compare 6ccacfc→3ea7ad0 sólo tres archivos, relecturas byte a byte; compare 33bad851→3ea7ad0 sólo prueba. UUID ordenado/deduplicado, sólo requestActivate tras revalidar fila+UUID; no cambios de UI, filtros, perfiles, datos."
+        },
+        {
+          "kind": "node",
+          "result": "pass",
+          "evidence": "Node v24.24.0 local test_so_quick_task_cycle.cjs ejecutado con módulos reales y función host/handler extraída con dobles (incluye revalidación de fila obsoleta); CI exacta 172/172 run 51245525429 job 158292056695 log leído."
+        },
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "Qt superficies 22/22 run 51245519760 job 158292036729 y paquete/instalación aislada run 51245519762 job 158292037051 success, PACKAGE_ARCHIVE/INSTALL log leído en runtime 33bad851 equivalente; no ejecución real KWin/CachyOS. Distribución Arch adicional aprobada; Debian adicional en curso al último cotejo, no criterio de cierre T60 ni afirmación de T47."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Manual (ratificación), Estado, Plan, Beta publicados y relectura exacta. #47 reabierto y seguimiento. Alcance automatizado, observación de uso normal sin exigir prueba nativa."
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/MANUAL_MAESTRO.md",
+          "blob": "62e4af7a7d376433daeac5dee197eb2d53ad3af5"
+        },
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "1750d406255af497b2d105cf08ece5747d1c00c7"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "675468761ebca8e6501aff4e4931fbae7b8f92e9"
+        },
+        {
+          "path": "docs/ESTABILIZACION_BETA_2026-12-21.md",
+          "blob": "c835dc3c6b6645ed144f81375ddc0cf8e3389287"
+        }
+      ],
+      "next": "Retomar T47-EB21: matriz de compatibilidad y degradación controlada antes de beta; T40 global conserva metas, energía/cadencia nativa pendientes; T50/T04-B y finalmente T56/#50 (gesto en título no implementado). Sin beta pública."
+    }
   }
 ]
