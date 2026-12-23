@@ -1,0 +1,59 @@
+name: Validar degradación opcional Qt
+on:
+  push:
+    branches: [prototype/v0.1-islas-so]
+    paths:
+      - '.github/workflows/validar-degradacion-opcional-qt.yml'
+      - 'prototype/v0.1/native_probes/tests/test_battery_compatibility.cpp'
+      - 'prototype/v0.1/native_probes/tests/CMakeLists.txt'
+      - 'prototype/v0.1/native_probes/native_*'
+      - 'prototype/v0.1/native_probes/status_notifier_bridge.*'
+      - 'prototype/v0.1/native_probes/task_audio*'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  optional-providers:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - distro: debian
+            image: debian:13
+          - distro: arch
+            image: archlinux:base-devel
+    container: ${{ matrix.image }}
+    timeout-minutes: 12
+    env:
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - name: Dependencias del contenedor Debian
+        if: matrix.distro == 'debian'
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates git cmake g++ pkg-config qt6-base-dev qt6-declarative-dev libpulse-dev libglib2.0-dev dbus-daemon
+          dpkg-query -W libqt6core6t64
+      - name: Dependencias del contenedor Arch
+        if: matrix.distro == 'arch'
+        run: |
+          pacman -Syu --needed --noconfirm ca-certificates git cmake gcc pkgconf qt6-base qt6-declarative libpulse glib2-devel dbus
+          pacman -Q qt6-base qt6-declarative
+      - uses: actions/checkout@v4
+      - name: Compilar consumidores Qt reales en variantes con y sin dependencia
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmake -S prototype/v0.1/native_probes/tests -B /tmp/optional-build -DCMAKE_BUILD_TYPE=Release
+          cmake --build /tmp/optional-build --parallel 2 --target \
+            test_bluetooth_dbus test_bluetooth_no_dbus test_bluetooth_private_bus \
+            test_network_dbus test_network_no_dbus test_network_private_bus \
+            test_clipboard_dbus test_clipboard_no_dbus test_clipboard_private_bus \
+            test_battery_dbus test_battery_no_dbus test_sni_no_dbus \
+            test_native_applet_access test_native_applet_launch test_audio_pulse test_audio_no_pulse
+      - name: Ejecutar casos aislados de degradación sin servicios del host
+        shell: bash
+        run: |
+          set -euo pipefail
+          ctest --test-dir /tmp/optional-build --output-on-failure --no-tests=error \
+            -R '^(bluetooth_(dbus|no_dbus|private_bus)|network_(dbus|no_dbus|private_bus)|clipboard_(dbus|no_dbus|private_bus)|battery_(dbus|no_dbus)|sni_no_dbus|native_applet_(access|launch)|audio_(pulse|no_pulse))$'
