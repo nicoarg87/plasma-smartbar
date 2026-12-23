@@ -1,0 +1,146 @@
+name: Dependencias esenciales y sesión aislada
+on:
+  push:
+    branches: ["prototype/v0.1-islas-so"]
+    paths:
+      - ".github/workflows/essential-startup.yml"
+      - "prototype/v0.1/native_probes/**"
+      - "prototype/v0.1/probar_islas_juntas.sh"
+      - "prototype/v0.1/instalar_experimental.py"
+      - "prototype/v0.1/preview_*_input_mask.qml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  debian:
+    runs-on: ubuntu-24.04
+    container: debian:13
+    timeout-minutes: 25
+    steps:
+      - name: Qt real sin módulos KDE ni QtCore QML
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates git cmake make g++ pkg-config nodejs python3 qt6-base-dev qt6-declarative-dev qt6-wayland qml6-module-qtqml qml6-module-qtqml-models qml6-module-qtqml-workerscript qml6-module-qtquick qml6-module-qtquick-window dbus-daemon weston
+      - uses: actions/checkout@v4
+      - name: Compilar puente de producción
+        shell: bash
+        run: |
+          cmake -S prototype/v0.1/native_probes -B /tmp/smartbar-build -DCMAKE_BUILD_TYPE=Release
+          cmake --build /tmp/smartbar-build --parallel 2 --target smartbar_input_mask_probe
+          useradd -m smartbar-test
+          mkdir -p prototype/v0.1/bin
+          cp /tmp/smartbar-build/smartbar_input_mask_probe prototype/v0.1/bin/
+          chown -R smartbar-test:smartbar-test prototype/v0.1
+      - name: Rechazo real de imports, supervisor y limpieza bajo Weston headless
+        shell: bash
+        run: |
+          runuser -u smartbar-test -- dbus-run-session -- bash -se <<'TEST'
+          set -euo pipefail
+          ulimit -c 0
+          unset DISPLAY WAYLAND_DISPLAY WAYLAND_SOCKET QML_IMPORT_PATH QML2_IMPORT_PATH QT_PLUGIN_PATH QT_WAYLAND_SHELL_INTEGRATION
+          work=$(mktemp -d)
+          weston_pid=""
+          trap 'if [[ -n "$weston_pid" ]]; then kill "$weston_pid" 2>/dev/null || true; wait "$weston_pid" 2>/dev/null || true; fi; rm -rf -- "$work"' EXIT
+          export HOME="$work/home" XDG_CONFIG_HOME="$work/config" XDG_DATA_HOME="$work/data" XDG_STATE_HOME="$work/state" XDG_CACHE_HOME="$work/cache" XDG_RUNTIME_DIR="$work/runtime"
+          mkdir -m 700 "$HOME" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_STATE_HOME" "$XDG_CACHE_HOME" "$XDG_RUNTIME_DIR"
+          export QT_QPA_PLATFORM=offscreen
+          bin="$PWD/prototype/v0.1/bin/smartbar_input_mask_probe"
+          supervisor="$PWD/prototype/v0.1/probar_islas_juntas.sh"
+          printf 'import QtQuick\nItem {}\n' > "$work/baseline.qml"
+          status=0
+          timeout 15s "$bin" "$work/baseline.qml" > "$work/baseline.log" 2>&1 || status=$?
+          cat "$work/baseline.log"
+          test "$status" = 4
+          grep -F 'objeto raíz no es una ventana Qt Quick' "$work/baseline.log"
+          echo ESSENTIAL_BASELINE=QtQuick_loaded
+          check_import() {
+            local label="$1" declaration="$2" expected="$3" rc=0
+            printf 'import QtQuick\n%s\nItem {}\n' "$declaration" > "$work/$label.qml"
+            timeout 15s "$bin" "$work/$label.qml" > "$work/$label.log" 2>&1 || rc=$?
+            cat "$work/$label.log"
+            test "$rc" = 3
+            grep -F "$expected" "$work/$label.log"
+            grep -F 'QML no creó exactamente una superficie' "$work/$label.log"
+            echo "ESSENTIAL_REJECT=$label exit=$rc"
+          }
+          check_import taskmanager 'import org.kde.taskmanager 0.1 as TaskManager' 'org.kde.taskmanager'
+          check_import layershell 'import org.kde.layershell 1.0 as LayerShell' 'org.kde.layershell'
+          check_import qtcore 'import QtCore as QtCore' 'QtCore'
+          for island in soledad malvina; do
+            rc=0
+            timeout 15s "$bin" "$PWD/prototype/v0.1/preview_${island}_input_mask.qml" > "$work/$island.log" 2>&1 || rc=$?
+            cat "$work/$island.log"
+            test "$rc" = 3
+            grep -F 'QML no creó exactamente una superficie' "$work/$island.log"
+            echo "ESSENTIAL_ROOT_REJECT=$island exit=$rc"
+          done
+          printf 'panel-test-original\n' > "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc"
+          cp "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" "$work/panel-original"
+          rc=0
+          XDG_SESSION_TYPE=x11 bash "$supervisor" --prebuilt > "$work/x11.log" 2>&1 || rc=$?
+          cat "$work/x11.log"
+          test "$rc" = 2
+          test ! -e "$XDG_STATE_HOME/plasma-smartbar"
+          echo ESSENTIAL_SESSION_REJECT=x11
+          # Real Wayland protocol, but NOT KWin/Plasma. No window or panel from a live desktop.
+          weston --backend=headless-backend.so --socket=smartbar-eb22 --idle-time=0 --log="$work/weston.log" &
+          weston_pid=$!
+          for _ in $(seq 1 100); do
+            [[ -S "$XDG_RUNTIME_DIR/smartbar-eb22" ]] && break
+            kill -0 "$weston_pid"
+            sleep .1
+          done
+          test -S "$XDG_RUNTIME_DIR/smartbar-eb22"
+          export XDG_SESSION_TYPE=wayland WAYLAND_DISPLAY=smartbar-eb22
+          logroot="$XDG_STATE_HOME/plasma-smartbar/ensayos"
+          mkdir -p "$logroot"
+          printf '{"fixture":"unchanged"}\n' > "$logroot/appearance-runtime.json"
+          cp "$logroot/appearance-runtime.json" "$work/appearance-original"
+          rc=0
+          timeout 45s bash "$supervisor" --prebuilt > "$work/supervisor.log" 2>&1 || rc=$?
+          cat "$work/supervisor.log"
+          test "$rc" = 7
+          session=$(cat "$logroot/ultima_sesion.txt")
+          test -f "$session/fin-supervisor.txt"
+          test -f "$session/fallo-local.txt"
+          grep -E 'QML no creó exactamente una superficie' "$session"/{soledad,malvina}.log
+          grep -F 'estado_wait=3' "$work/supervisor.log"
+          flock -n "$logroot/.islas-juntas.lock" true
+          cmp "$work/panel-original" "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc"
+          cmp "$work/appearance-original" "$logroot/appearance-runtime.json"
+          echo ESSENTIAL_SUPERVISOR_REJECT=7 child=3 lock=released panel=unchanged appearance=unchanged
+          TEST
+      - name: Viabilidad de KWin virtual independiente
+        shell: bash
+        run: |
+          set -euo pipefail
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends kwin-wayland
+          runuser -u smartbar-test -- dbus-run-session -- bash -se <<'TEST'
+          set -euo pipefail
+          ulimit -c 0
+          unset DISPLAY WAYLAND_DISPLAY WAYLAND_SOCKET
+          work=$(mktemp -d)
+          pid=""
+          trap 'if [[ -n "$pid" ]]; then kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; fi; rm -rf -- "$work"' EXIT
+          export HOME="$work/home" XDG_CONFIG_HOME="$work/config" XDG_DATA_HOME="$work/data" XDG_STATE_HOME="$work/state" XDG_CACHE_HOME="$work/cache" XDG_RUNTIME_DIR="$work/runtime" QT_QPA_PLATFORM=offscreen
+          mkdir -m 700 "$HOME" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_STATE_HOME" "$XDG_CACHE_HOME" "$XDG_RUNTIME_DIR"
+          kwin_wayland --help > "$work/help" 2>&1 || true
+          cat "$work/help"
+          if ! grep -q -- '--virtual' "$work/help" || ! grep -q -- '--socket' "$work/help"; then
+            echo KWIN_VIRTUAL=unavailable_cli
+            exit 0
+          fi
+          kwin_wayland --virtual --socket smartbar-kwin > "$work/kwin.log" 2>&1 &
+          pid=$!
+          for _ in $(seq 1 100); do
+            [[ -S "$XDG_RUNTIME_DIR/smartbar-kwin" ]] && break
+            kill -0 "$pid" 2>/dev/null || break
+            sleep .1
+          done
+          if [[ -S "$XDG_RUNTIME_DIR/smartbar-kwin" ]] && kill -0 "$pid" 2>/dev/null; then
+            echo KWIN_VIRTUAL=socket_created
+          else
+            echo KWIN_VIRTUAL=no_socket
+          fi
+          cat "$work/kwin.log"
+          TEST
