@@ -2025,5 +2025,12 @@
     "commit": "80df87a4b6a0101fa8e14a8438bee56def3b24f6",
     "evidence": "Nuevo workflow exclusivo tests: YAML y bash validados localmente, blob ca1946e2915b6999accff248877d8869c9539187 releído exacto. Qt6 local no disponible; CI Debian 13 compila binario de producción, comprueba QtQuick control, ausencia de tres imports y QML raíz de ambas islas, guardas de sesión, supervisor y logs en verdadero Wayland mediante Weston headless, lock y archivos privados sentinel; prueba de viabilidad KWin virtual separada. En curso CI 51249867030 y Node 51249866835. Gestor confirma identidad del supervisor, no carga QML, diferenciación explícita; runtime intacto.",
     "next": "Leer jobs y logs por SHA; corregir fallos de fixture o producto demostrados; registrar resultados exactos, matriz y P08."
+  },
+  {
+    "operation": "2026-12-23-t47-eb22-essential-startup-01",
+    "type": "checkpoint",
+    "commit": "ab3beb71e82d9d92013cc01abc6f6c772fa2a3e0",
+    "evidence": "Test local Node instalador real y guard X11 rc=2 sin estado aprobados. CI 51249866835 job 158306345857 Node 172/172 log cotejado. CI 51249867030 job 158306346413 compiló puente Qt; control QtQuick exit=4, TaskManager y LayerShell exit=3 con módulo no instalado. QtCore no estaba ausente: SDK lo instaló transitivamente (log apt), por lo que fixture falló con rc=4; error de preparación propio, no del producto. Corrección exclusiva workflow ab3beb71, YAML y bash validados, blob 496562ec319b1e33979218230c48a077be614f09 releído; aísla directorio QML QtCore sólo contenedor descartable y restaura vía trap; prueba referencia Settings real.",
+    "next": "Cotejar nueva CI exacta, QtCore, raíces y cierre supervisor Weston; viabilidad KWin; no cerrar si falla fixture o producto."
   }
 ]
