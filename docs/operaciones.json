@@ -1925,5 +1925,21 @@
     "operation": "2026-12-23-t40-eb20-joint-graphics-01",
     "type": "close",
     "progressId": "2026-12-23-eb20-graficos-conjuntos-verificado"
+  },
+  {
+    "operation": "2026-12-23-so-wheel-individual-01",
+    "type": "start",
+    "task": "T60/#47",
+    "scope": "Corrección funcional ratificada por el mantenedor: rueda en botón SO recorre cada ventana individual incluida otra de una aplicación agrupada, sin cambiar fichas, clics, perfiles, alcance KDE ni interfaz.",
+    "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+    "baseMain": "179b776b578abaef32518b2184377223e2bcb376",
+    "baseExperimental": "6ccacfc990a00f090dd69095ebb748fed782999e",
+    "requiredChecks": [
+      "static",
+      "node",
+      "ci",
+      "document"
+    ],
+    "next": "Reproducir salto de UUID dentro de grupo mediante política y función host real con dobles; recorrido circular por UUID único y estable en ambos sentidos, ventanas minimizadas, altas/bajas y filas obsoletas; conservar sólo requestActivate tras revalidar UUID, no expandir ni minimizar; Node CI y paquete pertinente por SHA exacto, no afirmar prueba nativa. Retomar T47-EB21 después."
   }
 ]
