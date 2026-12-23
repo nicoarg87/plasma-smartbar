@@ -3289,5 +3289,73 @@
       ],
       "next": "T40-EB20: perfil conjunto del botón SO y superficie Soledad con los módulos gráficos productivos (LogoArtwork/GIF autorizado, SoActivityOutline respiración y SoledadIslandSurface), mismo montaje Qt y cadencia aprobada. Cuantificar el costo concurrente y cada control aislado, buscar sólo duplicación de trabajo material y conservar equivalencia exacta, sin cambiar preferencias ni programar otro ensayo marginal de Canvas por rutina. Si no se demuestra oportunidad material, documentar brecha de metas y avanzar a matriz T47, manteniendo T40 global/energía/cadencia nativa pendientes. T50/T04-B y T56/#50 último tramo previo a beta; sin beta pública."
     }
+  },
+  {
+    "id": "2026-12-23-eb20-graficos-conjuntos-verificado",
+    "kind": "progress",
+    "task": "T40-EB20",
+    "stage": "perfil factorial conjunto verificado sin cambio de runtime",
+    "evidence": {
+      "task": "T40-EB20",
+      "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+      "status": "verified",
+      "scope": "Perfilar conjuntamente LogoArtwork/GIF autorizado, SoActivityOutline respiración y SoledadIslandSurface con fuentes productivas idénticas, controles de animación aislados y combinados en mismo montaje Qt; identificar oportunidad material sin modificar preferencias ni runtime sin evidencia.",
+      "acceptance": "Factorial completo 2³, 3 rondas alternadas, 6 s tras calentamiento, Qt RHI OpenGL Mesa y GIF real. Controles conservan las tres capas y congelan sólo la animación correspondiente, 20 FPS y conteo real de frames GIF/paints; comparar deltas por ronda y excedente concurrente sobre suma de controles. Umbral orientativo de interacción reproducible ≥0,5 pp, sin inferir duplicación causal. Si no hay mecanismo redundante demostrable, conservar runtime y pasar T47 con brecha T40.",
+      "outcome": "no-defect",
+      "commits": [
+        "6ccacfc990a00f090dd69095ebb748fed782999e",
+        "5d8864c6d2345faf660efda5fc30f711aa822369",
+        "994e0cebcbb981af269ab468021a07701e5de93c",
+        "44594de8c8b021d5e7b9b520fac92c6c61314dbb",
+        "3e0c25c4b360f99b79a753b9c0ab74f2798515b4"
+      ],
+      "requiredChecks": [
+        "static",
+        "node",
+        "ci",
+        "document"
+      ],
+      "checks": [
+        {
+          "kind": "static",
+          "result": "pass",
+          "evidence": "3 archivos test-only añadidos, 0 modificados/0 eliminados por compare; relecturas exactas. Python/YAML y agregador sintético 24 muestras; 5 huellas de módulos/host y SHA-256 GIF cotejadas en CI."
+        },
+        {
+          "kind": "node",
+          "result": "pass",
+          "evidence": "172/172 run 51242882418 job 158283342318, log cotejado."
+        },
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "Run 51242882549 job 158283342664 éxito; 24/24 muestras (8 casos, 3 rondas). 40 cuadros GIF y 120 paints por Canvas activo, fases 119–121, inactivos 0. Mediana CPU conjunta 6,4994%, excedente conjunto −2,6665 pp, 3 rondas negativas. Qt software, sin inferir FPS física/energía; runtime intacto."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Evidencia JSON, Estado, Plan y Estabilización publicados y releídos byte a byte; metas T40/energía/cadencia nativa pendientes, siguiente T47-EB21."
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/evidencia/rendimiento/2026-12-23-eb20-graficos-conjuntos.json",
+          "blob": "8bb88e2582a826e70c5a33f5781b02ae1fae564f"
+        },
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "0c62e5a80e2205a97944dc410f1cec37fa1bc77e"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "919d26af52e87754701660d7a0e07818e78e13f1"
+        },
+        {
+          "path": "docs/ESTABILIZACION_BETA_2026-12-21.md",
+          "blob": "fcaf8f74e794bd5c1b85621ee12e3268faa14ada"
+        }
+      ],
+      "next": "T47-EB21: matriz de compatibilidad y degradación controlada antes de beta (CachyOS/Arch, Debian, Qt/Plasma/Wayland y dependencias opcionales); separar evidencia de ejecución, empaquetado y pruebas automatizadas frente a casos no verificados. Completar T50/T04-B y finalmente T56/#50. T40 global conserva brecha de metas orientativas, energía y cadencia nativa sin verificar; retomar optimización sólo con oportunidad material acreditada. Sin beta pública."
+    }
   }
 ]
