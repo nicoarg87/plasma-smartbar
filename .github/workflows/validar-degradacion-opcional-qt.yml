@@ -32,7 +32,7 @@ jobs:
         if: matrix.distro == 'debian'
         run: |
           apt-get update
-          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates git cmake g++ pkg-config qt6-base-dev qt6-declarative-dev libpulse-dev libglib2.0-dev dbus-daemon
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates git cmake make g++ pkg-config qt6-base-dev qt6-declarative-dev libpulse-dev libglib2.0-dev dbus-daemon
           dpkg-query -W libqt6core6t64
       - name: Dependencias del contenedor Arch
         if: matrix.distro == 'arch'
