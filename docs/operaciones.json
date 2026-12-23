@@ -1890,5 +1890,21 @@
     "operation": "2026-12-22-t40-eb19-native-accumulated-01",
     "type": "close",
     "progressId": "2026-12-23-eb19-medicion-nativa-verificada"
+  },
+  {
+    "operation": "2026-12-23-t40-eb20-joint-graphics-01",
+    "type": "start",
+    "task": "T40-EB20",
+    "scope": "Perfilar conjuntamente LogoArtwork/GIF autorizado, SoActivityOutline respiración y SoledadIslandSurface con fuentes productivas idénticas, controles de animación aislados y combinados en mismo montaje Qt; identificar oportunidad material sin modificar preferencias ni runtime sin evidencia.",
+    "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+    "baseMain": "fc006c4c70c27263d4d8fa21e6e00489ecab6376",
+    "baseExperimental": "960d994ef4e637c0e1b44258caf4edcd1dce253d",
+    "requiredChecks": [
+      "static",
+      "node",
+      "ci",
+      "document"
+    ],
+    "next": "Factorial completo 2³, 3 rondas alternadas, 6 s tras calentamiento, Qt RHI OpenGL Mesa y GIF real. Controles conservan las tres capas y congelan sólo la animación correspondiente, 20 FPS y conteo real de frames GIF/paints; comparar deltas por ronda y excedente concurrente sobre suma de controles. Umbral orientativo de interacción reproducible ≥0,5 pp, sin inferir duplicación causal. Si no hay mecanismo redundante demostrable, conservar runtime y pasar T47 con brecha T40."
   }
 ]
