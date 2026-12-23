@@ -1990,5 +1990,17 @@
     "commit": "c1649835cdf0218611a1c4e66f7264ab222b6127",
     "evidence": "Primera CI 51247718608: Arch 16/16 (job 158299266910, log cotejado), Debian falló antes de configurar por falta de make (job 158299267464). Error propio de preparación de dependencias de CI, no defecto runtime. Corregida sólo lista apt workflow en c1649835cdf0218611a1c4e66f7264ab222b6127, relectura exacta; compare final 2 añadidos/1 modificado, test-only. Node 172/172 en 51247718090 y 51247989937 (logs cotejados). Nueva matriz 51247989926, jobs 158300161238 Arch y 158300161790 Debian en ejecución.",
     "next": "Comprobar logs de ambos jobs corregidos; si 16/16 en cada entorno, matriz y cierre; verificar P08 y mantener brecha de sesión real. No pedir reinstalación."
+  },
+  {
+    "operation": "2026-12-23-t47-eb21-compatibility-01",
+    "type": "checkpoint",
+    "commit": "c1649835cdf0218611a1c4e66f7264ab222b6127",
+    "evidence": "Compare 3ea7ad09→c1649835: 2 añadidos y único CMake tests modificado, 0 eliminados, runtime intacto. YAML válido, 3 fuentes releídas; revise guardas bus privado y proveedores. Qt6 local no disponible, CI real aislada. Node 172/172 en run 51247989937 job 158300161766, log leído. Primer run 51247718608 Arch 16/16, Debian omitió make (configuración CI propia, corregida). Run exacto 51247989926 jobs 158300161238/158300161790 success, 16/16 en Arch Qt6.12.1 y 16/16 Debian Qt6.8.2. Batería con/sin DBus, BT/red/clipboard, applets, SNI sin DBus, audio con/sin Pulse en fixtures aislados; logs cotejados. Paquete nativo runtime equivalente 51245519879 ambos jobs success; no arranque real KWin ni hardware físico. Matriz de compatibilidad con despliegue T60 comunicado (sin acreditar gesto ni estado ambos procesos), Estado, Plan y Beta publicados y releídos exactamente. Límites de declaraciones y siguiente EB22.",
+    "next": "T47-EB22: comprobar diagnóstico/rechazo limpio ante dependencias esenciales de arranque (TaskManager, QtCore.Settings, LayerShellQt/Wayland) y viabilidad de compositor anidado aislado sin modificar escritorio ni panel; dejar explícitos huecos de sesión física. T40 global con metas/energía/cadencia nativa pendientes, T50/T04-B y finalmente T56/#50 antes de beta, sin beta pública."
+  },
+  {
+    "operation": "2026-12-23-t47-eb21-compatibility-01",
+    "type": "close",
+    "progressId": "2026-12-23-eb21-compatibilidad-opcional-verificada"
   }
 ]
