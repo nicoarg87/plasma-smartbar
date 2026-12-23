@@ -2032,5 +2032,12 @@
     "commit": "ab3beb71e82d9d92013cc01abc6f6c772fa2a3e0",
     "evidence": "Test local Node instalador real y guard X11 rc=2 sin estado aprobados. CI 51249866835 job 158306345857 Node 172/172 log cotejado. CI 51249867030 job 158306346413 compiló puente Qt; control QtQuick exit=4, TaskManager y LayerShell exit=3 con módulo no instalado. QtCore no estaba ausente: SDK lo instaló transitivamente (log apt), por lo que fixture falló con rc=4; error de preparación propio, no del producto. Corrección exclusiva workflow ab3beb71, YAML y bash validados, blob 496562ec319b1e33979218230c48a077be614f09 releído; aísla directorio QML QtCore sólo contenedor descartable y restaura vía trap; prueba referencia Settings real.",
     "next": "Cotejar nueva CI exacta, QtCore, raíces y cierre supervisor Weston; viabilidad KWin; no cerrar si falla fixture o producto."
+  },
+  {
+    "operation": "2026-12-23-t47-eb22-essential-startup-01",
+    "type": "checkpoint",
+    "commit": "9ac73613de1a80e3763568532b130db69ceea04f",
+    "evidence": "CI 51251424815 Node 172/172 job 158311503159 log leído. CI 51251424822 job 158311503056 log leído: control QtQuick rc4, TaskManager/LayerShell/QtCore.Settings ausentes rc3, ambas QML raíz rc3, X11 rc2 sin estado, Weston headless Wayland con ambas islas reales rc3 y supervisor rc7; marca fallo/fin, lock liberado, archivos de prueba panel/apariencia intactos. KWin --help EPERM antes de leer CLI; KWIN_VIRTUAL=unavailable_cli no acredita compositor real. Alternativa 9ac73613 sólo workflow, copia ejecutable como usuario no privilegiado sin atributos de capacidades, sin elevar privilegios ni modificar instalado; YAML/bash válidos y relectura exacta 07adb730e6669638d58aa952666efbf15a59cb1c.",
+    "next": "Cotejar CI por SHA 9ac73613, resultado KWin de copia sin capacidades, documentar límites y cerrar P08 por pruebas esenciales verificadas; no alegar sesión Plasma completa."
   }
 ]
