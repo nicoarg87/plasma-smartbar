@@ -1,0 +1,10 @@
+{
+  "task": "T40-EB20",
+  "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+  "status": "pending",
+  "scope": "Perfilar conjuntamente LogoArtwork/GIF autorizado, SoActivityOutline respiración y SoledadIslandSurface con fuentes productivas idénticas, controles de animación aislados y combinados en mismo montaje Qt; identificar oportunidad material sin modificar preferencias ni runtime sin evidencia.",
+  "acceptance": "Factorial completo 2³, 3 rondas alternadas, 6 s tras calentamiento, Qt RHI OpenGL Mesa y GIF real. Controles conservan las tres capas y congelan sólo la animación correspondiente, 20 FPS y conteo real de frames GIF/paints; comparar deltas por ronda y excedente concurrente sobre suma de controles. Umbral orientativo de interacción reproducible ≥0,5 pp, sin inferir duplicación causal. Si no hay mecanismo redundante demostrable, conservar runtime y pasar T47 con brecha T40.",
+  "stage": "CI factorial Qt y Node en ejecución",
+  "evidence": "Tres archivos exclusivos de ensayo/CI, comparación 3 añadidos/0 modificados/0 eliminados; reread idéntico. Python/YAML y agregador sintético de 24 muestras factoriales verificados. Fixture conserva tres capas, congela animaciones por escenario y cuenta fases, paints, cuadros GIF y eventos frameSwapped; fuente productiva y GIF cotejados por hash en CI. Node run 51242882418 y perfil OpenGL RHI 51242882549 en ejecución.",
+  "next": "Consultar logs por SHA exacto, validar 24 muestras y cadencia, identificar interacciones y explicar límites. Si falla el montaje corregir sólo fixture; no modificar runtime sin mecanismo material demostrado."
+}
