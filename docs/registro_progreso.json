@@ -3157,5 +3157,70 @@
       ],
       "next": "T40-EB18: evaluar si ctx.reset() en el Canvas de SoActivityOutline es redundante dado clearRect y save/restore, mediante candidato solo de ensayo, medir costo real con igual cadencia y probar píxeles exactos incluyendo cambio de forma, tamaño, estado/efecto, reinicio y reexposición. No eliminarlo sin evidencia; si no hay ahorro medible o difieren píxeles, conservar y priorizar medición nativa acumulativa. T47/T50, energía física pendientes; T56 último tramo, sin beta pública."
     }
+  },
+  {
+    "id": "2026-12-22-eb18-reset-contorno-verificado",
+    "kind": "progress",
+    "task": "T40-EB18",
+    "stage": "Ensayo concluido: conservar reset, no modificar runtime",
+    "evidence": {
+      "task": "T40-EB18",
+      "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+      "status": "verified",
+      "scope": "Evaluar redundancia de ctx.reset() en SoActivityOutline mediante copias de ensayo con igual cadencia y comparación exacta de píxeles, incluyendo cambios de forma, tamaño, estado y efecto, reinicio y reexposición. Conservar runtime si no hay ahorro medible o difieren píxeles.",
+      "acceptance": "Medir tres pares por efecto (breathe y orbitGlow) en software y OpenGL; mínimo mediano de 0,33 puntos porcentuales, tres pares positivos en al menos un backend para breathe y sin regresión material en otros grupos; igualdad absoluta de píxeles y ampliación de DPR si se justifica cambio real.",
+      "outcome": "no-defect",
+      "commits": [
+        "94e9b37cdcfc37397dc5c0d922c00127e0553077",
+        "2fb1d5fd45382243f12048b550253fd596e9daf0"
+      ],
+      "requiredChecks": [
+        "static",
+        "node",
+        "ci",
+        "document"
+      ],
+      "checks": [
+        {
+          "kind": "static",
+          "result": "pass",
+          "evidence": "Comparación exacta de commits: cuatro añadidos únicamente, relectura de cuatro blobs y fuente productiva f03cabc... idéntica; Python/YAML y transformación exacta de reset y Timer verificados."
+        },
+        {
+          "kind": "node",
+          "result": "pass",
+          "evidence": "172/172 sin fallos run 51204932219 job 158156909204, log cotejado."
+        },
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "Qt run 51204932407 jobs 158156910249/158156909537, 3/3 QtTest cada backend; 314/314 controles y candidato, 24/24 muestras, 120 paints siempre, 119–121 fases, sin avisos. Ahorro mediano pareado breathe −0,1668/−0,1667 pp y orbitGlow +0,0001/+0,0001 pp, no satisface criterio, reset conservado."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Cuatro blobs publicados y releídos íntegros por SHA, estado, plan, estabilización y las 24 muestras."
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "769fd8797b466ff8e772bd17b671f097d3b857b6"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "f29f64ac3e4380c710038d0703728599204247e3"
+        },
+        {
+          "path": "docs/ESTABILIZACION_BETA_2026-12-21.md",
+          "blob": "82216589e33dcb87d947bcfcd8661d3f480d9f32"
+        },
+        {
+          "path": "docs/evidencia/rendimiento/2026-12-22-eb18-reset-contorno.json",
+          "blob": "78d8d556aa4b8cd306355a041a839510210750cb"
+        }
+      ],
+      "next": "T40-EB19: preparar y ejecutar una única medición nativa acumulativa de la instalación verificada (runtime 926480148be1e373141ca2b4f3aa1eec547d2e36 o empaquetado idéntico), contrastar CPU/PSS/DRM y cadencia respecto a EB09, fijar procedencia de QML y condiciones comparables; energía física solo con contador válido. No repetir microensayos sin hipótesis de beneficio material; no alterar preferencias, panel, funciones ni FPS. T40 global, T47/T50 pendientes, T56 último tramo antes de beta; sin beta pública."
+    }
   }
 ]

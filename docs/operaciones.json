@@ -1844,5 +1844,17 @@
     "commit": "94e9b37cdcfc37397dc5c0d922c00127e0553077",
     "evidence": "4 archivos nuevos exclusivamente de ensayo/CI, relectura idéntica de los cuatro; compare confirma 4 añadidos, 0 modificados/eliminados. Python/YAML y transformación exacta de una línea verificados. CI 51204932407 y Node 51204932219 en curso; 157 comparaciones/backend y tres pares por dos efectos/backend.",
     "next": "Revisar logs por SHA, comprobar igualdad de controles, cadencia y beneficio pareado. No desplegar candidato si falla condición visual o beneficio medible."
+  },
+  {
+    "operation": "2026-12-22-t40-eb18-canvas-reset-01",
+    "type": "checkpoint",
+    "commit": "94e9b37cdcfc37397dc5c0d922c00127e0553077",
+    "evidence": "Comparación exacta de commits: cuatro añadidos únicamente, relectura de cuatro blobs y fuente productiva f03cabc... idéntica; Python/YAML y transformación exacta de reset y Timer verificados. 172/172 sin fallos run 51204932219 job 158156909204, log cotejado. Qt run 51204932407 jobs 158156910249/158156909537, 3/3 QtTest cada backend; 314/314 controles y candidato, 24/24 muestras, 120 paints siempre, 119–121 fases, sin avisos. Ahorro mediano pareado breathe −0,1668/−0,1667 pp y orbitGlow +0,0001/+0,0001 pp, no satisface criterio, reset conservado. Cuatro blobs publicados y releídos íntegros por SHA, estado, plan, estabilización y las 24 muestras.",
+    "next": "T40-EB19: preparar y ejecutar una única medición nativa acumulativa de la instalación verificada (runtime 926480148be1e373141ca2b4f3aa1eec547d2e36 o empaquetado idéntico), contrastar CPU/PSS/DRM y cadencia respecto a EB09, fijar procedencia de QML y condiciones comparables; energía física solo con contador válido. No repetir microensayos sin hipótesis de beneficio material; no alterar preferencias, panel, funciones ni FPS. T40 global, T47/T50 pendientes, T56 último tramo antes de beta; sin beta pública."
+  },
+  {
+    "operation": "2026-12-22-t40-eb18-canvas-reset-01",
+    "type": "close",
+    "progressId": "2026-12-22-eb18-reset-contorno-verificado"
   }
 ]
