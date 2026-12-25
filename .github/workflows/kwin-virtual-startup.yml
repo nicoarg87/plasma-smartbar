@@ -1,0 +1,251 @@
+name: Arranque integral en KWin virtual
+on:
+  push:
+    branches: ["prototype/v0.1-islas-so"]
+    paths:
+      - ".github/workflows/kwin-virtual-startup.yml"
+      - "prototype/v0.1/native_probes/**"
+      - "prototype/v0.1/probar_islas_juntas.sh"
+      - "prototype/v0.1/instalar_experimental.py"
+      - "prototype/v0.1/distribucion/**"
+      - "prototype/v0.1/empaquetar_experimental.sh"
+      - "prototype/v0.1/package/**"
+      - "prototype/v0.1/preview_*_input_mask.qml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  debian:
+    runs-on: ubuntu-24.04
+    container: debian:13
+    timeout-minutes: 25
+    steps:
+      - name: Dependencias de construcción y ensayo
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates git cmake make g++ nodejs python3 binutils pkg-config dpkg-dev qt6-base-dev qt6-declarative-dev libpulse-dev libglib2.0-dev dbus-daemon libgl1-mesa-dri wayland-utils
+      - uses: actions/checkout@v4
+      - name: Construir e instalar paquete nativo exacto
+        shell: bash
+        run: |
+          set -euo pipefail
+          useradd -m smartbar-test
+          chown -R smartbar-test:smartbar-test "$GITHUB_WORKSPACE"
+          mkdir -p native-out
+          chown smartbar-test:smartbar-test native-out
+          runuser -u smartbar-test -- bash prototype/v0.1/distribucion/empaquetar_nativo.sh deb native-out "$GITHUB_SHA"
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ./native-out/*.deb
+          dpkg-query -W kwin-wayland plasma-workspace libqt6core6t64 qml6-module-org-kde-layershell qml6-module-qtcore
+      - name: Arranque, protocolo de superficies, identidad y cierre del par instalado
+        shell: bash
+        run: |
+          runuser -u smartbar-test -- dbus-run-session -- bash -se <<'TEST'
+          set -euo pipefail
+          ulimit -c 0
+          unset DISPLAY WAYLAND_DISPLAY WAYLAND_SOCKET QML_IMPORT_PATH QML2_IMPORT_PATH QT_PLUGIN_PATH QT_WAYLAND_SHELL_INTEGRATION
+          work=$(mktemp -d)
+          compositor="" control="" manager="" session=""
+          cleanup() {
+            rc=$?
+            trap - EXIT
+            if [[ -n "$manager" ]] && kill -0 "$manager" 2>/dev/null; then
+              plasma-smartbar stop || kill -TERM "$manager" 2>/dev/null || true
+              wait "$manager" 2>/dev/null || true
+            fi
+            for pid in "$control" "$compositor"; do
+              if [[ -n "$pid" ]]; then kill -TERM "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; fi
+            done
+            if (( rc != 0 )); then
+              for file in "$work/kwin.log" "$work/control.log" "$work/manager.log"; do
+                [[ ! -f "$file" ]] || { echo "=== ${file##*/} ==="; tail -n 35 "$file"; }
+              done
+              if [[ -n "$session" ]]; then
+                for island in soledad malvina; do
+                  file="$session/$island.log"
+                  if [[ -f "$file" ]]; then
+                    echo "=== $island diagnostic ==="
+                    grep -Ei 'QQmlApplicationEngine|not installed|is unavailable|QML no creó|region|región|SmartBar MALVINA|critical:|ReferenceError|TypeError|failed|Error:' "$file" | tail -n 80 || true
+                    grep -E 'get_layer_surface|layer_surface_v1.*configure|wl_surface.*attach' "$file" | head -n 20 || true
+                    tail -n 12 "$file"
+                  fi
+                done
+              fi
+            fi
+            rm -rf -- "$work"
+            exit "$rc"
+          }
+          trap cleanup EXIT
+          export HOME="$work/home" XDG_CONFIG_HOME="$work/config" XDG_DATA_HOME="$work/data" XDG_STATE_HOME="$work/state" XDG_CACHE_HOME="$work/cache" XDG_RUNTIME_DIR="$work/runtime"
+          export XDG_CURRENT_DESKTOP=KDE XDG_SESSION_DESKTOP=KDE XDG_SESSION_TYPE=wayland KDE_FULL_SESSION=true KDE_SESSION_VERSION=6
+          export LIBGL_ALWAYS_SOFTWARE=1
+          mkdir -m 700 "$HOME" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_STATE_HOME" "$XDG_CACHE_HOME" "$XDG_RUNTIME_DIR"
+          # Same unprivileged executable copy as EB22; never change installed
+          # capabilities nor run the compositor with elevated privileges.
+          install -m 0755 "$(command -v kwin_wayland)" "$work/kwin_wayland"
+          QT_QPA_PLATFORM=offscreen "$work/kwin_wayland" --virtual --socket smartbar-eb23 > "$work/kwin.log" 2>&1 &
+          compositor=$!
+          export WAYLAND_DISPLAY=smartbar-eb23
+          for _ in $(seq 1 150); do
+            if [[ -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" ]] && timeout 2s wayland-info > "$work/globals" 2>/dev/null; then break; fi
+            kill -0 "$compositor"
+            sleep .1
+          done
+          test -s "$work/globals"
+          grep -F 'zwlr_layer_shell_v1' "$work/globals"
+          echo KWIN_VIRTUAL_CLIENT=connected
+          # A real unrelated Wayland toplevel supplies a window to the KDE
+          # task model. Not a fake TasksModel, not a Plasma panel, not a fallback.
+          cat > "$work/control.cpp" <<'CPP'
+          #include <QApplication>
+          #include <QLabel>
+          #include <QTimer>
+          #include <QWindow>
+          #include <cstdio>
+          int main(int argc,char **argv) {
+              QApplication app(argc,argv);
+              app.setDesktopFileName(QStringLiteral("org.smartbar.eb23.control"));
+              QLabel window(QStringLiteral("Ventana de control EB23"));
+              window.setWindowTitle(QStringLiteral("SmartBar EB23 control"));
+              window.resize(320,180);
+              window.show();
+              QTimer timer;
+              QObject::connect(&timer,&QTimer::timeout,&app,[&]{
+                  if(window.windowHandle() && window.windowHandle()->isExposed()) {
+                      std::puts("CONTROL_EXPOSED"); std::fflush(stdout); timer.stop();
+                  }
+              });
+              timer.start(100);
+              return app.exec();
+          }
+          CPP
+          g++ -std=c++17 -fPIC "$work/control.cpp" $(pkg-config --cflags --libs Qt6Widgets) -o "$work/control"
+          QT_QPA_PLATFORM=wayland "$work/control" > "$work/control.log" 2>&1 &
+          control=$!
+          for _ in $(seq 1 100); do
+            grep -q CONTROL_EXPOSED "$work/control.log" && break
+            kill -0 "$control"
+            sleep .1
+          done
+          grep -F CONTROL_EXPOSED "$work/control.log"
+          # Valid isolated sentinels. Disable automatic wallpaper schedule for
+          # this test profile only; do not override product defaults/code.
+          panel="$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc"
+          printf '[Containments][1]\nplugin=org.kde.panel\n' > "$panel"
+          cp "$panel" "$work/panel-original"
+          logroot="$XDG_STATE_HOME/plasma-smartbar/ensayos"
+          mkdir -m 700 -p "$logroot" "$XDG_CONFIG_HOME/PlasmaSmartBar"
+          appearance="$logroot/appearance-runtime.json"
+          printf '{"demoSoledadOpacity":0.6,"demoMalvinaOpacity":0.6}\n' > "$appearance"
+          cp "$appearance" "$work/appearance-original"
+          printf '[plasma-smartbar-v01-runtime-themes]\nautomaticEnabled=false\n[plasma-smartbar-v01-fixed-input-positions]\ngeneralSoledadOffsetV1=127\n' > "$XDG_CONFIG_HOME/PlasmaSmartBar/LayerShellProbe.conf"
+          plasma-smartbar install
+          root="$XDG_DATA_HOME/plasma-smartbar-experimental"
+          test -x "$root/releases/$GITHUB_SHA/prototype/v0.1/bin/smartbar_input_mask_probe"
+          test ! -e "$XDG_CONFIG_HOME/autostart/plasma-smartbar-experimental.desktop"
+          # Keep the actual manager process as our child; its stop verb uses
+          # identity/pidfd. Software Quick rendering on virtual Wayland only.
+          QT_QUICK_BACKEND=software WAYLAND_DEBUG=client plasma-smartbar run --foreground > "$work/manager.log" 2>&1 &
+          manager=$!
+          for _ in $(seq 1 100); do
+            if [[ -s "$logroot/ultima_sesion.txt" ]]; then session=$(cat "$logroot/ultima_sesion.txt"); break; fi
+            kill -0 "$manager"
+            sleep .1
+          done
+          test -d "$session"
+          export EB23_SESSION="$session" EB23_MANAGER="$manager" EB23_ROOT="$root" EB23_WORK="$work"
+          cat > "$work/check.py" <<'PY'
+          import hashlib,json,os,pathlib,re,sys,time
+          P=pathlib.Path
+          session=P(os.environ["EB23_SESSION"])
+          root=P(os.environ["EB23_ROOT"])
+          work=P(os.environ["EB23_WORK"])
+          manager=int(os.environ["EB23_MANAGER"])
+          exe=root/"releases"/os.environ["GITHUB_SHA"]/"prototype/v0.1/bin/smartbar_input_mask_probe"
+          def proc(pid):
+              tail=(P("/proc")/str(pid)/"stat").read_text().rsplit(")",1)[1].split()
+              return tail[0],tail[19]
+          def identity(target):
+              pid=target["pid"]
+              try:
+                  state,start=proc(pid)
+                  return state!="Z" and start==target["start"]
+              except (FileNotFoundError,ProcessLookupError):
+                  return False
+          def mapped(text):
+              # Require layer-shell role, server configure, acknowledgement and buffer
+              # on the SAME wl_surface, not merely a loaded plugin or client socket.
+              for role,surface in re.findall(r"zwlr_layer_shell_v1[#@]\d+\.get_layer_surface\(new id zwlr_layer_surface_v1[#@](\d+), wl_surface[#@](\d+)",text):
+                  if all(re.search(pattern,text) for pattern in [
+                      rf"zwlr_layer_surface_v1[#@]{role}\.configure\(",
+                      rf"zwlr_layer_surface_v1[#@]{role}\.ack_configure\(",
+                      rf"wl_surface[#@]{surface}\.attach\(wl_buffer[#@]",
+                      rf"wl_surface[#@]{surface}\.commit\("]):
+                      return True
+              return False
+          if sys.argv[1]=="stopped":
+              targets=json.loads((work/"targets.json").read_text())
+              assert all(not identity(t) for t in targets),"child survived directed stop"
+              assert not (root/"running.json").exists(),"manager record remained"
+              assert (session/"fin-supervisor.txt").read_text().strip()=="finished-v1"
+              assert not (session/"fallo-local.txt").exists()
+              print("KWIN_PAIR_STOP=2/2 gone record=removed clean=1")
+              sys.exit(0)
+          stable=0
+          why="no launch record"
+          deadline=time.monotonic()+35
+          while time.monotonic()<deadline:
+              try:
+                  assert proc(manager)[0]!="Z","manager exited"
+                  record=json.loads((session/"resource-launch.json").read_text())
+                  targets=record["targets"]
+                  assert sorted(t["label"] for t in targets)==["malvina","soledad"]
+                  assert len({t["pid"] for t in targets})==2
+                  assert record["artifactSha256"]==hashlib.sha256(exe.read_bytes()).hexdigest()
+                  assert json.loads((root/"running.json").read_text())["pid"]==manager
+                  for t in targets:
+                      pid=t["pid"]; name=t["label"]
+                      assert identity(t),name+" exited"
+                      p=P("/proc")/str(pid)
+                      assert (p/"exe").resolve()==exe,name+" wrong executable"
+                      assert (p/"fd/1").resolve()==session/(name+".log"),name+" wrong log"
+                      cmd=(p/"cmdline").read_bytes().split(b"\0")
+                      assert str(exe.parent.parent/("preview_"+name+"_input_mask.qml")).encode() in cmd
+                      data=(session/(name+".log")).read_text(errors="replace")
+                      assert "región de entrada acotada activa" in data,name+" QML/region not ready"
+                      assert mapped(data),name+" layer-shell buffer not mapped"
+                      if name=="malvina":
+                          assert "SmartBar MALVINA: visible sobre ventanas" in data,"Malvina no confirmed KDE visibility"
+                  stable+=1
+                  if stable>=5:
+                      (work/"targets.json").write_text(json.dumps(targets))
+                      print("KWIN_PAIR_READY=2/2 roots=2/2 layer_shell_buffers=2/2 stable_samples=5")
+                      break
+              except (OSError,ValueError,AssertionError,KeyError) as err:
+                  why=str(err); stable=0
+              time.sleep(1)
+          else:
+              raise SystemExit("KWIN_PAIR_NOT_READY: "+why)
+          PY
+          python3 "$work/check.py" ready
+          # Check supervisor holds the lock; stop via real manager.
+          if flock -n "$logroot/.islas-juntas.lock" true; then echo 'lock not held'; exit 1; fi
+          plasma-smartbar stop
+          rc=0
+          wait "$manager" || rc=$?
+          manager=""
+          test "$rc" = 143
+          python3 "$work/check.py" stopped
+          flock -n "$logroot/.islas-juntas.lock" true
+          kill -0 "$compositor" "$control"
+          timeout 3s wayland-info > /dev/null
+          cmp "$panel" "$work/panel-original"
+          cmp "$appearance" "$work/appearance-original"
+          grep -Fx 'generalSoledadOffsetV1=127' "$XDG_CONFIG_HOME/PlasmaSmartBar/LayerShellProbe.conf"
+          grep -Fx 'automaticEnabled=false' "$XDG_CONFIG_HOME/PlasmaSmartBar/LayerShellProbe.conf"
+          test ! -e "$XDG_CONFIG_HOME/autostart/plasma-smartbar-experimental.desktop"
+          plasma-smartbar uninstall
+          cmp "$panel" "$work/panel-original"
+          cmp "$appearance" "$work/appearance-original"
+          test ! -e "$root/releases/$GITHUB_SHA"
+          echo KWIN_PAIR_ISOLATION=panel_unchanged appearance_unchanged prefs_preserved lock_released control_alive compositor_alive uninstall_ok
+          TEST
