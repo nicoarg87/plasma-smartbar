@@ -2051,5 +2051,21 @@
     "operation": "2026-12-23-t47-eb22-essential-startup-01",
     "type": "close",
     "progressId": "2026-12-23-eb22-rechazo-esencial-verificado"
+  },
+  {
+    "operation": "2026-12-25-t47-eb23-kwin-pair-01",
+    "type": "start",
+    "task": "T47-EB23",
+    "scope": "Arranque de ambas islas productivas instaladas con módulos esenciales disponibles en KWin virtual privado, superficies/vida de procesos y cierre dirigido, panel/preferencias aislados.",
+    "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+    "baseMain": "a741dc8c922849bf38ce3db83bfe73f31d28e1f5",
+    "baseExperimental": "9ac73613de1a80e3763568532b130db69ceea04f",
+    "requiredChecks": [
+      "static",
+      "node",
+      "ci",
+      "document"
+    ],
+    "next": "Construir e instalar paquete Debian 13 real, KWin virtual no privilegiado, ventana Wayland Qt independiente para modelo KDE, cotejar protocolo layer-shell, identidad del par, stop del gestor y preservación de datos; si falla clasificar y corregir sólo defecto demostrado."
   }
 ]
