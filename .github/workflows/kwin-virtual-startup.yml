@@ -42,7 +42,7 @@ jobs:
           runuser -u smartbar-test -- dbus-run-session -- bash -se <<'TEST'
           set -euo pipefail
           ulimit -c 0
-          unset DISPLAY WAYLAND_DISPLAY WAYLAND_SOCKET QML_IMPORT_PATH QML2_IMPORT_PATH QT_PLUGIN_PATH QT_WAYLAND_SHELL_INTEGRATION
+          unset DISPLAY WAYLAND_DISPLAY WAYLAND_SOCKET QML_IMPORT_PATH QML2_IMPORT_PATH QT_PLUGIN_PATH QT_WAYLAND_SHELL_INTEGRATION KWIN_WAYLAND_NO_PERMISSION_CHECKS
           work=$(mktemp -d)
           compositor="" control="" manager="" session=""
           cleanup() {
@@ -65,7 +65,7 @@ jobs:
                   if [[ -f "$file" ]]; then
                     echo "=== $island diagnostic ==="
                     grep -Ei 'QQmlApplicationEngine|not installed|is unavailable|QML no creó|region|región|SmartBar MALVINA|critical:|ReferenceError|TypeError|failed|Error:' "$file" | tail -n 80 || true
-                    grep -E 'get_layer_surface|layer_surface_v1.*configure|wl_surface.*attach' "$file" | head -n 20 || true
+                    grep -E 'org_kde_plasma_window_management|org_kde_plasma_window.*(app_id|title)|get_layer_surface|layer_surface_v1.*configure|wl_surface.*attach' "$file" | head -n 30 || true
                     tail -n 12 "$file"
                   fi
                 done
@@ -79,10 +79,22 @@ jobs:
           export XDG_CURRENT_DESKTOP=KDE XDG_SESSION_DESKTOP=KDE XDG_SESSION_TYPE=wayland KDE_FULL_SESSION=true KDE_SESSION_VERSION=6
           export LIBGL_ALWAYS_SOFTWARE=1
           mkdir -m 700 "$HOME" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_STATE_HOME" "$XDG_CACHE_HOME" "$XDG_RUNTIME_DIR"
+          # Install before starting KWin, so its normal KService discovery
+          # can recognize this exact, dedicated executable. Only in the
+          # private XDG tree, no policy bypass or production installation change.
+          plasma-smartbar install
+          root="$XDG_DATA_HOME/plasma-smartbar-experimental"
+          binary="$root/releases/$GITHUB_SHA/prototype/v0.1/bin/smartbar_input_mask_probe"
+          test -x "$binary"
+          mkdir -m 700 -p "$XDG_DATA_HOME/applications"
+          desktop="$XDG_DATA_HOME/applications/org.smartbar.eb23.islands.desktop"
+          printf '[Desktop Entry]\nType=Application\nName=SmartBar EB23 isolated\nExec=%s\nNoDisplay=true\nX-KDE-Wayland-Interfaces=org_kde_plasma_window_management\n' "$binary" > "$desktop"
+          kbuildsycoca6 --noincremental
+          echo KWIN_TEST_DECLARATION=exact_executable_window_management_only
           # Same unprivileged executable copy as EB22; never change installed
           # capabilities nor run the compositor with elevated privileges.
           install -m 0755 "$(command -v kwin_wayland)" "$work/kwin_wayland"
-          QT_QPA_PLATFORM=offscreen "$work/kwin_wayland" --virtual --socket smartbar-eb23 > "$work/kwin.log" 2>&1 &
+          QT_LOGGING_RULES="kwin_core.debug=true;KWIN_UTILS.debug=true" QT_QPA_PLATFORM=offscreen "$work/kwin_wayland" --virtual --socket smartbar-eb23 > "$work/kwin.log" 2>&1 &
           compositor=$!
           export WAYLAND_DISPLAY=smartbar-eb23
           for _ in $(seq 1 150); do
@@ -93,6 +105,11 @@ jobs:
           test -s "$work/globals"
           grep -F 'zwlr_layer_shell_v1' "$work/globals"
           echo KWIN_VIRTUAL_CLIENT=connected
+          if grep -q "org_kde_plasma_window_management" "$work/globals"; then
+            echo KWIN_WINDOW_MANAGEMENT_GENERIC=advertised
+          else
+            echo KWIN_WINDOW_MANAGEMENT_GENERIC=not_advertised
+          fi
           # A real unrelated Wayland toplevel supplies a window to the KDE
           # task model. Not a fake TasksModel, not a Plasma panel, not a fallback.
           cat > "$work/control.cpp" <<'CPP'
@@ -138,9 +155,7 @@ jobs:
           printf '{"demoSoledadOpacity":0.6,"demoMalvinaOpacity":0.6}\n' > "$appearance"
           cp "$appearance" "$work/appearance-original"
           printf '[plasma-smartbar-v01-runtime-themes]\nautomaticEnabled=false\n[plasma-smartbar-v01-fixed-input-positions]\ngeneralSoledadOffsetV1=127\n' > "$XDG_CONFIG_HOME/PlasmaSmartBar/LayerShellProbe.conf"
-          plasma-smartbar install
-          root="$XDG_DATA_HOME/plasma-smartbar-experimental"
-          test -x "$root/releases/$GITHUB_SHA/prototype/v0.1/bin/smartbar_input_mask_probe"
+          test -x "$binary"
           test ! -e "$XDG_CONFIG_HOME/autostart/plasma-smartbar-experimental.desktop"
           # Keep the actual manager process as our child; its stop verb uses
           # identity/pidfd. Software Quick rendering on virtual Wayland only.
@@ -212,6 +227,7 @@ jobs:
                       assert str(exe.parent.parent/("preview_"+name+"_input_mask.qml")).encode() in cmd
                       data=(session/(name+".log")).read_text(errors="replace")
                       assert "región de entrada acotada activa" in data,name+" QML/region not ready"
+                      assert re.search(r'bind\(\d+, "org_kde_plasma_window_management"',data),name+" KDE window-management protocol not bound"
                       assert mapped(data),name+" layer-shell buffer not mapped"
                       if name=="malvina":
                           assert "SmartBar MALVINA: visible sobre ventanas" in data,"Malvina no confirmed KDE visibility"
