@@ -2074,5 +2074,12 @@
     "commit": "5038d7480731212c279244557993ca3ec2fd31e3",
     "evidence": "Workflow kwin-virtual-startup.yml nuevo, relectura idéntica blob 9675ce45d8ff834cfe9f99ec660072ad0a6fb017; YAML/bash/Python validados localmente, compare un workflow añadido, runtime intacto. Paquete native Debian 13 real, KWin copia sin capacidades como usuario ordinario, control QWidget independiente, protocolo de las superficies, identidad por PID/start/exe y registro, 5 muestras estables, stop del gestor y centinelas de panel/apariencia/preferencias. CI pendiente, no afirmar arranque aún.",
     "next": "Consultar CI exacta del commit 5038d748; analizar fallos de montaje o producto a partir de logs, verificar y corregir si corresponde."
+  },
+  {
+    "operation": "2026-12-25-t47-eb23-kwin-pair-01",
+    "type": "checkpoint",
+    "commit": "f45d551b9b7080620d1eaafd4a35b8b0d5ac26ca",
+    "evidence": "Primer CI 51844194286 job 160281702748 Node 172/172, 51844194423 job 160281703181: .deb exacto y control Qt Wayland expuesto, Soledad QML+input mask+layer role/configure/ack/buffer/commit reales; Malvina QML e input mask inicial reales, se oculta por ausencia de estado KDE fiable, test no pasó por falta buffer Malvina. Cierre de emergencia mediante stop con finalización terminated; no pruebas de preservación completas en esa ejecución. Hipótesis concreta: interfaz de ventanas KDE restringida (KDE documenta campo X-KDE-Wayland-Interfaces, ejemplo Debian plasmawindowed; no se desactiva control general). Warning QMargins de LayerShellLauncherWindow Qt6.8 observado; impacto geométrico no demostrado, registrar seguimiento. Segunda ejecución sólo test: registro .desktop dedicado al ejecutable real y único protocolo de ventanas en XDG privado, kbuildsycoca6, debug KWin, no wildcard ni desactivación de seguridad, prueba binding de protocolo, relectura exacta 2b5b44b18f434156de0af1de3cbdf036419ffe8d, YAML/bash/Python válidos. Parser local: 1 positivo/6 negativos sintéticos.",
+    "next": "Cotejar CI exacta f45d551b: confirmar protocolo TaskManager y Malvina visible bajo autorización limitada de fixture, ambas superficies y cierre completo. Si resulta, documentar diferencia con paquete sin metadata; no instalar metadata en equipo real sin decisión/evidencia de producto."
   }
 ]
