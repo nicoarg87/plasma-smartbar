@@ -58,6 +58,7 @@ jobs:
             if (( rc != 0 )); then
               for file in "$work/kwin.log" "$work/control.log" "$work/manager.log"; do
                 [[ ! -f "$file" ]] || { echo "=== ${file##*/} ==="; tail -n 35 "$file"; }
+                if [[ "$file" == "$work/kwin.log" && -f "$file" ]]; then grep -E 'KWIN_UTILS|window_management|applications.menu' "$file" | tail -n 35 || true; fi
               done
               if [[ -n "$session" ]]; then
                 for island in soledad malvina; do
@@ -89,6 +90,17 @@ jobs:
           mkdir -m 700 -p "$XDG_DATA_HOME/applications"
           desktop="$XDG_DATA_HOME/applications/org.smartbar.eb23.islands.desktop"
           printf '[Desktop Entry]\nType=Application\nName=SmartBar EB23 isolated\nExec=%s\nNoDisplay=true\nX-KDE-Wayland-Interfaces=org_kde_plasma_window_management\n' "$binary" > "$desktop"
+          # A virtual compositor is not a Plasma login: the default menu
+          # prefix/index may not exist. Supply a private standards-based menu
+          # for KService discovery; never edit the system menus.
+          export XDG_MENU_PREFIX=plasma-
+          if [[ ! -f /etc/xdg/menus/plasma-applications.menu ]]; then
+            mkdir -m 700 -p "$XDG_CONFIG_HOME/menus"
+            cat > "$XDG_CONFIG_HOME/menus/plasma-applications.menu" <<'MENU'
+          <!DOCTYPE Menu PUBLIC "-//freedesktop//DTD Menu 1.0//EN" "http://www.freedesktop.org/standards/menu-spec/menu-1.0.dtd">
+          <Menu><Name>Applications</Name><DefaultAppDirs/><Include><Filename>org.smartbar.eb23.islands.desktop</Filename></Include></Menu>
+          MENU
+          fi
           kbuildsycoca6 --noincremental
           echo KWIN_TEST_DECLARATION=exact_executable_window_management_only
           # Same unprivileged executable copy as EB22; never change installed
