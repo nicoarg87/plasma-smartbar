@@ -2081,5 +2081,12 @@
     "commit": "f45d551b9b7080620d1eaafd4a35b8b0d5ac26ca",
     "evidence": "Primer CI 51844194286 job 160281702748 Node 172/172, 51844194423 job 160281703181: .deb exacto y control Qt Wayland expuesto, Soledad QML+input mask+layer role/configure/ack/buffer/commit reales; Malvina QML e input mask inicial reales, se oculta por ausencia de estado KDE fiable, test no pasó por falta buffer Malvina. Cierre de emergencia mediante stop con finalización terminated; no pruebas de preservación completas en esa ejecución. Hipótesis concreta: interfaz de ventanas KDE restringida (KDE documenta campo X-KDE-Wayland-Interfaces, ejemplo Debian plasmawindowed; no se desactiva control general). Warning QMargins de LayerShellLauncherWindow Qt6.8 observado; impacto geométrico no demostrado, registrar seguimiento. Segunda ejecución sólo test: registro .desktop dedicado al ejecutable real y único protocolo de ventanas en XDG privado, kbuildsycoca6, debug KWin, no wildcard ni desactivación de seguridad, prueba binding de protocolo, relectura exacta 2b5b44b18f434156de0af1de3cbdf036419ffe8d, YAML/bash/Python válidos. Parser local: 1 positivo/6 negativos sintéticos.",
     "next": "Cotejar CI exacta f45d551b: confirmar protocolo TaskManager y Malvina visible bajo autorización limitada de fixture, ambas superficies y cierre completo. Si resulta, documentar diferencia con paquete sin metadata; no instalar metadata en equipo real sin decisión/evidencia de producto."
+  },
+  {
+    "operation": "2026-12-25-t47-eb23-kwin-pair-01",
+    "type": "checkpoint",
+    "commit": "ada0181b4223e698394d00176919b0b829361eeb",
+    "evidence": "Segunda CI 51844603953 job 160283008996 Node 172/172, 51844604072 job 160283009445 fallo tras paquete y control Qt reales: KWIN_TEST_DECLARATION, KWIN_WINDOW_MANAGEMENT_GENERIC=not_advertised; logs KWin debug 'Could not find the desktop file for' ejecutable exacto y denegación org_kde_plasma_window_management, kbuildsycoca6 'applications.menu' not found. No inferir defecto de registry del producto a partir de entorno virtual incompleto. Alternativa acotada: XDG_MENU_PREFIX=plasma- y menú XDG privado sólo si no está menú Plasma de distro; normal KService, sin desactivar control ni modificar sistema. YAML/bash/Python verificados y relectura exacta blob c0d45cb0557b1b5341b54f1316ca3767e21f7b87.",
+    "next": "Verificar CI ada0181b, binding explícito y superficies/stop/centinelas. Si KService sigue sin encontrar entrada, documentar impedimento concreto; no forzar Malvina visible ni desactivar seguridad."
   }
 ]
