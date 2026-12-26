@@ -2151,5 +2151,12 @@
       "document"
     ],
     "next": "Verificar el selector SO con modelos KDE agrupado/individual reales, control QWidget de dos ventanas, handler QML y foco observado después de cada paso, sin inyectar entrada global. Si usuario confirma gesto T56, distinguirlo; no modificar KWin/panel ni introducir permisos."
+  },
+  {
+    "operation": "2026-12-26-t60-r1-modelo-real-01",
+    "type": "checkpoint",
+    "commit": "bdc97f166aad5fc9919454d7361cb90c5dbd0a10",
+    "evidence": "Corte test-only (workflow KWin + generador fixture) exacto, blobs .github/workflows/kwin-virtual-startup.yml d5847f3e63de71d83a24f3384305792b6faf7df9; prototype/v0.1/tests/kwin_wheel_real_model.py ae194904cd5de03a49ad1875faf44797e4cf0356. Python compilado y fixture generado localmente a partir de host exacto, YAML/Bash correctos; Node dirigido test_so_quick_task_cycle.cjs pasó. Fixture usa ELF instalado y registro real, control QWidget dos ventanas del mismo programa, función exacta cycleQuickTask/modelos/observadores extraídos, SoledadQuickTaskWheel real invocado por handler (no hit test), activa destino esperado en modelo KDE real 4 pasos y vueltas; no captura global ni interfaces adicionales. CI KWin 51957820230 y Node 51957820238 pendientes. Usuario preguntado si SO o título y pedido logs mínimos si SO, todavía sin respuesta.",
+    "next": "Consultar CI exacta, comprobar diagnóstico real si falla; si activa 4/4, no atribuir al usuario éxito físico, precisar origen de su reporte con respuesta/log mínimo."
   }
 ]
