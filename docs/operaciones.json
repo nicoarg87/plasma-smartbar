@@ -2256,5 +2256,12 @@
     "commit": "c5bf08fba29f5c88c42ad9aec2c901cec55d2373",
     "evidence": "Cuatro archivos test-only publicados, releídos exactos; compare 4 añadidos sin modificar runtime. Aplicador verificado localmente en 4 blobs upstream exactos y reejecución rechazada por hash; Python compilado y YAML parseado. Node CI 174/174 run 51965534663 job 160668305560 exacto, logs leídos. Ensayo nativo GitHub Actions run 51965534749 job 160668305522 en curso, dependencias de construcción; no compilación/ejecución KWin acreditadas aún.",
     "next": "Consultar resultado exacto del job 160668305522. Si falla, distinguir dependencias/compilación/test; corregir en rama experimental y volver a verificar. Si pasa, releer log de las dos filas temporales, prueba de arrastre y control de rueda original; no instalar KWin ni confundir con integración de selección productiva."
+  },
+  {
+    "operation": "2026-12-26-t56-ssd-native-01",
+    "type": "checkpoint",
+    "commit": "d77d469530535e3567f1a8fa37cc3cd9dbfa2ab4",
+    "evidence": "Primer run nativo 51965534749 job 160668305522 falló en CMake, no compiló ni ejecutó prueba. Clone exacto b8de4329447824b1b1e7a36b3a57acfd069f1423, patch 6 archivos/4 blobs exitoso. KDecoration3 instalado 6.3.4 frente a requisito upstream 6.3.6; otras bibliotecas Plasma también mezclan patch releases en Debian. Se corrige montaje con parche oficial de Debian 'relax interplasma versioned deps' desde fuente firmada apt kwin=4:6.3.6-1+deb13u1 (sólo CMakeLists.txt), se fija commit completo, checkout sin credencial persistente. Workflow releído exacto bb71d941722d4547aa1a31e10c6d0af2db805a55. Nueva ejecución por SHA d77d469530535e3567f1a8fa37cc3cd9dbfa2ab4 [{\"id\":51965927406,\"name\":\"Validar pruebas Node v0.1\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":51965927413,\"name\":\"T56 SSD - ensayo KWin privado\",\"status\":\"in_progress\",\"conclusion\":null}].",
+    "next": "Consultar construcción y prueba virtual de esta revisión; corregir específico si aparece nuevo error. No se instala producto, no se afirma éxito de gesto."
   }
 ]
