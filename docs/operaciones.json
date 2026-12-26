@@ -2205,5 +2205,21 @@
     "operation": "2026-12-26-t56-r1-prototipo-gesto-01",
     "type": "close",
     "progressId": "2026-12-26-t56-r1-prototipo-aislado-verificado"
+  },
+  {
+    "operation": "2026-12-26-t56-r3-modulos-01",
+    "type": "start",
+    "task": "T56-R3",
+    "scope": "Ratificación posterior: implementar primero SSD KDE y separar módulo CSD (Brave/Chromium y otras decoraciones propias); mantener objetivo completo, protección ante fallo y SO intacta. Preparar límites de módulos y verificación aislada, sin distribuir ni modificar KWin instalado.",
+    "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+    "baseMain": "0a82c2c6d64d9ac106a3769b0c6e1ec839e4f97b",
+    "baseExperimental": "36f394035542b72f71ff8335960c0ec10f427cb1",
+    "requiredChecks": [
+      "static",
+      "node",
+      "ci",
+      "document"
+    ],
+    "next": "Separar origen SSD y CSD, conservar política de rotación, verificar que un adaptador CSD ausente/deshabilitado no afecte SSD y que ningún evento CSD pueda armar sesión SSD; integración nativa sigue exigida."
   }
 ]
