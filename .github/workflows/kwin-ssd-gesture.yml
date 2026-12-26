@@ -24,7 +24,7 @@ jobs:
           sed -i 's/^Types: deb$/Types: deb deb-src/' /etc/apt/sources.list.d/debian.sources
           apt-get update
           apt-get build-dep -y --no-install-recommends 'kwin=4:6.3.6-1+deb13u1'
-          apt-get install -y --no-install-recommends git ca-certificates ninja-build python3 dbus-x11 xvfb xauth breeze kwin-wayland libgl1-mesa-dri
+          apt-get install -y --no-install-recommends git ca-certificates ninja-build python3 dbus-x11 xvfb xauth breeze kwin-wayland libgl1-mesa-dri libei-dev
       - name: Fuente upstream exacta y cambios limitados
         shell: bash
         run: |
