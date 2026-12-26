@@ -15,20 +15,32 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Dependencias de construcción de KWin en contenedor descartable
         shell: bash
         run: |
           set -euxo pipefail
           sed -i 's/^Types: deb$/Types: deb deb-src/' /etc/apt/sources.list.d/debian.sources
           apt-get update
-          apt-get build-dep -y --no-install-recommends kwin
+          apt-get build-dep -y --no-install-recommends 'kwin=4:6.3.6-1+deb13u1'
           apt-get install -y --no-install-recommends git ca-certificates ninja-build python3 dbus-x11 xvfb xauth breeze kwin-wayland libgl1-mesa-dri
       - name: Fuente upstream exacta y cambios limitados
         shell: bash
         run: |
           set -euxo pipefail
           git clone --depth 1 --branch v6.3.6 https://github.com/KDE/kwin.git /tmp/kwin-ssd
-          git -C /tmp/kwin-ssd rev-parse HEAD
+          test "$(git -C /tmp/kwin-ssd rev-parse HEAD)" = b8de4329447824b1b1e7a36b3a57acfd069f1423
+          # Debian packages intentionally mix compatible Plasma patch releases.
+          # Use only Debian's signed source-package build compatibility patch.
+          mkdir /tmp/kwin-debian-source
+          (cd /tmp/kwin-debian-source && apt-get source --only-source 'kwin=4:6.3.6-1+deb13u1')
+          mapfile -t compat < <(find /tmp/kwin-debian-source -type f -path '*/debian/patches/*' -name '*relax*interplasma*')
+          test "${#compat[@]}" -eq 1
+          git -C /tmp/kwin-ssd apply --check "${compat[0]}"
+          git -C /tmp/kwin-ssd apply "${compat[0]}"
+          test "$(git -C /tmp/kwin-ssd diff --name-only)" = CMakeLists.txt
+          git -C /tmp/kwin-ssd diff -- CMakeLists.txt
           python3 prototype/v0.1/tests/t56-ssd-native/apply_experiment.py /tmp/kwin-ssd
           git -C /tmp/kwin-ssd diff --check
       - name: Construir únicamente el compositor de ensayo y su prueba
