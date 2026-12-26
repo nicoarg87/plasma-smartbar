@@ -3568,5 +3568,75 @@
       ],
       "next": "T47-EB23: ensayo de arranque real de ambas islas con módulos esenciales disponibles en KWin virtual privado; comprobar superficies, vida de ambos procesos, cierre dirigido y panel/preferencias intactos. Si faltan capacidades del montaje, registrar el límite; no inferir sesión Plasma física. T40 global con metas/energía/cadencia nativa pendientes, T50/T04-B y finalmente T56/#50 antes de beta, sin beta pública."
     }
+  },
+  {
+    "id": "2026-12-26-eb23-kwin-par-aislado-verificado",
+    "kind": "progress",
+    "task": "T47-EB23",
+    "stage": "ambas islas instaladas y superficies reales aprobadas en KWin virtual condicionado a declaración privada",
+    "evidence": {
+      "task": "T47-EB23",
+      "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+      "scope": "Arranque de ambas islas productivas instaladas con módulos esenciales disponibles en KWin virtual privado, superficies/vida de procesos y cierre dirigido, panel/preferencias aislados.",
+      "acceptance": "Paquete Debian 13 exacto instalado con módulos esenciales, KWin virtual privado y control real independiente; dos raíces QML, protocolo de ventanas KDE y dos superficies layer-shell con buffers, par identificado estable, cierre dirigido con lock liberado, centinelas y preferencias preservados. Declaración limitada exclusiva de montaje, instalación ordinaria queda explícitamente pendiente en EB24.",
+      "status": "verified",
+      "outcome": "no-defect",
+      "commits": [
+        "5038d7480731212c279244557993ca3ec2fd31e3",
+        "f45d551b9b7080620d1eaafd4a35b8b0d5ac26ca",
+        "ada0181b4223e698394d00176919b0b829361eeb",
+        "ae4e25ef7a07ee487172dda9f729c0e460d0aff2",
+        "1c9ebd82df1aac76683658ab6803f5d3fc53611e",
+        "a6bd116822487507f9199f71440a031d41c89b1b",
+        "bae49b15246bef208f06d56c0809893bbd24d13f"
+      ],
+      "requiredChecks": [
+        "static",
+        "node",
+        "ci",
+        "document"
+      ],
+      "checks": [
+        {
+          "kind": "static",
+          "result": "pass",
+          "evidence": "Compare 9ac73613→ada0181b único workflow añadido/0 archivos productivos modificados. YAML/bash/Python compilados localmente, parser protocolo 1 control positivo/6 negativos sintéticos; blob c0d45cb0557b1b5341b54f1316ca3767e21f7b87 releído exacto."
+        },
+        {
+          "kind": "node",
+          "result": "pass",
+          "evidence": "172/172 cada corte: 51844194286 job 160281702748, 51844603953 job 160283008996, final 51844933293 job 160284095286 log cotejado."
+        },
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "Primer run 51844194423 job 160281703181 .deb/control real, Soledad 1024×44 layer-shell + máscara 186×44, Malvina raíz y máscara 86×44 pero segura oculta por falta de modelo; rc1. Segundo 51844604072 job 160283009445 rc1; KWin debug no encuentra escritorio de binario exacto, deniega protocolo, applications.menu ausente. Corrección de fixture XDG_MENU_PREFIX=plasma- menú privado si falta, declaración exclusiva protocolo ventanas para ejecutable exacto y kbuildsycoca6; no bypass. Run exacto 51844933342 job 160284095707 success, log cotejado: KWIN_WINDOW_MANAGEMENT_GENERIC=not_advertised, control expuesto, KWIN_PAIR_READY=2/2 roots=2/2 layer_shell_buffers=2/2 stable_samples=5, verificaciones de identidad y binding real; KWIN_PAIR_STOP=2/2 gone record=removed clean=1, rc143, KWIN_PAIR_ISOLATION=panel_unchanged appearance_unchanged prefs_preserved lock_released control_alive compositor_alive uninstall_ok. QSettings 127/automaticEnabled=false. KWin 6.3.6, Qt6.8.2, software virtual, no sesión física, no rendimiento, no prueba de instalación sin declaración. Hallazgo de registro y warning QMargins en cola."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Matriz, estado, plan y estabilización beta publicados, releídos por SHA exacto; alcance EB23 y EB24 registro de capacidad necesaria, sin declarar compatibilidad integral."
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/COMPATIBILIDAD_T47.md",
+          "blob": "70bbca8c49b5a313eb4a11e404892516c935b8c4"
+        },
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "5f18772e0a41f79e9665ea2c309323f213b740ff"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "f324262f3012ed22dd665adf28d1ff0d7d5de76e"
+        },
+        {
+          "path": "docs/ESTABILIZACION_BETA_2026-12-21.md",
+          "blob": "644452f75da8de37c00226b7af53401fd40f589f"
+        }
+      ],
+      "next": "T47-EB24: evaluar/corregir registro propio y reversible de la interfaz KDE de gestión de ventanas del ejecutable instalado, sólo la capacidad necesaria para funciones ya ratificadas; verificar identidad exacta, actualización, rollback, desinstalación, ausencia de colisiones y arranque en KWin virtual sin declaración externa de fixture ni desactivar permiso general. No registrar interfaces adicionales, no tocar panel KDE. Si requiere decisión reservada de permisos, delimitarla. Después revisar aviso QJSValue→QMargins en LayerShellLauncherWindow (impacto no demostrado), sin cambios de estética. T40 global conserva metas/energía/cadencia nativa pendientes; T50/T04-B y finalmente T56/#50 antes de beta, sin beta pública."
+    }
   }
 ]
