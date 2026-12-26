@@ -279,7 +279,7 @@ jobs:
           # Real KDE TasksModel + exact wheel/host policy, direct handler test only.
           mkdir "$work/wheel"
           python3 prototype/v0.1/tests/kwin_wheel_real_model.py "$(dirname "$(dirname "$binary")")" "$work/wheel"
-          QT_QPA_PLATFORM=wayland QT_WAYLAND_SHELL_INTEGRATION=layer-shell QT_QUICK_BACKEND=software SMARTBAR_CONTINUOUS=0 SMARTBAR_ENABLE_REAL_TRAY=0 timeout 35s "$binary" "$work/wheel/wheel-fixture.qml" > "$work/wheel.log" 2>&1 || { cat "$work/wheel.log"; exit 1; }
+          env -u QT_WAYLAND_SHELL_INTEGRATION QT_QPA_PLATFORM=wayland QT_QUICK_BACKEND=software SMARTBAR_CONTINUOUS=0 SMARTBAR_ENABLE_REAL_TRAY=0 timeout 35s "$binary" "$work/wheel/wheel-fixture.qml" > "$work/wheel.log" 2>&1 || { cat "$work/wheel.log"; exit 1; }
           cat "$work/wheel.log"
           grep -F KWIN_SO_WHEEL_VERIFIED=4/4 "$work/wheel.log"
           plasma-smartbar uninstall
