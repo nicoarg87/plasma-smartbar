@@ -2249,5 +2249,12 @@
       "document"
     ],
     "next": "Aplicar transformación acotada y comprobada por blobs al código upstream; compilar y ejecutar testDecorationInput en KWin privado, incluir pulsación estacionaria tras temporizador y arrastre normal, liberación sobre otro foco, botones, rueda sola. Diferenciar prueba de integración privada de despliegue real."
+  },
+  {
+    "operation": "2026-12-26-t56-ssd-native-01",
+    "type": "checkpoint",
+    "commit": "c5bf08fba29f5c88c42ad9aec2c901cec55d2373",
+    "evidence": "Cuatro archivos test-only publicados, releídos exactos; compare 4 añadidos sin modificar runtime. Aplicador verificado localmente en 4 blobs upstream exactos y reejecución rechazada por hash; Python compilado y YAML parseado. Node CI 174/174 run 51965534663 job 160668305560 exacto, logs leídos. Ensayo nativo GitHub Actions run 51965534749 job 160668305522 en curso, dependencias de construcción; no compilación/ejecución KWin acreditadas aún.",
+    "next": "Consultar resultado exacto del job 160668305522. Si falla, distinguir dependencias/compilación/test; corregir en rama experimental y volver a verificar. Si pasa, releer log de las dos filas temporales, prueba de arrastre y control de rueda original; no instalar KWin ni confundir con integración de selección productiva."
   }
 ]
