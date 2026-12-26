@@ -4024,5 +4024,21 @@
       "evidence": "Corte 66a336c6d5726b7e1f876fecc7b98b19e2f0c228, 15/15 + 36/36, CI 174/174; solo límites de módulos, CSD sin proveedor. KWin MoveResizeFilter consume rueda mientras moveResizeWindow; timer estacionario puede iniciar move. No hay adapter nativo y no se ha modificado KWin ni app instalada.",
       "next": "T56-SSD: preparar prueba de integración localizada en KWin privado con origen de título semántico, cancelación atómica del drag pendiente (incluido temporizador estacionario), entrega de rueda y liberación al propietario inicial y activación individual. Verificar geometría/foco, botones, arrastre, rueda sola, fullscreen, desaparición de ventana, ciclo y fallos; no modificar KWin instalado ni panel. Después T56-CSD, sólo cooperación explícita verificable; proveedor opcional, proceso independiente, sin fallback global. T56 no cerrada; no ofrecer reinstalación por este ensayo."
     }
+  },
+  {
+    "id": "2026-12-26-t56-ssd-n1-ci-pendiente",
+    "kind": "progress",
+    "task": "T56-SSD-N1",
+    "stage": "Tercer ensayo CI: dependencia y transformación completadas; etapa construcción en curso. No ejecución de gesto acreditada.",
+    "evidence": {
+      "task": "T56-SSD-N1",
+      "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+      "scope": "Integración localizada de entrada SSD en KWin v6.3.6 privado exclusivamente para ensayo, con selección de prueba por callback y prueba real de KWin virtual; sin instalar ni modificar compositor/panel del mantenedor, sin captura global nueva, sin tocar CSD ni SO.",
+      "acceptance": "Compilar fuente KWin privada exacta y ejecutar casos virtuales beforeTimer y afterStationaryTimer, recorrido y reversa, release, arrastre y wheel base; verificar publicación y no cambio productivo. Aun si pasa no equivale a integración con política SO, seguridad productiva o instalación.",
+      "status": "pending",
+      "stage": "Tercer ensayo CI: dependencia y transformación completadas; etapa construcción en curso. No ejecución de gesto acreditada.",
+      "evidence": "Upstream 4/4 blobs exactos local, reejecución rechazada sin escritura parcial 6/6. Compare 4 añadidos tests/CI. Corte 14eef65c8262142202819eddd0ebd5b702147f83. Node 174/174 exacto run 51966273972 job 160670624779 logs cotejados. Dos fallos CMake de montaje: run 51965534749 job 160668305522 KDecoration3 6.3.4 vs 6.3.6; run 51965927413 job 160669554161 libei-1.0 ausente. Correcciones puntuales del workflow, tercera ejecución 51966273977 job 160670624925 completó dependencias y parche, paso build en curso en última consulta. Cuatro documentos main f50ff376315b03a1212a72be496a2ccb2b615f6d releídos; issue #50 abierto.",
+      "next": "Consultar CI nativa por SHA exacto: run 51966273977 job 160670624925. Distinguir configuración, compilación y prueba; corregir sólo fallos concretos y verificar filas beforeTimer/afterStationaryTimer y regresión de rueda/arrastre. Después probar pérdida de proveedor/ventana, controles, fullscreen, cambios de asiento/foco; integrar el núcleo de selección existente por vía cooperativa segura y portar a versión KWin objetivo. No instalar KWin privado ni modificar panel. T56 sigue abierta; CSD posterior e independiente."
+    }
   }
 ]

@@ -2270,5 +2270,12 @@
     "commit": "14eef65c8262142202819eddd0ebd5b702147f83",
     "evidence": "Segundo run nativo 51965927413 job 160669554161: Debian compat oficial aplicada y 4 blobs transformados; CMake superó KDecoration, abortó en autotests/integration/CMakeLists.txt:172 por pkg-config libei-1.0 ausente. No compilación ni ejecución nativa. Node exacto d77d4695 174/174 run 51965927406 job 160669554303. Se agrega libei-dev únicamente al montaje descartable; workflow exacto ddb8c780b359b7c1a6c4911bdedbae40bf7bbcd0. SHA 14eef65c8262142202819eddd0ebd5b702147f83; ejecuciones [{\"id\":51966273977,\"name\":\"T56 SSD - ensayo KWin privado\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":51966273972,\"name\":\"Validar pruebas Node v0.1\",\"status\":\"in_progress\",\"conclusion\":null}].",
     "next": "Consultar resultado del nuevo job. No confundir configuración CMake con prueba nativa. Corregir errores de compilación/test de forma puntual. Mantener T56-SSD-N1 abierta y no distribuir; CSD y SO intactos."
+  },
+  {
+    "operation": "2026-12-26-t56-ssd-native-01",
+    "type": "checkpoint",
+    "commit": "14eef65c8262142202819eddd0ebd5b702147f83",
+    "evidence": "Upstream 4/4 blobs exactos local, reejecución rechazada sin escritura parcial 6/6. Compare 4 añadidos tests/CI. Corte 14eef65c8262142202819eddd0ebd5b702147f83. Node 174/174 exacto run 51966273972 job 160670624779 logs cotejados. Dos fallos CMake de montaje: run 51965534749 job 160668305522 KDecoration3 6.3.4 vs 6.3.6; run 51965927413 job 160669554161 libei-1.0 ausente. Correcciones puntuales del workflow, tercera ejecución 51966273977 job 160670624925 completó dependencias y parche, paso build en curso en última consulta. Cuatro documentos main f50ff376315b03a1212a72be496a2ccb2b615f6d releídos; issue #50 abierto.",
+    "next": "Consultar CI nativa por SHA exacto: run 51966273977 job 160670624925. Distinguir configuración, compilación y prueba; corregir sólo fallos concretos y verificar filas beforeTimer/afterStationaryTimer y regresión de rueda/arrastre. Después probar pérdida de proveedor/ventana, controles, fullscreen, cambios de asiento/foco; integrar el núcleo de selección existente por vía cooperativa segura y portar a versión KWin objetivo. No instalar KWin privado ni modificar panel. T56 sigue abierta; CSD posterior e independiente."
   }
 ]
