@@ -2165,5 +2165,17 @@
     "commit": "02a1da7f64069922fafb62240ec6900babe96cab",
     "evidence": "Node 172/172 run 51957820238 job 160644076776, log exacto. KWin primer run 51957820230 job 160644076655: dos ventanas QWidget mismo app_id org.smartbar.eb23.control, par productivo READY 2/2 y STOP 2/2; fixture nuevo abortó antes de Qt/QML por error propio de montaje: No shell integration named layer-shell found (rc1 del workflow). No evidencia de fallo de selector; no se completó uninstall del workflow. Corrección test-only 02a1da7f, blob 200bc42ce100d2b91081638100dab280d988cffa exacto: env -u QT_WAYLAND_SHELL_INTEGRATION como el supervisor real. Sin cambios producto.",
     "next": "Verificar CI exacta corregida, resultado de agrupación y cuatro pasos, recoger nueva evidencia antes de atribuir defecto."
+  },
+  {
+    "operation": "2026-12-26-t60-r1-modelo-real-01",
+    "type": "checkpoint",
+    "commit": "02a1da7f64069922fafb62240ec6900babe96cab",
+    "evidence": "Python compilado; fixture generado desde host exacto; YAML y Bash válidos; cambios test-only y blobs exactos releídos. test_so_quick_task_cycle.cjs dirigido pasó; CI exacta 02a1da7f run 51958086683 job 160644863302: 172/172. KWin Debian 13 Qt 6.8.2 run 51958086771 job 160644863631 exacto: KWIN_SO_WHEEL_GROUP=1 individual=2; cuatro activaciones comprobadas +120,+120,-120,-120; KWIN_SO_WHEEL_VERIFIED=4/4 distinct=2 forward_reverse_wrap. Par listo/detenido 2/2; registro retirado y preferencias, panel, apariencia, lock, control y compositor preservados. Primer run 51957820230 falló antes de ejecutar selector por error propio de fixture (QT_WAYLAND_SHELL_INTEGRATION), corregido en 02a1da7f. No evento físico ni hit-test. Estado, Plan, Matriz T47 y estabilización beta publicados atómicamente en main 1b6bd280583a6dc1a920497d23dd2eef698754e1 y cuatro blobs releídos idénticos; incertidumbre reporte físico y T56 separados.",
+    "next": "Precisar reporte del mantenedor «todavia no cambia de ventanas con la rueda del mouse» (SO versus título con izquierdo sostenido). Si SO, recuperar estado del gestor y líneas de rueda/errores del log existente, distinguir entrada física/operatividad/activación; no dar defecto físico por resuelto con handler virtual. Si título, corresponde T56/#50 aún sin implementación y limitaciones ya documentadas, requiere vía segura o decisión expresa. Tras clasificar, resolver defecto concreto si existe y retomar T47-EB25 (QJSValue→QMargins), luego T40 metas/energía/cadencia y T50/T04-B/T56 antes de beta; sin beta pública."
+  },
+  {
+    "operation": "2026-12-26-t60-r1-modelo-real-01",
+    "type": "close",
+    "progressId": "2026-12-26-t60-r1-modelo-real-verificado"
   }
 ]
