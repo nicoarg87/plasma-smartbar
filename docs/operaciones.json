@@ -2116,5 +2116,12 @@
       "document"
     ],
     "next": "Corregir el gestor compartido de instalación, pruebas de ciclo/colisiones, CI KWin virtual con registro real del instalador (sin declaración fixture) y verificar SHA exacto."
+  },
+  {
+    "operation": "2026-12-26-t47-eb24-registro-kde-01",
+    "type": "checkpoint",
+    "commit": "ab953abba1f22fa6a87de7110a82fcbc2774cfe5",
+    "evidence": "Commit atómico de gestor, prueba de ciclo de instalación y workflow KWin sin declaración externa, base ada0181b exacta, 3 blobs releídos exactos: .github/workflows/kwin-virtual-startup.yml d972b4b8c3dd446ef123eae6e80d803e904dcca8; prototype/v0.1/instalar_experimental.py 1d606d81a4d1f195a6c0f5e8046365f09faf4973; prototype/v0.1/tests/test_install_experimental.py 85e5f238f909c5533364557d021b3b6cc4f031f3. Python compilado, YAML/Bash válidos, prueba Python real aislada con HOME con espacios y cache simulado por ejecutable de prueba: instalación, actualización, rollback, colisiones ajenas/symlink/sistema, idempotencia, retirada, preservación y PTY aprobadas. CI exacta iniciada: Node 51956052029, KWin 51956051998, native 51956051971, paquete 51956051983, esenciales 51956052027. No afirmar interacción KWin ni instalación del mantenedor aún.",
+    "next": "Consultar CI exacta ab953abba; comprobar binding real sin fixture, aislamiento, remoción, regresiones Node/paquete/dependencias. Corregir con evidencia si falla."
   }
 ]
