@@ -11,6 +11,7 @@ on:
       - "prototype/v0.1/empaquetar_experimental.sh"
       - "prototype/v0.1/package/**"
       - "prototype/v0.1/preview_*_input_mask.qml"
+      - "prototype/v0.1/tests/kwin_wheel_real_model.py"
   workflow_dispatch:
 permissions:
   contents: read
@@ -136,9 +137,14 @@ jobs:
               window.setWindowTitle(QStringLiteral("SmartBar EB23 control"));
               window.resize(320,180);
               window.show();
+              QLabel second(QStringLiteral("Segunda ventana de control"));
+              second.setWindowTitle(QStringLiteral("SmartBar EB23 control 2"));
+              second.resize(320,180);
+              second.show();
               QTimer timer;
               QObject::connect(&timer,&QTimer::timeout,&app,[&]{
-                  if(window.windowHandle() && window.windowHandle()->isExposed()) {
+                  if(window.windowHandle() && window.windowHandle()->isExposed() &&
+                     second.windowHandle() && second.windowHandle()->isExposed()) {
                       std::puts("CONTROL_EXPOSED"); std::fflush(stdout); timer.stop();
                   }
               });
@@ -270,6 +276,12 @@ jobs:
           grep -Fx 'generalSoledadOffsetV1=127' "$XDG_CONFIG_HOME/PlasmaSmartBar/LayerShellProbe.conf"
           grep -Fx 'automaticEnabled=false' "$XDG_CONFIG_HOME/PlasmaSmartBar/LayerShellProbe.conf"
           test ! -e "$XDG_CONFIG_HOME/autostart/plasma-smartbar-experimental.desktop"
+          # Real KDE TasksModel + exact wheel/host policy, direct handler test only.
+          mkdir "$work/wheel"
+          python3 prototype/v0.1/tests/kwin_wheel_real_model.py "$(dirname "$(dirname "$binary")")" "$work/wheel"
+          QT_QPA_PLATFORM=wayland QT_WAYLAND_SHELL_INTEGRATION=layer-shell QT_QUICK_BACKEND=software SMARTBAR_CONTINUOUS=0 SMARTBAR_ENABLE_REAL_TRAY=0 timeout 35s "$binary" "$work/wheel/wheel-fixture.qml" > "$work/wheel.log" 2>&1 || { cat "$work/wheel.log"; exit 1; }
+          cat "$work/wheel.log"
+          grep -F KWIN_SO_WHEEL_VERIFIED=4/4 "$work/wheel.log"
           plasma-smartbar uninstall
           test ! -e "$desktop"
           test ! -L "$desktop"
