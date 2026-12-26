@@ -1,0 +1,52 @@
+name: T56 SSD - ensayo KWin privado
+on:
+  push:
+    branches: [prototype/v0.1-islas-so]
+    paths:
+      - prototype/v0.1/tests/t56-ssd-native/**
+      - .github/workflows/kwin-ssd-gesture.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kwin-ssd-native:
+    runs-on: ubuntu-latest
+    container: debian:13
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dependencias de construcción de KWin en contenedor descartable
+        shell: bash
+        run: |
+          set -euxo pipefail
+          sed -i 's/^Types: deb$/Types: deb deb-src/' /etc/apt/sources.list.d/debian.sources
+          apt-get update
+          apt-get build-dep -y --no-install-recommends kwin
+          apt-get install -y --no-install-recommends git ca-certificates ninja-build python3 dbus-x11 xvfb xauth breeze kwin-wayland libgl1-mesa-dri
+      - name: Fuente upstream exacta y cambios limitados
+        shell: bash
+        run: |
+          set -euxo pipefail
+          git clone --depth 1 --branch v6.3.6 https://github.com/KDE/kwin.git /tmp/kwin-ssd
+          git -C /tmp/kwin-ssd rev-parse HEAD
+          python3 prototype/v0.1/tests/t56-ssd-native/apply_experiment.py /tmp/kwin-ssd
+          git -C /tmp/kwin-ssd diff --check
+      - name: Construir únicamente el compositor de ensayo y su prueba
+        shell: bash
+        run: |
+          set -euxo pipefail
+          cmake -S /tmp/kwin-ssd -B /tmp/kwin-ssd-build -G Ninja \
+            -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/tmp/kwin-ssd-never-install
+          cmake --build /tmp/kwin-ssd-build --target testDecorationInput --parallel 2
+      - name: Eventos nativos de decoración en sesión virtual privada
+        shell: bash
+        run: |
+          set -euxo pipefail
+          useradd --create-home --shell /bin/bash ssdtest
+          install -d -m 700 -o ssdtest -g ssdtest /tmp/kwin-ssd-runtime
+          runuser -u ssdtest -- env HOME=/home/ssdtest XDG_RUNTIME_DIR=/tmp/kwin-ssd-runtime \
+            LIBGL_ALWAYS_SOFTWARE=1 QT_QPA_PLATFORM=offscreen \
+            dbus-run-session -- /tmp/kwin-ssd-build/bin/testDecorationInput testSmartbarSsd -v1
+          runuser -u ssdtest -- env HOME=/home/ssdtest XDG_RUNTIME_DIR=/tmp/kwin-ssd-runtime \
+            LIBGL_ALWAYS_SOFTWARE=1 QT_QPA_PLATFORM=offscreen \
+            dbus-run-session -- /tmp/kwin-ssd-build/bin/testDecorationInput testAxis testPressToMove -v1
