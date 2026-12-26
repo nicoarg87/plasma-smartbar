@@ -2233,5 +2233,21 @@
     "operation": "2026-12-26-t56-r3-modulos-01",
     "type": "close",
     "progressId": "2026-12-26-t56-r3-fronteras-verificadas"
+  },
+  {
+    "operation": "2026-12-26-t56-ssd-native-01",
+    "type": "start",
+    "task": "T56-SSD-N1",
+    "scope": "Integración localizada de entrada SSD en KWin v6.3.6 privado exclusivamente para ensayo, con selección de prueba por callback y prueba real de KWin virtual; sin instalar ni modificar compositor/panel del mantenedor, sin captura global nueva, sin tocar CSD ni SO.",
+    "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+    "baseMain": "65287320c1197f75b3514979688befd5cb2b9eb9",
+    "baseExperimental": "66a336c6d5726b7e1f876fecc7b98b19e2f0c228",
+    "requiredChecks": [
+      "static",
+      "ci",
+      "native",
+      "document"
+    ],
+    "next": "Aplicar transformación acotada y comprobada por blobs al código upstream; compilar y ejecutar testDecorationInput en KWin privado, incluir pulsación estacionaria tras temporizador y arrastre normal, liberación sobre otro foco, botones, rueda sola. Diferenciar prueba de integración privada de despliegue real."
   }
 ]
