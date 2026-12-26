@@ -2177,5 +2177,21 @@
     "operation": "2026-12-26-t60-r1-modelo-real-01",
     "type": "close",
     "progressId": "2026-12-26-t60-r1-modelo-real-verificado"
+  },
+  {
+    "operation": "2026-12-26-t56-r1-prototipo-gesto-01",
+    "type": "start",
+    "task": "T56-R1",
+    "scope": "Reanudación explícita T56/#50: delimitar vía de integración y verificar una política de gesto aislada reutilizando ciclo individual de SO, nunca instalar ni interceptar entrada global, modificar KWin/decoraciones/panel instalado o afirmar soporte CSD/SSD. El prototipo no es implementación del gesto real. Usuario consultado sobre SSD inicial sin renunciar a requisito original.",
+    "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+    "baseMain": "15da6ae96ca57aad9a5493563f4b20d0ccd7414a",
+    "baseExperimental": "02a1da7f64069922fafb62240ec6900babe96cab",
+    "requiredChecks": [
+      "static",
+      "node",
+      "ci",
+      "document"
+    ],
+    "next": "Probar en Node máquina de estados del gesto legítimo con adapter simulado, cancelación y secuencia de liberación, sin tocar producto. Examinar API KWin/KDecoration 6.7.4 revisada; documentar límite y distinguir decisión de alcance SSD."
   }
 ]
