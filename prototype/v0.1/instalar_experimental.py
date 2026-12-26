@@ -31,6 +31,7 @@ SUPERVISOR = P / "probar_islas_juntas.sh"
 REV = re.compile(r"[0-9a-f]{40}")
 MAX_TOTAL = 256 * 1024 * 1024
 MAX_FILES = 4096
+WINDOW_DESKTOP = "org.plasmasmartbar.ExperimentalWindowManagement.desktop"
 
 def fail(message):
     raise ValueError(message)
@@ -267,7 +268,7 @@ def state_write(path, current, previous):
 def desktop_arg(value):
     # A quoted argument permits spaces. Reject ambiguous Desktop Entry escapes.
     if any(ord(c)<32 or c in '\\"$`%' for c in value):
-        fail("Ruta no apta para autoinicio")
+        fail("Ruta no apta para una entrada Desktop Entry")
     return '"' + value + '"'
 
 def desktop_bytes(manager):
@@ -279,6 +280,82 @@ def owned_desktop(path, manager):
     if present(path) and read(path,16384)!=desktop_bytes(manager):
         fail("Autoinicio existente no gestionado; no se modifica")
     return present(path)
+
+
+def window_desktop_bytes(releases, revision):
+    # KWin matches the process executable, not the Python/shell launcher.
+    # Canonicalize the installation root; each revision has its own ELF.
+    executable = str(releases.resolve()/revision/BIN)
+    return ("[Desktop Entry]\nType=Application\nName=Plasma SmartBar Islands (window management)\n"
+            +"Exec="+desktop_arg(executable)+"\nNoDisplay=true\n"
+            +"X-KDE-Wayland-Interfaces=org_kde_plasma_window_management\n"
+            +"X-SmartBar-Managed=true\n").encode()
+
+def check_window_directory(path):
+    if present(path.parent):
+        s=path.parent.lstat()
+        if not stat.S_ISDIR(s.st_mode) or s.st_uid!=os.getuid() or s.st_mode & 0o022:
+            fail("Directorio de aplicaciones no seguro; se conserva: "+str(path.parent))
+
+def window_registration(path, releases, revisions, *, check_system=False):
+    check_window_directory(path)
+    if check_system:
+        # Never shadow a distributor's or another application's exact ID.
+        for directory in (os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share").split(":"):
+            base=Path(directory)
+            if base.is_absolute():
+                other=base/"applications"/WINDOW_DESKTOP
+                if os.path.abspath(other)!=os.path.abspath(path) and present(other):
+                    fail("Registro KDE existente fuera de SmartBar; no se modifica: "+str(other))
+    if not present(path):
+        return None
+    raw=read(path,16384)
+    if not any(raw==window_desktop_bytes(releases, revision) for revision in revisions if revision):
+        fail("Registro KDE existente no gestionado; no se modifica: "+str(path))
+    return raw
+
+def refresh_window_registry():
+    # Normal per-user KDE service index, never a change to KWin policy.
+    # An unavailable index is a compatibility warning, not proof of access.
+    tool=shutil.which("kbuildsycoca6")
+    if not tool:
+        print("SmartBar: índice KDE no disponible; la interfaz de ventanas puede no estar disponible.",file=sys.stderr)
+        return
+    try:
+        result=subprocess.run([tool,"--noincremental"],stdout=subprocess.DEVNULL,
+                              stderr=subprocess.PIPE,timeout=8,check=False)
+        if result.returncode:
+            print("SmartBar: no se actualizó el índice KDE; comprobar disponibilidad de ventanas.",file=sys.stderr)
+    except (OSError,subprocess.TimeoutExpired):
+        print("SmartBar: no se pudo actualizar el índice KDE.",file=sys.stderr)
+
+def transition_registration(path, releases, state, current, previous, target, next_previous):
+    # Called only while both installation locks are held. Restore the prior
+    # entry on a synchronous selection-write failure. On abrupt interruption,
+    # a repeat of the same install can recover an exact staged revision.
+    before=window_registration(path,releases,(current,previous,target),check_system=target is not None)
+    after=window_desktop_bytes(releases,target) if target is not None else None
+    changed=before!=after
+    if changed:
+        if after is not None:
+            path.parent.mkdir(parents=True,exist_ok=True)
+            check_window_directory(path)
+            atomic(path,after,0o644)
+        else:
+            path.unlink()
+    try:
+        if (target,next_previous)!=(current,previous):
+            state_write(state,target,next_previous)
+    except (ValueError,OSError):
+        if changed:
+            if before is None:
+                path.unlink()
+            else:
+                atomic(path,before,0o644)
+        raise
+    if changed or target is not None:
+        refresh_window_registry()
+
 
 def process_identity(pid):
     raw = Path("/proc") / str(pid) / "stat"
@@ -390,6 +467,7 @@ def main():
     manager=root/"manager.py"
     state=root/"selection.json"
     desktop=xdg("XDG_CONFIG_HOME",".config")/"autostart/plasma-smartbar-experimental.desktop"
+    registration=root.parent/"applications"/WINDOW_DESKTOP
     record=root/"running.json"
     if args.action=="stop":
         stop_release(record,manager)
@@ -409,6 +487,8 @@ def main():
                 fail("Ejecutá el gestor instalado por su ruta absoluta: "+str(manager))
             if current is None:
                 fail("No hay versión activa")
+            if window_registration(registration,releases,(current,),check_system=True) is None:
+                fail("Registro KDE ausente; reinstalá la revisión activa para restaurarlo")
             return run_release(releases/current,current,private,record)
         session=private_dir(xdg("XDG_STATE_HOME",".local/state")/"plasma-smartbar"/"ensayos")
         with lock(session/".islas-juntas.lock"):
@@ -417,6 +497,9 @@ def main():
                     staging=Path(temp)
                     extract(args.archive,staging)
                     revision=verify(staging,new_install=True)
+                    # Refuse a collision before importing user themes or writing files.
+                    window_registration(registration,releases,(current,previous,revision),check_system=True)
+                    window_desktop_bytes(releases,revision)
                     destination=releases/revision
                     if present(destination):
                         if verify(destination,private)!=revision or read(destination/"SHA256SUMS")!=read(staging/"SHA256SUMS"):
@@ -428,15 +511,15 @@ def main():
                         verify(staging,private)
                         os.rename(staging,destination)
                     atomic(manager,Path(__file__).read_bytes(),0o700)
-                    if revision!=current:
-                        state_write(state,revision,current)
+                    transition_registration(registration,releases,state,current,previous,revision,
+                                            current if revision!=current else previous)
                     print("Instalado (sin autoinicio ni arranque): "+revision)
             elif args.action=="rollback":
                 if current is None or previous is None or verify(releases/previous,private)!=previous:
                     fail("No hay revisión anterior verificada")
                 if fade_active(session) and not (releases/previous/P/"scripts/wallpaper_fade_package.cjs").is_file():
                     fail("Desactivá primero el fundido con wallpaper_playa_kde.cjs disable-fade; la revisión anterior no lo admite")
-                state_write(state,previous,current)
+                transition_registration(registration,releases,state,current,previous,previous,current)
                 print("Revisión activa: "+previous)
             elif args.action=="enable-autostart":
                 if current is None or verify(releases/current,private)!=current:
@@ -458,9 +541,10 @@ def main():
                 for p in candidates:
                     if not REV.fullmatch(p.name) or p.is_symlink() or verify(p,private,removing=True)!=p.name:
                         fail("Contenido no reconocido; se conserva")
+                window_registration(registration,releases,(current,previous))
                 if owned_desktop(desktop,manager):
                     desktop.unlink()
-                state_write(state,None,None)
+                transition_registration(registration,releases,state,current,previous,None,None)
                 for p in candidates:
                     shutil.rmtree(p)
                 print("Aplicación retirada; preferencias, temas privados y logs conservados")

@@ -59,10 +59,18 @@ def archive(path, revision, extra=None, corrupt=False, missing_theme=False, miss
 def main():
     with tempfile.TemporaryDirectory(prefix="smartbar-install-test-") as tmp:
         root=Path(tmp)
-        home=root/"home";home.mkdir()
+        home=root/"home con espacios";home.mkdir()
         env={**os.environ,"HOME":str(home),"XDG_DATA_HOME":str(home/"data"),"XDG_STATE_HOME":str(home/"state"),"XDG_CONFIG_HOME":str(home/"config"),"XDG_SESSION_TYPE":"wayland","WAYLAND_DISPLAY":"synthetic"}
         managed=home/"data/plasma-smartbar-experimental";manager=managed/"manager.py";selection=managed/"selection.json"
         desktop=home/"config/autostart/plasma-smartbar-experimental.desktop"
+        registration=home/"data/applications/org.plasmasmartbar.ExperimentalWindowManagement.desktop"
+        other=home/"data/applications/org.example.Foreign.desktop"
+        system=home/"system-data"
+        env["XDG_DATA_DIRS"]=str(system)
+        # No access to real KDE cache, even when the test runs on Plasma.
+        fakebin=root/"test-bin";fakebin.mkdir()
+        refresh=fakebin/"kbuildsycoca6";refresh.write_text("#!/bin/sh\nprintf 'refresh\\n' >> \"$HOME/refresh.log\"\n")
+        refresh.chmod(0o700);env["PATH"]=str(fakebin)+os.pathsep+env["PATH"]
         state=home/"state/plasma-smartbar/ensayos";state.mkdir(parents=True,mode=0o700)
         profile=state/"appearance-runtime.json";profile.write_bytes(b'{"demoSoledadOpacity":0.6}')
         kde=home/"config/plasma-org.kde.plasma.desktop-appletsrc";kde.parent.mkdir(parents=True);kde.write_bytes(b"untouched KDE")
@@ -90,7 +98,29 @@ def main():
         entry=tarfile.TarInfo("./evil-link");entry.type=tarfile.SYMTYPE;entry.linkname="/etc/passwd"
         archive(bad,"c"*40,extra=entry);cmd("install",bad,ok=False)
         assert not selection.exists() and not (root/"escape").exists()
+        registration.parent.mkdir(parents=True)
+        other.write_bytes(b"unrelated")
+        registration.write_bytes(b"foreign")
+        cmd("install",a,ok=False)
+        assert registration.read_bytes()==b"foreign" and not selection.exists()
+        registration.unlink()
+        registration.symlink_to(other)
+        cmd("install",a,ok=False)
+        assert registration.is_symlink() and other.read_bytes()==b"unrelated"
+        registration.unlink()
+        system_entry=system/"applications"/registration.name
+        system_entry.parent.mkdir(parents=True);system_entry.write_bytes(b"distributor")
+        cmd("install",a,ok=False)
+        assert system_entry.read_bytes()==b"distributor" and not registration.exists() and not selection.exists()
+        system_entry.unlink()
+        def registration_matches(revision):
+            lines=registration.read_text().splitlines()
+            assert "Exec=\""+str(managed/"releases"/revision/B)+"\"" in lines
+            assert "NoDisplay=true" in lines
+            assert [l for l in lines if l.startswith("X-KDE-")]==["X-KDE-Wayland-Interfaces=org_kde_plasma_window_management"]
+            assert not registration.is_symlink()
         cmd("install",a,"--source",source)
+        registration_matches(ra)
         assert selected()=={"current":ra,"previous":None} and not desktop.exists()
         assert manager.is_file() and os.access(manager,os.X_OK)
         for name in THEMES:
@@ -99,16 +129,32 @@ def main():
             assert link.is_symlink() and link.resolve()==local and local.read_bytes()==private_bytes
         cmd("install",a,"--source",source)
         assert selected()=={"current":ra,"previous":None}
+        registration_matches(ra)
+        assert (home/"refresh.log").read_text().splitlines()==["refresh"]*2
         # No mutation when the old test supervisor owns its shared session lock.
         import fcntl
         with (state/".islas-juntas.lock").open("a+") as lock:
             fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
             cmd("install",b,ok=False)
             assert selected()["current"]==ra
+        saved=registration.read_bytes()
+        registration.write_bytes(b"user modified")
+        cmd("install",b,ok=False)
+        cmd("uninstall",ok=False,installed=True)
+        assert registration.read_bytes()==b"user modified" and selected()["current"]==ra
+        registration.write_bytes(saved)
         cmd("install",b,"--source",source)
+        registration_matches(rb)
         assert selected()=={"current":rb,"previous":ra}
+        saved=registration.read_bytes()
+        registration.write_bytes(b"user modified")
+        cmd("rollback",ok=False,installed=True)
+        assert registration.read_bytes()==b"user modified" and selected()["current"]==rb
+        registration.write_bytes(saved)
         cmd("rollback",installed=True)
         assert selected()=={"current":ra,"previous":rb}
+        registration_matches(ra)
+        assert (home/"refresh.log").read_text().splitlines()==["refresh"]*4
         # Do not overwrite a foreign autostart file.
         desktop.parent.mkdir();desktop.write_bytes(b"foreign")
         cmd("enable-autostart",ok=False,installed=True)
@@ -198,6 +244,9 @@ def main():
         cmd("uninstall",installed=True)
         assert selected()=={"current":None,"previous":None} and not desktop.exists()
         assert not list((managed/"releases").iterdir())
+        assert not registration.exists() and other.read_bytes()==b"unrelated"
+        assert (home/"refresh.log").read_text().splitlines()==["refresh"]*5
+        print("INSTALL_KDE_REGISTRATION: exact ELF, interface only, idempotence, update, rollback, foreign/symlink/system collisions, uninstall and cache refresh passed")
         assert profile.read_bytes()==b'{"demoSoledadOpacity":0.6}'
         assert kde.read_bytes()==b"untouched KDE"
         assert all((managed/"private"/n).read_bytes()==private_bytes for n in THEMES)

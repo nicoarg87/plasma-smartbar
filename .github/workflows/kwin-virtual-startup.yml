@@ -80,29 +80,27 @@ jobs:
           export XDG_CURRENT_DESKTOP=KDE XDG_SESSION_DESKTOP=KDE XDG_SESSION_TYPE=wayland KDE_FULL_SESSION=true KDE_SESSION_VERSION=6
           export LIBGL_ALWAYS_SOFTWARE=1
           mkdir -m 700 "$HOME" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_STATE_HOME" "$XDG_CACHE_HOME" "$XDG_RUNTIME_DIR"
-          # Install before starting KWin, so its normal KService discovery
-          # can recognize this exact, dedicated executable. Only in the
-          # private XDG tree, no policy bypass or production installation change.
-          plasma-smartbar install
-          root="$XDG_DATA_HOME/plasma-smartbar-experimental"
-          binary="$root/releases/$GITHUB_SHA/prototype/v0.1/bin/smartbar_input_mask_probe"
-          test -x "$binary"
-          mkdir -m 700 -p "$XDG_DATA_HOME/applications"
-          desktop="$XDG_DATA_HOME/applications/org.smartbar.eb23.islands.desktop"
-          printf '[Desktop Entry]\nType=Application\nName=SmartBar EB23 isolated\nExec=%s\nNoDisplay=true\nX-KDE-Wayland-Interfaces=org_kde_plasma_window_management\n' "$binary" > "$desktop"
-          # A virtual compositor is not a Plasma login: the default menu
-          # prefix/index may not exist. Supply a private standards-based menu
-          # for KService discovery; never edit the system menus.
+          # A virtual compositor is not a Plasma login: provide a generic
+          # private menu ONLY if the distro has no menu. No test declaration
+          # of any interface or executable: installation owns registration.
           export XDG_MENU_PREFIX=plasma-
           if [[ ! -f /etc/xdg/menus/plasma-applications.menu ]]; then
             mkdir -m 700 -p "$XDG_CONFIG_HOME/menus"
             cat > "$XDG_CONFIG_HOME/menus/plasma-applications.menu" <<'MENU'
           <!DOCTYPE Menu PUBLIC "-//freedesktop//DTD Menu 1.0//EN" "http://www.freedesktop.org/standards/menu-spec/menu-1.0.dtd">
-          <Menu><Name>Applications</Name><DefaultAppDirs/><Include><Filename>org.smartbar.eb23.islands.desktop</Filename></Include></Menu>
+          <Menu><Name>Applications</Name><DefaultAppDirs/><Include><All/></Include></Menu>
           MENU
           fi
-          kbuildsycoca6 --noincremental
-          echo KWIN_TEST_DECLARATION=exact_executable_window_management_only
+          plasma-smartbar install
+          root="$XDG_DATA_HOME/plasma-smartbar-experimental"
+          binary="$root/releases/$GITHUB_SHA/prototype/v0.1/bin/smartbar_input_mask_probe"
+          desktop="$XDG_DATA_HOME/applications/org.plasmasmartbar.ExperimentalWindowManagement.desktop"
+          test -x "$binary"
+          test -f "$desktop"
+          grep -Fx "Exec=\"$binary\"" "$desktop"
+          grep -Fx 'X-KDE-Wayland-Interfaces=org_kde_plasma_window_management' "$desktop"
+          test "$(grep -c '^X-KDE-.*Interfaces=' "$desktop")" = 1
+          echo KWIN_PRODUCT_DECLARATION=exact_executable_window_management_only
           # Same unprivileged executable copy as EB22; never change installed
           # capabilities nor run the compositor with elevated privileges.
           install -m 0755 "$(command -v kwin_wayland)" "$work/kwin_wayland"
@@ -119,6 +117,7 @@ jobs:
           echo KWIN_VIRTUAL_CLIENT=connected
           if grep -q "org_kde_plasma_window_management" "$work/globals"; then
             echo KWIN_WINDOW_MANAGEMENT_GENERIC=advertised
+            exit 1
           else
             echo KWIN_WINDOW_MANAGEMENT_GENERIC=not_advertised
           fi
@@ -272,6 +271,9 @@ jobs:
           grep -Fx 'automaticEnabled=false' "$XDG_CONFIG_HOME/PlasmaSmartBar/LayerShellProbe.conf"
           test ! -e "$XDG_CONFIG_HOME/autostart/plasma-smartbar-experimental.desktop"
           plasma-smartbar uninstall
+          test ! -e "$desktop"
+          test ! -L "$desktop"
+          echo KWIN_PRODUCT_DECLARATION_REMOVED=1
           cmp "$panel" "$work/panel-original"
           cmp "$appearance" "$work/appearance-original"
           test ! -e "$root/releases/$GITHUB_SHA"
