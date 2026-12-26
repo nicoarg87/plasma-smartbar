@@ -3773,5 +3773,22 @@
       ],
       "next": "Precisar reporte del mantenedor «todavia no cambia de ventanas con la rueda del mouse» (SO versus título con izquierdo sostenido). Si SO, recuperar estado del gestor y líneas de rueda/errores del log existente, distinguir entrada física/operatividad/activación; no dar defecto físico por resuelto con handler virtual. Si título, corresponde T56/#50 aún sin implementación y limitaciones ya documentadas, requiere vía segura o decisión expresa. Tras clasificar, resolver defecto concreto si existe y retomar T47-EB25 (QJSValue→QMargins), luego T40 metas/energía/cadencia y T50/T04-B/T56 antes de beta; sin beta pública."
     }
+  },
+  {
+    "id": "2026-12-26-t60-r2-instalacion-previa-eb24",
+    "kind": "no-progress",
+    "task": "T60-R2",
+    "stage": "estado instalado confirmado anterior a EB24; diagnóstico de gesto pendiente",
+    "evidence": {
+      "task": "T60-R2",
+      "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+      "scope": "Reporte de rueda en CachyOS, respuesta al diagnóstico solicitado condicionalmente para SO; título T56 sigue diferenciado.",
+      "acceptance": "Cambio entre ventanas individuales desde SO en versión instalada, distinguir llegada del gesto y activación; no inferir resolución física por CI.",
+      "status": "pending",
+      "stage": "estado instalado confirmado anterior a EB24; diagnóstico de gesto pendiente",
+      "evidence": "Salida directa del mantenedor: current 3ea7ad09d60fbfba961ea510398d9b7dd76ddcd1, previous 926480148be1e373141ca2b4f3aa1eec547d2e36; autostart true, privateThemes 2. grep de rueda/errores sin líneas ni error mostrado. No acredita ausencia de eventos; código exacto SoledadMainButton Loader/MouseArea y SoledadQuickTaskWheel early return por guardas, delta cero o paso parcial antes de log; soWindowCount=realTaskModel.count. Compare 3ea7ad09→02a1da7f: 13 commits, QML/JS y puente sin cambios, sí instalador EB24 y tests. Rama experimental idéntica a 02a1da7f. EB24 verificada en virtual con registro de interfaz exclusivo; selector real directo 4/4 en misma revisión. No prueba ausencia de registro ni causa específica local. Error propio: indicación anterior de no reinstalar omitió que EB24 no está desplegado en esa instalación; se corrige.",
+      "next": "Actualizar exclusivamente SmartBar al corte experimental verificado 02a1da7f64069922fafb62240ec6900babe96cab (include EB24) con paquete exacto, stop/install/run y sin tocar KDE; probar una vez sobre SO con dos ventanas; si persiste, recoger conteo SO y pasos/errores del log de la nueva sesión. Distinguir entrada, guardas/modelo vacío y solicitud/activación; si el gesto es título con izquierdo, T56 queda separado. No cerrar reporte por prueba virtual. EB25 en espera.",
+      "reason": "Sin cierre funcional: necesita despliegue de registro ya verificado y observación de gesto en equipo del mantenedor."
+    }
   }
 ]
