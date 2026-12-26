@@ -2100,5 +2100,21 @@
     "operation": "2026-12-25-t47-eb23-kwin-pair-01",
     "type": "close",
     "progressId": "2026-12-26-eb23-kwin-par-aislado-verificado"
+  },
+  {
+    "operation": "2026-12-26-t47-eb24-registro-kde-01",
+    "type": "start",
+    "task": "T47-EB24",
+    "scope": "Registro propio y reversible de org_kde_plasma_window_management para el ejecutable exacto de la revisión activa instalada; ciclo de vida, colisiones, caché KDE y arranque kernel/compositor virtual con autorización normal, sin interfaces adicionales, panel ni preferencias modificadas.",
+    "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+    "baseMain": "f8d21cb97896666920ecf7aa5c50e36fb1517a2c",
+    "baseExperimental": "ada0181b4223e698394d00176919b0b829361eeb",
+    "requiredChecks": [
+      "static",
+      "node",
+      "ci",
+      "document"
+    ],
+    "next": "Corregir el gestor compartido de instalación, pruebas de ciclo/colisiones, CI KWin virtual con registro real del instalador (sin declaración fixture) y verificar SHA exacto."
   }
 ]
