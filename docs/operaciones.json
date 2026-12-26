@@ -2135,5 +2135,21 @@
     "operation": "2026-12-26-t47-eb24-registro-kde-01",
     "type": "close",
     "progressId": "2026-12-26-eb24-registro-kde-reversible-verificado"
+  },
+  {
+    "operation": "2026-12-26-t60-r1-modelo-real-01",
+    "type": "start",
+    "task": "T60-R1",
+    "scope": "T60/#47: verificar rueda sobre SO con función/controlador QML productivos y modelo/activación KDE real en KWin virtual privado, dos ventanas de una misma aplicación, ambos sentidos y ciclo. Nuevo reporte no distingue SO de T56; no asumir gesto, no cambiar producto hasta defecto demostrado. EB25 permanece en cola sin cambios.",
+    "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+    "baseMain": "5d52ed8ccb735547a68a5699639fd584d95d3d54",
+    "baseExperimental": "ab953abba1f22fa6a87de7110a82fcbc2774cfe5",
+    "requiredChecks": [
+      "static",
+      "node",
+      "ci",
+      "document"
+    ],
+    "next": "Verificar el selector SO con modelos KDE agrupado/individual reales, control QWidget de dos ventanas, handler QML y foco observado después de cada paso, sin inyectar entrada global. Si usuario confirma gesto T56, distinguirlo; no modificar KWin/panel ni introducir permisos."
   }
 ]
