@@ -2158,5 +2158,12 @@
     "commit": "bdc97f166aad5fc9919454d7361cb90c5dbd0a10",
     "evidence": "Corte test-only (workflow KWin + generador fixture) exacto, blobs .github/workflows/kwin-virtual-startup.yml d5847f3e63de71d83a24f3384305792b6faf7df9; prototype/v0.1/tests/kwin_wheel_real_model.py ae194904cd5de03a49ad1875faf44797e4cf0356. Python compilado y fixture generado localmente a partir de host exacto, YAML/Bash correctos; Node dirigido test_so_quick_task_cycle.cjs pasó. Fixture usa ELF instalado y registro real, control QWidget dos ventanas del mismo programa, función exacta cycleQuickTask/modelos/observadores extraídos, SoledadQuickTaskWheel real invocado por handler (no hit test), activa destino esperado en modelo KDE real 4 pasos y vueltas; no captura global ni interfaces adicionales. CI KWin 51957820230 y Node 51957820238 pendientes. Usuario preguntado si SO o título y pedido logs mínimos si SO, todavía sin respuesta.",
     "next": "Consultar CI exacta, comprobar diagnóstico real si falla; si activa 4/4, no atribuir al usuario éxito físico, precisar origen de su reporte con respuesta/log mínimo."
+  },
+  {
+    "operation": "2026-12-26-t60-r1-modelo-real-01",
+    "type": "checkpoint",
+    "commit": "02a1da7f64069922fafb62240ec6900babe96cab",
+    "evidence": "Node 172/172 run 51957820238 job 160644076776, log exacto. KWin primer run 51957820230 job 160644076655: dos ventanas QWidget mismo app_id org.smartbar.eb23.control, par productivo READY 2/2 y STOP 2/2; fixture nuevo abortó antes de Qt/QML por error propio de montaje: No shell integration named layer-shell found (rc1 del workflow). No evidencia de fallo de selector; no se completó uninstall del workflow. Corrección test-only 02a1da7f, blob 200bc42ce100d2b91081638100dab280d988cffa exacto: env -u QT_WAYLAND_SHELL_INTEGRATION como el supervisor real. Sin cambios producto.",
+    "next": "Verificar CI exacta corregida, resultado de agrupación y cuatro pasos, recoger nueva evidencia antes de atribuir defecto."
   }
 ]
