@@ -3790,5 +3790,154 @@
       "next": "Actualizar exclusivamente SmartBar al corte experimental verificado 02a1da7f64069922fafb62240ec6900babe96cab (include EB24) con paquete exacto, stop/install/run y sin tocar KDE; probar una vez sobre SO con dos ventanas; si persiste, recoger conteo SO y pasos/errores del log de la nueva sesión. Distinguir entrada, guardas/modelo vacío y solicitud/activación; si el gesto es título con izquierdo, T56 queda separado. No cerrar reporte por prueba virtual. EB25 en espera.",
       "reason": "Sin cierre funcional: necesita despliegue de registro ya verificado y observación de gesto en equipo del mantenedor."
     }
+  },
+  {
+    "id": "2026-12-26-t60-r2-aclarado-so-funciona",
+    "kind": "progress",
+    "task": "T60-R2",
+    "stage": "confirmación de uso; reporte era T56",
+    "evidence": {
+      "task": "T60-R2",
+      "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+      "scope": "Aclaración del reporte físico: selector SO observado por mantenedor, no T56.",
+      "acceptance": "Confirmación directa del mantenedor de que girar rueda sobre SO cambia ventanas en su uso habitual; no inferir SHA instalado ni dos Dolphin específicos.",
+      "status": "verified",
+      "outcome": "no-defect",
+      "requiredChecks": [
+        "native",
+        "document"
+      ],
+      "checks": [
+        {
+          "kind": "native",
+          "result": "pass",
+          "evidence": "Testimonio del mantenedor 26/12/2026: «paso la ruedita y cambian las ventanas. Está bien. Pero esto ya lo habíamos implementado». Aclara que solicita título/marco T56. Sin inspección física directa ni nueva lectura de revisión."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Estado/Plan/Manual/Matriz/beta publicados en dcd75b4ba823138dbe61c04e832a4b741df3bf71 y releídos exactos. Estado/Plan/Manual/beta actualizados con decisión posterior c6d03baaf93eb10ead9f0c9badeb166f6c363c93."
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "2cfae8a9308c87856fd498f589706d84d0118f59"
+        },
+        {
+          "path": "docs/MANUAL_MAESTRO.md",
+          "blob": "7a43059d7bd1bee87d30d5e7ba3e07086631c5e0"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "4cf9b5d78175d30995025fa660d14bae060b3b82"
+        },
+        {
+          "path": "docs/ESTABILIZACION_BETA_2026-12-21.md",
+          "blob": "925ff0073a0a158443bed2282137ba23fa155b41"
+        },
+        {
+          "path": "docs/COMPATIBILIDAD_T47.md",
+          "blob": "6c2e4b09a78f694fb754e093d760787cc0b10aae"
+        }
+      ],
+      "next": "Conservar SO; no repetir ensayo. Pasar a T56 conforme solicitud expresa."
+    }
+  },
+  {
+    "id": "2026-12-26-t56-r1-prototipo-aislado-verificado",
+    "kind": "progress",
+    "task": "T56-R1",
+    "stage": "prototipo aislado verificado, sin entrada nativa",
+    "evidence": {
+      "task": "T56-R1",
+      "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+      "scope": "Reanudación explícita T56/#50: delimitar vía de integración y verificar una política de gesto aislada reutilizando ciclo individual de SO, nunca instalar ni interceptar entrada global, modificar KWin/decoraciones/panel instalado o afirmar soporte CSD/SSD. El prototipo no es implementación del gesto real. Usuario consultado sobre SSD inicial sin renunciar a requisito original.",
+      "acceptance": "Prototipo aislado de política que reutiliza ciclo individual real, pruebas del contrato de gesto y cancelación con doble de adaptador; no autorizar fuente nativa, ni certificar compatibilidad SSD/CSD, ni implementar gesto de producción.",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "static",
+        "node",
+        "ci",
+        "document"
+      ],
+      "commits": [
+        "36f394035542b72f71ff8335960c0ec10f427cb1",
+        "dcd75b4ba823138dbe61c04e832a4b741df3bf71",
+        "c6d03baaf93eb10ead9f0c9badeb166f6c363c93"
+      ],
+      "checks": [
+        {
+          "kind": "static",
+          "result": "pass",
+          "evidence": "Dos nuevos archivos MIT de tests, sin runtime; blobs 505f6f77f2058f6ce6e4e3d80c4b4b9f7f63a36f y 9165c63fb32bc1a1c3f73713ca0420214480bbb9 releídos exactos; node --check ambos. Empaquetador no selecciona tests. API KWin/KDecoration v6.7.4 revisión exacta por blobs y límites documentados."
+        },
+        {
+          "kind": "node",
+          "result": "pass",
+          "evidence": "Node v24.24.0, 36/36 casos locales con política SO productiva y doble explícito; no entrada ni activación física."
+        },
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "Run 51962380219 job 160658346121 success por SHA 36f394035542b72f71ff8335960c0ec10f427cb1, logs cotejados: T56_FRAME_POLICY=36/36 simulated_owner_only no_native_input, 173/173 pruebas."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Cinco documentos atómicos en main dcd75b4ba823138dbe61c04e832a4b741df3bf71 releídos exactamente; decisión de alcance pendiente, SO confirmado, T56 no implementada en producción. Nueva decisión CSD y fuente Chromium asentadas y cuatro archivos releídos en c6d03baaf93eb10ead9f0c9badeb166f6c363c93."
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "2cfae8a9308c87856fd498f589706d84d0118f59"
+        },
+        {
+          "path": "docs/MANUAL_MAESTRO.md",
+          "blob": "7a43059d7bd1bee87d30d5e7ba3e07086631c5e0"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "4cf9b5d78175d30995025fa660d14bae060b3b82"
+        },
+        {
+          "path": "docs/ESTABILIZACION_BETA_2026-12-21.md",
+          "blob": "925ff0073a0a158443bed2282137ba23fa155b41"
+        },
+        {
+          "path": "docs/COMPATIBILIDAD_T47.md",
+          "blob": "6c2e4b09a78f694fb754e093d760787cc0b10aae"
+        }
+      ],
+      "next": "T56 abierta en alcance completo SSD+CSD; investigar cooperación explícita del cliente/protocolo y una integración localizada de compositor que preserve el gesto sin modificar los programas instalados, sin captura global ni franjas superpuestas. Diseñar contrato de cooperación sólo si existe ruta de adopción verificable; no prometer compatibilidad de Brave estándar sin esa evidencia. No pedir reinstalación ni reiterar la decisión de alcance. EB25/T40/T50/T04-B permanecen en cola antes de beta."
+    }
+  },
+  {
+    "id": "2026-12-26-t56-integracion-real-bloqueada-csd",
+    "kind": "no-progress",
+    "task": "T56",
+    "stage": "Implementación real por vías públicas evaluadas sin origen semántico CSD y sin entrega segura del gesto; alcance completo SSD+CSD ratificado.",
+    "evidence": {
+      "task": "T56",
+      "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+      "scope": "Gesto real sobre marco/título arrastrable de ventanas externas incluyendo CSD/SSD, izquierdo sostenido y rueda, mantener arrastre, rueda sola, botones, fullscreen y liberación.",
+      "acceptance": "Integración de eventos y activación real con origen semántico demostrado, propietario de transacción y cierre de gesto; pruebas físicas/virtuales pertinentes; decisión expresa si alcance limitado.",
+      "status": "blocked",
+      "stage": "Implementación real por vías públicas evaluadas sin origen semántico CSD y sin entrega segura del gesto; alcance completo SSD+CSD ratificado.",
+      "evidence": "Mantenedor rechaza explícitamente limitar SSD. Prototipo T56-R1 36/36 en doble, CI exacta 173/173; KWin v6.7.4 consume rueda durante moveResize; Chromium lkgr WindowEventFilterLinux blob 9214e68c3fcedc521854d90b7017d02380da60f9 despacha move tras umbral de arrastre, prueba upstream blob 8a2acf6862b5e1eda9c99173ad3606ff29a23bd4. No señal CSD del press previo a movimiento en xdg-shell, xdg-decoration sólo modo; no probar compatibilidad nativa con Brave. Doc main c6d03baaf93eb10ead9f0c9badeb166f6c363c93 releída.",
+      "operation": "Inspeccionar interfaces públicas KWin y KDecoration, protocolo xdg-shell/decoration y manejo HTCAPTION de Chromium; contrastar con requisitos y probar exclusivamente política aislada.",
+      "error": "Falta adaptador público verificado que notifique origen arrastrable CSD al presionar sin mover y entregue rueda/liberación de esa misma secuencia a SmartBar. No es error del selector SO ni prueba de imposibilidad universal.",
+      "alternatives": [
+        "KWin scripting API: atajos/edges, no callbacks necesarios.",
+        "KDecoration3 propia/acciones de título: no reciben CSD ni rueda cuando KWin inicia movimiento.",
+        "xdg_toplevel.move: sólo se solicita tras umbral de arrastre en código Chromium evaluado; no es gesto solicitado.",
+        "Extensiones de navegador: contexto de página, no marco nativo; AT-SPI GetAccessibleAtPoint no acredita región arrastrable ni eventos del propietario.",
+        "Prototipo aislado 36/36 prueba lógica; cooperación explícita compositor/clientes pendiente. No recurrir a captura global ni forzar decoraciones."
+      ],
+      "next": "T56 abierta en alcance completo SSD+CSD; investigar cooperación explícita del cliente/protocolo y una integración localizada de compositor que preserve el gesto sin modificar los programas instalados, sin captura global ni franjas superpuestas. Diseñar contrato de cooperación sólo si existe ruta de adopción verificable; no prometer compatibilidad de Brave estándar sin esa evidencia. No pedir reinstalación ni reiterar la decisión de alcance. EB25/T40/T50/T04-B permanecen en cola antes de beta.",
+      "reason": "No hay adaptador nativo seguro verificado para requisito CSD+SSD; alcance limitado fue rechazado. No cierre de T56."
+    }
   }
 ]

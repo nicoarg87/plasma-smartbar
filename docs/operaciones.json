@@ -2193,5 +2193,17 @@
       "document"
     ],
     "next": "Probar en Node máquina de estados del gesto legítimo con adapter simulado, cancelación y secuencia de liberación, sin tocar producto. Examinar API KWin/KDecoration 6.7.4 revisada; documentar límite y distinguir decisión de alcance SSD."
+  },
+  {
+    "operation": "2026-12-26-t56-r1-prototipo-gesto-01",
+    "type": "checkpoint",
+    "commit": "36f394035542b72f71ff8335960c0ec10f427cb1",
+    "evidence": "Dos nuevos archivos MIT de tests, sin runtime; blobs 505f6f77f2058f6ce6e4e3d80c4b4b9f7f63a36f y 9165c63fb32bc1a1c3f73713ca0420214480bbb9 releídos exactos; node --check ambos. Empaquetador no selecciona tests. API KWin/KDecoration v6.7.4 revisión exacta por blobs y límites documentados. Node v24.24.0, 36/36 casos locales con política SO productiva y doble explícito; no entrada ni activación física. Run 51962380219 job 160658346121 success por SHA 36f394035542b72f71ff8335960c0ec10f427cb1, logs cotejados: T56_FRAME_POLICY=36/36 simulated_owner_only no_native_input, 173/173 pruebas. Cinco documentos atómicos en main dcd75b4ba823138dbe61c04e832a4b741df3bf71 releídos exactamente; decisión de alcance pendiente, SO confirmado, T56 no implementada en producción. Nueva decisión CSD y fuente Chromium asentadas y cuatro archivos releídos en c6d03baaf93eb10ead9f0c9badeb166f6c363c93.",
+    "next": "T56 abierta en alcance completo SSD+CSD; investigar cooperación explícita del cliente/protocolo y una integración localizada de compositor que preserve el gesto sin modificar los programas instalados, sin captura global ni franjas superpuestas. Diseñar contrato de cooperación sólo si existe ruta de adopción verificable; no prometer compatibilidad de Brave estándar sin esa evidencia. No pedir reinstalación ni reiterar la decisión de alcance. EB25/T40/T50/T04-B permanecen en cola antes de beta."
+  },
+  {
+    "operation": "2026-12-26-t56-r1-prototipo-gesto-01",
+    "type": "close",
+    "progressId": "2026-12-26-t56-r1-prototipo-aislado-verificado"
   }
 ]
