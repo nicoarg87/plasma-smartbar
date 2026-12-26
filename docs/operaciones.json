@@ -2221,5 +2221,17 @@
       "document"
     ],
     "next": "Separar origen SSD y CSD, conservar política de rotación, verificar que un adaptador CSD ausente/deshabilitado no afecte SSD y que ningún evento CSD pueda armar sesión SSD; integración nativa sigue exigida."
+  },
+  {
+    "operation": "2026-12-26-t56-r3-modulos-01",
+    "type": "checkpoint",
+    "commit": "66a336c6d5726b7e1f876fecc7b98b19e2f0c228",
+    "evidence": "node --check tres archivos; compare 3 añadidos sin cambios productivos; blobs 733e56bf708dcafdb392ecb9256915f4f3ef1fba, 8b80a6e4d53b8ae0b19bca151dfba0cfc799aa61, 4cd79900a0b0e49370c46c4d3e4e2e880972fd80 exactos. Node 24.24.0 local: 15/15 nuevos + 36/36 existentes; orígenes de doble, rechazo CSD y SIGKILL de proceso de ensayo separado; no evento nativo. GitHub Actions 51964368089 job 160664611031 success SHA 66a336c6d5726b7e1f876fecc7b98b19e2f0c228; log exacto T56_FRAME_MODULES=15/15 mock_scoped_origins disposable_child_failure no_native_input; T56_FRAME_POLICY=36/36; Resultado: 174/174. Cinco blobs main b1080ee5467acaf28f2a882e9631440ca776d461 releídos exactos; issue #50 actualizado y abierto.",
+    "next": "T56-SSD: preparar prueba de integración localizada en KWin privado con origen de título semántico, cancelación atómica del drag pendiente (incluido temporizador estacionario), entrega de rueda y liberación al propietario inicial y activación individual. Verificar geometría/foco, botones, arrastre, rueda sola, fullscreen, desaparición de ventana, ciclo y fallos; no modificar KWin instalado ni panel. Después T56-CSD, sólo cooperación explícita verificable; proveedor opcional, proceso independiente, sin fallback global. T56 no cerrada; no ofrecer reinstalación por este ensayo."
+  },
+  {
+    "operation": "2026-12-26-t56-r3-modulos-01",
+    "type": "close",
+    "progressId": "2026-12-26-t56-r3-fronteras-verificadas"
   }
 ]

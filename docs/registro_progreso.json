@@ -3939,5 +3939,90 @@
       "next": "T56 abierta en alcance completo SSD+CSD; investigar cooperación explícita del cliente/protocolo y una integración localizada de compositor que preserve el gesto sin modificar los programas instalados, sin captura global ni franjas superpuestas. Diseñar contrato de cooperación sólo si existe ruta de adopción verificable; no prometer compatibilidad de Brave estándar sin esa evidencia. No pedir reinstalación ni reiterar la decisión de alcance. EB25/T40/T50/T04-B permanecen en cola antes de beta.",
       "reason": "No hay adaptador nativo seguro verificado para requisito CSD+SSD; alcance limitado fue rechazado. No cierre de T56."
     }
+  },
+  {
+    "id": "2026-12-26-t56-r3-fronteras-verificadas",
+    "kind": "progress",
+    "task": "T56-R3",
+    "stage": "Separación de fronteras experimental y ratificación documental",
+    "evidence": {
+      "task": "T56-R3",
+      "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+      "scope": "Ratificación posterior: implementar primero SSD KDE y separar módulo CSD (Brave/Chromium y otras decoraciones propias); mantener objetivo completo, protección ante fallo y SO intacta. Preparar límites de módulos y verificación aislada, sin distribuir ni modificar KWin instalado.",
+      "acceptance": "Dos fronteras independientes test-only; ningún origen CSD arma sesión SSD; falta de capacidad no consume, ciclo individual conserva liberación y sigue tras muerte de hijo aislado; pruebas Node/CI y relectura exacta. No criterio de integración nativa.",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "static",
+        "node",
+        "ci",
+        "document"
+      ],
+      "commits": [
+        "66a336c6d5726b7e1f876fecc7b98b19e2f0c228",
+        "b1080ee5467acaf28f2a882e9631440ca776d461"
+      ],
+      "checks": [
+        {
+          "kind": "static",
+          "result": "pass",
+          "evidence": "node --check tres archivos; compare 3 añadidos sin cambios productivos; blobs 733e56bf708dcafdb392ecb9256915f4f3ef1fba, 8b80a6e4d53b8ae0b19bca151dfba0cfc799aa61, 4cd79900a0b0e49370c46c4d3e4e2e880972fd80 exactos."
+        },
+        {
+          "kind": "node",
+          "result": "pass",
+          "evidence": "Node 24.24.0 local: 15/15 nuevos + 36/36 existentes; orígenes de doble, rechazo CSD y SIGKILL de proceso de ensayo separado; no evento nativo."
+        },
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "GitHub Actions 51964368089 job 160664611031 success SHA 66a336c6d5726b7e1f876fecc7b98b19e2f0c228; log exacto T56_FRAME_MODULES=15/15 mock_scoped_origins disposable_child_failure no_native_input; T56_FRAME_POLICY=36/36; Resultado: 174/174."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Cinco blobs main b1080ee5467acaf28f2a882e9631440ca776d461 releídos exactos; issue #50 actualizado y abierto."
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/MANUAL_MAESTRO.md",
+          "blob": "61cab16fd005762d573e8afa2e813108608d8766"
+        },
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "5522c10180fdd45f3f56d059c00f9053d999ec97"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "3c02d20faad27859982504fee59f570c84d1f56f"
+        },
+        {
+          "path": "docs/ARQUITECTURA_MODULAR.md",
+          "blob": "3cef847425ecd4e7ea88200bae0dbcc24c2568e3"
+        },
+        {
+          "path": "docs/ESTABILIZACION_BETA_2026-12-21.md",
+          "blob": "ff7b43b43273875cdf3630a78793f7cca0bee941"
+        }
+      ],
+      "next": "T56-SSD: preparar prueba de integración localizada en KWin privado con origen de título semántico, cancelación atómica del drag pendiente (incluido temporizador estacionario), entrega de rueda y liberación al propietario inicial y activación individual. Verificar geometría/foco, botones, arrastre, rueda sola, fullscreen, desaparición de ventana, ciclo y fallos; no modificar KWin instalado ni panel. Después T56-CSD, sólo cooperación explícita verificable; proveedor opcional, proceso independiente, sin fallback global. T56 no cerrada; no ofrecer reinstalación por este ensayo."
+    }
+  },
+  {
+    "id": "2026-12-26-t56-ssd-integracion-pendiente",
+    "kind": "progress",
+    "task": "T56",
+    "stage": "T56-SSD: integración nativa localizada; CSD todavía deshabilitado.",
+    "evidence": {
+      "task": "T56",
+      "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+      "scope": "Gesto real SSD primero, CSD después; módulos independientes sin modificar panel, KWin instalado o SO.",
+      "acceptance": "Fuente semántica nativa y dueño de secuencia probado en KWin aislado; entrada real, activación de ventanas individuales, no interferencia con drag/scroll/controles, cierre y fallos; CSD posterior con cooperación demostrada.",
+      "status": "pending",
+      "stage": "T56-SSD: integración nativa localizada; CSD todavía deshabilitado.",
+      "evidence": "Corte 66a336c6d5726b7e1f876fecc7b98b19e2f0c228, 15/15 + 36/36, CI 174/174; solo límites de módulos, CSD sin proveedor. KWin MoveResizeFilter consume rueda mientras moveResizeWindow; timer estacionario puede iniciar move. No hay adapter nativo y no se ha modificado KWin ni app instalada.",
+      "next": "T56-SSD: preparar prueba de integración localizada en KWin privado con origen de título semántico, cancelación atómica del drag pendiente (incluido temporizador estacionario), entrega de rueda y liberación al propietario inicial y activación individual. Verificar geometría/foco, botones, arrastre, rueda sola, fullscreen, desaparición de ventana, ciclo y fallos; no modificar KWin instalado ni panel. Después T56-CSD, sólo cooperación explícita verificable; proveedor opcional, proceso independiente, sin fallback global. T56 no cerrada; no ofrecer reinstalación por este ensayo."
+    }
   }
 ]
