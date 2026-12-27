@@ -2389,5 +2389,12 @@
       "document"
     ],
     "next": "Inspeccionar núcleo productivo de SO y contrato T56-R3, conectar un adaptador limitado y seguro de ventanas reales, verificar selección individual, ambos sentidos, filtros y fallos sin duplicar política."
+  },
+  {
+    "operation": "2026-12-27-t56-ssd-native-04",
+    "type": "checkpoint",
+    "commit": "0c2023a5d494445126f578c787008c8b941e61ac",
+    "evidence": "SHA 0c2023a5d494445126f578c787008c8b941e61ac compare sólo 4 tests/CI; cuatro blobs releídos exactos 1288e0822397c504ec9bca452019919dade16c66, 0094408698955a1c7896faeebda3e310119ab724, 6b794115ad966253d1e18a4011ab4da4ed04cba0, 7ad6e561a94302ba81656aa19f816f116a3c7214. Adaptador prueba QJSEngine usa SO exacto bd4f4a1aa9efc02aa86c88fc235170098923d8a7, UUID/QPointer e identidad de fila, actual escritorio/actividad, skipTaskbar/fullscreen, cap 512; orden por app ID provisional no equivalencia modelo SO productivo. 5 filas individual/minimized/desktop/noAlternative/currentExcluded, helper N1–N3 intacto. Local upstream 5/5, transformación 9 y rechazo reaplicación sin escrituras 9/9, JS exacto salvo pragma, drift rechazado, bash -n 4, Node local 36/36, 15/15, SO PASS. Node exacto run 52152427147 job 161266215411 success 174/174, marcadores T56_FRAME_POLICY 36/36 y T56_FRAME_MODULES 15/15. Nativo run 52152427141 job 161266215124 in_progress dependencias, sin resultado aún. Cuatro docs main 30fb06555f70a373013d7f45166bb0913fa409bb releídos idénticos, issue #50 actualizado/releído abierto.",
+    "next": "Consultar run 52152427141 job 161266215124 SHA 0c2023a5d494445126f578c787008c8b941e61ac, verificar cinco filas SMARTBAR_T56_SSD_SHARED, 20 filas N1–N3, regresión upstream; corregir fallos concretos. Luego cooperación de snapshot y versión objetivo; no distribuir ni cambiar SO/KWin instalado/panel/CSD."
   }
 ]
