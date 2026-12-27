@@ -4331,5 +4331,70 @@
       "evidence": "SHA 0c2023a5d494445126f578c787008c8b941e61ac sigue idéntico a rama experimental; run exacto 52152427141 job 161266215124 in_progress en construcción de testDecorationInput; etapas dependencia y fuente exacta/transformación success, pruebas nativas pendientes. Consulta log durante ejecución 404 BlobNotFound (18:41:54 UTC), no fallo de código acreditado. Node exacto 174/174 aprobado. Revisión de fuente confirma diferencia ya documentada entre orden SortAlpha/reversa y agrupación provisional por app ID; no se altera selector existente. Entorno local sin cabeceras Qt6 ni qmake6/PySide6/PyQt6 (bibliotecas runtime presentes), no compilación nativa local. Espera y consultas de job sin resultado terminal al 18:46 UTC; no reiniciar compilación ni modificar a ciegas. Consulta de versión real solicitada al mantenedor: pacman -Q kwin (sólo lectura), no indispensable para cerrar N4 en privado pero sí para portar a su versión exacta.",
       "next": "Consultar resultado native run 52152427141 job 161266215124 SHA 0c2023a5d494445126f578c787008c8b941e61ac, logs de cinco filas N4 y regresiones; corregir sólo fallo verificado. Si se recibe versión KWin local, registrarla sin confundir con prueba física y usar para portabilidad tras N4. Sin instalación ni cambios SO/CSD/panel."
     }
+  },
+  {
+    "id": "2026-12-27-t56-ssd-n4-nativo-verificado",
+    "kind": "progress",
+    "task": "T56-SSD-N4",
+    "stage": "N4 nativo verificado",
+    "evidence": {
+      "task": "T56-SSD-N4",
+      "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+      "scope": "Integración del selector individual común de SO con el propietario SSD en KWin v6.3.6 privado; probar identidad, orden, filtros, revalidación, degradación sin dependencia externa; sin instalar ni modificar SO/CSD/panel.",
+      "acceptance": "KWin privado compilado y cinco filas nativas del selector compartido real (individual, minimized, desktop, noAlternative, currentExcluded) verificadas con guardas, N1–N3 y regresión upstream, Node, publicación/documentación exactas; dependencia de SO sólo fuente pura embebida, snapshot de ensayo provisional; sin integración productiva ni prueba física.",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "static",
+        "ci",
+        "native",
+        "document"
+      ],
+      "commits": [
+        "0c2023a5d494445126f578c787008c8b941e61ac",
+        "fde60cac8952cd2866c3eaf74bc03c8343daff9b"
+      ],
+      "checks": [
+        {
+          "kind": "static",
+          "result": "pass",
+          "evidence": "5/5 upstream blobs, transformación 9/reaplicación rechazada sin escritura 9/9, JS exacto salvo pragma, drift rechazado, bash -n 4, compare sólo cuatro tests/CI y cuatro blobs exactos."
+        },
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "SHA 0c2023a5d494445126f578c787008c8b941e61ac, run 52152427141 job 161266215124 success todos pasos; Node 52152427147 job 161266215411 success 174/174, T56_FRAME_POLICY 36/36, T56_FRAME_MODULES 15/15."
+        },
+        {
+          "kind": "native",
+          "result": "pass",
+          "evidence": "N4 individual/minimized/desktop/noAlternative/currentExcluded 5/5 marcadores y PASS; N1–N3 20/20; 27 pass incl. init/cleanup, 0 fail, 8134 ms; regresiones upstream 9 pass, 0 fail, 4 XFAIL esperados, 90 ms; native_status=0 regression_status=0. KWin privado v6.3.6 no físico ni snapshot productivo."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Cuatro docs main fde60cac8952cd2866c3eaf74bc03c8343daff9b releídos exactos; issue #50 actualizado/releído abierto; mantenedor informa kwin 6.8.3-1.1."
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "c2a65d43a017773ced96c05f5a2a036e58603871"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "edce915f2fc2b9ccb334e88ab22f9c1512080905"
+        },
+        {
+          "path": "docs/ARQUITECTURA_MODULAR.md",
+          "blob": "b9e3bdcdb87257297d31ecb5555658784988a97f"
+        },
+        {
+          "path": "docs/ESTABILIZACION_BETA_2026-12-21.md",
+          "blob": "0188f30c6a6091cf7068556acff544f5a6ff49e4"
+        }
+      ],
+      "next": "N5: portar ensayo privado a upstream 6.8.3 de versión de mantenedor kwin 6.8.3-1.1, verificar diferencias de fuente y build sin modificar KWin instalado; snapshot cooperativo y CSD posterior."
+    }
   }
 ]
