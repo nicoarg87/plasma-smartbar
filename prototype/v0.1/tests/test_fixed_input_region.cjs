@@ -114,7 +114,10 @@ assert(/onTaskActiveChanged:\s*\{[\s\S]*?probe.scheduleWindowRecheck\("foco"\)\s
 const picker = read("package/contents/ui/LayerShellTaskGroupPicker.qml");
 assert(qml.includes("realTaskActivationEnabled: smartbarContinuousMode"));
 assert(qml.includes("realTaskPreviewEnabled: smartbarContinuousMode"));
-assert(/function cycleQuickTask\([^)]*\)\s*\{\s*if \(!smartbarContinuousMode \|\| bar.realTrackedFullscreen\) return null/.test(qml));
+// La guarda vive en el snapshot compartido; el ciclo debe consultarlo y
+// rechazar null antes de calcular o activar un destino.
+assert(/function snapshotQuickTaskWindows\(\)\s*\{\s*if \(!smartbarContinuousMode \|\| bar.realTrackedFullscreen\) return null/.test(qml));
+assert(/function cycleQuickTask\([^)]*\)\s*\{\s*const snapshot = snapshotQuickTaskWindows\(\)\s*if \(!snapshot\) return null/.test(qml));
 assert(/function closeRealWindowUuid\([^)]*\)\s*\{\s*if \(!smartbarContinuousMode \|\| bar.realTrackedFullscreen/.test(qml));
 assert(/onRequestRealTaskActivation:[\s\S]*?if \(!smartbarContinuousMode \|\| bar.realTrackedFullscreen/.test(qml));
 assert(qml.includes("if (!smartbarContinuousMode || !taskThumbnail.requested ||"));
