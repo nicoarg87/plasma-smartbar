@@ -4040,5 +4040,70 @@
       "evidence": "Upstream 4/4 blobs exactos local, reejecución rechazada sin escritura parcial 6/6. Compare 4 añadidos tests/CI. Corte 14eef65c8262142202819eddd0ebd5b702147f83. Node 174/174 exacto run 51966273972 job 160670624779 logs cotejados. Dos fallos CMake de montaje: run 51965534749 job 160668305522 KDecoration3 6.3.4 vs 6.3.6; run 51965927413 job 160669554161 libei-1.0 ausente. Correcciones puntuales del workflow, tercera ejecución 51966273977 job 160670624925 completó dependencias y parche, paso build en curso en última consulta. Cuatro documentos main f50ff376315b03a1212a72be496a2ccb2b615f6d releídos; issue #50 abierto.",
       "next": "Consultar CI nativa por SHA exacto: run 51966273977 job 160670624925. Distinguir configuración, compilación y prueba; corregir sólo fallos concretos y verificar filas beforeTimer/afterStationaryTimer y regresión de rueda/arrastre. Después probar pérdida de proveedor/ventana, controles, fullscreen, cambios de asiento/foco; integrar el núcleo de selección existente por vía cooperativa segura y portar a versión KWin objetivo. No instalar KWin privado ni modificar panel. T56 sigue abierta; CSD posterior e independiente."
     }
+  },
+  {
+    "id": "2026-12-27-t56-ssd-n1-nativo-verificado",
+    "kind": "progress",
+    "task": "T56-SSD-N1",
+    "stage": "ensayo nativo privado verificado, sin distribución",
+    "evidence": {
+      "task": "T56-SSD-N1",
+      "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+      "scope": "Integración localizada de entrada SSD en KWin v6.3.6 privado exclusivamente para ensayo, con selección de prueba por callback y prueba real de KWin virtual; sin instalar ni modificar compositor/panel del mantenedor, sin captura global nueva, sin tocar CSD ni SO.",
+      "acceptance": "Compilar fuente KWin privada exacta y ejecutar casos virtuales beforeTimer y afterStationaryTimer, recorrido y reversa, release, arrastre y wheel base; verificar publicación y no cambio productivo. Aun si pasa no equivale a integración con política SO, seguridad productiva o instalación.",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "static",
+        "ci",
+        "native",
+        "document"
+      ],
+      "commits": [
+        "14eef65c8262142202819eddd0ebd5b702147f83",
+        "420ba33f2f6d28f25fe13d879ed28969a3bc166e"
+      ],
+      "checks": [
+        {
+          "kind": "static",
+          "result": "pass",
+          "evidence": "Upstream 4/4 blobs exactos; transformación local 6 archivos; reejecución rechazada sin escritura parcial 6/6; compare 4 añadidos de ensayo/CI, sin runtime ni empaquetado."
+        },
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "SHA exacto 14eef65c8262142202819eddd0ebd5b702147f83 Node run 51966273972 job 160670624779 success, 174/174; T56_FRAME_POLICY 36/36, T56_FRAME_MODULES 15/15. Native run 51966273977 job 160670624925 success, todos los pasos."
+        },
+        {
+          "kind": "native",
+          "result": "pass",
+          "evidence": "KWin privado v6.3.6, build testDecorationInput completo. beforeTimer y afterStationaryTimer PASS, marcadores exactos, 4 pass incl. init/cleanup, 0 fail; testAxis y testPressToMove, 9 pass, 0 fail, 4 XFAIL upstream. KWin virtual, no prueba física ni integración SO."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Cuatro blobs main 420ba33f2f6d28f25fe13d879ed28969a3bc166e releídos idénticos, #50 actualizado, releído y abierto."
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "272aa1a6eac73408478d15896102571ca2748833"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "5c8222954cb3b95bcba70079b3bede60d74c8fd8"
+        },
+        {
+          "path": "docs/ARQUITECTURA_MODULAR.md",
+          "blob": "a60a8fbf10f3f76208e12defa89f7c69009a6ec0"
+        },
+        {
+          "path": "docs/ESTABILIZACION_BETA_2026-12-21.md",
+          "blob": "987c1e3c767087bd605d6129ba65a6b5865bdf33"
+        }
+      ],
+      "next": "T56-SSD-N2: endurecer ciclo de vida y probar pérdida de proveedor/origen/destino, foco/dispositivo ajeno y ausencia de alternativa en KWin privado. Luego controles/fullscreen, versión objetivo y selección cooperativa; no distribución, CSD separado, SO intacto."
+    }
   }
 ]
