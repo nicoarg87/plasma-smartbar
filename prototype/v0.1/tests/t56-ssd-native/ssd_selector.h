@@ -9,9 +9,14 @@
 
 #include <QJSEngine>
 #include <QJSValue>
+#include <QHash>
+#include <QJsonArray>
+#include <QJsonObject>
 #include <QMap>
 #include <QPointer>
+#include <QSet>
 #include <QStringList>
+#include <QUuid>
 
 namespace KWin
 {
@@ -84,7 +89,99 @@ public:
         return target;
     }
 
+    // The producer supplies order only. Never trust its row as a KWin index,
+    // its claimed eligibility, its spelling of UUIDs, or an activation command.
+    // No transport is registered here. The caller must be the native owner.
+    QPointer<Window> selectOrdered(Window *current, int steps, const QJsonObject &snapshot)
+    {
+        constexpr int limit = 512;
+        if (!ready() || !current || !steps || !eligible(current) ||
+            snapshot.size() != 2 || !snapshot.value(QStringLiteral("groups")).isArray() ||
+            !snapshot.value(QStringLiteral("windows")).isArray()) return {};
+        const auto groups = snapshot.value(QStringLiteral("groups")).toArray();
+        const auto windows = snapshot.value(QStringLiteral("windows")).toArray();
+        const auto stack = workspace()->stackingOrder();
+        if (groups.size() > limit || windows.size() > limit || stack.size() > limit) return {};
+        QHash<QUuid, QPointer<Window>> native;
+        for (Window *w : stack) {
+            if (!eligible(w)) continue;
+            if (native.contains(w->internalId())) return {};
+            native.insert(w->internalId(), QPointer<Window>(w));
+        }
+        QSet<int> usedRows;
+        QSet<QUuid> usedIds;
+        QHash<int, QPointer<Window>> liveRows;
+        QHash<int, QString> rowIds;
+        QString currentId;
+        QJSValue jsRows = m_engine.newArray();
+        uint n = 0;
+        for (const auto value : windows) {
+            const auto item = value.toObject();
+            if (!value.isObject() || item.size() != 2 ||
+                !item.value(QStringLiteral("row")).isDouble() || !item.value(QStringLiteral("uuid")).isString()) return {};
+            const int row = item.value(QStringLiteral("row")).toInt(-1);
+            const QString id = item.value(QStringLiteral("uuid")).toString();
+            const QUuid uuid = checkedUuid(id);
+            if (row < 0 || row >= limit || uuid.isNull() ||
+                usedRows.contains(row) || usedIds.contains(uuid)) return {};
+            usedRows.insert(row);
+            usedIds.insert(uuid);
+            const auto w = native.value(uuid);
+            if (!w) continue; // Stale or out-of-scope row cannot authorize input.
+            liveRows.insert(row, w);
+            rowIds.insert(row, id);
+            if (w.data() == current) currentId = id;
+            QJSValue jsRow = m_engine.newObject();
+            jsRow.setProperty(QStringLiteral("uuid"), QJSValue(id));
+            jsRow.setProperty(QStringLiteral("row"), QJSValue(row));
+            jsRows.setProperty(n++, jsRow);
+        }
+        if (currentId.isEmpty() || n < 2) return {};
+        QJSValue jsGroups = m_engine.newArray();
+        uint groupIndex = 0;
+        qsizetype total = 0;
+        bool currentGrouped = false;
+        for (const auto value : groups) {
+            const auto group = value.toObject();
+            if (!value.isObject() || group.size() != 1 || !group.value(QStringLiteral("ids")).isArray()) return {};
+            const auto ids = group.value(QStringLiteral("ids")).toArray();
+            total += ids.size();
+            if (total > limit) return {};
+            QJSValue jsIds = m_engine.newArray(uint(ids.size()));
+            for (qsizetype i = 0; i < ids.size(); ++i) {
+                if (!ids.at(i).isString()) return {};
+                const QString id = ids.at(i).toString();
+                if (checkedUuid(id).isNull()) return {};
+                currentGrouped |= id == currentId;
+                jsIds.setProperty(uint(i), QJSValue(id));
+            }
+            QJSValue jsGroup = m_engine.newObject();
+            jsGroup.setProperty(QStringLiteral("ids"), jsIds);
+            jsGroups.setProperty(groupIndex++, jsGroup);
+        }
+        if (!currentGrouped) return {};
+        const auto result = m_next.call({jsGroups, jsRows, QJSValue(currentId), QJSValue(steps)});
+        if (result.isError() || !result.isObject()) return {};
+        const auto row = result.property(QStringLiteral("row"));
+        const auto id = result.property(QStringLiteral("uuid"));
+        if (!row.isNumber() || !id.isString() || row.toNumber() != row.toInt()) return {};
+        const auto target = liveRows.value(row.toInt());
+        if (!target || !eligible(target.data()) ||
+            !workspace()->stackingOrder().contains(target.data()) ||
+            rowIds.value(row.toInt()) != id.toString() ||
+            target->internalId() != checkedUuid(id.toString())) return {};
+        return target;
+    }
+
 private:
+    static QUuid checkedUuid(const QString &id)
+    {
+        const QUuid uuid(id);
+        if (uuid.isNull() || (id.compare(uuid.toString(), Qt::CaseInsensitive) != 0 &&
+                              id.compare(uuid.toString(QUuid::WithoutBraces), Qt::CaseInsensitive) != 0)) return {};
+        return uuid;
+    }
+
     static bool eligible(Window *w)
     {
         return w && !w->isDeleted() && w->isClient() && !w->isSpecialWindow() &&

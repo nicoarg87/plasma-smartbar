@@ -356,6 +356,29 @@ Window {
         return { groups: groups, windows: windows }
     }
 
+    // Bounded, data-only order for the cooperative frame module. No caller is
+    // registered yet; never send names/icons or activate anything here.
+    function snapshotQuickTaskOrder() {
+        const snapshot = snapshotQuickTaskWindows()
+        if (!snapshot || snapshot.groups.length > 512 || snapshot.windows.length > 512) return null
+        const groups = []
+        let total = 0
+        for (const group of snapshot.groups) {
+            total += group.ids.length
+            if (total > 512 || group.ids.some(id => typeof id !== "string" || !id.length || id.length > 80))
+                return null
+            groups.push({ ids: group.ids.slice() })
+        }
+        const windows = []
+        for (const window of snapshot.windows) {
+            if (typeof window.uuid !== "string" || !window.uuid.length || window.uuid.length > 80 ||
+                    !Number.isInteger(window.row) || window.row < 0 || window.row >= 512)
+                return null
+            windows.push({ uuid: window.uuid, row: window.row })
+        }
+        return { groups: groups, windows: windows }
+    }
+
     function cycleQuickTask(previousUuid, steps) {
         const snapshot = snapshotQuickTaskWindows()
         if (!snapshot) return null

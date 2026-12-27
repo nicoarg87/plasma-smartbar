@@ -37,13 +37,14 @@ function fromSo(positionMode, groups, rows, previous, steps, mutate) {
     }};
     const fn = new Function("smartbarContinuousMode","bar","quickTaskGroups",
         "kdeWindowObservers","kdeWindows","QuickCycle","probe","console",
-        actualFunction + "\nreturn {snapshotQuickTaskWindows,cycleQuickTask};");
+        actualFunction + "\nreturn {snapshotQuickTaskWindows,snapshotQuickTaskOrder,cycleQuickTask};");
     const api = fn(true,bar,quickTaskGroups,kdeWindowObservers,kdeWindows,QuickCycle,{},quiet);
     const snapshot = api.snapshotQuickTaskWindows();
+    const order = api.snapshotQuickTaskOrder();
     assert.equal(captured,undefined); assert.equal(activated,null);
     const result = api.cycleQuickTask(previous,steps);
     assert.deepEqual(snapshot,captured);
-    return {captured,result,activated};
+    return {captured,order,result,activated};
 }
 const row = uuid => ({windowUuids:[uuid],appId:"app",appName:"App"});
 const group = ids => ({ids,name:"ignored",icon:"ignored"});
@@ -62,13 +63,20 @@ for (const position of ["left","right","center"]) {
             test("actual SO " + position + " " + previous + " " + step,() => {
                 const actual = fromSo(position,groups,rows.slice(),previous,step);
                 assert.ok(actual.result);
-                assert.deepEqual(candidate(actual.captured,previous,step),
+                assert.deepEqual(actual.order,{groups:actual.captured.groups.map(({ids})=>({ids})),windows:actual.captured.windows});
+                assert.deepEqual(candidate(actual.order,previous,step),
                     {uuid:actual.result.uuid,row:actual.activated});
             });
         }
     }
 }
-const raw = fromSo("right",groups,rows.slice(),"d1",1).captured;
+const raw = fromSo("right",groups,rows.slice(),"d1",1).order;
+test("real source rejects oversized and invalid rows before exposing order",() => {
+    assert.equal(fromSo("right",[group(Array(MAX_WINDOWS+1).fill("d1"))],rows.slice(),"d1",1).order,null);
+    assert.equal(fromSo("left",[group(["d1","x".repeat(81)])],rows.slice(),"d1",1).order,null);
+    const sparse = Array(MAX_WINDOWS+1).fill(null); sparse[MAX_WINDOWS] = row("d1");
+    assert.equal(fromSo("left",[group(["d1"])],sparse,"d1",1).order,null);
+});
 test("scope owner excludes a window without changing order",() => {
     const allowed = id => id !== "b";
     assert.deepEqual(candidate(raw,"d2",1,readRow,allowed),{uuid:"d1",row:2});

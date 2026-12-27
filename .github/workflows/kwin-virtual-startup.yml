@@ -282,6 +282,7 @@ jobs:
           env -u QT_WAYLAND_SHELL_INTEGRATION QT_QPA_PLATFORM=wayland QT_QUICK_BACKEND=software SMARTBAR_CONTINUOUS=0 SMARTBAR_ENABLE_REAL_TRAY=0 timeout 35s "$binary" "$work/wheel/wheel-fixture.qml" > "$work/wheel.log" 2>&1 || { cat "$work/wheel.log"; exit 1; }
           cat "$work/wheel.log"
           grep -F KWIN_SO_WHEEL_VERIFIED=4/4 "$work/wheel.log"
+          grep -F KWIN_SO_ORDER_SNAPSHOT=2/2 "$work/wheel.log"
           plasma-smartbar uninstall
           test ! -e "$desktop"
           test ! -L "$desktop"

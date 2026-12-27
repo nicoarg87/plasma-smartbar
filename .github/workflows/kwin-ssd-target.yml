@@ -58,7 +58,7 @@ jobs:
             LIBGL_ALWAYS_SOFTWARE=1 QT_QPA_PLATFORM=offscreen \
             dbus-run-session -- /tmp/kwin-ssd-target-build/bin/testDecorationInput \
             testSmartbarSsd testSmartbarSsdFailures testSmartbarSsdExcludedInput \
-            testSmartbarSsdFullscreen testSmartbarSsdSharedSelector testSmartbarSsdTargetAutoscroll -v1 || native_status=$?
+            testSmartbarSsdFullscreen testSmartbarSsdSharedSelector testSmartbarSsdTargetAutoscroll testSmartbarSsdOrderedSnapshot -v1 || native_status=$?
           regression_status=0
           runuser -u ssdtarget -- env HOME=/home/ssdtarget XDG_RUNTIME_DIR=/tmp/kwin-ssd-target-runtime \
             LIBGL_ALWAYS_SOFTWARE=1 QT_QPA_PLATFORM=offscreen \

@@ -98,9 +98,10 @@ const invoke = new Function("QuickCycle","console", `
     const kdeWindowObservers={count:rows.length,itemAt:i=>rejectRow&&i===1&&++readTarget>1?{windowUuids:["stale"]}:rows[i]};
     const kdeWindows={index:(row,col)=>({row,col}),requestActivate:idx=>calls.push(["activate",rows[idx.row].uuid])};
     ${cycle}
-    return {snapshotQuickTaskWindows,cycleQuickTask,calls,bar,probe,rows,reject(){rejectRow=true},disable(){smartbarContinuousMode=false}};
+    return {snapshotQuickTaskWindows,snapshotQuickTaskOrder,cycleQuickTask,calls,bar,probe,rows,reject(){rejectRow=true},disable(){smartbarContinuousMode=false}};
 `)(policy,{log(){},warn(){}});
 assert.deepEqual(invoke.snapshotQuickTaskWindows(), {groups,windows:windows.map(({uuid,row})=>({uuid,row}))});
+assert.deepEqual(invoke.snapshotQuickTaskOrder(), {groups:groups.map(({ids})=>({ids})),windows:windows.map(({uuid,row})=>({uuid,row}))});
 assert.deepEqual(invoke.calls,[]);
 assert.equal(invoke.probe.lastSoActivatedUuid,"");
 assert.equal(invoke.cycleQuickTask("d1",1).uuid,"d2");
@@ -112,6 +113,7 @@ invoke.bar.positionMode="right";
 assert.equal(invoke.cycleQuickTask("",1).uuid,"a");
 invoke.bar.realTrackedFullscreen=true;
 assert.equal(invoke.snapshotQuickTaskWindows(),null);
+assert.equal(invoke.snapshotQuickTaskOrder(),null);
 assert.equal(invoke.cycleQuickTask("d1",1),null);
 invoke.bar.realTrackedFullscreen=false;
 const beforeRejected=invoke.calls.length;
@@ -120,6 +122,7 @@ assert.equal(invoke.cycleQuickTask("d1",1),null);
 assert.equal(invoke.calls.length,beforeRejected);
 invoke.disable();
 assert.equal(invoke.snapshotQuickTaskWindows(),null);
+assert.equal(invoke.snapshotQuickTaskOrder(),null);
 assert.equal(invoke.cycleQuickTask("d1",1),null);
 // Execute the actual QML event-processing function with mock host.
 const handler=wheel.slice(wheel.indexOf("    function handleWheel("),wheel.indexOf("    // Temporary icon"));

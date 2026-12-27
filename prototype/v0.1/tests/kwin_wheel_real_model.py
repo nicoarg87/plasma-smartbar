@@ -97,6 +97,19 @@ Window {
                     const g=item ? item.snapshot() : null
                     if (g && g.ids.length===2 && g.ids[0]!==g.ids[1]) {
                         const ids=g.ids.slice().sort()
+                        const order=probe.snapshotQuickTaskOrder()
+                        if (!order || order.groups.length!==1 || order.windows.length!==2
+                                || Object.keys(order.groups[0]).join(",")!=="ids"
+                                || order.groups[0].ids.slice().sort().join(",")!==ids.join(",")
+                                || order.windows.some(w => Object.keys(w).sort().join(",")!=="row,uuid"
+                                    || !ids.includes(w.uuid) || !kdeWindowObservers.itemAt(w.row)
+                                    || String(kdeWindowObservers.itemAt(w.row).windowUuids[0])!==w.uuid)
+                                || order.windows[0].row===order.windows[1].row
+                                || order.windows[0].uuid===order.windows[1].uuid) {
+                            probe.failTest("ordered data-only snapshot does not match real individual rows")
+                            return
+                        }
+                        console.log("KWIN_SO_ORDER_SNAPSHOT=2/2 data_only real_task_model")
                         probe.expected=[ids[0],ids[1],ids[0],ids[1]]
                         console.log("KWIN_SO_WHEEL_GROUP=1 individual=2")
                         probe.stage=0

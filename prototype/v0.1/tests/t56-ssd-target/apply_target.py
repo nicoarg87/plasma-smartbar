@@ -77,7 +77,7 @@ def fixture():
 
 def test_cpp(text):
     return base.once(base.test_cpp(text), "    void testSmartbarSsdSharedSelector();",
-                     "    void testSmartbarSsdSharedSelector();\n    void testSmartbarSsdTargetAutoscroll();")
+                     "    void testSmartbarSsdSharedSelector();\n    void testSmartbarSsdTargetAutoscroll();\n    void testSmartbarSsdOrderedSnapshot();")
 
 
 def apply(root):
