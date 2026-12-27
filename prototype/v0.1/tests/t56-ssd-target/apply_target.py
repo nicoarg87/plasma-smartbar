@@ -43,6 +43,10 @@ def window_cpp(text):
 
 def owner_header():
     text = (COMMON / "smartbar_t56_ssd.h").read_text()
+    # v6.8.3 no longer provides the complete QMouseEvent type transitively.
+    # The owner constructs the paired decoration release event directly.
+    text = base.once(text, "#include <QCoreApplication>\n",
+                     "#include <QCoreApplication>\n#include <QMouseEvent>\n")
     # Workspace::requestFocus() is synchronous in this pinned version:
     # takeFocus(); setActiveWindow(window); return true. Use effective focus,
     # including a refusal or redirect to a modal, not the removed method.
