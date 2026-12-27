@@ -104,6 +104,16 @@ jobs:
           grep -Fx 'X-KDE-Wayland-Interfaces=org_kde_plasma_window_management' "$desktop"
           test "$(grep -c '^X-KDE-.*Interfaces=' "$desktop")" = 1
           echo KWIN_PRODUCT_DECLARATION=exact_executable_window_management_only
+          # Register the exact private model executable before KWin starts,
+          # just as the experimental package does. Running KWin may already
+          # hold the service-index snapshot; do NOT bypass its checks.
+          mkdir "$work/model"
+          python3 prototype/v0.1/tests/t56-ssd-target/model_provider.py prototype/v0.1 "$work/model"
+          g++ -std=c++17 -fPIC prototype/v0.1/tests/t56-ssd-target/model_provider.cpp \
+            $(pkg-config --cflags --libs Qt6Gui Qt6Qml Qt6Quick) -o "$work/model/provider"
+          privateDesktop="$XDG_DATA_HOME/applications/org.plasmasmartbar.T56PrivateModel.desktop"
+          printf '[Desktop Entry]\nType=Application\nName=SmartBar private model fixture\nExec="%s"\nNoDisplay=true\nX-KDE-Wayland-Interfaces=org_kde_plasma_window_management\n' "$work/model/provider" > "$privateDesktop"
+          kbuildsycoca6 --noincremental
           # Same unprivileged executable copy as EB22; never change installed
           # capabilities nor run the compositor with elevated privileges.
           install -m 0755 "$(command -v kwin_wayland)" "$work/kwin_wayland"
@@ -279,15 +289,6 @@ jobs:
           grep -Fx 'automaticEnabled=false' "$XDG_CONFIG_HOME/PlasmaSmartBar/LayerShellProbe.conf"
           test ! -e "$XDG_CONFIG_HOME/autostart/plasma-smartbar-experimental.desktop"
           # Real KDE TasksModel + exact wheel/host policy, direct handler test only.
-          # Also smoke the standalone model provider used by the target native
-          # test, before the original wheel fixture removes a control window.
-          mkdir "$work/model"
-          python3 prototype/v0.1/tests/t56-ssd-target/model_provider.py prototype/v0.1 "$work/model"
-          g++ -std=c++17 -fPIC prototype/v0.1/tests/t56-ssd-target/model_provider.cpp \
-            $(pkg-config --cflags --libs Qt6Gui Qt6Qml Qt6Quick) -o "$work/model/provider"
-          privateDesktop="$XDG_DATA_HOME/applications/org.plasmasmartbar.T56PrivateModel.desktop"
-          printf '[Desktop Entry]\nType=Application\nName=SmartBar private model fixture\nExec=%s\nNoDisplay=true\nX-KDE-Wayland-Interfaces=org_kde_plasma_window_management\n' "$work/model/provider" > "$privateDesktop"
-          kbuildsycoca6 --noincremental
           env -u QT_WAYLAND_SHELL_INTEGRATION QT_QPA_PLATFORM=wayland QT_QUICK_BACKEND=software \
             timeout 20s python3 prototype/v0.1/tests/t56-ssd-target/model_provider_smoke.py "$work/model/provider" "$work/model/model-provider.qml"
           rm -f "$privateDesktop"
