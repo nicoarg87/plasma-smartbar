@@ -287,6 +287,7 @@ jobs:
           grep -F KWIN_SO_WHEEL_VERIFIED=4/4 "$work/wheel.log"
           grep -F KWIN_SO_ORDER_SNAPSHOT=2/2 "$work/wheel.log"
           grep -F T56_PIPE_LIVE=pass "$work/wheel.log"
+          grep -F KWIN_SO_ORDER_EVENT=2_to_1 "$work/wheel.log"
           if grep -F SMARTBAR_T56_PIPE_FRAME "$work/wheel.log"; then exit 1; fi
           plasma-smartbar uninstall
           test ! -e "$desktop"

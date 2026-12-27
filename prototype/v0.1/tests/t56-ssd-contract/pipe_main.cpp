@@ -43,12 +43,12 @@ static bool start(QProcess &p, const QString &python, const QString &fixture)
     return until(p, [&] { return p.state() == QProcess::Running; });
 }
 
-static bool distinctLiveRows(const QJsonObject &snapshot)
+static bool distinctLiveRows(const QJsonObject &snapshot, QSet<QUuid> &rows)
 {
     const auto groups = snapshot.value(QStringLiteral("groups")).toArray();
     const auto windows = snapshot.value(QStringLiteral("windows")).toArray();
-    if (groups.size() != 1 || windows.size() != 2) return false;
-    QSet<QUuid> grouped, rows;
+    if (groups.size() != 1 || (windows.size() != 1 && windows.size() != 2)) return false;
+    QSet<QUuid> grouped;
     QSet<int> indexes;
     for (const auto value : groups.at(0).toObject().value(QStringLiteral("ids")).toArray()) {
         const QUuid id(value.toString());
@@ -63,7 +63,7 @@ static bool distinctLiveRows(const QJsonObject &snapshot)
         rows.insert(id);
         indexes.insert(index);
     }
-    return grouped.size() == 2 && grouped == rows;
+    return grouped.size() == windows.size() && grouped == rows;
 }
 
 static int live(const QStringList &args)
@@ -71,11 +71,21 @@ static int live(const QStringList &args)
     if (args.isEmpty()) return 2;
     QProcess child;
     OrderPipe mailbox(child);
-    bool seen = false, valid = true;
+    bool seenTwo = false, seenOne = false, valid = true;
+    QSet<QUuid> original;
     QObject::connect(&child, &QProcess::readyReadStandardOutput, &child, [&] {
         if (const auto order = mailbox.current()) {
-            seen = true;
-            valid &= distinctLiveRows(*order);
+            QSet<QUuid> rows;
+            const bool shape = distinctLiveRows(*order, rows);
+            valid &= shape;
+            if (shape && rows.size() == 2) {
+                if (!seenTwo) original = rows;
+                valid &= !seenOne && original == rows;
+                seenTwo = true;
+            } else if (shape && rows.size() == 1) {
+                valid &= seenTwo && original.contains(*rows.cbegin());
+                seenOne = true;
+            }
         }
     });
     // Preserve existing diagnostic markers; payloads are stripped by relay
@@ -92,12 +102,12 @@ static int live(const QStringList &args)
         return 1;
     }
     if (child.exitStatus() != QProcess::NormalExit || child.exitCode() != 0 ||
-        !seen || !valid || mailbox.poisoned() || mailbox.revision() < 2 || mailbox.current()) {
-        qCritical("T56_PIPE_LIVE failed seen=%d valid=%d revision=%d poisoned=%d exit=%d",
-                  seen, valid, mailbox.revision(), mailbox.poisoned(), child.exitCode());
+        !seenTwo || !seenOne || !valid || mailbox.poisoned() || mailbox.revision() < 2 || mailbox.current()) {
+        qCritical("T56_PIPE_LIVE failed seenTwo=%d seenOne=%d valid=%d revision=%d poisoned=%d exit=%d",
+                  seenTwo, seenOne, valid, mailbox.revision(), mailbox.poisoned(), child.exitCode());
         return 1;
     }
-    qInfo("T56_PIPE_LIVE=pass real_SO_model_rows=2 revisions=%d disconnect_invalidated", mailbox.revision());
+    qInfo("T56_PIPE_LIVE=pass real_SO_model_rows=2_to_1 event_driven revisions=%d disconnect_invalidated", mailbox.revision());
     return 0;
 }
 

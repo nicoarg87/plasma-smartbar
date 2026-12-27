@@ -135,24 +135,59 @@ Window {
 }
 '''
 if len(sys.argv) == 4 and sys.argv[3] == "--pipe":
-    # Only the disposable fixture emits frames. The relay strips payloads
-    # from diagnostic logs and sends them over its inherited stdout pipe.
-    first = '                        console.log("KWIN_SO_ORDER_SNAPSHOT=2/2 data_only real_task_model")'
-    next_stage = '                probe.stage++'
-    assert fixture.count(first) == 1 and fixture.count(next_stage) == 1
-    fixture = fixture.replace(first, first + '''
-                        console.log("SMARTBAR_T56_PIPE_FRAME " +
-                            JSON.stringify({version: 1, revision: 1, snapshot: order}))''')
-    fixture = fixture.replace(next_stage, next_stage + '''
-                if (probe.stage === 2) {
-                    const order = probe.snapshotQuickTaskOrder()
-                    if (!order) {
-                        probe.failTest("second real order unavailable")
+    # Only the isolated fixture instantiates this event-driven publisher.
+    publisher = pathlib.Path(__file__).resolve().parent / "t56-ssd-contract" / "OrderPublisher.qml"
+    (work / "OrderPublisher.qml").symlink_to(publisher.resolve(strict=True))
+    anchor = '    SmartBar.SoledadQuickTaskWheel {'
+    assert fixture.count(anchor) == 1
+    fixture = fixture.replace(anchor, """
+    OrderPublisher {
+        id: publisher
+        groupModel: groupedKdeWindows
+        windowModel: kdeWindows
+        groupItems: quickTaskGroups
+        windowItems: kdeWindowObservers
+        readOrder: function() { return probe.snapshotQuickTaskOrder() }
+        channelOpen: probe.stage >= 0
+        available: wheel.operational
+        positionMode: bar.positionMode
+        onFrame: function(encoded) {
+            console.log("SMARTBAR_T56_PIPE_FRAME " + encoded)
+        }
+    }
+""" + anchor)
+    complete = '                    stop()\n                    Qt.exit(0)'
+    assert fixture.count(complete) == 1
+    # After all original wheel assertions, explicitly close ONE known
+    # disposable control window to test a real model removal event.
+    fixture = fixture.replace(complete, """
+                    const row = kdeWindowObservers.itemAt(1)
+                    if (kdeWindowObservers.count !== 2 || !row || row.windowUuids.length !== 1
+                            || !probe.expected.includes(String(row.windowUuids[0]))) {
+                        probe.failTest("control window for removal not unambiguous")
                         return
                     }
-                    console.log("SMARTBAR_T56_PIPE_FRAME " +
-                        JSON.stringify({version: 1, revision: 2, snapshot: order}))
-                }''')
+                    probe.ticks=0
+                    kdeWindows.requestClose(kdeWindows.index(1,0))
+                    return""".strip("\n"))
+    active = '            if (probe.active(probe.expected[probe.stage])) {'
+    assert fixture.count(active) == 1
+    fixture = fixture.replace(active, """
+            if (probe.stage === probe.deltas.length) {
+                if (kdeWindowObservers.count === 1 && publisher.revision >= 2
+                        && publisher.lastPayload.length > 0) {
+                    const order = JSON.parse(publisher.lastPayload)
+                    if (order && order.windows.length === 1) {
+                        console.log("KWIN_SO_ORDER_EVENT=2_to_1 event_driven")
+                        stop()
+                        Qt.exit(0)
+                        return
+                    }
+                }
+                if (probe.ticks > 100) probe.failTest("event-driven removal snapshot not published")
+                return
+            }
+""" + active)
 elif len(sys.argv) != 3:
     raise SystemExit("usage: kwin_wheel_real_model.py release work [--pipe]")
 
