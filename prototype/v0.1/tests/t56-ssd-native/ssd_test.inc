@@ -268,14 +268,17 @@ void DecorationInputTest::testSmartbarSsdExcludedInput()
     if (area == QStringLiteral("clientContent")) {
         std::unique_ptr<KWayland::Client::Pointer> pointer(Test::waylandSeat()->createPointer(Test::waylandSeat()));
         QVERIFY(pointer && pointer->isValid());
+        QVERIFY(Test::waylandSync()); // register wl_pointer before sending native motion
         QSignalSpy buttonSpy(pointer.get(), &KWayland::Client::Pointer::buttonStateChanged);
         QSignalSpy axisSpy(pointer.get(), &KWayland::Client::Pointer::axisChanged);
         MOTION(c->clientGeometry().center());
+        QVERIFY(Test::waylandSync());
         QTRY_COMPARE(pointer->enteredSurface(), sc.get());
         QVERIFY(!input()->pointer()->decoration());
         press();
         wheel();
         release();
+        QVERIFY(Test::waylandSync());
         QTRY_COMPARE(buttonSpy.count(), 2);
         QTRY_VERIFY(axisSpy.count() > 0);
         QCOMPARE(buttonSpy.at(0).at(2).toUInt(), unsigned(BTN_LEFT));
@@ -313,6 +316,8 @@ void DecorationInputTest::testSmartbarSsdExcludedInput()
         QVERIFY(button->geometry().isValid());
         QSignalSpy clickedSpy(button, &KDecoration3::DecorationButton::clicked);
         QSignalSpy closeSpy(tc.get(), &Test::XdgToplevel::closeRequested);
+        QVERIFY(clickedSpy.isValid() && closeSpy.isValid());
+        QVERIFY(Test::waylandSync());
         MOTION(c->pos() + button->geometry().center());
         QVERIFY(input()->pointer()->decoration());
         QCOMPARE(input()->pointer()->decoration()->window(), c);
@@ -329,6 +334,7 @@ void DecorationInputTest::testSmartbarSsdExcludedInput()
             // The client must subsequently acknowledge the normal XDG configure.
             QTRY_COMPARE(c->requestedMaximizeMode(), MaximizeFull);
         } else {
+            QVERIFY(Test::waylandSync());
             QTRY_COMPARE(closeSpy.count(), 1);
         }
     }
@@ -381,29 +387,42 @@ void DecorationInputTest::testSmartbarSsdFullscreen()
                                       bool enable, bool testPending) -> bool {
         // Require the real Wayland configure/ack/commit. Test the requested
         // state before the client commits, while a gesture is still held.
+        if (!Test::waylandSync()) { qWarning("SSD fullscreen: initial Wayland sync failed"); return false; }
         QSignalSpy topSpy(shell, &Test::XdgToplevel::configureRequested);
         QSignalSpy surfaceSpy(shell->xdgSurface(), &Test::XdgSurface::configureRequested);
+        if (!topSpy.isValid() || !surfaceSpy.isValid()) { qWarning("SSD fullscreen: invalid spy"); return false; }
         w->setFullScreen(enable);
-        if (w->isRequestedFullScreen() != enable) return false;
+        if (w->isRequestedFullScreen() != enable) { qWarning("SSD fullscreen: request not recorded"); return false; }
         if (testPending) {
             const int before = requests;
-            if (w->isFullScreen() || !held) return false;
+            if (w->isFullScreen() || !held) { qWarning("SSD fullscreen: missing uncommitted state or hold"); return false; }
             wheel();
-            if (requests != before) return false;
+            if (requests != before) { qWarning("SSD fullscreen: selector called during pending state"); return false; }
         }
+        // Force the client/server round trip only AFTER checking the pending state.
+        if (!Test::waylandSync()) { qWarning("SSD fullscreen: configure Wayland sync failed"); return false; }
         if (!QTest::qWaitFor([&] {
                 return !topSpy.isEmpty() && surfaceSpy.count() >= topSpy.count()
                     && topSpy.last().at(1).value<Test::XdgToplevel::States>().testFlag(Test::XdgToplevel::State::Fullscreen) == enable;
-            }, 5000)) return false;
+            }, 5000)) {
+            qWarning("SSD fullscreen: configure missing/mismatched (top=%lld, surface=%lld, requested=%d)",
+                     static_cast<long long>(topSpy.count()), static_cast<long long>(surfaceSpy.count()), int(enable));
+            return false;
+        }
         QSize size = topSpy.last().at(0).value<QSize>();
         if (size.isEmpty() && !enable) size = QSize(500, 50);
-        if (size.isEmpty()) return false;
+        if (size.isEmpty()) { qWarning("SSD fullscreen: empty configure size"); return false; }
         shell->xdgSurface()->ack_configure(surfaceSpy.last().at(0).value<quint32>());
         Test::render(surface, size, Qt::red);
-        Test::flushWaylandConnection();
-        return QTest::qWaitFor([&] {
+        if (!Test::waylandSync()) { qWarning("SSD fullscreen: commit Wayland sync failed"); return false; }
+        const bool applied = QTest::qWaitFor([&] {
             return w->isFullScreen() == enable && w->isDecorated() != enable;
         }, 5000);
+        if (!applied) {
+            qWarning("SSD fullscreen: commit not applied (effective=%d, decorated=%d, requested=%d)",
+                     int(w->isFullScreen()), int(w->isDecorated()), int(enable));
+        }
+        return applied;
     };
     Window *fullWindow = nullptr;
     Test::XdgToplevel *fullShell = nullptr;
@@ -419,14 +438,17 @@ void DecorationInputTest::testSmartbarSsdFullscreen()
         QVERIFY(!c->isDecorated());
         std::unique_ptr<KWayland::Client::Pointer> pointer(Test::waylandSeat()->createPointer(Test::waylandSeat()));
         QVERIFY(pointer && pointer->isValid());
+        QVERIFY(Test::waylandSync()); // register wl_pointer before sending native motion
         QSignalSpy buttonSpy(pointer.get(), &KWayland::Client::Pointer::buttonStateChanged);
         QSignalSpy axisSpy(pointer.get(), &KWayland::Client::Pointer::axisChanged);
         MOTION(c->clientGeometry().center());
+        QVERIFY(Test::waylandSync());
         QTRY_COMPARE(pointer->enteredSurface(), sc.get());
         QVERIFY(!input()->pointer()->decoration());
         press();
         wheel();
         release();
+        QVERIFY(Test::waylandSync());
         QTRY_COMPARE(buttonSpy.count(), 2);
         QTRY_VERIFY(axisSpy.count() > 0);
         QCOMPARE(requests, 0);
