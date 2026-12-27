@@ -119,7 +119,7 @@ void Window::cancelInteractiveMoveResize()
 
 def test_cpp(text):
     text = once(text, '#include "workspace.h"\n', '#include "workspace.h"\n#include "smartbar_t56_ssd.h"\n#include <QScopeGuard>\n#include <QStyleHints>\n')
-    text = once(text, "    void testAxis_data();", "    void testSmartbarSsd_data();\n    void testSmartbarSsd();\n    void testAxis_data();")
+    text = once(text, "    void testAxis_data();", "    void testSmartbarSsd_data();\n    void testSmartbarSsd();\n    void testSmartbarSsdFailures_data();\n    void testSmartbarSsdFailures();\n    void testAxis_data();")
     return once(text, "void DecorationInputTest::testAxis_data()", '#include "smartbar_t56_ssd_test.inc"\n\nvoid DecorationInputTest::testAxis_data()')
 
 def apply(root):

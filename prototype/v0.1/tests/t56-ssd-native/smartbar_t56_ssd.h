@@ -4,6 +4,7 @@
 #pragma once
 
 #include "core/inputdevice.h"
+#include "input.h"
 #include "input_event.h"
 #include "kwin_export.h"
 #include "window.h"
@@ -20,7 +21,7 @@ namespace KWin
 {
 // Only the private integration test installs this in-process provider.
 // It resolves a destination, not input. Production selection/IPC is intentionally absent.
-using SmartbarSsdTestSelector = std::function<Window *(Window *, int)>;
+using SmartbarSsdTestSelector = std::function<QPointer<Window>(Window *, int)>;
 KWIN_EXPORT void setSmartbarSsdTestSelector(SmartbarSsdTestSelector selector);
 
 class SmartbarSsdTestOwner
@@ -30,7 +31,7 @@ public:
     {
         // A provider may disappear while a left release is still owed.
         m_selector = std::move(selector);
-        if (m_claimed) {
+        if (ownerPresent() && m_claimed) {
             m_stopped = true;
         } else {
             reset();
@@ -39,6 +40,7 @@ public:
 
     void arm(Window *window, PointerButtonEvent *event)
     {
+        ownerPresent(); // Retire a transaction if its physical owner disappeared.
         if (!m_selector || !window || !event->device || m_claimed ||
             event->button != Qt::LeftButton || event->buttons != Qt::LeftButton ||
             event->modifiers != Qt::NoModifier || !window->isDecorated() ||
@@ -50,6 +52,7 @@ public:
         m_decoration = window->decoration();
         m_device = event->device;
         m_current = window;
+        m_expectedFocus = workspace()->mostRecentlyActivatedWindow();
         m_pressPosition = event->position;
         m_geometry = window->frameGeometry();
     }
@@ -128,7 +131,9 @@ public:
         const bool wheel = event->source == PointerAxisSource::Wheel &&
             event->orientation == Qt::Vertical && event->deltaV120 != 0;
         if (event->buttons != Qt::LeftButton || event->modifiers != Qt::NoModifier ||
-            !m_selector || !eligible(m_current.data()) || !m_origin || m_origin->isDeleted()) {
+            !m_selector || !eligible(m_current.data()) || !m_origin || m_origin->isDeleted() ||
+            m_origin->decoration() != m_decoration.data() ||
+            workspace()->mostRecentlyActivatedWindow() != m_expectedFocus.data()) {
             if (m_claimed) {
                 m_stopped = true;
                 return wheel;
@@ -145,12 +150,12 @@ public:
         // KWin/libinput uses positive downward; SO uses positive upward.
         const qint64 delta = -qint64(event->deltaV120);
         if (!m_claimed) {
-            Window *alternative = m_selector(m_current.data(), delta > 0 ? 1 : -1);
+            const QPointer<Window> alternative = m_selector(m_current.data(), delta > 0 ? 1 : -1);
             if ((moving && moving != m_origin.data()) ||
                 m_origin->frameGeometry() != m_geometry ||
                 m_origin->decoration() != m_decoration.data() ||
                 !m_origin->smartbarSsdTestCanClaim() ||
-                !eligible(alternative) || alternative == m_current.data()) {
+                !eligible(alternative.data()) || alternative == m_current) {
                 reset();
                 return false;
             }
@@ -159,6 +164,7 @@ public:
                 return false;
             }
             m_claimed = true;
+            m_expectedFocus = workspace()->mostRecentlyActivatedWindow();
         }
         // Use integer v120 units; callback resolves individual windows, not applications.
         const qint64 total = m_remainder + delta;
@@ -170,16 +176,47 @@ public:
                 m_stopped = true;
                 return true;
             }
-            m_current = target;
             workspace()->activateWindow(target.data());
+            // Do not continue cycling on a focus request that was refused or superseded.
+            if (!target || workspace()->mostRecentlyActivatedWindow() != target.data()) {
+                m_stopped = true;
+                return true;
+            }
+            m_current = target;
+            m_expectedFocus = target;
         }
         return true;
     }
 
 private:
-    bool ownsDevice(InputDevice *device) const
+    bool ownerPresent()
     {
-        return m_device && m_device.data() == device;
+        if (m_device && input()->devices().contains(m_device.data())) {
+            return true;
+        }
+        // No polling or listener: validate registration at the next input/provider call.
+        if (m_claimed || m_origin || m_device) {
+            reset();
+        }
+        return false;
+    }
+
+    bool ownsDevice(InputDevice *device)
+    {
+        if (!ownerPresent()) {
+            return false;
+        }
+        if (m_device.data() == device) {
+            return true;
+        }
+        // Other pointers follow KWin's normal route. They cannot complete a
+        // pending claim or extend one that is already owned.
+        if (m_claimed) {
+            m_stopped = true; // Still owe the original physical release.
+        } else {
+            reset();
+        }
+        return false;
     }
 
     static bool eligible(Window *window)
@@ -196,6 +233,7 @@ private:
         m_decoration.clear();
         m_device.clear();
         m_current.clear();
+        m_expectedFocus.clear();
         m_remainder = 0;
         m_claimed = false;
         m_stopped = false;
@@ -206,6 +244,7 @@ private:
     QPointer<KDecoration3::Decoration> m_decoration;
     QPointer<InputDevice> m_device;
     QPointer<Window> m_current;
+    QPointer<Window> m_expectedFocus;
     QPointF m_pressPosition;
     QRectF m_geometry;
     qint64 m_remainder = 0;
