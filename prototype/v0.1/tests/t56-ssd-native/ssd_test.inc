@@ -506,3 +506,136 @@ void DecorationInputTest::testSmartbarSsdFullscreen()
     QVERIFY(!workspace()->moveResizeWindow());
     qInfo("SMARTBAR_T56_SSD_FULLSCREEN=%s", qPrintable(scenario));
 }
+
+void DecorationInputTest::testSmartbarSsdSharedSelector_data()
+{
+    QTest::addColumn<QString>("scenario");
+    for (const char *name : {"individual", "minimized", "desktop", "noAlternative", "currentExcluded"}) {
+        QTest::newRow(name) << QString::fromLatin1(name);
+    }
+}
+
+void DecorationInputTest::testSmartbarSsdSharedSelector()
+{
+    QFETCH(QString, scenario);
+    auto [a, sa, ta, da] = showWindow();
+    QVERIFY(a);
+    auto [b, sb, tb, db] = showWindow();
+    QVERIFY(b);
+    auto [c, sc, tc, dc] = showWindow();
+    QVERIFY(c);
+    auto [d, sd, td, dd] = showWindow();
+    QVERIFY(d);
+    // Two real clients with the same app ID, a second group, and an excluded app.
+    ta->set_app_id(QStringLiteral("org.smartbar.Alpha"));
+    tb->set_app_id(QStringLiteral("org.smartbar.Alpha"));
+    tc->set_app_id(QStringLiteral("org.smartbar.Beta"));
+    td->set_app_id(QStringLiteral("org.smartbar.Aardvark"));
+    QVERIFY(Test::waylandSync());
+    QTRY_COMPARE(a->desktopFileName(), QStringLiteral("org.smartbar.Alpha"));
+    QTRY_COMPARE(b->desktopFileName(), a->desktopFileName());
+    QTRY_COMPARE(c->desktopFileName(), QStringLiteral("org.smartbar.Beta"));
+    QTRY_COMPARE(d->desktopFileName(), QStringLiteral("org.smartbar.Aardvark"));
+    a->move(QPointF(100, 100));
+    b->move(QPointF(100, 250));
+    c->move(QPointF(100, 400));
+    d->move(QPointF(100, 550));
+    QVERIFY(a->internalId() != b->internalId());
+    Window *first = a->internalId().toString() < b->internalId().toString() ? a : b;
+    Window *second = first == a ? b : a;
+    if (scenario == QStringLiteral("desktop")) {
+        const auto desktops = VirtualDesktopManager::self()->desktops();
+        QCOMPARE(desktops.size(), 2);
+        auto *other = desktops.at(0) == VirtualDesktopManager::self()->currentDesktop() ? desktops.at(1) : desktops.at(0);
+        d->setDesktops({other});
+        QVERIFY(!d->isOnCurrentDesktop());
+    } else {
+        d->setSkipTaskbar(true);
+        QVERIFY(d->skipTaskbar());
+    }
+    if (scenario == QStringLiteral("minimized")) {
+        first->setMinimized(true);
+        QVERIFY(first->isMinimized());
+    }
+    if (scenario == QStringLiteral("noAlternative")) {
+        a->setSkipTaskbar(true);
+        b->setSkipTaskbar(true);
+    }
+    workspace()->activateWindow(c);
+    QTRY_COMPARE(workspace()->activeWindow(), c);
+    SmartbarSsdSharedSelector selector;
+    QVERIFY(selector.ready());
+    int requests = 0;
+    setSmartbarSsdTestSelector([&](Window *current, int steps) -> QPointer<Window> {
+        ++requests;
+        return selector.select(current, steps);
+    });
+    quint32 timestamp = 1;
+    bool held = false;
+    const auto cleanup = qScopeGuard([&] {
+        if (held) { RELEASE; }
+        setSmartbarSsdTestSelector({});
+    });
+    const auto title = [](Window *w) {
+        return QPointF(w->frameGeometry().center().x(), w->y() + w->frameMargins().top() / 2.0);
+    };
+    const auto press = [&] { PRESS; held = true; };
+    const auto release = [&] { RELEASE; held = false; };
+    const auto wheel = [&](int amount) {
+        Test::pointerAxisVertical(amount / 8.0, timestamp++, amount, PointerAxisSource::Wheel);
+    };
+    const auto originGeometry = c->frameGeometry();
+    MOTION(title(c));
+    QVERIFY(input()->pointer()->decoration());
+    QCOMPARE(input()->pointer()->decoration()->window(), c);
+    QCOMPARE(c->decoration()->sectionUnderMouse(), Qt::TitleBarArea);
+    press();
+    wheel(-120);
+    if (scenario == QStringLiteral("noAlternative")) {
+        QCOMPARE(requests, 1);
+        QCOMPARE(workspace()->activeWindow(), c);
+        wheel(-120);
+        QCOMPARE(requests, 1);
+    } else {
+        QTRY_COMPARE(workspace()->activeWindow(), first);
+        QVERIFY(!first->isMinimized());
+        QCOMPARE(requests, 2);
+        if (scenario == QStringLiteral("currentExcluded")) {
+            // The chosen window leaves the real eligible snapshot while held.
+            first->setSkipTaskbar(true);
+            QVERIFY(first->skipTaskbar());
+            wheel(-120);
+            QCOMPARE(requests, 3);
+            QCOMPARE(workspace()->activeWindow(), first);
+            wheel(-120);
+            QCOMPARE(requests, 3);
+            release();
+            QTest::qWait(QGuiApplication::styleHints()->mouseDoubleClickInterval() + 20);
+            workspace()->activateWindow(c);
+            QTRY_COMPARE(workspace()->activeWindow(), c);
+            MOTION(title(c));
+            press();
+            wheel(-120);
+            QTRY_COMPARE(workspace()->activeWindow(), second);
+        } else {
+            wheel(-120);
+            QTRY_COMPARE(workspace()->activeWindow(), second);
+            wheel(-120);
+            QTRY_COMPARE(workspace()->activeWindow(), c);
+            wheel(120);
+            QTRY_COMPARE(workspace()->activeWindow(), second);
+            wheel(120);
+            QTRY_COMPARE(workspace()->activeWindow(), first);
+            wheel(120);
+            QTRY_COMPARE(workspace()->activeWindow(), c);
+            QCOMPARE(requests, 7);
+        }
+    }
+    release();
+    QVERIFY(!workspace()->moveResizeWindow());
+    QCOMPARE(c->frameGeometry(), originGeometry);
+    const int after = requests;
+    wheel(-120);
+    QCOMPARE(requests, after);
+    qInfo("SMARTBAR_T56_SSD_SHARED=%s", qPrintable(scenario));
+}

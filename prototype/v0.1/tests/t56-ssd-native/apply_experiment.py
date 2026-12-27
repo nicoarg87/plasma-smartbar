@@ -15,6 +15,7 @@ PINNED = {
     "src/window.h": "6d56304ed8c2ac241a7951f16087fa94f4172916",
     "src/window.cpp": "9ae4354ee395af3dd2512cbc1729fc3a60947b85",
     "autotests/integration/decoration_input_test.cpp": "7390b34aabfc6b1a5b5d34d9cc988c672b70468b",
+    "autotests/integration/CMakeLists.txt": "08a99f93d96ebeca45ccb03a8b06296a22c9ac98",
 }
 
 def git_blob(data):
@@ -118,13 +119,30 @@ void Window::cancelInteractiveMoveResize()
 {""")
 
 def test_cpp(text):
-    text = once(text, '#include "workspace.h"\n', '#include "workspace.h"\n#include "smartbar_t56_ssd.h"\n#include <QScopeGuard>\n#include <QStyleHints>\n#include <KDecoration3/DecorationButton>\n')
-    text = once(text, "    void testAxis_data();", "    void testSmartbarSsd_data();\n    void testSmartbarSsd();\n    void testSmartbarSsdFailures_data();\n    void testSmartbarSsdFailures();\n    void testSmartbarSsdExcludedInput_data();\n    void testSmartbarSsdExcludedInput();\n    void testSmartbarSsdFullscreen_data();\n    void testSmartbarSsdFullscreen();\n    void testAxis_data();")
+    text = once(text, '#include "workspace.h"\n', '#include "workspace.h"\n#include "smartbar_t56_ssd.h"\n#include <QScopeGuard>\n#include <QStyleHints>\n#include <KDecoration3/DecorationButton>\n#include "smartbar_t56_ssd_selector.h"\n#include "virtualdesktops.h"\n')
+    text = once(text, "    void testAxis_data();", "    void testSmartbarSsd_data();\n    void testSmartbarSsd();\n    void testSmartbarSsdFailures_data();\n    void testSmartbarSsdFailures();\n    void testSmartbarSsdExcludedInput_data();\n    void testSmartbarSsdExcludedInput();\n    void testSmartbarSsdFullscreen_data();\n    void testSmartbarSsdFullscreen();\n    void testSmartbarSsdSharedSelector_data();\n    void testSmartbarSsdSharedSelector();\n    void testAxis_data();")
     return once(text, "void DecorationInputTest::testAxis_data()", '#include "smartbar_t56_ssd_test.inc"\n\nvoid DecorationInputTest::testAxis_data()')
+
+def test_cmake(text):
+    return once(text, "integrationTest(NAME testDecorationInput SRCS decoration_input_test.cpp LIBS KDecoration3::KDecoration KDecoration3::KDecoration3Private)",
+                "integrationTest(NAME testDecorationInput SRCS decoration_input_test.cpp LIBS KDecoration3::KDecoration KDecoration3::KDecoration3Private Qt::Qml)")
+
+def embedded_policy():
+    # Consume SO's actual pure JS source, not a port or a copied algorithm.
+    path = HERE.parent.parent / "package/contents/ui/SoledadQuickTaskCycle.js"
+    data = path.read_bytes()
+    if git_blob(data) != "bd4f4a1aa9efc02aa86c88fc235170098923d8a7":
+        raise ValueError("SO policy changed: review before using in the native experiment")
+    text = data.decode()
+    if not text.startswith(".pragma library\n") or ')SMARTBAR"' in text:
+        raise ValueError("unexpected SO policy format")
+    return ('// SPDX-License-Identifier: MIT\n#pragma once\n'
+            'inline constexpr char smartbarT56SoPolicy[] = R"SMARTBAR('
+            + text.removeprefix(".pragma library\n") + ')SMARTBAR";\n').encode()
 
 def apply(root):
     root = root.resolve(strict=True)
-    transforms = [input_cpp, window_h, window_cpp, test_cpp]
+    transforms = [input_cpp, window_h, window_cpp, test_cpp, test_cmake]
     outputs = {}
     for (name, expected), transform in zip(PINNED.items(), transforms, strict=True):
         path = root / name
@@ -135,15 +153,20 @@ def apply(root):
             raise ValueError(f"upstream blob mismatch: {name}")
         outputs[path] = transform(data.decode()).encode()
     for target, source in [("src/smartbar_t56_ssd.h", "smartbar_t56_ssd.h"),
-                           ("autotests/integration/smartbar_t56_ssd_test.inc", "ssd_test.inc")]:
+                           ("autotests/integration/smartbar_t56_ssd_test.inc", "ssd_test.inc"),
+                           ("autotests/integration/smartbar_t56_ssd_selector.h", "ssd_selector.h")]:
         path = root / target
         if path.exists() or path.is_symlink():
             raise ValueError(f"unexpected existing file: {target}")
         outputs[path] = (HERE / source).read_bytes()
+    policy_target = root / "autotests/integration/smartbar_t56_so_policy.h"
+    if policy_target.exists() or policy_target.is_symlink():
+        raise ValueError("unexpected existing policy header")
+    outputs[policy_target] = embedded_policy()
     # All validation and transformations precede the first write.
     for path, data in outputs.items():
         path.write_bytes(data)
-    print("SMARTBAR_T56_SSD_PATCH=6 files, upstream v6.3.6 4 pinned blobs")
+    print("SMARTBAR_T56_SSD_PATCH=9 files, upstream v6.3.6 5 pinned blobs, SO policy exact")
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
