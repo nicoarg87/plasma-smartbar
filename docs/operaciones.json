@@ -2347,5 +2347,12 @@
       "document"
     ],
     "next": "Inspeccionar rutas nativas de controles, borde, contenido y fullscreen, probar exclusión de claim y acciones nativas/release, proteger transiciones y recuperación; conservar N1/N2 y regresiones."
+  },
+  {
+    "operation": "2026-12-27-t56-ssd-native-03",
+    "type": "checkpoint",
+    "commit": "3677f2a0896429ee7d929d67e0748a20940513b3",
+    "evidence": "SHA 3677f2a0896429ee7d929d67e0748a20940513b3 compare desde N2 sólo cuatro archivos tests/CI. Cuatro blobs exactos releídos; helper excluye fullscreen solicitado/efectivo en origen y destino, pruebas de botones por tipo y geometría, acciones y pointer real, borde y cuatro filas fullscreen. Upstream 4/4 blobs, transformación 6 y reaplicación rechazada sin escritura 6/6; matriz shell 4/4 simulada. Node run 52126982117 job 161184697335 success SHA exacto y logs 174/174, T56_FRAME_POLICY 36/36, T56_FRAME_MODULES 15/15. Nativo run 52126982133 job 161184697642 in_progress en dependencias; sin resultado de compilación o pruebas N3. Cuatro docs main 744bc95c70be742c9bc7434e8fd08fcedf8be839 releídos exactos, issue #50 abierto actualizado.",
+    "next": "Consultar run 52126982133 job 161184697642 SHA 3677f2a0896429ee7d929d67e0748a20940513b3; logs exactos por fila N3, N1/N2 y regresiones; corregir sólo causa concreta si falla. Después N4 integración cooperativa/versión objetivo; no instalar ni pasar CSD hasta verificar N3."
   }
 ]

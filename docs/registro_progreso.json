@@ -4202,5 +4202,21 @@
       ],
       "next": "N3 controles/bordes/contenido, fullscreen y transición, acciones nativas y recuperación; KWin privado. No distribución; CSD separado y SO intacto."
     }
+  },
+  {
+    "id": "2026-12-27-t56-ssd-n3-pendiente",
+    "kind": "progress",
+    "task": "T56-SSD-N3",
+    "stage": "N3 publicado; Node aprobado; CI nativa en curso.",
+    "evidence": {
+      "task": "T56-SSD-N3",
+      "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+      "scope": "Prueba y protección de controles, bordes, contenido y fullscreen (incluidas transiciones durante la secuencia) del propietario SSD en KWin v6.3.6 privado; sin distribución, nuevas capturas, permisos, CSD ni SO.",
+      "acceptance": "KWin privado compilado, cinco filas exclusión de controles/borde/contenido verifican acciones originales, cuatro filas fullscreen verifican origen/candidato/transición solicitada y efectiva/recovery; N1/N2 y regresiones upstream, Node, publicación y documentación exactas. Sin prueba física/integración SO.",
+      "status": "pending",
+      "stage": "N3 publicado; Node aprobado; CI nativa en curso.",
+      "evidence": "SHA 3677f2a0896429ee7d929d67e0748a20940513b3 compare desde N2 sólo cuatro archivos tests/CI. Cuatro blobs exactos releídos; helper excluye fullscreen solicitado/efectivo en origen y destino, pruebas de botones por tipo y geometría, acciones y pointer real, borde y cuatro filas fullscreen. Upstream 4/4 blobs, transformación 6 y reaplicación rechazada sin escritura 6/6; matriz shell 4/4 simulada. Node run 52126982117 job 161184697335 success SHA exacto y logs 174/174, T56_FRAME_POLICY 36/36, T56_FRAME_MODULES 15/15. Nativo run 52126982133 job 161184697642 in_progress en dependencias; sin resultado de compilación o pruebas N3. Cuatro docs main 744bc95c70be742c9bc7434e8fd08fcedf8be839 releídos exactos, issue #50 abierto actualizado.",
+      "next": "Consultar run 52126982133 job 161184697642 SHA 3677f2a0896429ee7d929d67e0748a20940513b3; logs exactos por fila N3, N1/N2 y regresiones; corregir sólo causa concreta si falla. Después N4 integración cooperativa/versión objetivo; no instalar ni pasar CSD hasta verificar N3."
+    }
   }
 ]
