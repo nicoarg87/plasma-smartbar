@@ -2452,5 +2452,34 @@
     "commit": "05f8032ae309d9ab0f6b26166e8dc32735a0255a",
     "evidence": "Run 52158310401 job 161285037449 exacto sigue in_progress en construcción a 19:29:41 UTC; dependencias Arch y fuente/transformación success, QtTest pendiente. Consulta logs 19:23:50 UTC devolvió 404 BlobNotFound mientras corre; no evidencia de fallo nuevo. Espera acotada con consultas de estado sin reinicio. Node 52158310389 job 161285037543 174/174, 36/36, 15/15 previamente aprobado. Inspección fuente exacta KWin 6.8.3: pointer_input.cpp 954d8f5d30a50115115c71e49122a61dd9b56d9a processAxis transmite autoscroll a filtros y marca su estado por delta!=0; core/inputdevice.h 8029b59c5fd6f93c549276363768bd965c18f134 y test_helpers.cpp 9e94948ce4b569b49cda2405c272acecb08140c9 confirman nueva firma y helpers normales emiten autoscroll=false. Fixture objetivo último caso no emite stop autoscroll cero; posible estado residual si se reordena/repite suite, no fallo demostrado, revisar al disponer de logs sin reiniciar CI. Fuente productiva preview_soledad_input_mask.qml 0288110910103ac85ebc0a89cec0d19760ac4639 líneas 281–371: modelos agrupado/individual SortAlpha, filtros escritorio/actividad/pantalla false, reverse si SO derecha, UUID individual con revalidación previo requestActivate. Selector privado provisional no replica orden/alcance; no alterar SO para corregirlo. No cambio productivo ni reinstalación.",
     "next": "Esperar resultado terminal de run 52158310401 job 161285037449 SHA 05f8032ae309d9ab0f6b26166e8dc32735a0255a; recuperar log exacto, verificar 26 filas y regresiones, corregir fallos concretos; evaluar cierre de autoscroll sintético del fixture sin perder aserciones. Luego snapshot real cooperativo (orden visual, revalidación UUID y seguridad de alcance) y vía de integración autorizada, CSD independiente. No instalar ensayo ni modificar compositor/panel/SO."
+  },
+  {
+    "operation": "2026-12-27-t56-ssd-native-05",
+    "type": "checkpoint",
+    "commit": "68ef7bd848f3945ed70e081f6d996ba86796d029",
+    "evidence": "5/5 upstream blobs, transformation 9, reapply rejected unchanged 9/9, drift rejected unchanged 5/5, explicit header and Python syntax; target fix 225eb8f0f49f5af1cf5c9a5d3376d3bbe4830f3e exact. Snapshot two blobs exact d0fed963cf092047f33951308a986719368b4676 and e8cb2b86caacdc9969d503c427765c91c68469c0, compare only tests, local 51/51, node --check. Run 52158310401 job 161285037449 SHA 05f8032ae309d9ab0f6b26166e8dc32735a0255a success all steps; Node 52158310389 job 161285037543 174/174; independent Node 52160677241 job 161292614597 SHA 8b2da7c8e12c0e0c963fdfc2bbfe4462ae398cd2 success 175/175, T56_FRAME_POLICY 36/36, T56_FRAME_MODULES 15/15, T56_SO_SNAPSHOT 51/51. KWin upstream 6.8.3 exact 3e528155d822d41285a509d09751a88fa956267f virtual Arch Qt 6.12.1, KDecoration/Breeze 6.8.4-1, not binary CachyOS; 26/26 rows and markers, 28 pass incl init/cleanup, 0 fail/skip 8062ms. Upstream 9 pass, 0 fail, 4 expected XFAIL 93ms, native_status=0 regression_status=0. Four docs 68ef7bd848f3945ed70e081f6d996ba86796d029 exact reread; issue #50 updated/reread open. User correctly identified repeated wait loop; independent work and terminal results recorded. No distribution or physical validation.",
+    "next": "N6: expose authentic SO data-only snapshot, preserve activation and drawer order; implement and verify cooperative boundary without installing KWin private or opening permissions; CSD later."
+  },
+  {
+    "operation": "2026-12-27-t56-ssd-native-05",
+    "type": "close",
+    "progressId": "2026-12-27-t56-ssd-n5-verificado"
+  },
+  {
+    "operation": "2026-12-27-t56-ssd-native-06",
+    "type": "start",
+    "task": "T56-SSD-N6",
+    "scope": "Snapshot auténtico de SO como lectura independiente del pedido de activación; integrar contrato cooperativo SSD y verificar sin cambiar comportamiento de SO ni instalar/modificar KWin del escritorio, panel o CSD.",
+    "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+    "baseMain": "68ef7bd848f3945ed70e081f6d996ba86796d029",
+    "baseExperimental": "8b2da7c8e12c0e0c963fdfc2bbfe4462ae398cd2",
+    "requiredChecks": [
+      "static",
+      "node",
+      "ci",
+      "document",
+      "native"
+    ],
+    "next": "Extraer función de snapshot del modelo real sin cambio funcional y probar equivalencia de la rueda SO, preservar orden visual y UUID; luego verificar proveedor cooperativo y adopción segura."
   }
 ]
