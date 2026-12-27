@@ -4105,5 +4105,21 @@
       ],
       "next": "T56-SSD-N2: endurecer ciclo de vida y probar pérdida de proveedor/origen/destino, foco/dispositivo ajeno y ausencia de alternativa en KWin privado. Luego controles/fullscreen, versión objetivo y selección cooperativa; no distribución, CSD separado, SO intacto."
     }
+  },
+  {
+    "id": "2026-12-27-t56-ssd-n2-pendiente",
+    "kind": "progress",
+    "task": "T56-SSD-N2",
+    "stage": "N2 publicado; Node completo; CI nativa aún en curso.",
+    "evidence": {
+      "task": "T56-SSD-N2",
+      "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+      "scope": "Endurecimiento de ciclo de vida y pruebas negativas del propietario SSD en KWin v6.3.6 privado; sin distribución, nuevos filtros, permisos, CSD ni SO.",
+      "acceptance": "Compilar KWin privado; pasar nueve filas de interrupción y recuperación, N1 antes/después de timer, rueda y arrastre upstream, CI Node; verificar ausencia de cambios productivos y documentación/issue. No acredita integración con SO ni prueba física.",
+      "status": "pending",
+      "stage": "N2 publicado; Node completo; CI nativa aún en curso.",
+      "evidence": "Experimental d828a8771b810f1155a056d50d7b3fe2f2684f98 exacto, compare sólo 4 archivos tests/CI; 4/4 blobs upstream, transformación 6 y rechazo de reaplicación sin escritura parcial 6/6; cuatro blobs del commit releídos idénticos. Node run 52119088289 job 161159535551 success logs exactos 174/174, T56_FRAME_POLICY 36/36, T56_FRAME_MODULES 15/15. CI nativa run 52119088231 job 161159535251 in_progress, sin resultado de compilación ni prueba. Cuatro docs main 9ee9c673fa2c99216e52f53eda0ef2e8a8b74eca releídos idénticos, issue #50 abierto actualizado.",
+      "next": "Consultar run 52119088231 job 161159535251 para SHA d828a8771b810f1155a056d50d7b3fe2f2684f98; releer logs, corregir fallo concreto si aparece, verificar todas las filas y regresiones. No instalar ni continuar CSD antes de verificar N2."
+    }
   }
 ]
