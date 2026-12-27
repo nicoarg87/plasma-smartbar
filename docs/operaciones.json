@@ -2312,5 +2312,12 @@
     "commit": "d828a8771b810f1155a056d50d7b3fe2f2684f98",
     "evidence": "Experimental d828a8771b810f1155a056d50d7b3fe2f2684f98 exacto, compare sólo 4 archivos tests/CI; 4/4 blobs upstream, transformación 6 y rechazo de reaplicación sin escritura parcial 6/6; cuatro blobs del commit releídos idénticos. Node run 52119088289 job 161159535551 success logs exactos 174/174, T56_FRAME_POLICY 36/36, T56_FRAME_MODULES 15/15. CI nativa run 52119088231 job 161159535251 in_progress, sin resultado de compilación ni prueba. Cuatro docs main 9ee9c673fa2c99216e52f53eda0ef2e8a8b74eca releídos idénticos, issue #50 abierto actualizado.",
     "next": "Consultar run 52119088231 job 161159535251 para SHA d828a8771b810f1155a056d50d7b3fe2f2684f98; releer logs, corregir fallo concreto si aparece, verificar todas las filas y regresiones. No instalar ni continuar CSD antes de verificar N2."
+  },
+  {
+    "operation": "2026-12-27-t56-ssd-native-02",
+    "type": "checkpoint",
+    "commit": "137daba60e36eefd28025152f2d62ff217c9ddd1",
+    "evidence": "Run 52119088231 job 161159535251 SHA d828a8771b810f1155a056d50d7b3fe2f2684f98 failure tras compilación exitosa, QtTest 11 pass incl. init/cleanup, 2 fail, 0 skip. N1 beforeTimer y afterStationaryTimer PASS, siete marcadores N2 PASS (provider, focus, foreignMotion, foreignWheel, foreignPending, ownerGone, noAlternative). Origin/target timeout closedSpy.count() > 0 antes de llegar al comportamiento probado; no defecto del helper acreditado. Fallo propio del ensayo: sin flush explícito; hipótesis buffer sustentada por fuente upstream. Regresión upstream omitida por set -e. SHA 137daba60e36eefd28025152f2d62ff217c9ddd1 modifica sólo fixture y workflow, dos blobs releídos; flush Wayland, spy válido, closed obligatorio y QPointer nulo o isDeleted. Ambas suites siempre ejecutadas, matriz shell simulada 4/4. Blobs upstream 4/4, transformación 6, reaplicación rechazada sin escritura 6/6. Node exacto run 52121653375 job 161167688014 success 174/174, T56_FRAME_POLICY 36/36, T56_FRAME_MODULES 15/15. Native run 52121653407 job 161167688277 in_progress (dependencias), sin resultado aún. Cuatro docs main e076eaa94713f8078a30b650e4a2a2aae7a3ad5f releídos exactos, #50 abierto y releído.",
+    "next": "Consultar run nativo 52121653407 job 161167688277 por SHA 137daba60e36eefd28025152f2d62ff217c9ddd1; leer logs exactos y confirmar 9/9 interrupciones, recuperación, N1, testAxis/testPressToMove; si falla identificar señal/cierre real y corregir. No instalar ni avanzar CSD antes de verificar N2."
   }
 ]
