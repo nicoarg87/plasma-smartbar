@@ -2481,5 +2481,12 @@
       "native"
     ],
     "next": "Extraer función de snapshot del modelo real sin cambio funcional y probar equivalencia de la rueda SO, preservar orden visual y UUID; luego verificar proveedor cooperativo y adopción segura."
+  },
+  {
+    "operation": "2026-12-27-t56-ssd-native-06",
+    "type": "checkpoint",
+    "commit": "e43fbd9a9e2c2686bd47b011acc8c72b6bef572a",
+    "evidence": "Rama experimental avance fast-forward de 8b2da7c8e12c0e0c963fdfc2bbfe4462ae398cd2, compare solo tres archivos; blobs exactos 74c03e86136d557a4a656e952c71f1bf3141c084, bdad5be414f41a876ada55ddde0f10a44423015a, 7ac1c79ab1e7555d5be941747361755cd879497a releidos. Extraido snapshotQuickTaskWindows en QML real: mismos modelos, orden y guardia fullscreen/modo, sin nueva activacion, IPC ni sondeo; ciclo reutiliza snapshot, revalidacion y activacion intactas. Prueba original SO PASS, snapshot local 51/51, lectura separada no activa y no modifica ultimo UUID; fixture KWin incluye ambas funciones por sus limites existentes. qmllint local no disponible realmente (wrapper Qt5 sin ejecutable). CI SHA e43fbd9a9e2c2686bd47b011acc8c72b6bef572a runs 52161499380 Node, 52161499390 KWin virtual, 52161499372 paquete, 52161499414 Qt, 52161499407 dependencias, 52161499421 distribucion: sin resultado terminal al publicar. No instalacion ni activacion real del gesto.",
+    "next": "Verificar CI exacta de e43fbd9a9e2c2686bd47b011acc8c72b6bef572a y errores concretos; continuar por adaptador cooperativo de snapshot y propietario SSD, sin captura global ni cambios a KWin instalado. N6 abierta; CSD posterior."
   }
 ]
