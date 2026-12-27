@@ -333,7 +333,8 @@ Window {
             }
         }
     }
-    function cycleQuickTask(previousUuid, steps) {
+    // Read the existing ordered model only; no activation, IPC or polling.
+    function snapshotQuickTaskWindows() {
         if (!smartbarContinuousMode || bar.realTrackedFullscreen) return null
         const groups = []
         for (let i = 0; i < quickTaskGroups.count; ++i) {
@@ -352,6 +353,14 @@ Window {
                 windows.push({ uuid: String(item.windowUuids[0]), row: i })
             }
         }
+        return { groups: groups, windows: windows }
+    }
+
+    function cycleQuickTask(previousUuid, steps) {
+        const snapshot = snapshotQuickTaskWindows()
+        if (!snapshot) return null
+        const groups = snapshot.groups
+        const windows = snapshot.windows
         const target = QuickCycle.nextWindow(groups, windows, previousUuid, steps)
         if (!target) {
             console.warn("SmartBar SO rueda: grupos=", groups.length, "ventanas=", windows.length, "sin UUID elegible")

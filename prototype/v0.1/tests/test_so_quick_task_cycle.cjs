@@ -78,7 +78,7 @@ assert.match(button,/host.triggerSOButton\(false,/);
 assert.match(button,/host.openInstalledLauncher\("so"\)/);
 assert.match(bar,/property var quickTaskCycle: null/);
 assert.match(host,/id: quickTaskGroups\s*model: groupedKdeWindows/);
-const cycle=host.slice(host.indexOf("function cycleQuickTask"),host.indexOf("    // Current scope is read from KDE"));
+const cycle=host.slice(host.indexOf("function snapshotQuickTaskWindows"),host.indexOf("    // Current scope is read from KDE"));
 assert.match(cycle,/if \(bar.positionMode === "right"\) groups.reverse\(\)/);
 assert.match(cycle,/String\(current.windowUuids\[0\]\) !== target.uuid/);
 assert.match(cycle,/kdeWindows.requestActivate\(kdeWindows.index\(target.row, 0\)\)/);
@@ -98,8 +98,11 @@ const invoke = new Function("QuickCycle","console", `
     const kdeWindowObservers={count:rows.length,itemAt:i=>rejectRow&&i===1&&++readTarget>1?{windowUuids:["stale"]}:rows[i]};
     const kdeWindows={index:(row,col)=>({row,col}),requestActivate:idx=>calls.push(["activate",rows[idx.row].uuid])};
     ${cycle}
-    return {cycleQuickTask,calls,bar,probe,rows,reject(){rejectRow=true},disable(){smartbarContinuousMode=false}};
+    return {snapshotQuickTaskWindows,cycleQuickTask,calls,bar,probe,rows,reject(){rejectRow=true},disable(){smartbarContinuousMode=false}};
 `)(policy,{log(){},warn(){}});
+assert.deepEqual(invoke.snapshotQuickTaskWindows(), {groups,windows:windows.map(({uuid,row})=>({uuid,row}))});
+assert.deepEqual(invoke.calls,[]);
+assert.equal(invoke.probe.lastSoActivatedUuid,"");
 assert.equal(invoke.cycleQuickTask("d1",1).uuid,"d2");
 assert.deepEqual(invoke.calls,[["activate","d2"],["select","dolphin","dolphin"]]);
 assert.equal(invoke.probe.lastSoActivatedUuid,"d2");
@@ -108,6 +111,7 @@ assert.equal(invoke.cycleQuickTask("d1",1).uuid,"d2");
 invoke.bar.positionMode="right";
 assert.equal(invoke.cycleQuickTask("",1).uuid,"a");
 invoke.bar.realTrackedFullscreen=true;
+assert.equal(invoke.snapshotQuickTaskWindows(),null);
 assert.equal(invoke.cycleQuickTask("d1",1),null);
 invoke.bar.realTrackedFullscreen=false;
 const beforeRejected=invoke.calls.length;
@@ -115,6 +119,7 @@ invoke.reject();
 assert.equal(invoke.cycleQuickTask("d1",1),null);
 assert.equal(invoke.calls.length,beforeRejected);
 invoke.disable();
+assert.equal(invoke.snapshotQuickTaskWindows(),null);
 assert.equal(invoke.cycleQuickTask("d1",1),null);
 // Execute the actual QML event-processing function with mock host.
 const handler=wheel.slice(wheel.indexOf("    function handleWheel("),wheel.indexOf("    // Temporary icon"));

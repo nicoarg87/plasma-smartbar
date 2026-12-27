@@ -11,7 +11,7 @@ const read = rel => fs.readFileSync(path.join(__dirname, "..", rel), "utf8");
 const policy = new Function(read("package/contents/ui/SoledadQuickTaskCycle.js")
     .replace(/^\.pragma library\s*$/m, "") + "\nreturn {wheelStep,nextWindow};")();
 const qml = read("preview_soledad_input_mask.qml");
-const start = "    function cycleQuickTask(previousUuid, steps) {";
+const start = "    function snapshotQuickTaskWindows() {";
 const end = "\n    // Current scope is read from KDE,";
 assert.equal(qml.split(start).length, 2);
 assert.equal(qml.split(end).length, 2);
@@ -37,8 +37,12 @@ function fromSo(positionMode, groups, rows, previous, steps, mutate) {
     }};
     const fn = new Function("smartbarContinuousMode","bar","quickTaskGroups",
         "kdeWindowObservers","kdeWindows","QuickCycle","probe","console",
-        actualFunction + "\nreturn cycleQuickTask;");
-    const result = fn(true,bar,quickTaskGroups,kdeWindowObservers,kdeWindows,QuickCycle,{},quiet)(previous,steps);
+        actualFunction + "\nreturn {snapshotQuickTaskWindows,cycleQuickTask};");
+    const api = fn(true,bar,quickTaskGroups,kdeWindowObservers,kdeWindows,QuickCycle,{},quiet);
+    const snapshot = api.snapshotQuickTaskWindows();
+    assert.equal(captured,undefined); assert.equal(activated,null);
+    const result = api.cycleQuickTask(previous,steps);
+    assert.deepEqual(snapshot,captured);
     return {captured,result,activated};
 }
 const row = uuid => ({windowUuids:[uuid],appId:"app",appName:"App"});
