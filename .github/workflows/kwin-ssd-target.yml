@@ -7,6 +7,8 @@ on:
       - prototype/v0.1/tests/t56-ssd-native/**
       - prototype/v0.1/tests/t56-ssd-contract/order_pipe.h
       - prototype/v0.1/tests/t56-ssd-contract/pipe_fixture.py
+      - prototype/v0.1/tests/t56-ssd-contract/OrderPublisher.qml
+      - prototype/v0.1/preview_soledad_input_mask.qml
       - prototype/v0.1/package/contents/ui/SoledadQuickTaskCycle.js
       - .github/workflows/kwin-ssd-target.yml
   workflow_dispatch:
@@ -30,7 +32,7 @@ jobs:
           pacman -Syu --noconfirm --needed kwin breeze git cmake ninja python \
             extra-cmake-modules kdoctools krunner plasma-wayland-protocols \
             vulkan-headers wayland-protocols xorg-xwayland dbus qt6-wayland \
-            kpipewire libei libcap hwdata
+            kpipewire libei libcap hwdata plasma-workspace
           pacman -Q kwin qt6-base qt6-declarative qt6-wayland kdecoration breeze \
             extra-cmake-modules plasma-wayland-protocols wayland wayland-protocols
       - name: Fuente upstream 6.8.3 exacta y adaptación localizada
@@ -41,6 +43,14 @@ jobs:
           test "$(git -C /tmp/kwin-ssd-target rev-parse HEAD)" = 3e528155d822d41285a509d09751a88fa956267f
           python3 prototype/v0.1/tests/t56-ssd-target/apply_target.py /tmp/kwin-ssd-target
           git -C /tmp/kwin-ssd-target diff --check
+      - name: Preparar productor real de TasksModel privado
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -m 755 /tmp/kwin-ssd-target-model
+          python3 prototype/v0.1/tests/t56-ssd-target/model_provider.py prototype/v0.1 /tmp/kwin-ssd-target-model
+          g++ -std=c++17 -fPIC prototype/v0.1/tests/t56-ssd-target/model_provider.cpp \
+            $(pkg-config --cflags --libs Qt6Gui Qt6Qml Qt6Quick) -o /tmp/kwin-ssd-target-model/provider
       - name: Construir sólo el compositor de ensayo y prueba
         shell: bash
         run: |
@@ -55,14 +65,34 @@ jobs:
           set -euxo pipefail
           useradd --create-home --shell /bin/bash ssdtarget
           install -d -m 700 -o ssdtarget -g ssdtarget /tmp/kwin-ssd-target-runtime
+          # Register only the test executable and only the existing window
+          # management protocol in the disposable user's local service cache.
+          # Never disable the compositor's protocol permission check.
+          install -d -m 700 -o ssdtarget -g ssdtarget /home/ssdtarget/.local/share/applications
+          cat > /home/ssdtarget/.local/share/applications/org.plasmasmartbar.T56PrivateModel.desktop <<'DESKTOP'
+          [Desktop Entry]
+          Type=Application
+          Name=SmartBar private model fixture
+          Exec=/tmp/kwin-ssd-target-model/provider
+          NoDisplay=true
+          X-KDE-Wayland-Interfaces=org_kde_plasma_window_management
+          DESKTOP
+          for spec in Alpha Beta; do
+            printf '[Desktop Entry]\nType=Application\nName=SmartBar %s\nExec=/usr/bin/false\nNoDisplay=true\n' "$spec" > "/home/ssdtarget/.local/share/applications/org.smartbar.$spec.desktop"
+          done
+          chown ssdtarget:ssdtarget /home/ssdtarget/.local /home/ssdtarget/.local/share /home/ssdtarget/.local/share/applications /home/ssdtarget/.local/share/applications/*.desktop
+          runuser -u ssdtarget -- env HOME=/home/ssdtarget XDG_RUNTIME_DIR=/tmp/kwin-ssd-target-runtime QT_QPA_PLATFORM=offscreen \
+            dbus-run-session -- kbuildsycoca6 --noincremental
           install -m 644 prototype/v0.1/tests/t56-ssd-contract/pipe_fixture.py /tmp/kwin-ssd-target-pipe-fixture.py
           native_status=0
-          runuser -u ssdtarget -- env HOME=/home/ssdtarget XDG_RUNTIME_DIR=/tmp/kwin-ssd-target-runtime \
+          runuser -u ssdtarget -- env -u KWIN_WAYLAND_NO_PERMISSION_CHECKS -u WAYLAND_SOCKET HOME=/home/ssdtarget XDG_RUNTIME_DIR=/tmp/kwin-ssd-target-runtime \
             LIBGL_ALWAYS_SOFTWARE=1 QT_QPA_PLATFORM=offscreen \
             SMARTBAR_T56_PIPE_FIXTURE=/tmp/kwin-ssd-target-pipe-fixture.py \
+            SMARTBAR_T56_REAL_MODEL=/tmp/kwin-ssd-target-model/provider \
+            SMARTBAR_T56_REAL_MODEL_QML=/tmp/kwin-ssd-target-model/model-provider.qml \
             dbus-run-session -- /tmp/kwin-ssd-target-build/bin/testDecorationInput \
             testSmartbarSsd testSmartbarSsdFailures testSmartbarSsdExcludedInput \
-            testSmartbarSsdFullscreen testSmartbarSsdSharedSelector testSmartbarSsdTargetAutoscroll testSmartbarSsdOrderedSnapshot testSmartbarSsdPipeOwner -v1 || native_status=$?
+            testSmartbarSsdFullscreen testSmartbarSsdSharedSelector testSmartbarSsdTargetAutoscroll testSmartbarSsdOrderedSnapshot testSmartbarSsdPipeOwner testSmartbarSsdRealModelOwner -v1 || native_status=$?
           regression_status=0
           runuser -u ssdtarget -- env HOME=/home/ssdtarget XDG_RUNTIME_DIR=/tmp/kwin-ssd-target-runtime \
             LIBGL_ALWAYS_SOFTWARE=1 QT_QPA_PLATFORM=offscreen \

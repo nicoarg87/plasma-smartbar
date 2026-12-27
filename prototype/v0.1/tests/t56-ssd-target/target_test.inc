@@ -269,3 +269,164 @@ void DecorationInputTest::testSmartbarSsdPipeOwner()
     QVERIFY(!mailbox.current());
     qInfo("SMARTBAR_T56_PIPE_OWNER=pass live_native_frames reversed_update killed_provider original_release restart_next_press");
 }
+
+void DecorationInputTest::testSmartbarSsdRealModelOwner()
+{
+    auto [a, sa, ta, da] = showWindow();
+    QVERIFY(a);
+    auto [b, sb, tb, db] = showWindow();
+    QVERIFY(b);
+    auto [c, sc, tc, dc] = showWindow();
+    QVERIFY(c);
+    ta->set_app_id(QStringLiteral("org.smartbar.Alpha"));
+    tb->set_app_id(QStringLiteral("org.smartbar.Alpha"));
+    tc->set_app_id(QStringLiteral("org.smartbar.Beta"));
+    ta->set_title(QStringLiteral("T56 Alpha one"));
+    tb->set_title(QStringLiteral("T56 Alpha two"));
+    tc->set_title(QStringLiteral("T56 Beta"));
+    QVERIFY(Test::waylandSync());
+    QTRY_COMPARE(a->desktopFileName(), QStringLiteral("org.smartbar.Alpha"));
+    QTRY_COMPARE(b->desktopFileName(), a->desktopFileName());
+    QTRY_COMPARE(c->desktopFileName(), QStringLiteral("org.smartbar.Beta"));
+    a->move(QPointF(100, 100));
+    b->move(QPointF(100, 300));
+    c->move(QPointF(100, 500));
+    const QUuid aId = a->internalId(), bId = b->internalId(), cId = c->internalId();
+    const QSet<QUuid> siblings{aId, bId};
+    const QSet<QUuid> all{aId, bId, cId};
+    const auto geometryA = a->frameGeometry(), geometryB = b->frameGeometry();
+    SmartbarSsdSharedSelector selector;
+    QVERIFY(selector.ready());
+    QProcess child;
+    SmartbarT56::OrderPipe mailbox(child);
+    const auto program = qEnvironmentVariable("SMARTBAR_T56_REAL_MODEL");
+    const auto fixture = qEnvironmentVariable("SMARTBAR_T56_REAL_MODEL_QML");
+    QVERIFY(!program.isEmpty() && !fixture.isEmpty());
+    auto environment = QProcessEnvironment::systemEnvironment();
+    environment.insert(QStringLiteral("WAYLAND_DISPLAY"), qAppName());
+    environment.insert(QStringLiteral("QT_QPA_PLATFORM"), QStringLiteral("wayland"));
+    environment.insert(QStringLiteral("QT_QUICK_BACKEND"), QStringLiteral("software"));
+    environment.remove(QStringLiteral("WAYLAND_SOCKET"));
+    environment.remove(QStringLiteral("QT_WAYLAND_SHELL_INTEGRATION"));
+    environment.remove(QStringLiteral("KWIN_WAYLAND_NO_PERMISSION_CHECKS"));
+    child.setProcessEnvironment(environment);
+    QObject::connect(&child, &QProcess::readyReadStandardError, &child, [&] {
+        const auto bytes = child.readAllStandardError();
+        if (!bytes.isEmpty()) qInfo().noquote() << "T56 private model diagnostic:" << QString::fromUtf8(bytes.left(2048));
+    });
+    quint32 timestamp = 1;
+    bool held = false;
+    const auto cleanup = qScopeGuard([&] {
+        if (held) { RELEASE; }
+        setSmartbarSsdTestSelector({});
+        if (child.state() != QProcess::NotRunning) {
+            child.kill();
+            child.waitForFinished(3000); // test teardown only
+        }
+    });
+    // Validate the real producer's membership against native identities and
+    // require two distinct windows in one group, not one app-level row.
+    QList<QUuid> ordered;
+    const auto read = [&](const QSet<QUuid> &expected) {
+        const auto data = mailbox.current();
+        if (!data) return false;
+        const auto rows = data->value(QStringLiteral("windows")).toArray();
+        const auto groups = data->value(QStringLiteral("groups")).toArray();
+        QSet<QUuid> rowIds, groupIds;
+        QList<QUuid> candidate;
+        bool grouped = false;
+        if (rows.size() != expected.size() || groups.size() != (expected.size() == 3 ? 2 : 1)) return false;
+        for (const auto row : rows) rowIds.insert(QUuid(row.toObject().value(QStringLiteral("uuid")).toString()));
+        for (const auto group : groups) {
+            QStringList ids;
+            QSet<QUuid> same;
+            for (const auto id : group.toObject().value(QStringLiteral("ids")).toArray()) {
+                ids.append(id.toString());
+                same.insert(QUuid(id.toString()));
+            }
+            grouped |= same == siblings;
+            std::sort(ids.begin(), ids.end());
+            for (const auto &id : ids) {
+                const QUuid uuid(id);
+                if (groupIds.contains(uuid)) return false;
+                groupIds.insert(uuid);
+                candidate.append(uuid);
+            }
+        }
+        if (!grouped || rowIds != expected || groupIds != expected || candidate.size() != expected.size()) return false;
+        ordered = candidate;
+        return true;
+    };
+    const auto window = [&](const QUuid &id) -> Window * {
+        if (id == aId) return a;
+        if (id == bId) return b;
+        if (id == cId) return c;
+        return nullptr;
+    };
+    setSmartbarSsdTestSelector([&](Window *current, int steps) -> QPointer<Window> {
+        const auto order = mailbox.current();
+        return order ? selector.selectOrdered(current, steps, *order) : QPointer<Window>{};
+    });
+    child.start(program, {fixture});
+    QTRY_COMPARE(child.state(), QProcess::Running);
+    QTRY_VERIFY_WITH_TIMEOUT(read(all), 15000);
+    QVERIFY(!mailbox.poisoned());
+    const auto revision = mailbox.revision();
+    qInfo("SMARTBAR_T56_REAL_MODEL=3 individual 2 grouped_apps");
+    workspace()->activateWindow(b);
+    QTRY_COMPARE(workspace()->activeWindow(), b);
+    const auto title = [](Window *w) {
+        return QPointF(w->frameGeometry().center().x(), w->y() + w->frameMargins().top() / 2.0);
+    };
+    MOTION(title(b));
+    QVERIFY(input()->pointer()->decoration());
+    QCOMPARE(input()->pointer()->decoration()->window(), b);
+    QCOMPARE(b->decoration()->sectionUnderMouse(), Qt::TitleBarArea);
+    PRESS;
+    held = true;
+    int index = ordered.indexOf(bId);
+    QVERIFY(index >= 0);
+    for (const int direction : {1, 1, 1, -1, 1}) {
+        index = (index + direction + ordered.size()) % ordered.size();
+        Test::pointerAxisVertical(-15.0 * direction, timestamp++, -120 * direction, PointerAxisSource::Wheel);
+        QTRY_COMPARE(workspace()->activeWindow(), window(ordered.at(index)));
+    }
+    QCOMPARE(workspace()->activeWindow(), b);
+    // Remove only the third disposable client while the native hold is live.
+    dc.reset(); tc.reset(); sc.reset();
+    QVERIFY(Test::waylandSync());
+    QTRY_VERIFY_WITH_TIMEOUT(read(siblings) && mailbox.revision() > revision, 10000);
+    QVERIFY(!mailbox.poisoned());
+    Test::pointerAxisVertical(-15.0, timestamp++, -120, PointerAxisSource::Wheel);
+    QTRY_COMPARE(workspace()->activeWindow(), a);
+    child.kill();
+    QTRY_COMPARE(child.state(), QProcess::NotRunning);
+    QVERIFY(!mailbox.current());
+    Test::pointerAxisVertical(-15.0, timestamp++, -120, PointerAxisSource::Wheel);
+    QCOMPARE(workspace()->activeWindow(), a);
+    // Restore provider but never inherit the original claimed sequence.
+    child.start(program, {fixture});
+    QTRY_COMPARE(child.state(), QProcess::Running);
+    QTRY_VERIFY_WITH_TIMEOUT(read(siblings), 15000);
+    Test::pointerAxisVertical(-15.0, timestamp++, -120, PointerAxisSource::Wheel);
+    QCOMPARE(workspace()->activeWindow(), a);
+    RELEASE;
+    held = false;
+    QVERIFY(!workspace()->moveResizeWindow());
+    QCOMPARE(a->frameGeometry(), geometryA);
+    QCOMPARE(b->frameGeometry(), geometryB);
+    QTest::qWait(QGuiApplication::styleHints()->mouseDoubleClickInterval() + 20);
+    workspace()->activateWindow(b);
+    QTRY_COMPARE(workspace()->activeWindow(), b);
+    MOTION(title(b));
+    PRESS;
+    held = true;
+    Test::pointerAxisVertical(-15.0, timestamp++, -120, PointerAxisSource::Wheel);
+    QTRY_COMPARE(workspace()->activeWindow(), a);
+    RELEASE;
+    held = false;
+    QCOMPARE(a->frameGeometry(), geometryA);
+    QCOMPARE(b->frameGeometry(), geometryB);
+    QVERIFY(!workspace()->moveResizeWindow());
+    qInfo("SMARTBAR_T56_REAL_MODEL_OWNER=pass same_private_session initial3_to2 forward_reverse_wrap disconnect_restart release_no_move");
+}

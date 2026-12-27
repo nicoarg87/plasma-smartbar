@@ -77,9 +77,9 @@ def fixture():
 
 def test_cpp(text):
     text = base.once(base.test_cpp(text), '#include "smartbar_t56_ssd_selector.h"\n',
-                     '#include "smartbar_t56_ssd_selector.h"\n#include "smartbar_t56_order_pipe.h"\n')
+                     '#include "smartbar_t56_ssd_selector.h"\n#include "smartbar_t56_order_pipe.h"\n#include <QProcessEnvironment>\n#include <algorithm>\n')
     return base.once(text, "    void testSmartbarSsdSharedSelector();",
-                     "    void testSmartbarSsdSharedSelector();\n    void testSmartbarSsdTargetAutoscroll();\n    void testSmartbarSsdOrderedSnapshot();\n    void testSmartbarSsdPipeOwner();")
+                     "    void testSmartbarSsdSharedSelector();\n    void testSmartbarSsdTargetAutoscroll();\n    void testSmartbarSsdOrderedSnapshot();\n    void testSmartbarSsdPipeOwner();\n    void testSmartbarSsdRealModelOwner();")
 
 
 def apply(root):

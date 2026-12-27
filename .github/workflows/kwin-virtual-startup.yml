@@ -13,6 +13,7 @@ on:
       - "prototype/v0.1/preview_*_input_mask.qml"
       - "prototype/v0.1/tests/kwin_wheel_real_model.py"
       - "prototype/v0.1/tests/t56-ssd-contract/**"
+      - "prototype/v0.1/tests/t56-ssd-target/model_provider*"
   workflow_dispatch:
 permissions:
   contents: read
@@ -278,6 +279,19 @@ jobs:
           grep -Fx 'automaticEnabled=false' "$XDG_CONFIG_HOME/PlasmaSmartBar/LayerShellProbe.conf"
           test ! -e "$XDG_CONFIG_HOME/autostart/plasma-smartbar-experimental.desktop"
           # Real KDE TasksModel + exact wheel/host policy, direct handler test only.
+          # Also smoke the standalone model provider used by the target native
+          # test, before the original wheel fixture removes a control window.
+          mkdir "$work/model"
+          python3 prototype/v0.1/tests/t56-ssd-target/model_provider.py prototype/v0.1 "$work/model"
+          g++ -std=c++17 -fPIC prototype/v0.1/tests/t56-ssd-target/model_provider.cpp \
+            $(pkg-config --cflags --libs Qt6Gui Qt6Qml Qt6Quick) -o "$work/model/provider"
+          privateDesktop="$XDG_DATA_HOME/applications/org.plasmasmartbar.T56PrivateModel.desktop"
+          printf '[Desktop Entry]\nType=Application\nName=SmartBar private model fixture\nExec=%s\nNoDisplay=true\nX-KDE-Wayland-Interfaces=org_kde_plasma_window_management\n' "$work/model/provider" > "$privateDesktop"
+          kbuildsycoca6 --noincremental
+          env -u QT_WAYLAND_SHELL_INTEGRATION QT_QPA_PLATFORM=wayland QT_QUICK_BACKEND=software \
+            timeout 20s python3 prototype/v0.1/tests/t56-ssd-target/model_provider_smoke.py "$work/model/provider" "$work/model/model-provider.qml"
+          rm -f "$privateDesktop"
+          kbuildsycoca6 --noincremental
           mkdir "$work/wheel"
           cmake -S prototype/v0.1/tests/t56-ssd-contract -B "$work/pipe-build"
           cmake --build "$work/pipe-build" --target ssd_pipe_contract --parallel 2
