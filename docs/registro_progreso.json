@@ -4396,5 +4396,21 @@
       ],
       "next": "N5: portar ensayo privado a upstream 6.8.3 de versión de mantenedor kwin 6.8.3-1.1, verificar diferencias de fuente y build sin modificar KWin instalado; snapshot cooperativo y CSD posterior."
     }
+  },
+  {
+    "id": "2026-12-27-t56-ssd-n5-pendiente",
+    "kind": "progress",
+    "task": "T56-SSD-N5",
+    "stage": "N5 publicado; Node aprobado, dependencias y transformación correctas; compilación nativa en curso.",
+    "evidence": {
+      "task": "T56-SSD-N5",
+      "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+      "scope": "Portabilidad del ensayo SSD al upstream KWin 6.8.3 correspondiente a paquete CachyOS 6.8.3-1.1 informado, inspección de diferencias de empaquetado y prueba privada sin modificar compositor instalado/panel/SO/CSD.",
+      "acceptance": "KWin upstream 6.8.3 exacto compilado, 25 filas previas + nueva fila autoscroll verificadas, regresiones upstream, Node, publicación/documentación exactas; contenedor Arch privado, no equivalencia binaria CachyOS ni distribución.",
+      "status": "pending",
+      "stage": "N5 publicado; Node aprobado, dependencias y transformación correctas; compilación nativa en curso.",
+      "evidence": "Corte df6df9fe5ba8cb36d3ec00fa199929379fffbf28: tres archivos nuevos tests/CI, blobs exactos a85d0baf18e93f45450d21a378e4b8628e1da3c5, ebad9fa739cd95895314ed031906f2d597c3ebad, 0a8acdc755aadea87ee4024d60edb3b7b55111da. Cinco blobs upstream 6.8.3 exactos (commit 3e528155d822d41285a509d09751a88fa956267f), transformación 9, reaplicación rechazada sin escritura 9/9, drift alterado rechazado sin escritura, YAML y bash -n 4; selector común intacto. Node run 52155839473 job 161277183401 success 174/174, T56_FRAME_POLICY 36/36, T56_FRAME_MODULES 15/15. CI nativa run 52155839542 job 161277183513 in_progress en construcción, pasos dependencias Arch y fuente/transformación success, aún sin resultado QtTest. Receta exacta CachyOS 6.8.3-1.1 no recuperada, no equivalencia binaria demostrada. Cuatro docs main ed738cc12b5f4da9c19c81563e72b0e1a5dc4034 releídos idénticos y #50 actualizado/releído abierto; prioridad reiterada por mantenedor.",
+      "next": "Consultar CI nativa 52155839542 job 161277183513 SHA exacto df6df9fe5ba8cb36d3ec00fa199929379fffbf28; confirmar 25 filas previas + autoscroll, suites upstream y estados de retorno, corregir fallos concretos; después resolver snapshot real SO y vía CSD cooperativa separada. No modificar ni instalar KWin/panel/SO/CSD."
+    }
   }
 ]
