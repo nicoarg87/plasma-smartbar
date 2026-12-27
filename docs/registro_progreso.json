@@ -4234,5 +4234,70 @@
       "evidence": "SHA 3677f2a0896429ee7d929d67e0748a20940513b3 native run 52126982133 job 161184697642 failure tras compilación exitosa; 16 pass incl. init/cleanup, 6 fail, 0 skip, 56204ms. N1 2/2, N2 9/9, N3 minimize/maximize/resizeBorder 3/9; close clickedSpy=1 pero closeRequested 0; clientContent enteredSurface null; cuatro fullscreen changeFullscreen false tras 5s; hipótesis sincronización Wayland, no defecto helper confirmado. Regresión upstream 9 pass, 0 fail, 4 XFAIL esperados, 57ms, SSD native_status=6 regression_status=0. Corrección 87ba037d6e4c1c05ee62595955969596d49bfa99 únicamente fixture, blob cbaa9449a6fbc162b647c81ebe8d13ad967fb01e exacto, compare 1 archivo. Fuente upstream Test::waylandSync test_helpers.cpp blob 21eaeee42087951b084727ad03ac159e9c73500c; round trip, spies válidos, diagnóstico granular, aserciones originales preservadas. Local 4/4 blobs, transformación 6 y reaplicación rechazada sin escritura 6/6, diff --check sin errores. Node exacto run 52130413096 job 161195722324 success 174/174, T56_FRAME_POLICY 36/36, T56_FRAME_MODULES 15/15. CI native run 52130413098 job 161195722261 in_progress en dependencias; sin resultado de compilación o ensayo de corrección. Cuatro docs main 6fa986a0b61b38e9b10e4307f74a433f703614a0 releídos exactos, #50 actualizado, releído y abierto.",
       "next": "Consultar run 52130413098 job 161195722261 por SHA 87ba037d6e4c1c05ee62595955969596d49bfa99; logs exactos de 9 filas N3, N1/N2 y regresiones. Si falla, identificar subfase concreta, corregir sólo causa; N4 integración cooperativa y versión objetivo después de verificar N3. No instalar ni pasar CSD ni modificar SO."
     }
+  },
+  {
+    "id": "2026-12-27-t56-ssd-n3-nativo-verificado",
+    "kind": "progress",
+    "task": "T56-SSD-N3",
+    "stage": "N3 nativo verificado",
+    "evidence": {
+      "task": "T56-SSD-N3",
+      "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+      "scope": "Prueba y protección de controles, bordes, contenido y fullscreen (incluidas transiciones durante la secuencia) del propietario SSD en KWin v6.3.6 privado; sin distribución, nuevas capturas, permisos, CSD ni SO.",
+      "acceptance": "KWin privado compilado, cinco filas exclusión de controles/borde/contenido verifican acciones originales, cuatro filas fullscreen verifican origen/candidato/transición solicitada y efectiva/recovery; N1/N2 y regresiones upstream, Node, publicación y documentación exactas. Sin prueba física/integración SO.",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "static",
+        "ci",
+        "native",
+        "document"
+      ],
+      "commits": [
+        "87ba037d6e4c1c05ee62595955969596d49bfa99",
+        "f59cb445efd56d23ef45b7cf56b08d1762896805"
+      ],
+      "checks": [
+        {
+          "kind": "static",
+          "result": "pass",
+          "evidence": "4/4 blobs upstream, transformación 6/reaplicación rechazada sin escritura 6/6; compare N2→N3 cuatro tests/CI, corrección sólo fixture blob cbaa9449a6fbc162b647c81ebe8d13ad967fb01e."
+        },
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "SHA 87ba037d6e4c1c05ee62595955969596d49bfa99, run 52130413098 job 161195722261 success todos pasos; Node 52130413096 job 161195722324 success 174/174, T56_FRAME_POLICY 36/36, T56_FRAME_MODULES 15/15."
+        },
+        {
+          "kind": "native",
+          "result": "pass",
+          "evidence": "N1 2/2, N2 9/9 y N3 9/9 con marcadores exactos; minimize/maximize/close/resizeBorder/clientContent, sourceFullscreen/candidateFullscreen/originTransition/targetTransition. 22 pass incl. init/cleanup, 0 fail, 0 skip, 7601 ms; upstream 9 pass, 0 fail, 4 XFAIL esperados, 52ms; SSD native_status=0 regression_status=0. KWin v6.3.6 privado, no físico ni SO."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Cuatro docs main f59cb445efd56d23ef45b7cf56b08d1762896805 releídos exactos; issue #50 actualizado y abierto."
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "3d15bb2d257a282a75121449eb02c396c07814ff"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "d2fb70e9846637e6b9a11a0e84e2b10cb7d96ce5"
+        },
+        {
+          "path": "docs/ARQUITECTURA_MODULAR.md",
+          "blob": "e14d98d9c06181f6528f3b98d81ec110da6cc725"
+        },
+        {
+          "path": "docs/ESTABILIZACION_BETA_2026-12-21.md",
+          "blob": "73f6c7be710f9e4ea02b2a2073d6904c98982ad7"
+        }
+      ],
+      "next": "N4: integrar política de selección reutilizada de SO en KWin privado, identidad individual estable, filtros y degradación; después versión objetivo. No instalar, CSD posterior independiente."
+    }
   }
 ]
