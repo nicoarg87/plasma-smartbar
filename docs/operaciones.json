@@ -2331,5 +2331,21 @@
     "operation": "2026-12-27-t56-ssd-native-02",
     "type": "close",
     "progressId": "2026-12-27-t56-ssd-n2-nativo-verificado"
+  },
+  {
+    "operation": "2026-12-27-t56-ssd-native-03",
+    "type": "start",
+    "task": "T56-SSD-N3",
+    "scope": "Prueba y protección de controles, bordes, contenido y fullscreen (incluidas transiciones durante la secuencia) del propietario SSD en KWin v6.3.6 privado; sin distribución, nuevas capturas, permisos, CSD ni SO.",
+    "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+    "baseMain": "e18fd699c826ef635d94d29e141c1b6fa3076f86",
+    "baseExperimental": "137daba60e36eefd28025152f2d62ff217c9ddd1",
+    "requiredChecks": [
+      "static",
+      "ci",
+      "native",
+      "document"
+    ],
+    "next": "Inspeccionar rutas nativas de controles, borde, contenido y fullscreen, probar exclusión de claim y acciones nativas/release, proteger transiciones y recuperación; conservar N1/N2 y regresiones."
   }
 ]
