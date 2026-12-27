@@ -1,0 +1,31 @@
+name: T56 SSD - contrato de orden con Qt
+on:
+  push:
+    branches: [prototype/v0.1-islas-so]
+    paths:
+      - prototype/v0.1/tests/t56-ssd-contract/**
+      - prototype/v0.1/tests/t56-ssd-native/ssd_selector.h
+      - prototype/v0.1/tests/t56-ssd-native/apply_experiment.py
+      - prototype/v0.1/package/contents/ui/SoledadQuickTaskCycle.js
+      - .github/workflows/kwin-ssd-order-contract.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qt:
+    runs-on: ubuntu-latest
+    container: debian:13
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Dependencias Qt de prueba aislada
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends cmake g++ make python3 qt6-base-dev qt6-declarative-dev
+      - name: Compilar selector publicado y política SO exacta
+        run: |
+          cmake -S prototype/v0.1/tests/t56-ssd-contract -B /tmp/t56-order-contract
+          cmake --build /tmp/t56-order-contract --parallel 2
+          ctest --test-dir /tmp/t56-order-contract -V
