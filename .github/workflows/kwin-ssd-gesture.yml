@@ -56,9 +56,14 @@ jobs:
           set -euxo pipefail
           useradd --create-home --shell /bin/bash ssdtest
           install -d -m 700 -o ssdtest -g ssdtest /tmp/kwin-ssd-runtime
+          native_status=0
           runuser -u ssdtest -- env HOME=/home/ssdtest XDG_RUNTIME_DIR=/tmp/kwin-ssd-runtime \
             LIBGL_ALWAYS_SOFTWARE=1 QT_QPA_PLATFORM=offscreen \
-            dbus-run-session -- /tmp/kwin-ssd-build/bin/testDecorationInput testSmartbarSsd testSmartbarSsdFailures -v1
+            dbus-run-session -- /tmp/kwin-ssd-build/bin/testDecorationInput testSmartbarSsd testSmartbarSsdFailures -v1 || native_status=$?
+          regression_status=0
           runuser -u ssdtest -- env HOME=/home/ssdtest XDG_RUNTIME_DIR=/tmp/kwin-ssd-runtime \
             LIBGL_ALWAYS_SOFTWARE=1 QT_QPA_PLATFORM=offscreen \
-            dbus-run-session -- /tmp/kwin-ssd-build/bin/testDecorationInput testAxis testPressToMove -v1
+            dbus-run-session -- /tmp/kwin-ssd-build/bin/testDecorationInput testAxis testPressToMove -v1 || regression_status=$?
+          echo "SSD native_status=$native_status regression_status=$regression_status"
+          test "$native_status" -eq 0
+          test "$regression_status" -eq 0

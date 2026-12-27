@@ -170,13 +170,19 @@ void DecorationInputTest::testSmartbarSsdFailures()
     } else if (interruption == QStringLiteral("origin") || interruption == QStringLiteral("target")) {
         const bool closeOrigin = interruption == QStringLiteral("origin");
         Window *closing = closeOrigin ? c : a;
+        const QPointer<Window> closingGuard(closing);
         QSignalSpy closedSpy(closing, &Window::closed);
+        QVERIFY(closedSpy.isValid());
         if (closeOrigin) {
             dc.reset(); tc.reset(); sc.reset();
         } else {
             da.reset(); ta.reset(); sa.reset();
         }
+        // Wayland destructor requests can remain buffered in the client.
+        // Flush explicitly and still require the server-side closed signal.
+        Test::flushWaylandConnection();
         QTRY_VERIFY(closedSpy.count() > 0);
+        QVERIFY(!closingGuard || closingGuard->isDeleted());
     } else if (interruption == QStringLiteral("focus")) {
         workspace()->activateWindow(b);
         QTRY_COMPARE(workspace()->activeWindow(), b);
