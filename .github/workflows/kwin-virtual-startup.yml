@@ -12,6 +12,7 @@ on:
       - "prototype/v0.1/package/**"
       - "prototype/v0.1/preview_*_input_mask.qml"
       - "prototype/v0.1/tests/kwin_wheel_real_model.py"
+      - "prototype/v0.1/tests/t56-ssd-contract/**"
   workflow_dispatch:
 permissions:
   contents: read
@@ -278,11 +279,15 @@ jobs:
           test ! -e "$XDG_CONFIG_HOME/autostart/plasma-smartbar-experimental.desktop"
           # Real KDE TasksModel + exact wheel/host policy, direct handler test only.
           mkdir "$work/wheel"
-          python3 prototype/v0.1/tests/kwin_wheel_real_model.py "$(dirname "$(dirname "$binary")")" "$work/wheel"
-          env -u QT_WAYLAND_SHELL_INTEGRATION QT_QPA_PLATFORM=wayland QT_QUICK_BACKEND=software SMARTBAR_CONTINUOUS=0 SMARTBAR_ENABLE_REAL_TRAY=0 timeout 35s "$binary" "$work/wheel/wheel-fixture.qml" > "$work/wheel.log" 2>&1 || { cat "$work/wheel.log"; exit 1; }
+          cmake -S prototype/v0.1/tests/t56-ssd-contract -B "$work/pipe-build"
+          cmake --build "$work/pipe-build" --target ssd_pipe_contract --parallel 2
+          python3 prototype/v0.1/tests/kwin_wheel_real_model.py "$(dirname "$(dirname "$binary")")" "$work/wheel" --pipe
+          env -u QT_WAYLAND_SHELL_INTEGRATION QT_QPA_PLATFORM=wayland QT_QUICK_BACKEND=software SMARTBAR_CONTINUOUS=0 SMARTBAR_ENABLE_REAL_TRAY=0 timeout 40s "$work/pipe-build/ssd_pipe_contract" --live python3 -u prototype/v0.1/tests/t56-ssd-contract/live_relay.py "$binary" "$work/wheel/wheel-fixture.qml" > "$work/wheel.log" 2>&1 || { cat "$work/wheel.log"; exit 1; }
           cat "$work/wheel.log"
           grep -F KWIN_SO_WHEEL_VERIFIED=4/4 "$work/wheel.log"
           grep -F KWIN_SO_ORDER_SNAPSHOT=2/2 "$work/wheel.log"
+          grep -F T56_PIPE_LIVE=pass "$work/wheel.log"
+          if grep -F SMARTBAR_T56_PIPE_FRAME "$work/wheel.log"; then exit 1; fi
           plasma-smartbar uninstall
           test ! -e "$desktop"
           test ! -L "$desktop"

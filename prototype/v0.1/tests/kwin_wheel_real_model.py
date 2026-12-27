@@ -134,4 +134,26 @@ Window {
     }
 }
 '''
+if len(sys.argv) == 4 and sys.argv[3] == "--pipe":
+    # Only the disposable fixture emits frames. The relay strips payloads
+    # from diagnostic logs and sends them over its inherited stdout pipe.
+    first = '                        console.log("KWIN_SO_ORDER_SNAPSHOT=2/2 data_only real_task_model")'
+    next_stage = '                probe.stage++'
+    assert fixture.count(first) == 1 and fixture.count(next_stage) == 1
+    fixture = fixture.replace(first, first + '''
+                        console.log("SMARTBAR_T56_PIPE_FRAME " +
+                            JSON.stringify({version: 1, revision: 1, snapshot: order}))''')
+    fixture = fixture.replace(next_stage, next_stage + '''
+                if (probe.stage === 2) {
+                    const order = probe.snapshotQuickTaskOrder()
+                    if (!order) {
+                        probe.failTest("second real order unavailable")
+                        return
+                    }
+                    console.log("SMARTBAR_T56_PIPE_FRAME " +
+                        JSON.stringify({version: 1, revision: 2, snapshot: order}))
+                }''')
+elif len(sys.argv) != 3:
+    raise SystemExit("usage: kwin_wheel_real_model.py release work [--pipe]")
+
 (work / "wheel-fixture.qml").write_text(fixture)
