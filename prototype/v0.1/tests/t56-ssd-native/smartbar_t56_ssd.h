@@ -43,7 +43,7 @@ public:
         ownerPresent(); // Retire a transaction if its physical owner disappeared.
         if (!m_selector || !window || !event->device || m_claimed ||
             event->button != Qt::LeftButton || event->buttons != Qt::LeftButton ||
-            event->modifiers != Qt::NoModifier || !window->isDecorated() ||
+            event->modifiers != Qt::NoModifier || !window->isDecorated() || blockedFullscreen(window) ||
             window->decoration()->sectionUnderMouse() != Qt::TitleBarArea ||
             !window->smartbarSsdTestCanClaim()) {
             return;
@@ -132,6 +132,7 @@ public:
             event->orientation == Qt::Vertical && event->deltaV120 != 0;
         if (event->buttons != Qt::LeftButton || event->modifiers != Qt::NoModifier ||
             !m_selector || !eligible(m_current.data()) || !m_origin || m_origin->isDeleted() ||
+            blockedFullscreen(m_origin.data()) || !m_origin->isDecorated() ||
             m_origin->decoration() != m_decoration.data() ||
             workspace()->mostRecentlyActivatedWindow() != m_expectedFocus.data()) {
             if (m_claimed) {
@@ -219,12 +220,19 @@ private:
         return false;
     }
 
+    // A requested transition is already incompatible with a titlebar gesture,
+    // even before the Wayland client acknowledges its fullscreen configure.
+    static bool blockedFullscreen(Window *window)
+    {
+        return window->isFullScreen() || window->isRequestedFullScreen();
+    }
+
     static bool eligible(Window *window)
     {
         return window && workspace()->stackingOrder().contains(window) &&
             !window->isDeleted() && window->isClient() && !window->isSpecialWindow() &&
             window->wantsInput() && window->isOnCurrentDesktop() && window->isOnCurrentActivity() &&
-            !window->isFullScreen();
+            !blockedFullscreen(window);
     }
 
     void reset()

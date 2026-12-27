@@ -59,7 +59,7 @@ jobs:
           native_status=0
           runuser -u ssdtest -- env HOME=/home/ssdtest XDG_RUNTIME_DIR=/tmp/kwin-ssd-runtime \
             LIBGL_ALWAYS_SOFTWARE=1 QT_QPA_PLATFORM=offscreen \
-            dbus-run-session -- /tmp/kwin-ssd-build/bin/testDecorationInput testSmartbarSsd testSmartbarSsdFailures -v1 || native_status=$?
+            dbus-run-session -- /tmp/kwin-ssd-build/bin/testDecorationInput testSmartbarSsd testSmartbarSsdFailures testSmartbarSsdExcludedInput testSmartbarSsdFullscreen -v1 || native_status=$?
           regression_status=0
           runuser -u ssdtest -- env HOME=/home/ssdtest XDG_RUNTIME_DIR=/tmp/kwin-ssd-runtime \
             LIBGL_ALWAYS_SOFTWARE=1 QT_QPA_PLATFORM=offscreen \

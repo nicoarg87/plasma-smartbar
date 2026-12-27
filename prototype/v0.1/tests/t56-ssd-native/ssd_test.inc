@@ -231,3 +231,256 @@ void DecorationInputTest::testSmartbarSsdFailures()
     QCOMPARE(requests, requestsBefore + 2);
     qInfo("SMARTBAR_T56_SSD_FAILURE=%s", qPrintable(interruption));
 }
+
+void DecorationInputTest::testSmartbarSsdExcludedInput_data()
+{
+    QTest::addColumn<QString>("area");
+    for (const char *name : {"minimize", "maximize", "close", "resizeBorder", "clientContent"}) {
+        QTest::newRow(name) << QString::fromLatin1(name);
+    }
+}
+
+void DecorationInputTest::testSmartbarSsdExcludedInput()
+{
+    QFETCH(QString, area);
+    auto [a, sa, ta, da] = showWindow();
+    QVERIFY(a);
+    auto [c, sc, tc, dc] = showWindow();
+    QVERIFY(c);
+    a->move(QPointF(100, 100));
+    c->move(QPointF(100, 400));
+    const QPointer<Window> alternative(a);
+    int requests = 0;
+    setSmartbarSsdTestSelector([&requests, alternative](Window *, int) -> QPointer<Window> {
+        ++requests;
+        return alternative;
+    });
+    quint32 timestamp = 1;
+    bool held = false;
+    const auto cleanup = qScopeGuard([&] {
+        if (held) { RELEASE; }
+        setSmartbarSsdTestSelector({});
+    });
+    const auto press = [&] { PRESS; held = true; };
+    const auto release = [&] { RELEASE; held = false; };
+    const auto wheel = [&] { Test::pointerAxisVertical(-15.0, timestamp++, -120, PointerAxisSource::Wheel); };
+
+    if (area == QStringLiteral("clientContent")) {
+        std::unique_ptr<KWayland::Client::Pointer> pointer(Test::waylandSeat()->createPointer(Test::waylandSeat()));
+        QVERIFY(pointer && pointer->isValid());
+        QSignalSpy buttonSpy(pointer.get(), &KWayland::Client::Pointer::buttonStateChanged);
+        QSignalSpy axisSpy(pointer.get(), &KWayland::Client::Pointer::axisChanged);
+        MOTION(c->clientGeometry().center());
+        QTRY_COMPARE(pointer->enteredSurface(), sc.get());
+        QVERIFY(!input()->pointer()->decoration());
+        press();
+        wheel();
+        release();
+        QTRY_COMPARE(buttonSpy.count(), 2);
+        QTRY_VERIFY(axisSpy.count() > 0);
+        QCOMPARE(buttonSpy.at(0).at(2).toUInt(), unsigned(BTN_LEFT));
+        QCOMPARE(buttonSpy.at(1).at(2).toUInt(), unsigned(BTN_LEFT));
+        QCOMPARE(buttonSpy.at(0).at(3).value<KWayland::Client::Pointer::ButtonState>(), KWayland::Client::Pointer::ButtonState::Pressed);
+        QCOMPARE(buttonSpy.at(1).at(3).value<KWayland::Client::Pointer::ButtonState>(), KWayland::Client::Pointer::ButtonState::Released);
+        QCOMPARE(workspace()->activeWindow(), c);
+    } else if (area == QStringLiteral("resizeBorder")) {
+        // Use the actual server-side frame margin, or its resize-only outer edge.
+        const qreal x = c->frameGeometry().left() + (c->frameMargins().left() > 0 ? 0 : -1);
+        MOTION(QPointF(x, c->frameGeometry().center().y()));
+        QVERIFY(input()->pointer()->decoration());
+        QCOMPARE(input()->pointer()->decoration()->window(), c);
+        QVERIFY(c->decoration()->sectionUnderMouse() != Qt::TitleBarArea);
+        press();
+        QTRY_VERIFY(c->isInteractiveResize());
+        wheel();
+        QCOMPARE(requests, 0);
+        release();
+        QTRY_VERIFY(!c->isInteractiveResize());
+    } else {
+        // Discover the real decoration button from its semantic type and
+        // decoration-local geometry, not an assumed screen coordinate.
+        using ButtonType = KDecoration3::DecorationButtonType;
+        const ButtonType type = area == QStringLiteral("minimize") ? ButtonType::Minimize
+            : area == QStringLiteral("maximize") ? ButtonType::Maximize : ButtonType::Close;
+        KDecoration3::DecorationButton *button = nullptr;
+        for (auto *candidate : c->decoration()->findChildren<KDecoration3::DecorationButton *>()) {
+            if (candidate->type() == type && candidate->isEnabled() && candidate->isVisible()) {
+                button = candidate;
+                break;
+            }
+        }
+        QVERIFY(button);
+        QVERIFY(button->geometry().isValid());
+        QSignalSpy clickedSpy(button, &KDecoration3::DecorationButton::clicked);
+        QSignalSpy closeSpy(tc.get(), &Test::XdgToplevel::closeRequested);
+        MOTION(c->pos() + button->geometry().center());
+        QVERIFY(input()->pointer()->decoration());
+        QCOMPARE(input()->pointer()->decoration()->window(), c);
+        QVERIFY(button->isHovered());
+        press();
+        QVERIFY(button->isPressed());
+        wheel();
+        QCOMPARE(requests, 0);
+        release();
+        QTRY_COMPARE(clickedSpy.count(), 1);
+        if (type == ButtonType::Minimize) {
+            QTRY_VERIFY(c->isMinimized());
+        } else if (type == ButtonType::Maximize) {
+            // The client must subsequently acknowledge the normal XDG configure.
+            QTRY_COMPARE(c->requestedMaximizeMode(), MaximizeFull);
+        } else {
+            QTRY_COMPARE(closeSpy.count(), 1);
+        }
+    }
+    QCOMPARE(requests, 0);
+    QVERIFY(!workspace()->moveResizeWindow());
+    qInfo("SMARTBAR_T56_SSD_EXCLUDED=%s", qPrintable(area));
+}
+
+void DecorationInputTest::testSmartbarSsdFullscreen_data()
+{
+    QTest::addColumn<QString>("scenario");
+    for (const char *name : {"sourceFullscreen", "candidateFullscreen", "originTransition", "targetTransition"}) {
+        QTest::newRow(name) << QString::fromLatin1(name);
+    }
+}
+
+void DecorationInputTest::testSmartbarSsdFullscreen()
+{
+    QFETCH(QString, scenario);
+    auto [a, sa, ta, da] = showWindow();
+    QVERIFY(a);
+    auto [b, sb, tb, db] = showWindow();
+    QVERIFY(b);
+    auto [c, sc, tc, dc] = showWindow();
+    QVERIFY(c);
+    a->move(QPointF(100, 100));
+    b->move(QPointF(100, 250));
+    c->move(QPointF(100, 400));
+    const auto title = [](Window *w) {
+        return QPointF(w->frameGeometry().center().x(), w->y() + w->frameMargins().top() / 2.0);
+    };
+    const QList<QPointer<Window>> order{a, b, c};
+    int requests = 0;
+    setSmartbarSsdTestSelector([&](Window *current, int steps) -> QPointer<Window> {
+        ++requests;
+        const auto index = order.indexOf(QPointer<Window>(current));
+        if (index < 0) return nullptr;
+        return order.at(((index + steps) % order.size() + order.size()) % order.size());
+    });
+    quint32 timestamp = 1;
+    bool held = false;
+    const auto cleanup = qScopeGuard([&] {
+        if (held) { RELEASE; }
+        setSmartbarSsdTestSelector({});
+    });
+    const auto press = [&] { PRESS; held = true; };
+    const auto release = [&] { RELEASE; held = false; };
+    const auto wheel = [&] { Test::pointerAxisVertical(-15.0, timestamp++, -120, PointerAxisSource::Wheel); };
+    const auto changeFullscreen = [&](Window *w, Test::XdgToplevel *shell, KWayland::Client::Surface *surface,
+                                      bool enable, bool testPending) -> bool {
+        // Require the real Wayland configure/ack/commit. Test the requested
+        // state before the client commits, while a gesture is still held.
+        QSignalSpy topSpy(shell, &Test::XdgToplevel::configureRequested);
+        QSignalSpy surfaceSpy(shell->xdgSurface(), &Test::XdgSurface::configureRequested);
+        w->setFullScreen(enable);
+        if (w->isRequestedFullScreen() != enable) return false;
+        if (testPending) {
+            const int before = requests;
+            if (w->isFullScreen() || !held) return false;
+            wheel();
+            if (requests != before) return false;
+        }
+        if (!QTest::qWaitFor([&] {
+                return !topSpy.isEmpty() && surfaceSpy.count() >= topSpy.count()
+                    && topSpy.last().at(1).value<Test::XdgToplevel::States>().testFlag(Test::XdgToplevel::State::Fullscreen) == enable;
+            }, 5000)) return false;
+        QSize size = topSpy.last().at(0).value<QSize>();
+        if (size.isEmpty() && !enable) size = QSize(500, 50);
+        if (size.isEmpty()) return false;
+        shell->xdgSurface()->ack_configure(surfaceSpy.last().at(0).value<quint32>());
+        Test::render(surface, size, Qt::red);
+        Test::flushWaylandConnection();
+        return QTest::qWaitFor([&] {
+            return w->isFullScreen() == enable && w->isDecorated() != enable;
+        }, 5000);
+    };
+    Window *fullWindow = nullptr;
+    Test::XdgToplevel *fullShell = nullptr;
+    KWayland::Client::Surface *fullSurface = nullptr;
+    if (scenario == QStringLiteral("candidateFullscreen") || scenario == QStringLiteral("targetTransition")) {
+        fullWindow = a; fullShell = ta.get(); fullSurface = sa.get();
+    } else {
+        fullWindow = c; fullShell = tc.get(); fullSurface = sc.get();
+    }
+
+    if (scenario == QStringLiteral("sourceFullscreen")) {
+        QVERIFY(changeFullscreen(fullWindow, fullShell, fullSurface, true, false));
+        QVERIFY(!c->isDecorated());
+        std::unique_ptr<KWayland::Client::Pointer> pointer(Test::waylandSeat()->createPointer(Test::waylandSeat()));
+        QVERIFY(pointer && pointer->isValid());
+        QSignalSpy buttonSpy(pointer.get(), &KWayland::Client::Pointer::buttonStateChanged);
+        QSignalSpy axisSpy(pointer.get(), &KWayland::Client::Pointer::axisChanged);
+        MOTION(c->clientGeometry().center());
+        QTRY_COMPARE(pointer->enteredSurface(), sc.get());
+        QVERIFY(!input()->pointer()->decoration());
+        press();
+        wheel();
+        release();
+        QTRY_COMPARE(buttonSpy.count(), 2);
+        QTRY_VERIFY(axisSpy.count() > 0);
+        QCOMPARE(requests, 0);
+        QCOMPARE(workspace()->activeWindow(), c);
+    } else if (scenario == QStringLiteral("candidateFullscreen")) {
+        // A fullscreen candidate on the other output must not be selected.
+        const auto outputs = workspace()->outputs();
+        QCOMPARE(outputs.size(), 2);
+        a->sendToOutput(outputs[1]);
+        QCOMPARE(a->output(), outputs[1]);
+        QVERIFY(changeFullscreen(fullWindow, fullShell, fullSurface, true, false));
+        workspace()->activateWindow(c);
+        QTRY_COMPARE(workspace()->activeWindow(), c);
+        MOTION(title(c));
+        QCOMPARE(c->decoration()->sectionUnderMouse(), Qt::TitleBarArea);
+        press();
+        wheel();
+        QCOMPARE(requests, 1); // resolve candidate, then reject it, without claim
+        QCOMPARE(workspace()->activeWindow(), c);
+        wheel();
+        QCOMPARE(requests, 1);
+        release();
+    } else {
+        MOTION(title(c));
+        QCOMPARE(c->decoration()->sectionUnderMouse(), Qt::TitleBarArea);
+        press();
+        wheel();
+        QTRY_COMPARE(workspace()->activeWindow(), a);
+        QCOMPARE(requests, 2);
+        QVERIFY(changeFullscreen(fullWindow, fullShell, fullSurface, true, true));
+        QVERIFY(fullWindow->isFullScreen());
+        QVERIFY(!fullWindow->isDecorated());
+        wheel();
+        QCOMPARE(requests, 2);
+        release();
+    }
+
+    QVERIFY(!workspace()->moveResizeWindow());
+    QVERIFY(changeFullscreen(fullWindow, fullShell, fullSurface, false, false));
+    QVERIFY(fullWindow->isDecorated());
+    // The next legitimate gesture must work after exiting fullscreen.
+    QTest::qWait(QGuiApplication::styleHints()->mouseDoubleClickInterval() + 20);
+    workspace()->activateWindow(b);
+    QTRY_COMPARE(workspace()->activeWindow(), b);
+    MOTION(title(b));
+    QVERIFY(input()->pointer()->decoration());
+    QCOMPARE(input()->pointer()->decoration()->window(), b);
+    QCOMPARE(b->decoration()->sectionUnderMouse(), Qt::TitleBarArea);
+    const int before = requests;
+    press();
+    wheel();
+    QTRY_COMPARE(workspace()->activeWindow(), c);
+    release();
+    QCOMPARE(requests, before + 2);
+    QVERIFY(!workspace()->moveResizeWindow());
+    qInfo("SMARTBAR_T56_SSD_FULLSCREEN=%s", qPrintable(scenario));
+}
