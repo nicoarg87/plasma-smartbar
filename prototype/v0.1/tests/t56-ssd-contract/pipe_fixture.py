@@ -3,10 +3,17 @@
 """Explicitly launched private producer. No sockets, no native input, no files."""
 import json
 import sys
+import uuid
 
 A = "{00000000-0000-0000-0000-000000000001}"
 B = "{00000000-0000-0000-0000-000000000002}"
 C = "{00000000-0000-0000-0000-000000000003}"
+if len(sys.argv) == 4:
+    A, B, C = ("{" + str(uuid.UUID(value)) + "}" for value in sys.argv[1:])
+    if len({A, B, C}) != 3:
+        raise SystemExit(2)
+elif len(sys.argv) != 1:
+    raise SystemExit(2)
 
 def snapshot(order):
     return {"groups": [{"ids": [uid]} for uid in order],

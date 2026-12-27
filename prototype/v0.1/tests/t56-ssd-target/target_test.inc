@@ -155,3 +155,117 @@ void DecorationInputTest::testSmartbarSsdOrderedSnapshot()
     QCOMPARE(requests, 4);
     qInfo("SMARTBAR_T56_ORDERED=pass order_not_app_id sparse_rows rejected_stale_provider");
 }
+
+// The actual private compositor owner consumes data over the exact pipe
+// receiver used in the real SO virtual fixture. This child supplies the
+// test's real Window UUIDs, not an independent TasksModel in this compositor.
+void DecorationInputTest::testSmartbarSsdPipeOwner()
+{
+    auto [a, sa, ta, da] = showWindow();
+    QVERIFY(a);
+    auto [b, sb, tb, db] = showWindow();
+    QVERIFY(b);
+    auto [c, sc, tc, dc] = showWindow();
+    QVERIFY(c);
+    a->move(QPointF(100, 100));
+    b->move(QPointF(100, 300));
+    c->move(QPointF(100, 500));
+    SmartbarSsdSharedSelector selector;
+    QVERIFY(selector.ready());
+    QProcess child;
+    SmartbarT56::OrderPipe mailbox(child);
+    const auto fixture = qEnvironmentVariable("SMARTBAR_T56_PIPE_FIXTURE");
+    QVERIFY(!fixture.isEmpty());
+    const QStringList args{QStringLiteral("-u"), fixture, a->internalId().toString(),
+                           b->internalId().toString(), c->internalId().toString()};
+    quint32 timestamp = 1;
+    bool held = false;
+    const auto cleanup = qScopeGuard([&] {
+        if (held) { RELEASE; }
+        setSmartbarSsdTestSelector({});
+        if (child.state() != QProcess::NotRunning) {
+            child.kill();
+            child.waitForFinished(3000); // test-only teardown, never input callback
+        }
+    });
+    const auto send = [&](const QByteArray &command) {
+        const auto line = command + '\n';
+        return child.write(line) == line.size();
+    };
+    int requests = 0;
+    setSmartbarSsdTestSelector([&](Window *current, int steps) -> QPointer<Window> {
+        ++requests;
+        const auto order = mailbox.current();
+        return order ? selector.selectOrdered(current, steps, *order) : QPointer<Window>{};
+    });
+    child.start(QStringLiteral("python3"), args);
+    QTRY_COMPARE(child.state(), QProcess::Running);
+    QVERIFY(send("first"));
+    QTRY_VERIFY(mailbox.revision() == 1 && mailbox.current());
+    workspace()->activateWindow(b);
+    QTRY_COMPARE(workspace()->activeWindow(), b);
+    const auto title = [](Window *w) {
+        return QPointF(w->frameGeometry().center().x(), w->y() + w->frameMargins().top() / 2.0);
+    };
+    const auto origin = b->frameGeometry();
+    MOTION(title(b));
+    QVERIFY(input()->pointer()->decoration());
+    QCOMPARE(input()->pointer()->decoration()->window(), b);
+    QCOMPARE(b->decoration()->sectionUnderMouse(), Qt::TitleBarArea);
+    PRESS;
+    held = true;
+    Test::pointerAxisVertical(-15.0, timestamp++, -120, PointerAxisSource::Wheel);
+    QTRY_COMPARE(workspace()->activeWindow(), a);
+    QCOMPARE(requests, 2);
+    Test::pointerAxisVertical(15.0, timestamp++, 120, PointerAxisSource::Wheel);
+    QTRY_COMPARE(workspace()->activeWindow(), b);
+    QCOMPARE(requests, 3);
+
+    // A fragmented update is unavailable until complete; the complete next
+    // revision reverses the order over real native windows.
+    QVERIFY(send("split"));
+    QTRY_VERIFY(mailbox.revision() == 1 && !mailbox.current());
+    QVERIFY(send("tail"));
+    QTRY_VERIFY(mailbox.revision() == 2 && mailbox.current());
+    Test::pointerAxisVertical(-15.0, timestamp++, -120, PointerAxisSource::Wheel);
+    QTRY_COMPARE(workspace()->activeWindow(), c);
+    QCOMPARE(requests, 4);
+
+    // Process loss while held must neither send activation nor release the
+    // press to the newly focused window. Restarting the provider must not
+    // resume this already stopped gesture.
+    child.kill();
+    QTRY_COMPARE(child.state(), QProcess::NotRunning);
+    QVERIFY(!mailbox.current());
+    Test::pointerAxisVertical(-15.0, timestamp++, -120, PointerAxisSource::Wheel);
+    QCOMPARE(workspace()->activeWindow(), c);
+    QCOMPARE(requests, 5);
+    child.start(QStringLiteral("python3"), args);
+    QTRY_COMPARE(child.state(), QProcess::Running);
+    QVERIFY(send("first"));
+    QTRY_VERIFY(mailbox.revision() == 1 && mailbox.current());
+    Test::pointerAxisVertical(-15.0, timestamp++, -120, PointerAxisSource::Wheel);
+    QCOMPARE(workspace()->activeWindow(), c);
+    QCOMPARE(requests, 5);
+    RELEASE;
+    held = false;
+    QVERIFY(!workspace()->moveResizeWindow());
+    QCOMPARE(b->frameGeometry(), origin);
+    QTest::qWait(QGuiApplication::styleHints()->mouseDoubleClickInterval() + 20);
+    workspace()->activateWindow(b);
+    QTRY_COMPARE(workspace()->activeWindow(), b);
+    MOTION(title(b));
+    PRESS;
+    held = true;
+    Test::pointerAxisVertical(-15.0, timestamp++, -120, PointerAxisSource::Wheel);
+    QTRY_COMPARE(workspace()->activeWindow(), a);
+    QCOMPARE(requests, 7);
+    RELEASE;
+    held = false;
+    QCOMPARE(b->frameGeometry(), origin);
+    QVERIFY(!workspace()->moveResizeWindow());
+    QVERIFY(send("exit"));
+    QTRY_COMPARE(child.state(), QProcess::NotRunning);
+    QVERIFY(!mailbox.current());
+    qInfo("SMARTBAR_T56_PIPE_OWNER=pass live_native_frames reversed_update killed_provider original_release restart_next_press");
+}

@@ -76,8 +76,10 @@ def fixture():
 
 
 def test_cpp(text):
-    return base.once(base.test_cpp(text), "    void testSmartbarSsdSharedSelector();",
-                     "    void testSmartbarSsdSharedSelector();\n    void testSmartbarSsdTargetAutoscroll();\n    void testSmartbarSsdOrderedSnapshot();")
+    text = base.once(base.test_cpp(text), '#include "smartbar_t56_ssd_selector.h"\n',
+                     '#include "smartbar_t56_ssd_selector.h"\n#include "smartbar_t56_order_pipe.h"\n')
+    return base.once(text, "    void testSmartbarSsdSharedSelector();",
+                     "    void testSmartbarSsdSharedSelector();\n    void testSmartbarSsdTargetAutoscroll();\n    void testSmartbarSsdOrderedSnapshot();\n    void testSmartbarSsdPipeOwner();")
 
 
 def apply(root):
@@ -97,6 +99,7 @@ def apply(root):
         ("autotests/integration/smartbar_t56_ssd_test.inc", fixture().encode()),
         ("autotests/integration/smartbar_t56_ssd_selector.h", (COMMON / "ssd_selector.h").read_bytes()),
         ("autotests/integration/smartbar_t56_so_policy.h", base.embedded_policy()),
+        ("autotests/integration/smartbar_t56_order_pipe.h", (HERE.parent / "t56-ssd-contract" / "order_pipe.h").read_bytes()),
     ):
         path = root / name
         if path.exists() or path.is_symlink():
@@ -105,7 +108,7 @@ def apply(root):
     # Preflight all exact upstream and shared source checks before any write.
     for path, data in outputs.items():
         path.write_bytes(data)
-    print("SMARTBAR_T56_TARGET_PATCH=9 files upstream v6.8.3 5 pinned blobs; shared policy exact")
+    print("SMARTBAR_T56_TARGET_PATCH=10 files upstream v6.8.3 5 pinned blobs; shared policy exact")
 
 
 if __name__ == "__main__":

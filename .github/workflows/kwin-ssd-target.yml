@@ -5,6 +5,8 @@ on:
     paths:
       - prototype/v0.1/tests/t56-ssd-target/**
       - prototype/v0.1/tests/t56-ssd-native/**
+      - prototype/v0.1/tests/t56-ssd-contract/order_pipe.h
+      - prototype/v0.1/tests/t56-ssd-contract/pipe_fixture.py
       - prototype/v0.1/package/contents/ui/SoledadQuickTaskCycle.js
       - .github/workflows/kwin-ssd-target.yml
   workflow_dispatch:
@@ -53,12 +55,14 @@ jobs:
           set -euxo pipefail
           useradd --create-home --shell /bin/bash ssdtarget
           install -d -m 700 -o ssdtarget -g ssdtarget /tmp/kwin-ssd-target-runtime
+          install -m 644 prototype/v0.1/tests/t56-ssd-contract/pipe_fixture.py /tmp/kwin-ssd-target-pipe-fixture.py
           native_status=0
           runuser -u ssdtarget -- env HOME=/home/ssdtarget XDG_RUNTIME_DIR=/tmp/kwin-ssd-target-runtime \
             LIBGL_ALWAYS_SOFTWARE=1 QT_QPA_PLATFORM=offscreen \
+            SMARTBAR_T56_PIPE_FIXTURE=/tmp/kwin-ssd-target-pipe-fixture.py \
             dbus-run-session -- /tmp/kwin-ssd-target-build/bin/testDecorationInput \
             testSmartbarSsd testSmartbarSsdFailures testSmartbarSsdExcludedInput \
-            testSmartbarSsdFullscreen testSmartbarSsdSharedSelector testSmartbarSsdTargetAutoscroll testSmartbarSsdOrderedSnapshot -v1 || native_status=$?
+            testSmartbarSsdFullscreen testSmartbarSsdSharedSelector testSmartbarSsdTargetAutoscroll testSmartbarSsdOrderedSnapshot testSmartbarSsdPipeOwner -v1 || native_status=$?
           regression_status=0
           runuser -u ssdtarget -- env HOME=/home/ssdtarget XDG_RUNTIME_DIR=/tmp/kwin-ssd-target-runtime \
             LIBGL_ALWAYS_SOFTWARE=1 QT_QPA_PLATFORM=offscreen \
