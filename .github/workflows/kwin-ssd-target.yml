@@ -1,0 +1,69 @@
+name: T56 SSD - KWin 6.8.3 objetivo privado
+on:
+  push:
+    branches: [prototype/v0.1-islas-so]
+    paths:
+      - prototype/v0.1/tests/t56-ssd-target/**
+      - prototype/v0.1/tests/t56-ssd-native/**
+      - prototype/v0.1/package/contents/ui/SoledadQuickTaskCycle.js
+      - .github/workflows/kwin-ssd-target.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kwin-ssd-target:
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Dependencias Arch en contenedor descartable
+        shell: bash
+        run: |
+          set -euxo pipefail
+          # Signed Arch packages provide development headers and test decorations.
+          # Record rolling package versions; only the compositor source is pinned.
+          pacman -Syu --noconfirm --needed kwin breeze git cmake ninja python \
+            extra-cmake-modules kdoctools krunner plasma-wayland-protocols \
+            vulkan-headers wayland-protocols xorg-xwayland dbus qt6-wayland \
+            kpipewire libei libcap hwdata
+          pacman -Q kwin qt6-base qt6-declarative qt6-wayland kdecoration breeze \
+            extra-cmake-modules plasma-wayland-protocols wayland wayland-protocols
+      - name: Fuente upstream 6.8.3 exacta y adaptación localizada
+        shell: bash
+        run: |
+          set -euxo pipefail
+          git clone --depth 1 --branch v6.8.3 https://github.com/KDE/kwin.git /tmp/kwin-ssd-target
+          test "$(git -C /tmp/kwin-ssd-target rev-parse HEAD)" = 3e528155d822d41285a509d09751a88fa956267f
+          python3 prototype/v0.1/tests/t56-ssd-target/apply_target.py /tmp/kwin-ssd-target
+          git -C /tmp/kwin-ssd-target diff --check
+      - name: Construir sólo el compositor de ensayo y prueba
+        shell: bash
+        run: |
+          set -euxo pipefail
+          cmake -S /tmp/kwin-ssd-target -B /tmp/kwin-ssd-target-build -G Ninja \
+            -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX=/tmp/kwin-ssd-target-never-install
+          cmake --build /tmp/kwin-ssd-target-build --target testDecorationInput --parallel 2
+      - name: Eventos de decoración y selector en sesión virtual privada
+        shell: bash
+        run: |
+          set -euxo pipefail
+          useradd --create-home --shell /bin/bash ssdtarget
+          install -d -m 700 -o ssdtarget -g ssdtarget /tmp/kwin-ssd-target-runtime
+          native_status=0
+          runuser -u ssdtarget -- env HOME=/home/ssdtarget XDG_RUNTIME_DIR=/tmp/kwin-ssd-target-runtime \
+            LIBGL_ALWAYS_SOFTWARE=1 QT_QPA_PLATFORM=offscreen \
+            dbus-run-session -- /tmp/kwin-ssd-target-build/bin/testDecorationInput \
+            testSmartbarSsd testSmartbarSsdFailures testSmartbarSsdExcludedInput \
+            testSmartbarSsdFullscreen testSmartbarSsdSharedSelector testSmartbarSsdTargetAutoscroll -v1 || native_status=$?
+          regression_status=0
+          runuser -u ssdtarget -- env HOME=/home/ssdtarget XDG_RUNTIME_DIR=/tmp/kwin-ssd-target-runtime \
+            LIBGL_ALWAYS_SOFTWARE=1 QT_QPA_PLATFORM=offscreen \
+            dbus-run-session -- /tmp/kwin-ssd-target-build/bin/testDecorationInput \
+            testAxis testPressToMove -v1 || regression_status=$?
+          echo "SSD target native_status=$native_status regression_status=$regression_status"
+          test "$native_status" -eq 0
+          test "$regression_status" -eq 0
