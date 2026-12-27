@@ -2289,5 +2289,21 @@
     "operation": "2026-12-26-t56-ssd-native-01",
     "type": "close",
     "progressId": "2026-12-27-t56-ssd-n1-nativo-verificado"
+  },
+  {
+    "operation": "2026-12-27-t56-ssd-native-02",
+    "type": "start",
+    "task": "T56-SSD-N2",
+    "scope": "Endurecimiento de ciclo de vida y pruebas negativas del propietario SSD en KWin v6.3.6 privado; sin distribución, nuevos filtros, permisos, CSD ni SO.",
+    "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+    "baseMain": "91b9f1b3720acb5a6aa6e54a75b4dc59aadee32b",
+    "baseExperimental": "14eef65c8262142202819eddd0ebd5b702147f83",
+    "requiredChecks": [
+      "static",
+      "ci",
+      "native",
+      "document"
+    ],
+    "next": "Cerrar transacción ante proveedor, pérdida de ventana/dispositivo, actividad ajena y foco inesperado; prueba negativa y recuperación con release; conservar regresiones N1. No instalar."
   }
 ]
