@@ -314,6 +314,9 @@ jobs:
           text=Path(sys.argv[1]).read_text(errors="replace")
           picks=re.findall(r"SmartBar MALVINA rueda candidato:\s+(\d+)\s+(\d+)",text)
           confirmed=re.findall(r"SmartBar MALVINA rueda confirmada:\s+(\d+)\s+(\d+)",text)
+          for line in text.splitlines():
+              if re.search(r"wl_pointer[#@]\d+\.(enter|leave|button|motion|axis|axis_source|axis_value120)|wl_region[#@]\d+\.add|set_input_region|SmartBar MALVINA (máscara|rueda)",line):
+                  print(line)
           print("MALVINA_KWIN_INPUT_DIAGNOSTIC=",picks,confirmed)
           assert picks == [("1","1"),("1","2"),("2","0"),("1","2")], "native round-trip did not select each expected provider"
           assert confirmed == [("1","2")], "native middle click did not confirm"

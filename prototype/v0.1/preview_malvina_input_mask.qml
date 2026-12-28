@@ -138,8 +138,9 @@ Window {
                                bar.malvinaFieldInputHeight),
                      Math.ceil(bar.malvinaOptionsInputY +
                                bar.malvinaOptionsInputHeight))
-    // Reactivar la máscara al completar el resize Wayland, no antes.
-    // Evita que el campo visible quede fuera de la región clicable.
+    // Publicar la unión exacta de las regiones QML antes del configure;
+    // repetir de forma coalescida cuando el tamaño nativo se estabilice.
+    // El compositor recorta al buffer actual, nunca a una región de pantalla completa.
     readonly property string inputGeometrySignature: [
         width, height, bar.actualMalvinaWidth, bar.actualMalvinaHeight,
         bar.malvinaFieldInputX, bar.malvinaFieldInputY,
@@ -147,7 +148,10 @@ Window {
         bar.malvinaOptionsInputX, bar.malvinaOptionsInputY,
         bar.malvinaOptionsInputWidth, bar.malvinaOptionsInputHeight
     ].join("|")
-    onInputGeometrySignatureChanged: Qt.callLater(probe.refreshInputRegion)
+    onInputGeometrySignatureChanged: {
+        probe.refreshInputRegion()
+        Qt.callLater(probe.refreshInputRegion)
+    }
     onWidthChanged: Qt.callLater(probe.refreshInputRegion)
     onHeightChanged: Qt.callLater(probe.refreshInputRegion)
 
@@ -163,7 +167,7 @@ Window {
     LayerShell.Window.margins: ({left: 0, top: 0, right: 0, bottom: 0})
 
     function refreshInputRegion() {
-        if (bar.actualMalvinaWidth <= 0 || bar.actualMalvinaHeight <= 0)
+        if (!bar || bar.actualMalvinaWidth <= 0 || bar.actualMalvinaHeight <= 0)
             return
         // Una región para la isla y otras para los Popups existentes.
         // Nada fuera de ellas captura clics sobre Brave, Steam o pestañas.
