@@ -54,7 +54,6 @@ for (const expected of [
     "width: Math.max(1, Math.ceil(bar.actualMalvinaWidth),",
     "height: Math.max(1, Math.ceil(bar.actualMalvinaHeight),",
     "inputGeometrySignature",
-    "onInputGeometrySignatureChanged: Qt.callLater(probe.refreshInputRegion)",
     "onWidthChanged: Qt.callLater(probe.refreshInputRegion)",
     "onHeightChanged: Qt.callLater(probe.refreshInputRegion)",
     "soledadInputMask.setMalvinaInputRegions(",
@@ -86,6 +85,29 @@ for (const expected of [
     "probe.close()"
 ]) assert(qml.includes(expected), "Falta protección en ensayo: " + expected);
 
+// La región debe publicarse ya con la geometría QML y revalidarse tras configure.
+const refreshChange = qml.match(/onInputGeometrySignatureChanged:\s*\{([\s\S]*?)\n    \}/);
+assert(refreshChange, "La firma geométrica debe actualizar la unión de regiones");
+const refreshCalls = [];
+const refreshProbe = {refreshInputRegion() {refreshCalls.push("refresh");}};
+const later = [];
+new Function("probe","Qt",refreshChange[1])(refreshProbe,{callLater(fn){later.push(fn);}});
+assert.deepEqual(refreshCalls,["refresh"]);
+assert.equal(later.length,1);
+later[0]();
+assert.deepEqual(refreshCalls,["refresh","refresh"]);
+// El tamaño nativo puede aún ser el del botón colapsado; el compositor
+// recorta la unión exacta de rectángulos a su buffer efectivo.
+const maskBegin=cpp.indexOf("Q_INVOKABLE void setMalvinaInputRegions(");
+const maskEnd=cpp.indexOf("\nprivate:",maskBegin);
+assert(maskBegin>=0 && maskEnd>maskBegin);
+const mask=cpp.slice(maskBegin,maskEnd);
+assert(!mask.includes("std::min(m_window->width()") && !mask.includes("std::min(m_window->height()"),
+       "No recortar el menú nuevo a las dimensiones nativas pendientes");
+assert(mask.includes("width <= 0 || height <= 0") &&
+       mask.includes("width > 100000 || height > 100000") &&
+       mask.includes("if (allowed.isEmpty()) return;"),
+       "Conservar rechazo de regiones vacías, inválidas o extremas");
 // Estado nativo y editor: antes se usaba KeyboardInteractivityNone y
 // setIslandRect que era recortado al ancho colapsado. No basta dibujar el
 // campo: debe recibir clic y poder aceptar teclado, aun con popup abierto.
