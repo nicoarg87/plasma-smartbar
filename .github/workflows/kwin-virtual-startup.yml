@@ -26,7 +26,7 @@ jobs:
       - name: Dependencias de construcción y ensayo
         run: |
           apt-get update
-          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates git cmake make g++ nodejs python3 binutils pkg-config dpkg-dev qt6-base-dev qt6-declarative-dev libpulse-dev libglib2.0-dev dbus-daemon libgl1-mesa-dri wayland-utils libwayland-dev wayland-protocols
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates git cmake make g++ nodejs python3 binutils pkg-config dpkg-dev qt6-base-dev qt6-declarative-dev libpulse-dev libglib2.0-dev dbus-daemon libgl1-mesa-dri wayland-utils libwayland-dev wayland-protocols plasma-wayland-protocols
       - uses: actions/checkout@v4
       - name: Construir e instalar paquete nativo exacto
         shell: bash
@@ -113,6 +113,15 @@ jobs:
             $(pkg-config --cflags --libs Qt6Gui Qt6Qml Qt6Quick) -o "$work/model/provider"
           privateDesktop="$XDG_DATA_HOME/applications/org.plasmasmartbar.T56PrivateModel.desktop"
           printf '[Desktop Entry]\nType=Application\nName=SmartBar private model fixture\nExec="%s"\nNoDisplay=true\nX-KDE-Wayland-Interfaces=org_kde_plasma_window_management\n' "$work/model/provider" > "$privateDesktop"
+          # Private CI input fixture only. The product declaration remains unchanged.
+          proto="$(find /usr/share -path '*/plasma-wayland-protocols/*' -name fake-input.xml -print -quit)"
+          test -f "$proto"
+          wayland-scanner client-header "$proto" "$work/model/fake-input-client-protocol.h"
+          wayland-scanner private-code "$proto" "$work/model/fake-input-protocol.c"
+          cc -std=c11 -Wall -Wextra -I"$work/model" prototype/v0.1/tests/malvina-wheel/kwin_private_mouse.c \
+            "$work/model/fake-input-protocol.c" $(pkg-config --cflags --libs wayland-client) -o "$work/model/malvina-private-mouse"
+          mouseDesktop="$XDG_DATA_HOME/applications/org.plasmasmartbar.PrivateMalvinaWheelTest.desktop"
+          printf '[Desktop Entry]\nType=Application\nName=SmartBar private mouse test\nExec="%s"\nNoDisplay=true\nX-KDE-Wayland-Interfaces=org_kde_kwin_fake_input\n' "$work/model/malvina-private-mouse" > "$mouseDesktop"
           kbuildsycoca6 --noincremental
           # Same unprivileged executable copy as EB22; never change installed
           # capabilities nor run the compositor with elevated privileges.
@@ -297,6 +306,22 @@ jobs:
               raise SystemExit("KWIN_PAIR_NOT_READY: "+why)
           PY
           python3 "$work/check.py" ready
+          # Native events reach the exact installed Malvina through virtual KWin.
+          SMARTBAR_TEST_PRIVATE_RUNTIME="$work/runtime" timeout 15s "$work/model/malvina-private-mouse"
+          python3 - "$session/malvina.log" <<'PY'
+          import re,sys
+          from pathlib import Path
+          text=Path(sys.argv[1]).read_text(errors="replace")
+          picks=re.findall(r"SmartBar MALVINA rueda candidato:\s+(\d+)\s+(\d+)",text)
+          confirmed=re.findall(r"SmartBar MALVINA rueda confirmada:\s+(\d+)\s+(\d+)",text)
+          print("MALVINA_KWIN_INPUT_DIAGNOSTIC=",picks,confirmed)
+          assert picks == [("1","1"),("1","2"),("2","0"),("1","2")], "native round-trip did not select each expected provider"
+          assert confirmed == [("1","2")], "native middle click did not confirm"
+          assert len(re.findall(r"SmartBar MALVINA rueda entrada:",text)) == 4
+          assert not re.search(r"SmartBar MALVINA diagnóstico IA:|SmartBar MALVINA .*despach",text)
+          print("KWIN_MALVINA_WHEEL_VERIFIED=4/4 confirm=1/1 native_private_pointer")
+          PY
+          rm -f "$mouseDesktop"
           # Check supervisor holds the lock; stop via real manager.
           if flock -n "$logroot/.islas-juntas.lock" true; then echo 'lock not held'; exit 1; fi
           plasma-smartbar stop

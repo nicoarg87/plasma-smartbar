@@ -1,0 +1,78 @@
+// SPDX-License-Identifier: MIT
+// CI ONLY: private virtual KWin fixture. Not included in product packaging.
+// Uses the distribution's protocol header; it is not a runtime SmartBar dependency.
+#define _POSIX_C_SOURCE 200809L
+#include <wayland-client.h>
+#include <linux/input-event-codes.h>
+#include <stdlib.h>
+#include <stdio.h>
+#include <string.h>
+#include <time.h>
+#include "fake-input-client-protocol.h"
+
+static struct org_kde_kwin_fake_input *input;
+static void global(void *data, struct wl_registry *registry, uint32_t name,
+                   const char *interface, uint32_t version) {
+    (void)data;
+    if (!strcmp(interface, org_kde_kwin_fake_input_interface.name) && version >= 3)
+        input=wl_registry_bind(registry,name,&org_kde_kwin_fake_input_interface,3);
+}
+static void removed(void *data, struct wl_registry *registry, uint32_t name) {
+    (void)data; (void)registry; (void)name;
+}
+static const struct wl_registry_listener listener={global,removed};
+static void pause_ms(long ms) {
+    struct timespec t={ms/1000,(ms%1000)*1000000};
+    nanosleep(&t,NULL);
+}
+static int sync_pause(struct wl_display *display,long ms) {
+    if (wl_display_roundtrip(display)<0) return 0;
+    pause_ms(ms);
+    return 1;
+}
+static void move(int x,int y) {
+    org_kde_kwin_fake_input_pointer_motion_absolute(input,wl_fixed_from_int(x),wl_fixed_from_int(y));
+}
+static void click(uint32_t b) {
+    org_kde_kwin_fake_input_button(input,b,WL_POINTER_BUTTON_STATE_PRESSED);
+    org_kde_kwin_fake_input_button(input,b,WL_POINTER_BUTTON_STATE_RELEASED);
+}
+static void axis(int amount) {
+    org_kde_kwin_fake_input_axis(input,WL_POINTER_AXIS_VERTICAL_SCROLL,wl_fixed_from_int(amount));
+}
+int main(void) {
+    // Fail closed outside the named CI compositor and its private runtime.
+    const char *socket=getenv("WAYLAND_DISPLAY"), *runtime=getenv("XDG_RUNTIME_DIR"),
+               *privateRuntime=getenv("SMARTBAR_TEST_PRIVATE_RUNTIME");
+    if (!socket || strcmp(socket,"smartbar-eb23") || !runtime || !privateRuntime ||
+        strcmp(runtime,privateRuntime) || getenv("WAYLAND_SOCKET") || getenv("DISPLAY")) {
+        fputs("MALVINA_TEST_REFUSED: not private virtual KWin\n",stderr); return 2;
+    }
+    struct wl_display *display=wl_display_connect(socket);
+    if (!display) return 3;
+    struct wl_registry *registry=wl_display_get_registry(display);
+    wl_registry_add_listener(registry,&listener,NULL);
+    if (wl_display_roundtrip(display)<0 || !input) {
+        fputs("MALVINA_TEST_NO_PRIVATE_FAKE_INPUT\n",stderr); return 4;
+    }
+    org_kde_kwin_fake_input_authenticate(input,"SmartBar CI","Private virtual Malvina regression");
+    if (!sync_pause(display,100)) return 5;
+    // Hover reveals Malvina. Use the actual magnifier, then tabs and providers.
+    move(60,22);
+    if (!sync_pause(display,1000)) return 5;
+    click(BTN_LEFT);
+    if (!sync_pause(display,1000)) return 5;
+    move(32,65);
+    if (!sync_pause(display,150)) return 5;
+    axis(15); if (!sync_pause(display,150)) return 5;
+    axis(15); if (!sync_pause(display,150)) return 5;
+    axis(15); if (!sync_pause(display,150)) return 5;
+    move(32,108);
+    if (!sync_pause(display,150)) return 5;
+    axis(-15); if (!sync_pause(display,150)) return 5;
+    click(BTN_MIDDLE);
+    if (!sync_pause(display,200)) return 5;
+    wl_display_disconnect(display);
+    puts("MALVINA_TEST_PRIVATE_MOUSE_SENT=4_axes_2_clicks");
+    return 0;
+}
