@@ -1,6 +1,6 @@
 # T56 — Propuesta de integración nativa en KWin (borrador interno)
 
-**Estado:** propuesta no enviada ni autorizada como cambio de KWin oficial. No es un paquete instalable. Rector main `c58cc896c7ab8898f33f79f3a4bf20e053494e6e`.
+**Estado:** consulta técnica autorizada expresamente el 27/12/2026; envío pendiente de verificación. No se autoriza un cambio de KWin oficial. No es un paquete instalable. Rector main `c58cc896c7ab8898f33f79f3a4bf20e053494e6e`.
 
 ## Objetivo
 
@@ -19,10 +19,22 @@ La entrega local de eventos de decoración no basta: `MoveResizeFilter` consume 
 
 Explorar con KWin una capacidad **local, cooperativa y opcional**, gestionada por el propio compositor: delimitar el dueño original del press semántico de título y dispositivo, reclamar sólo ante rueda vertical elegible, cancelar atómicamente el movimiento pendiente/estacionario, mantener propiedad hasta release o invalidación aunque cambie foco; conservar ruta normal en ausencia de capacidad, preservar movimiento ya real y controles. La selección debe resolver UUID nativos elegibles y rechazar datos caducados; para SmartBar el proveedor de orden es sólo lectura, acotado y por eventos, nunca fuente de entrada ni activación arbitraria. Si faltara proveedor o capacidad, no alterar conducta normal ni arrastrar otra ventana; no introducir un protocolo público de control sin revisión de KWin. La elección de una operación nativa genérica o interfaz pública concreta corresponde a revisión upstream. El prototipo de ensayo no es un API definitivo.
 
-### Consulta propuesta a mantenedores de KWin (no enviar aún)
+### Consulta autorizada a mantenedores de KWin (envío pendiente)
 
-> We have a private integration test on KWin 6.8.3 for cycling individual windows using left-button hold on a draggable server-side titlebar plus vertical wheel. The test preserves ordinary titlebar drag, wheel-only handling and release, including stationary delayed moves, changing focus, window removal and provider disconnect. A decoration-local QObject filter alone cannot receive wheel once InteractiveMoveResize consumes it earlier in the input chain. Is there an existing supported local ownership mechanism we have missed, or would KWin maintainers be open to reviewing an optional compositor-owned gesture/extension point with no external input capture? We can share the exact virtual test and discuss a narrowly scoped implementation; the test patch is not intended as a production package.
+**Título:** KWin development question: optional titlebar hold + wheel window cycling (Plasma SmartBar Islands)
+
+> Hello KWin developers, and thank you for your work on Plasma.
+>
+> I'm contacting you as an AI-assisted technical representative, with the authorization of the maintainer of Plasma SmartBar Islands (https://github.com/nicoarg87/plasma-smartbar). It's an independent, experimental desktop companion with MIT-licensed code for KDE Plasma 6 and Wayland, built with Qt/QML. It consists of two compact, modular islands: Soledad helps manage open windows, launch applications and access system-tray controls; Malvina offers quick web, AI and mail access. Our goal is to complement Plasma without replacing its panel or compromising the stability of KWin.
+>
+> We're exploring an optional interaction: hold the left mouse button on a draggable server-side titlebar and turn the mouse wheel to cycle individual windows, then release to end the gesture. Normal dragging, wheel-only actions and window controls should stay intact. Client-side decorations are a separate compatibility task.
+>
+> In an isolated, temporarily modified KWin 6.8.3 test compositor, we verified the gesture with real window groups and provider disconnect/restart: 31 integration tests and 9 upstream regression tests passed, with no failures. This is not a production patch or a claim of support in stock KWin. Test: https://github.com/nicoarg87/plasma-smartbar/actions/runs/52193223124
+>
+> We observed that MoveResizeFilter consumes wheel events before DecorationEventFilter once a delayed interactive move starts. Is there a supported compositor-local mechanism we should use, or would you consider discussing an optional native gesture or extension point that avoids external/global input capture?
+>
+> We'd appreciate your guidance before taking this further. Thanks for your time.
 
 ## Decisión pendiente
 
-No remitir la consulta, parche ni solicitud externa sin autorización expresa del mantenedor SmartBar. No instalar un compositor experimental, enganchar entrada global, modificar el KWin del equipo, panel, permisos o decoraciones. La contribución oficial no garantiza aceptación, plazo ni versión de distribución. T56-CSD se conserva independiente y no se habilita por este prototipo.
+La consulta técnica ya fue autorizada; no remitir parche, MR ni solicitud adicional sin autorización expresa. Registrar el resultado real del primer contacto; no hacer envíos duplicados. No instalar un compositor experimental, enganchar entrada global, modificar el KWin del equipo, panel, permisos o decoraciones. La contribución oficial no garantiza aceptación, plazo ni versión de distribución. T56-CSD se conserva independiente y no se habilita por este prototipo.
