@@ -50,3 +50,11 @@ function nextProvider(groups, section, index, steps) {
     const n = candidates.length
     return candidates[((current + steps % n) % n + n) % n]
 }
+
+// Confirmación explícita seguida de un segundo clic independiente. Una
+// selección cambiada, vacía o deshabilitada no hereda autorización de abrir.
+function middleAction(section, index, selectedKey, confirmedKey) {
+    if (section !== 0) return index >= 0 ? "confirm" : "ignore"
+    if (!selectedKey) return "ignore"
+    return selectedKey === confirmedKey ? "execute" : "arm"
+}

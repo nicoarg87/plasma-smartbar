@@ -56,6 +56,21 @@ Item {
     // El componente compartido delega la apertura en su anfitrión.
     signal requestOpenUrl(string url)
     readonly property var aiPrefillAllowed: [allowChatGptPrefill, allowGeminiPrefill, allowClaudePrefill]
+    // Sólo memoria de esta apertura: el segundo clic debe corresponder al
+    // mismo proveedor habilitado. No se persiste ni transmite al confirmar.
+    property string middleConfirmedKey: ""
+    readonly property string middleSelectedKey: {
+        const ids = currentSection === 1 ? orderedWebIds :
+                    currentSection === 2 ? orderedAiIds :
+                    currentSection === 3 ? orderedMailIds : []
+        const index = currentSection === 1 ? webIndex :
+                      currentSection === 2 ? aiIndex : mailIndex
+        const id = ids[index]
+        return id && enabledFor(id) ? currentSection + ":" + id : ""
+    }
+    onMiddleSelectedKeyChanged: middleConfirmedKey = ""
+    onNavigationSectionChanged: middleConfirmedKey = ""
+    onRequestOpenUrl: middleConfirmedKey = ""
     property int currentSection: 1 // 1: Web, 2: IA; se reinicia a fila superior al abrir
     property int webIndex: 0
     property int aiIndex: 0
@@ -293,6 +308,7 @@ Item {
     implicitWidth: expanded ? desiredEditorWidth + 73 : 76
     implicitHeight: 34
     onExpandedChanged: {
+        middleConfirmedKey = ""
         if (expanded) {
             fieldPopup.open()
             options.open()
@@ -350,7 +366,8 @@ Item {
             console.warn("Malvina: " + result.reason)
             return
         }
-        // Apertura exclusivamente al pulsar Enter; nada se transmite en Tab/Espacio.
+        // Apertura explícita por Enter o segundo clic central. Tab/Espacio
+        // y el primer clic central no transmiten nada.
         // q= es experimental, NO es garantía de precarga ni de envío controlado.
         if (result.warning) console.warn("Malvina: " + result.warning)
         if (isAi) {
@@ -470,6 +487,32 @@ Item {
     function confirmCandidate() {
         return navigationSection !== 0 && navigationIndex >= 0 &&
             chooseProvider(navigationSection, navigationIndex)
+    }
+
+    function handleMiddleClick() {
+        if (!expanded || !options.visible) return
+        const action = Wheel.middleAction(navigationSection, navigationIndex,
+                                          middleSelectedKey, middleConfirmedKey)
+        // Consumir el permiso antes de emitir la señal, nunca repetir una
+        // apertura por un mismo estado, ni ejecutar un candidato inválido.
+        middleConfirmedKey = ""
+        if (action === "confirm") {
+            const section = navigationSection
+            const index = navigationIndex
+            if (confirmCandidate() && middleSelectedKey) {
+                middleConfirmedKey = middleSelectedKey
+                console.log("SmartBar MALVINA rueda confirmada:", section, index)
+            }
+        } else if (action === "arm") {
+            middleConfirmedKey = middleSelectedKey
+            activeEditorFocus()
+            console.log("SmartBar MALVINA rueda central selección vigente")
+        } else if (action === "execute") {
+            console.log("SmartBar MALVINA rueda central ejecutar:", currentSection)
+            openSelected()
+        } else {
+            console.log("SmartBar MALVINA rueda central sin candidato")
+        }
     }
 
     // Clic sobre otra aplicacion: la ventana de ensayo pierde actividad.
@@ -757,12 +800,7 @@ Item {
                 z: 100
                 enabled: search.expanded && options.visible
                 onStepped: steps => search.wheelNavigate(steps)
-                onConfirmed: {
-                    const section = search.navigationSection
-                    const index = search.navigationIndex
-                    if (search.confirmCandidate())
-                        console.log("SmartBar MALVINA rueda confirmada:", section, index)
-                }
+                onConfirmed: search.handleMiddleClick()
             }
             ColumnLayout {
                 anchors.fill: parent

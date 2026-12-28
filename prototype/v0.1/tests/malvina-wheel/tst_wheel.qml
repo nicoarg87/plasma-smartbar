@@ -158,6 +158,51 @@ Item {
             compare(search.aiIndex,1)
             noDispatch()
         }
+        function test_middle_two_clicks() {
+            function middle(x,y) { mouseClick(root,xAt(x),yAt(y),Qt.MiddleButton) }
+            // A longer physical press, moving over the same menu, confirms
+            // exactly once on release; never opens from the first click.
+            wheel(-120); candidate(2,1)
+            mousePress(root,xAt(32),yAt(28),Qt.MiddleButton)
+            wait(900)
+            mouseMove(root,xAt(85),yAt(28))
+            candidate(2,1); noDispatch()
+            mouseRelease(root,xAt(85),yAt(28),Qt.MiddleButton)
+            tryCompare(search,"navigationSection",0); compare(search.aiIndex,1)
+            noDispatch()
+            middle(32,71); tryCompare(opens,"count",1)
+            compare(opens.signalArguments[0][0],"https://claude.ai/new")
+            // Consumed: a third click does not open again.
+            middle(32,28); compare(opens.count,1)
+            opens.clear()
+            // Selecting a new candidate overrides the confirmation token.
+            wheel(-240); candidate(1,0)
+            middle(32,28); noDispatch()
+            middle(32,28); tryCompare(opens,"count",1)
+            verify(opens.signalArguments[0][0].includes("duckduckgo"))
+            opens.clear()
+            wheel(-360); candidate(3,0)
+            middle(32,3); noDispatch()
+            middle(32,3); tryCompare(opens,"count",1)
+            compare(opens.signalArguments[0][0],"https://example.org/mail")
+            compare(search.queryText,"texto local")
+        }
+        function test_middle_cancel_and_reset() {
+            wheel(-120); candidate(2,1)
+            mousePress(root,xAt(32),yAt(28),Qt.MiddleButton)
+            mouseMove(root,root.width-5,root.height-5)
+            mouseRelease(root,root.width-5,root.height-5,Qt.MiddleButton)
+            candidate(2,1); noDispatch()
+            mouseClick(root,xAt(32),yAt(28),Qt.MiddleButton)
+            tryCompare(search,"navigationSection",0); noDispatch()
+            search.closeSearch(); wait(150); search.focusSearch()
+            tryCompare(search,"optionsRegionVisible",true); wait(100)
+            mouseClick(root,xAt(32),yAt(28),Qt.MiddleButton)
+            noDispatch() // previous confirmation cannot carry over
+            mouseClick(root,xAt(32),yAt(28),Qt.MiddleButton)
+            tryCompare(opens,"count",1)
+            compare(opens.signalArguments[0][0],"https://chatgpt.com/")
+        }
         function test_reordered() {
             search.webFirst=true
             search.selectCategory(1)

@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const ui = path.join(__dirname, "../package/contents/ui");
 const source = fs.readFileSync(path.join(ui,"MalvinaWheel.js"),"utf8");
-const W = new Function(source.replace(/^\.pragma library\s*$/m,"")+"\nreturn {step,nextProvider,verticalDelta};")();
+const W = new Function(source.replace(/^\.pragma library\s*$/m,"")+"\nreturn {step,nextProvider,verticalDelta,middleAction};")();
 let cases=0;
 function check(actual,expected){assert.deepEqual(actual,expected);cases++}
 for(const [delta,expected,rest] of [[-120,1,0],[120,-1,0],[-360,3,0],[360,-3,0],[-30,0,30],[30,0,-30],[-180,1,60],[180,-1,-60],[0,0,0],[NaN,0,0]]) check(W.step(0,delta),{steps:expected,remainder:rest});
@@ -61,7 +61,18 @@ check((input.match(/acceptedButtons: Qt.MiddleButton/g)||[]).length,1);
 check((input.match(/onWheel:/g)||[]).length,1);
 assert.match(input,/MouseArea\s*\{/);
 assert.match(input,/event\.accepted = true/);
-assert.match(input,/onClicked: confirmed\(\)/);
-assert.match(qml,/onConfirmed:[\s\S]*?search\.confirmCandidate\(\)/);
+assert.match(input,/onPressed: function\(mouse\)/);
+assert.match(input,/onReleased: function\(mouse\)[\s\S]*?if \(confirm\) confirmed\(\)/);
+assert.match(input,/preventStealing: true/);
+assert.match(input,/onCanceled:[\s\S]*?centralPressed = false/);
+assert.match(input,/onDoubleClicked: function\(mouse\) \{ mouse.accepted = false \}/);
+assert.match(qml,/onConfirmed: search\.handleMiddleClick\(\)/);
+assert.match(qml,/onMiddleSelectedKeyChanged: middleConfirmedKey = ""/);
+assert.match(qml,/onNavigationSectionChanged: middleConfirmedKey = ""/);
+for (const [section,index,selected,confirmed,expected] of [
+ [1,2,"1:duck","1:duck","confirm"], [2,-1,"1:duck","1:duck","ignore"],
+ [0,0,"1:duck","","arm"], [0,0,"1:duck","1:duck","execute"],
+ [0,0,"3:mail-1","1:duck","arm"], [0,0,"","1:duck","ignore"]
+]) check(W.middleAction(section,index,selected,confirmed),expected);
 assert.doesNotMatch(input,/\bWheelHandler\s*\{/);
 console.log("MALVINA_WHEEL_POLICY="+cases+"/"+cases);

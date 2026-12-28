@@ -324,13 +324,17 @@ jobs:
           for line in trace[:80]+(trace[-40:] if len(trace)>80 else []):
               print(line)
           print("MALVINA_KWIN_INPUT_DIAGNOSTIC=",picks,confirmed)
-          assert picks == [("1","1"),("1","2"),("2","0"),("1","2")], "native round-trip did not select each expected provider"
-          assert confirmed == [("1","2")], "native middle click did not confirm"
+          assert picks == [("1","1"),("1","2"),("2","0"),("1","2"),("2","0")], "native round-trip did not select each expected provider"
+          assert confirmed == [("1","2"),("2","0")], "native middle click did not confirm both ordinary and held gestures"
+          assert len(re.findall(r"SmartBar MALVINA rueda central presión: true",text)) == 3
+          assert len(re.findall(r"SmartBar MALVINA rueda central liberación: true",text)) == 3
+          assert re.findall(r"SmartBar MALVINA rueda central ejecutar:\s+(\d+)",text) == ["1"]
+          assert len(re.findall(r"Malvina: Consulta vacia",text)) == 1, "second gesture must reach URL policy without actual dispatch"
           assert after == before and after <= 64, "input-mask geometry oscillates while idle"
-          assert re.findall(r"SmartBar MALVINA rueda entrada: angle (-?\d+) pasos:",text) == ["-120","-120","-120","120"], "fixture must deliver one detent per event"
-          assert len(re.findall(r"SmartBar MALVINA rueda entrada:",text)) == 4
+          assert re.findall(r"SmartBar MALVINA rueda entrada: angle (-?\d+) pasos:",text) == ["-120","-120","-120","120","-120"], "fixture must deliver one detent per event"
+          assert len(re.findall(r"SmartBar MALVINA rueda entrada:",text)) == 5
           assert not re.search(r"SmartBar MALVINA diagnóstico IA:|SmartBar MALVINA .*despach",text)
-          print("KWIN_MALVINA_WHEEL_VERIFIED=4/4 confirm=1/1 native_private_pointer")
+          print("KWIN_MALVINA_WHEEL_VERIFIED=5/5 confirm=2/2 second_click_policy=1/1 native_private_pointer")
           PY
           rm -f "$mouseDesktop"
           # Check supervisor holds the lock; stop via real manager.

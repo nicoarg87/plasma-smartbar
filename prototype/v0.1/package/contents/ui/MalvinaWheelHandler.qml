@@ -12,8 +12,31 @@ MouseArea {
     property string deltaKind: ""
     signal stepped(int steps)
     signal confirmed()
-    onClicked: confirmed()
-    onEnabledChanged: if (!enabled) { remainder = 0; deltaKind = "" }
+    // Mantener el control del botón central incluso si el puntero se mueve
+    // sobre una ficha o el gesto dura más que un clic sintético instantáneo.
+    // Los botones izquierdo/derecho siguen fuera de este receptor.
+    preventStealing: true
+    property bool centralPressed: false
+    onPressed: function(mouse) {
+        centralPressed = mouse.button === Qt.MiddleButton
+        console.log("SmartBar MALVINA rueda central presión:", centralPressed)
+    }
+    onReleased: function(mouse) {
+        const inside = mouse.x >= 0 && mouse.x < width && mouse.y >= 0 && mouse.y < height
+        const confirm = centralPressed && mouse.button === Qt.MiddleButton && inside
+        centralPressed = false
+        console.log("SmartBar MALVINA rueda central liberación:", confirm)
+        if (confirm) confirmed()
+    }
+    // Dos clics rápidos siguen siendo dos pulsaciones independientes.
+    onDoubleClicked: function(mouse) { mouse.accepted = false }
+    onCanceled: {
+        centralPressed = false
+        console.log("SmartBar MALVINA rueda central cancelada")
+    }
+    onEnabledChanged: if (!enabled) {
+        remainder = 0; deltaKind = ""; centralPressed = false
+    }
     onWheel: function(event) {
         if (event.modifiers !== Qt.NoModifier) {
             event.accepted = false

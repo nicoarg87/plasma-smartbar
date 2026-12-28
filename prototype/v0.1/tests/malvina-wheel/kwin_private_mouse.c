@@ -73,7 +73,18 @@ int main(void) {
     axis(-10); if (!sync_pause(display,150)) return 5;
     click(BTN_MIDDLE);
     if (!sync_pause(display,200)) return 5;
+    // Second click executes via the existing URL policy. Empty query is
+    // intentionally rejected: no browser or network action in this CI.
+    click(BTN_MIDDLE);
+    if (!sync_pause(display,200)) return 5;
+    move(32,65); if (!sync_pause(display,150)) return 5;
+    axis(10); if (!sync_pause(display,150)) return 5;
+    org_kde_kwin_fake_input_button(input,BTN_MIDDLE,WL_POINTER_BUTTON_STATE_PRESSED);
+    if (!sync_pause(display,900)) return 5;
+    move(54,65); if (!sync_pause(display,150)) return 5;
+    org_kde_kwin_fake_input_button(input,BTN_MIDDLE,WL_POINTER_BUTTON_STATE_RELEASED);
+    if (!sync_pause(display,200)) return 5;
     wl_display_disconnect(display);
-    puts("MALVINA_TEST_PRIVATE_MOUSE_SENT=4_axes_2_clicks");
+    puts("MALVINA_TEST_PRIVATE_MOUSE_SENT=5_axes_4_clicks");
     return 0;
 }
