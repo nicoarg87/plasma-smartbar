@@ -272,22 +272,31 @@ void DecorationInputTest::testSmartbarSsdPipeOwner()
 
 void DecorationInputTest::testSmartbarSsdRealModelOwner()
 {
+    // KWin's integration application replaces HOME and enables Qt test mode.
+    // Give the fake applications unambiguous, directly readable desktop-file
+    // identities; otherwise KDE may resolve both via the shared test PID.
+    const auto alpha = qEnvironmentVariable("SMARTBAR_T56_MODEL_ALPHA");
+    const auto beta = qEnvironmentVariable("SMARTBAR_T56_MODEL_BETA");
+    QVERIFY(!alpha.isEmpty() && alpha != beta);
+    QVERIFY(QFileInfo(alpha).isAbsolute() && QFileInfo(alpha).isFile());
+    QVERIFY(QFileInfo(beta).isAbsolute() && QFileInfo(beta).isFile());
     auto [a, sa, ta, da] = showWindow();
     QVERIFY(a);
     auto [b, sb, tb, db] = showWindow();
     QVERIFY(b);
     auto [c, sc, tc, dc] = showWindow();
     QVERIFY(c);
-    ta->set_app_id(QStringLiteral("org.smartbar.Alpha"));
-    tb->set_app_id(QStringLiteral("org.smartbar.Alpha"));
-    tc->set_app_id(QStringLiteral("org.smartbar.Beta"));
+    ta->set_app_id(alpha);
+    tb->set_app_id(alpha);
+    tc->set_app_id(beta);
     ta->set_title(QStringLiteral("T56 Alpha one"));
     tb->set_title(QStringLiteral("T56 Alpha two"));
     tc->set_title(QStringLiteral("T56 Beta"));
     QVERIFY(Test::waylandSync());
-    QTRY_COMPARE(a->desktopFileName(), QStringLiteral("org.smartbar.Alpha"));
+    QTRY_COMPARE(a->desktopFileName(), alpha);
     QTRY_COMPARE(b->desktopFileName(), a->desktopFileName());
-    QTRY_COMPARE(c->desktopFileName(), QStringLiteral("org.smartbar.Beta"));
+    QTRY_COMPARE(c->desktopFileName(), beta);
+    QTRY_VERIFY(a->windowManagementInterface() && b->windowManagementInterface() && c->windowManagementInterface());
     a->move(QPointF(100, 100));
     b->move(QPointF(100, 300));
     c->move(QPointF(100, 500));
@@ -327,16 +336,23 @@ void DecorationInputTest::testSmartbarSsdRealModelOwner()
     // Validate the real producer's membership against native identities and
     // require two distinct windows in one group, not one app-level row.
     QList<QUuid> ordered;
+    QString lastReason = QStringLiteral("not read yet");
+    bool finished = false;
+    const auto diagnostic = qScopeGuard([&] {
+        if (!finished) qInfo().noquote() << "SMARTBAR_T56_REAL_MODEL_DIAGNOSTIC" << lastReason;
+    });
     const auto read = [&](const QSet<QUuid> &expected) {
         const auto data = mailbox.current();
+        lastReason = QStringLiteral("expected=%1 revision=%2 available=%3 poisoned=%4 process=%5")
+                         .arg(expected.size()).arg(mailbox.revision()).arg(int(bool(data))).arg(int(mailbox.poisoned())).arg(int(child.state()));
         if (!data) return false;
         const auto rows = data->value(QStringLiteral("windows")).toArray();
         const auto groups = data->value(QStringLiteral("groups")).toArray();
         QSet<QUuid> rowIds, groupIds;
         QList<QUuid> candidate;
         bool grouped = false;
-        if (rows.size() != expected.size() || groups.size() != (expected.size() == 3 ? 2 : 1)) return false;
         for (const auto row : rows) rowIds.insert(QUuid(row.toObject().value(QStringLiteral("uuid")).toString()));
+        QStringList groupSizes;
         for (const auto group : groups) {
             QStringList ids;
             QSet<QUuid> same;
@@ -344,16 +360,21 @@ void DecorationInputTest::testSmartbarSsdRealModelOwner()
                 ids.append(id.toString());
                 same.insert(QUuid(id.toString()));
             }
+            groupSizes.append(QString::number(ids.size()));
             grouped |= same == siblings;
             std::sort(ids.begin(), ids.end());
             for (const auto &id : ids) {
                 const QUuid uuid(id);
-                if (groupIds.contains(uuid)) return false;
+                if (groupIds.contains(uuid)) { lastReason += QStringLiteral(" duplicate_group_id"); return false; }
                 groupIds.insert(uuid);
                 candidate.append(uuid);
             }
         }
-        if (!grouped || rowIds != expected || groupIds != expected || candidate.size() != expected.size()) return false;
+        lastReason += QStringLiteral(" rows=%1 groups=%2 group_sizes=%3 native_rows_match=%4 native_groups_match=%5 siblings_grouped=%6")
+                          .arg(rows.size()).arg(groups.size()).arg(groupSizes.join(QLatin1Char(',')))
+                          .arg(int(rowIds == expected)).arg(int(groupIds == expected)).arg(int(grouped));
+        if (rows.size() != expected.size() || groups.size() != (expected.size() == 3 ? 2 : 1) ||
+            !grouped || rowIds != expected || groupIds != expected || candidate.size() != expected.size()) return false;
         ordered = candidate;
         return true;
     };
@@ -428,5 +449,6 @@ void DecorationInputTest::testSmartbarSsdRealModelOwner()
     QCOMPARE(a->frameGeometry(), geometryA);
     QCOMPARE(b->frameGeometry(), geometryB);
     QVERIFY(!workspace()->moveResizeWindow());
+    finished = true;
     qInfo("SMARTBAR_T56_REAL_MODEL_OWNER=pass same_private_session initial3_to2 forward_reverse_wrap disconnect_restart release_no_move");
 }

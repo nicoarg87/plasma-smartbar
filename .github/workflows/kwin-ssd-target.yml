@@ -24,6 +24,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Dependencias Arch en contenedor descartable
+        id: deps
         shell: bash
         run: |
           set -euxo pipefail
@@ -32,9 +33,19 @@ jobs:
           pacman -Syu --noconfirm --needed kwin breeze git cmake ninja python \
             extra-cmake-modules kdoctools krunner plasma-wayland-protocols \
             vulkan-headers wayland-protocols xorg-xwayland dbus qt6-wayland \
-            kpipewire libei libcap hwdata plasma-workspace
+            kpipewire libei libcap hwdata plasma-workspace ccache
           pacman -Q kwin qt6-base qt6-declarative qt6-wayland kdecoration breeze \
             extra-cmake-modules plasma-wayland-protocols wayland wayland-protocols
+          # Rolling toolchain/package identity; ccache itself additionally
+          # hashes compiler, flags and headers. No generated binary is trusted.
+          echo "toolchain=$(pacman -Q | sha256sum | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+      - name: Restaurar objetos compilados del entorno exacto
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/kwin-ssd-ccache
+          key: t56-kwin-6.8.3-${{ steps.deps.outputs.toolchain }}-${{ github.run_id }}
+          restore-keys: t56-kwin-6.8.3-${{ steps.deps.outputs.toolchain }}-
       - name: Fuente upstream 6.8.3 exacta y adaptación localizada
         shell: bash
         run: |
@@ -51,38 +62,38 @@ jobs:
           python3 prototype/v0.1/tests/t56-ssd-target/model_provider.py prototype/v0.1 /tmp/kwin-ssd-target-model
           g++ -std=c++17 -fPIC prototype/v0.1/tests/t56-ssd-target/model_provider.cpp \
             $(pkg-config --cflags --libs Qt6Gui Qt6Qml Qt6Quick) -o /tmp/kwin-ssd-target-model/provider
+          for spec in Alpha Beta; do
+            printf '[Desktop Entry]\nType=Application\nName=SmartBar %s\nExec=/usr/bin/false --%s\nNoDisplay=true\n' "$spec" "$spec" > "/tmp/kwin-ssd-target-model/org.smartbar.$spec.desktop"
+          done
       - name: Construir sólo el compositor de ensayo y prueba
+        id: native_build
         shell: bash
         run: |
           set -euxo pipefail
+          export CCACHE_DIR=/tmp/kwin-ssd-ccache CCACHE_MAXSIZE=1200M
+          mkdir -p "$CCACHE_DIR"
           cmake -S /tmp/kwin-ssd-target -B /tmp/kwin-ssd-target-build -G Ninja \
             -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
             -DCMAKE_INSTALL_PREFIX=/tmp/kwin-ssd-target-never-install
           cmake --build /tmp/kwin-ssd-target-build --target testDecorationInput --parallel 2
+          ccache --show-stats
+      - name: Conservar caché si compiló (aunque falle el ensayo)
+        if: always() && steps.native_build.conclusion == 'success'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/kwin-ssd-ccache
+          key: t56-kwin-6.8.3-${{ steps.deps.outputs.toolchain }}-${{ github.run_id }}
       - name: Eventos de decoración y selector en sesión virtual privada
         shell: bash
         run: |
           set -euxo pipefail
           useradd --create-home --shell /bin/bash ssdtarget
           install -d -m 700 -o ssdtarget -g ssdtarget /tmp/kwin-ssd-target-runtime
-          # Register only the test executable and only the existing window
-          # management protocol in the disposable user's local service cache.
-          # Never disable the compositor's protocol permission check.
-          install -d -m 700 -o ssdtarget -g ssdtarget /home/ssdtarget/.local/share/applications
-          cat > /home/ssdtarget/.local/share/applications/org.plasmasmartbar.T56PrivateModel.desktop <<'DESKTOP'
-          [Desktop Entry]
-          Type=Application
-          Name=SmartBar private model fixture
-          Exec=/tmp/kwin-ssd-target-model/provider
-          NoDisplay=true
-          X-KDE-Wayland-Interfaces=org_kde_plasma_window_management
-          DESKTOP
-          for spec in Alpha Beta; do
-            printf '[Desktop Entry]\nType=Application\nName=SmartBar %s\nExec=/usr/bin/false\nNoDisplay=true\n' "$spec" > "/home/ssdtarget/.local/share/applications/org.smartbar.$spec.desktop"
-          done
-          chown ssdtarget:ssdtarget /home/ssdtarget/.local /home/ssdtarget/.local/share /home/ssdtarget/.local/share/applications /home/ssdtarget/.local/share/applications/*.desktop
-          runuser -u ssdtarget -- env HOME=/home/ssdtarget XDG_RUNTIME_DIR=/tmp/kwin-ssd-target-runtime QT_QPA_PLATFORM=offscreen \
-            dbus-run-session -- kbuildsycoca6 --noincremental
+          # Upstream 6.8.3's default unsandboxed client policy applies.
+          # No test-only permission override or registration in another HOME:
+          # WaylandTestApplication switches to its own temporary HOME.
           install -m 644 prototype/v0.1/tests/t56-ssd-contract/pipe_fixture.py /tmp/kwin-ssd-target-pipe-fixture.py
           native_status=0
           runuser -u ssdtarget -- env -u KWIN_WAYLAND_NO_PERMISSION_CHECKS -u WAYLAND_SOCKET HOME=/home/ssdtarget XDG_RUNTIME_DIR=/tmp/kwin-ssd-target-runtime \
@@ -90,6 +101,8 @@ jobs:
             SMARTBAR_T56_PIPE_FIXTURE=/tmp/kwin-ssd-target-pipe-fixture.py \
             SMARTBAR_T56_REAL_MODEL=/tmp/kwin-ssd-target-model/provider \
             SMARTBAR_T56_REAL_MODEL_QML=/tmp/kwin-ssd-target-model/model-provider.qml \
+            SMARTBAR_T56_MODEL_ALPHA=/tmp/kwin-ssd-target-model/org.smartbar.Alpha.desktop \
+            SMARTBAR_T56_MODEL_BETA=/tmp/kwin-ssd-target-model/org.smartbar.Beta.desktop \
             dbus-run-session -- /tmp/kwin-ssd-target-build/bin/testDecorationInput \
             testSmartbarSsd testSmartbarSsdFailures testSmartbarSsdExcludedInput \
             testSmartbarSsdFullscreen testSmartbarSsdSharedSelector testSmartbarSsdTargetAutoscroll testSmartbarSsdOrderedSnapshot testSmartbarSsdPipeOwner testSmartbarSsdRealModelOwner -v1 || native_status=$?
