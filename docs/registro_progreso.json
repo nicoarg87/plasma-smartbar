@@ -4731,5 +4731,79 @@
       "evidence": "**28/12/2026 — T61-R2/#12 REABIERTO: clic central físico no selecciona; ampliación autorizada a segundo clic de ejecución.** El mantenedor informa «no funciona el clic del scroll para seleccionar» y precisa «estaria bueno que al hacer otro clic directamente busque o abra el email, etc». Previo 7ffca11ddda5f278b74ec0d4ee017654fd8d7f53 comprobó sólo un clic central instantáneo por KWin virtual (52307979387 job 161771069887), no prueba física ni ráfagas/retardo/movimiento. Se solicita únicamente registro ya existente, sin pedir repetir prueba ni reinstalar; no se dispone todavía de log local, causa física no demostrada. Inspección: MouseArea local dependía de onClicked; confirma candidato sin ejecutar, y segundo clic no tenía acción (nuevo requisito, no defecto del contrato anterior). Corte `178ff771a520a96ebcc50f3161099770c46e7fec`: conserva receptor único y rueda; captura exclusivamente MiddleButton, mantiene grab con preventStealing, presión/liberación dentro del mismo menú, cancela fuera o al perder grab, permite doble clic rápido como dos gestos. Diagnóstico acotado de presión/liberación/cancelación y selección/ejecución sin consulta/URL. Primer clic elige candidato o arma proveedor vigente válido, segundo inicia la misma política de apertura de Enter (Mail URL fija, IA consentimientos existentes, Web consulta); token en memoria ligado a proveedor habilitado, consumido antes de ejecutar y anulado por cambio de navegación/proveedor, cierre o apertura. No cambia estética, preferencias, permisos ni Soledad; no transmite texto al confirmar. Siete blobs exactos releídos, Node local 222/222, YAML válido. Pruebas Qt amplían secuencia IA/Web/Mail, clic sostenido, movimiento, liberación exterior, reapertura y consumo; fixture KWin virtual amplía a cinco ejes, dos confirmaciones y segundo clic con consulta vacía que debe alcanzar política sin abrir navegador ni red. [Qt 52314298011](https://github.com/nicoarg87/plasma-smartbar/actions/runs/52314298011), [Node 52314298140](https://github.com/nicoarg87/plasma-smartbar/actions/runs/52314298140), [KWin 52314298199](https://github.com/nicoarg87/plasma-smartbar/actions/runs/52314298199), [paquete 52314298137](https://github.com/nicoarg87/plasma-smartbar/actions/runs/52314298137), [matriz 52314298094](https://github.com/nicoarg87/plasma-smartbar/actions/runs/52314298094) en curso. No presentar causa física ni solución comprobada hasta obtener evidencia; mantener T56 abierta y EB25 diferida. Rector `c58cc896c7ab8898f33f79f3a4bf20e053494e6e`.",
       "next": "Verificar Node/Qt Arch y Debian, virtual 52314298199 job 161792467302 (cinco ejes, dos confirmaciones, una ejecución rechazada por consulta vacía, máscara estable, sin despacho externo) y paquete/matriz de 178ff771a520a96ebcc50f3161099770c46e7fec; ante fallo de CI corregir caso concreto y releer. Si mantenedor aporta log local, distinguir recepción/cancelación/candidato y despacho; no exigir repetir status o gesto. Mantener T56 abierta y EB25 diferida."
     }
+  },
+  {
+    "id": "2026-12-28-t61-r2-central-verificado",
+    "kind": "progress",
+    "task": "T61-R2/#12",
+    "stage": "Dos gestos verificados en alcance automatizado",
+    "evidence": {
+      "task": "T61-R2/#12",
+      "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+      "scope": "Reapertura clic central físico reportado y dos gestos confirmación/ejecución, verificados en Qt y KWin virtual; no se certifica ratón físico",
+      "acceptance": "Primero confirma, segundo ejecuta política existente una vez, sin despacho anticipado; cancelación/cambio de candidato/reapertura seguros, pruebas Node/Qt/KWin virtual, paquete nativo, documentación",
+      "status": "verified",
+      "outcome": "corrected",
+      "commits": [
+        "178ff771a520a96ebcc50f3161099770c46e7fec"
+      ],
+      "requiredChecks": [
+        "static",
+        "node",
+        "ci",
+        "native",
+        "document"
+      ],
+      "checks": [
+        {
+          "kind": "static",
+          "result": "pass",
+          "evidence": "Siete blobs exactos releídos; YAML válido, entrada local MiddleButton y estado por proveedor habilitado."
+        },
+        {
+          "kind": "node",
+          "result": "pass",
+          "evidence": "52314298140 job 161792467901, 176/176 y MALVINA_WHEEL_POLICY=222/222."
+        },
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "52314298011 Arch 161792467228 y Debian 161792467734 10+10 sin fallos/skip, SignalSpy URL exacta y cancelación; 52314298137 job 161792468220 PACKAGE_ARCHIVE/INSTALL."
+        },
+        {
+          "kind": "native",
+          "result": "pass",
+          "evidence": "52314298199 job 161792467302 KWIN_MALVINA_WHEEL_VERIFIED=5/5 confirm=2/2 second_click_policy=1/1, máscara 11->11, KWIN_PAIR READY/STOP 2/2, SO 4/4; 52314298094 Arch 161792467949 y Debian 161792468638 NATIVE_PACKAGE_INSTALL y KDE preservado. Virtual, no ratón físico."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Cinco documentos exactos en main be7f933d90b9d63d59ab0a8a1b8a02d699d19fd7, continuidad y P08 registrados."
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "ec4851cd665c185351472188a7558cfc3bd0b783"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "a1ed318044f54539aa64a2e584ceed43e7856c2b"
+        },
+        {
+          "path": "docs/MANUAL_MAESTRO.md",
+          "blob": "9005cf12c9d4aa43e9861047b2b9af23ad685ff3"
+        },
+        {
+          "path": "docs/ARQUITECTURA_MODULAR.md",
+          "blob": "cc5c9f8133e0ff4109d7d094666acb2db667a94b"
+        },
+        {
+          "path": "docs/ESTABILIZACION_BETA_2026-12-21.md",
+          "blob": "733d9ca06883b3fd29198aaa52ff33c523aa42f0"
+        }
+      ],
+      "next": "Entregar revisión experimental reversible 178ff771a520a96ebcc50f3161099770c46e7fec; sólo uso normal del mantenedor, si persiste defecto obtener log ya existente de presión/liberación/cancelación, candidato/confirmación y ejecución, no repetir status ni requerir prueba sistemática. T56 espera KDE y CSD posterior independiente; EB25 siguiente pendiente durante espera externa. No modificar KWin, panel ni permisos."
+    }
   }
 ]
