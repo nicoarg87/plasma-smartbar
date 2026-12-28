@@ -4510,5 +4510,84 @@
       ],
       "next": "N6: expose authentic SO data-only snapshot, preserve activation and drawer order; implement and verify cooperative boundary without installing KWin private or opening permissions; CSD later."
     }
+  },
+  {
+    "id": "2026-12-27-t61-malvina-wheel-verificado",
+    "kind": "progress",
+    "task": "T61/#12",
+    "stage": "Verificación automatizada completa, uso físico no acreditado",
+    "evidence": {
+      "task": "T61/#12",
+      "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+      "scope": "Malvina: rueda vertical continua en el menú de proveedores IA/Web/Mail y confirmación local central; sin transmisión automática",
+      "acceptance": "Orden visible circular bidireccional, candidatos habilitados, fracciones, confirmación en todo el menú, Enter único; preservar clic izquierdo, teclado, texto, permisos, panel y preferencias; Node, Qt aislado, paquete exacto, arranque virtual y matriz nativa. No certificación física.",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "static",
+        "node",
+        "ci",
+        "native",
+        "document"
+      ],
+      "commits": [
+        "9185f0a8edcb264764b7d8dd85a9563c3a16f9f8",
+        "bedf4a8c94d5427bc0966b36aea9bf8265d31f37"
+      ],
+      "checks": [
+        {
+          "kind": "static",
+          "result": "pass",
+          "evidence": "Seis blobs finales exactos en SHA 9185f0a8edcb264764b7d8dd85a9563c3a16f9f8; compare desde 4196e3067664b797d8dbb7d0ca5b77b53c948378 limita cambio a Malvina y tests/CI; política pura independiente, único WheelHandler, MouseArea exclusiva MiddleButton, no despacho por rueda o clic central."
+        },
+        {
+          "kind": "node",
+          "result": "pass",
+          "evidence": "Local Node test_malvina_wheel.cjs MALVINA_WHEEL_POLICY=209/209; CI 52201972680 job 161425627088 176/176, 209/209."
+        },
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "SHA exacto: Node 52201972680, Qt 52201972697, package 52201972685, virtual 52201972801, native packages 52201972763 todos success, logs cotejados."
+        },
+        {
+          "kind": "native",
+          "result": "pass",
+          "evidence": "Qt 6.8.2 Debian 13 offscreen job 161425627498 7/7, 5 casos reales de QtTest, eventos sintéticos; paquete real job 161425627459 PACKAGE_ARCHIVE/INSTALL; KWin virtual job 161425627588 KWIN_PAIR_READY 2/2, STOP 2/2, SO 4/4; Arch job 161425627894 y Debian job 161425627365 NATIVE_PACKAGE_INSTALL. No gesto físico o equipo mantenedor."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Commit bedf4a8c94d5427bc0966b36aea9bf8265d31f37 seis docs exactos releídos; issue #12 comentario 8135580501 releído. Registra dos cortes previos con fallos y precisión del mantenedor; T56 pendiente, no se cierra."
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "d3d5e7cbffa3477e8c8d4fc60e31a6528f2c0c5b"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "d3c4350a606e0848a3a988abae1341567d439ad7"
+        },
+        {
+          "path": "docs/MANUAL_MAESTRO.md",
+          "blob": "06507686e09314a08ff465165369c6609641553e"
+        },
+        {
+          "path": "docs/ARQUITECTURA_MODULAR.md",
+          "blob": "73b7ac23bfd73f4cefbba263bc96d9f903b84f92"
+        },
+        {
+          "path": "docs/ESTABILIZACION_BETA_2026-12-21.md",
+          "blob": "f18d5fb9800abd9e598d43bf2156c61949bd028a"
+        },
+        {
+          "path": "docs/operaciones.json",
+          "blob": "34a734ca07b9b49a5329ae546679df017f8b7e5b"
+        }
+      ],
+      "next": "T56/#50: consultar el estado de moderación/respuesta y registrar URL pública cuando exista, sin reenviar ni enviar parches; mientras espera externa, EB25 es el siguiente pendiente de beta tras la excepción T61 aprobada. T56 continúa abierta, CSD independiente posterior, no alterar KWin/panel/permisos."
+    }
   }
 ]
