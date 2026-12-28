@@ -4637,5 +4637,83 @@
       "evidence": "**28/12/2026 — T61-R1/#12: entrada nativa recuperada, estabilización geométrica pendiente de comprobar.** [KWin virtual 52306928006](https://github.com/nicoarg87/plasma-smartbar/actions/runs/52306928006), job 161767548378 SHA `9c8d881071b7cdb56adec7a1b9192141f801f51f`: el registro wl_pointer muestra cuatro axis y central entregados, máscara extendida hasta 479×156; cuatro candidatos (1,1),(2,0),(2,1),(2,0), confirmación (2,0). La aserción falla porque el fixture raw 15 produce angleDelta 180 y pasos 1,2,1,-1 (no cuatro detentes unitarios); además muchas máscaras/tamaños alternantes 479×118/119/156 en milisegundos revelan realimentación geométrica. No se oculta el problema de estabilidad. El recorte dinámico anterior queda corregido en alcance virtual (no se prueba aún mouse físico). Node de ese corte 175/176 por aserción estática obsoleta (no por caso funcional); test actualizado `7bac1a6808e3722d516ea1e8027727d4c304ddf9`, [Node 52307249937](https://github.com/nicoarg87/plasma-smartbar/actions/runs/52307249937) success. Paquete 52306928032 y nativo 52306928017 (Arch job 161767548403, Debian 161767548892) success. Nuevo `7ffca11ddda5f278b74ec0d4ee017654fd8d7f53`, seis blobs exactos: tamaño de LayerShell desde dimensiones/posición solicitadas de Popup, no desde su posición recolocada por el tamaño efectivo; máscara sigue geometría efectivamente visible. Sin alterar UI, preferencias, KWin, panel, ni permisos instalados. Fixture corrige raw a 10 (se exige angleDelta ±120), añade aserción de máscara estable por un segundo sin eventos y máximo 64 cambios, traza acotada. [Node 52307979416](https://github.com/nicoarg87/plasma-smartbar/actions/runs/52307979416) job 161771069941 176/176 y rueda 216/216; [Qt 52307979314](https://github.com/nicoarg87/plasma-smartbar/actions/runs/52307979314) jobs Arch 161771070636 y Debian 161771070933 8+8, cero fallos/skip; [KWin virtual 52307979387](https://github.com/nicoarg87/plasma-smartbar/actions/runs/52307979387) job 161771069887, [paquete 52307979333](https://github.com/nicoarg87/plasma-smartbar/actions/runs/52307979333), [nativo 52307979233](https://github.com/nicoarg87/plasma-smartbar/actions/runs/52307979233) y [dependencias 52307979197](https://github.com/nicoarg87/plasma-smartbar/actions/runs/52307979197) pendientes al registrar. T56 abierta, EB25 diferida. Rector `c58cc896c7ab8898f33f79f3a4bf20e053494e6e`.",
       "next": "Verificar KWin virtual 52307979387 job 161771069887 de 7ffca11ddda5f278b74ec0d4ee017654fd8d7f53: exigir cuatro detentes reales ±120, cuatro candidatos, central 1/1, máscara estable en reposo y cierre limpio; comprobar paquete/nativo/dependencias exactos. Si falla distinguir geometría solicitada/real, máscara, fixture y receptor; no distribuir hasta evidencia suficiente. No repetir status solicitado al mantenedor. T56 espera KDE, EB25 diferida."
     }
+  },
+  {
+    "id": "2026-12-28-t61-r1-verificado-kwin",
+    "kind": "progress",
+    "task": "T61-R1/#12",
+    "stage": "Corrección verificada en alcance integral automatizado",
+    "evidence": {
+      "task": "T61-R1/#12",
+      "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+      "scope": "Navegación continua de Malvina y entrega nativa de rueda/clic central en KWin virtual; sin certificar ratón físico del mantenedor",
+      "acceptance": "Rueda 4/4, central 1/1, máscara estable en reposo, paquete/matriz/Node/Qt, preservar KDE; verificación automatizada exacta",
+      "status": "verified",
+      "outcome": "corrected",
+      "commits": [
+        "91311249cdc9ed76da6e195701b714836b3844ad",
+        "549f6d811605a176b2fbaafc7cff7219a4bc4c87",
+        "9c8d881071b7cdb56adec7a1b9192141f801f51f",
+        "7bac1a6808e3722d516ea1e8027727d4c304ddf9",
+        "7ffca11ddda5f278b74ec0d4ee017654fd8d7f53"
+      ],
+      "requiredChecks": [
+        "static",
+        "node",
+        "ci",
+        "native",
+        "document"
+      ],
+      "checks": [
+        {
+          "kind": "static",
+          "result": "pass",
+          "evidence": "Seis archivos exactos reread, YAML y JavaScript válidos, geometría solicitada separada de máscara efectiva."
+        },
+        {
+          "kind": "node",
+          "result": "pass",
+          "evidence": "52307979416 job 161771069941 176/176, MALVINA_WHEEL_POLICY=216/216."
+        },
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "52307979314 jobs 161771070636/161771070933 8+8, cero fail/skip; 52307979333 job 161771070320 PACKAGE_ARCHIVE e INSTALL; 52307979197 job 161771070095 success."
+        },
+        {
+          "kind": "native",
+          "result": "pass",
+          "evidence": "52307979387 job 161771069887 KWIN_MALVINA_WHEEL_VERIFIED=4/4 confirm=1/1, MALVINA_MASK_STABILITY=11->11, KWIN_PAIR_READY/STOP=2/2, SO 4/4. 52307979233 Arch 161771070531 y Debian 161771070045 NATIVE_PACKAGE_INSTALL y KDE preservado. Virtual, no ratón físico."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Main 83fa446d42f4254904443c70101661892fbf4155 cinco documentos releídos exactos; registro de continuidad previo validado."
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "e99e96098365546c51a62c674bf48d21aa0f9f62"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "8cb808f0b3f634f4d26b7110370e93f2c789c782"
+        },
+        {
+          "path": "docs/ARQUITECTURA_MODULAR.md",
+          "blob": "0f3007e263e87ea0a76028e98ecdb6e871d41313"
+        },
+        {
+          "path": "docs/MANUAL_MAESTRO.md",
+          "blob": "17548acd885c351d5eec242e939cf6d28e918be4"
+        },
+        {
+          "path": "docs/ESTABILIZACION_BETA_2026-12-21.md",
+          "blob": "5072ba129613389cd56c8cb82fa82155c4247a0b"
+        }
+      ],
+      "next": "Entregar al mantenedor instalación experimental reversible de 7ffca11ddda5f278b74ec0d4ee017654fd8d7f53; confirmar únicamente interacción física en su uso normal (sin exigir repetir status). Ante defecto reabrir T61-R1. T56 sigue abierta por moderación KDE (no duplicar consulta), CSD posterior independiente; EB25 queda siguiente pendiente durante espera externa. No alterar panel, KWin ni permisos."
+    }
   }
 ]
