@@ -4589,5 +4589,21 @@
       ],
       "next": "T56/#50: consultar el estado de moderación/respuesta y registrar URL pública cuando exista, sin reenviar ni enviar parches; mientras espera externa, EB25 es el siguiente pendiente de beta tras la excepción T61 aprobada. T56 continúa abierta, CSD independiente posterior, no alterar KWin/panel/permisos."
     }
+  },
+  {
+    "id": "2026-12-28-t61-r1-malvina-wheel",
+    "kind": "progress",
+    "task": "T61-R1/#12",
+    "stage": "Reabierta; corrección y prueba integrada en CI",
+    "evidence": {
+      "task": "T61-R1/#12",
+      "policyBlob": "c58cc896c7ab8898f33f79f3a4bf20e053494e6e",
+      "status": "pending",
+      "scope": "Reapertura prioritaria de navegación rueda Malvina instalada en CachyOS",
+      "acceptance": "Recepción rueda vertical por compositor virtual en menú real instalado, secuencia 4/4 y central 1/1; Qt Debian/Arch, Node y paquete/matriz, conservar teclado, preferencias y panel; no afirmar prueba física",
+      "stage": "Corrección publicada y componente verificado, entrada por compositor y paquete pendientes",
+      "evidence": "**28/12/2026 — T61-R1/#12, REABIERTO por fallo real comunicado.** El mantenedor informa «girar la rueda no mueve nada en malvina» y aporta status activo `9185f0a8edcb264764b7d8dd85a9563c3a16f9f8`, anterior 02a1da7f64069922fafb62240ec6900babe96cab, autostart true, privateThemes 2. Verifica selección instalada, no PID activo ni eventos físicos. La prueba anterior de componente/arranque no cubría el gesto a través de Wayland: error de alcance de verificación; no inferir causa. Hipótesis: interferencia de MouseArea superior y WheelHandler separado, o pérdida por clasificación/discretización de entrada. Corte correctivo `91311249cdc9ed76da6e195701b714836b3844ad`: un solo MouseArea local modular acepta exclusivamente clic central y rueda vertical sin modificadores, conserva clic izquierdo/derecho, arrastre y teclado; elimina dependencia de propagación, captura de dispositivo y reinicio temporizado del handler. Prioriza angleDelta, resto por tipo de evento, fallback de 15 px por paso sólo cuando no hay delta angular; log acotado por evento/candidato/confirmación, sin texto, URL, imágenes ni persistencia. No cambio de diseño/Soledad/KWin/panel. Seis blobs exactos releídos; [Node 52305977466](https://github.com/nicoarg87/plasma-smartbar/actions/runs/52305977466) job 161764306293 176/176 y 216/216; [Qt 52305977479](https://github.com/nicoarg87/plasma-smartbar/actions/runs/52305977479) jobs 161764306279 Debian Qt 6.8.2 8/8, 161764306717 Arch Qt 6.12.1 8/8, ambos sin fallos/skip, verificados logs; no son entrada por compositor. Paquete 52305977388, matriz 52305977424 y virtual de arranque 52305977406 pendientes al registrar. Nuevo `549f6d811605a176b2fbaafc7cff7219a4bc4c87` solo fixture C y workflow: ensayo integrado de mouse en KWin virtual privado con permiso exclusivo del cliente de prueba (nunca en producto ni sesión del usuario), apertura real por lupa, cuatro ejes y confirmación central, exigir secuencia y logs nativos exactos; [virtual 52306281754](https://github.com/nicoarg87/plasma-smartbar/actions/runs/52306281754) en curso, Node 52306281766 y Qt 52306281806 por el nuevo SHA en curso. No declarar solución física ni distribuir corte sin verificar. T56 continúa en espera externa, EB25 difiere por fallo prioritario. Rector `c58cc896c7ab8898f33f79f3a4bf20e053494e6e`.",
+      "next": "Verificar resultado exacto de entrada por compositor 52306281754 (KWIN_MALVINA_WHEEL_VERIFIED=4/4 confirm=1/1), logs de Node/Qt del corte de fixture y paquete/matriz del corte producto 91311249cdc9ed76da6e195701b714836b3844ad; ante fallo, distinguir fixture, recepción nativa, foco/región, candidato y confirmación, corregir concretamente. No pedir reinstalación hasta evidencia suficiente. T56 espera KDE y CSD independiente; no tocar panel/KWin/permisos reales."
+    }
   }
 ]
