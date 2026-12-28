@@ -1,6 +1,6 @@
 # T56 — Propuesta de integración nativa en KWin (borrador interno)
 
-**Estado:** consulta técnica autorizada expresamente el 27/12/2026; envío pendiente de verificación. No se autoriza un cambio de KWin oficial. No es un paquete instalable. Rector main `c58cc896c7ab8898f33f79f3a4bf20e053494e6e`.
+**Estado:** consulta técnica enviada el 27/12/2026 a KDE Discuss Development, recibida y pendiente de aprobación de moderador; no visible públicamente ni con URL de tema verificada. No se autoriza un cambio de KWin oficial. No es un paquete instalable. Rector main `c58cc896c7ab8898f33f79f3a4bf20e053494e6e`.
 
 ## Objetivo
 
@@ -19,7 +19,9 @@ La entrega local de eventos de decoración no basta: `MoveResizeFilter` consume 
 
 Explorar con KWin una capacidad **local, cooperativa y opcional**, gestionada por el propio compositor: delimitar el dueño original del press semántico de título y dispositivo, reclamar sólo ante rueda vertical elegible, cancelar atómicamente el movimiento pendiente/estacionario, mantener propiedad hasta release o invalidación aunque cambie foco; conservar ruta normal en ausencia de capacidad, preservar movimiento ya real y controles. La selección debe resolver UUID nativos elegibles y rechazar datos caducados; para SmartBar el proveedor de orden es sólo lectura, acotado y por eventos, nunca fuente de entrada ni activación arbitraria. Si faltara proveedor o capacidad, no alterar conducta normal ni arrastrar otra ventana; no introducir un protocolo público de control sin revisión de KWin. La elección de una operación nativa genérica o interfaz pública concreta corresponde a revisión upstream. El prototipo de ensayo no es un API definitivo.
 
-### Consulta autorizada a mantenedores de KWin (envío pendiente)
+### Primer borrador interno (histórico, no enviado en esta forma)
+
+**27/12/2026 — T56/#50: consulta técnica enviada a KDE Discuss, pendiente de moderación.** El mantenedor aprobó el texto castellano (incluida la presentación personal como aficionado al vibe coding y apertura a críticas) y se envió su traducción inglesa, con asistencia de IA explícita, en [Development](https://discuss.kde.org/c/development/10), título «Plasma SmartBar Islands — Project introduction and a question about KWin». El foro mostró «Post Needs Approval», «We've received your new post but it needs to be approved by a moderator before it will appear» y un post pendiente. Se acredita recepción para moderación, no publicación pública, respuesta ni aceptación técnica; aún no hay URL del tema. Se incluyó enlace al repositorio y al ensayo 52193223124 (31+9 sin fallos en compositor modificado). No se envió código ni MR, no se cambió KWin instalado. No duplicar el mensaje. Rector `c58cc896c7ab8898f33f79f3a4bf20e053494e6e`.
 
 **Título:** KWin development question: optional titlebar hold + wheel window cycling (Plasma SmartBar Islands)
 
@@ -37,4 +39,4 @@ Explorar con KWin una capacidad **local, cooperativa y opcional**, gestionada po
 
 ## Decisión pendiente
 
-La consulta técnica ya fue autorizada; no remitir parche, MR ni solicitud adicional sin autorización expresa. Registrar el resultado real del primer contacto; no hacer envíos duplicados. No instalar un compositor experimental, enganchar entrada global, modificar el KWin del equipo, panel, permisos o decoraciones. La contribución oficial no garantiza aceptación, plazo ni versión de distribución. T56-CSD se conserva independiente y no se habilita por este prototipo.
+La consulta técnica ya fue autorizada; no remitir parche, MR ni solicitud adicional sin autorización expresa. El primer contacto fue recibido para moderación; registrar su URL pública y respuesta sólo cuando se observen; no hacer envíos duplicados. No instalar un compositor experimental, enganchar entrada global, modificar el KWin del equipo, panel, permisos o decoraciones. La contribución oficial no garantiza aceptación, plazo ni versión de distribución. T56-CSD se conserva independiente y no se habilita por este prototipo.
