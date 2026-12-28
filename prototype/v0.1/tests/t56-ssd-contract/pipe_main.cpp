@@ -8,6 +8,7 @@
 #include <QEventLoop>
 #include <QSet>
 #include <QTimer>
+#include <algorithm>
 #include <cstdio>
 #include <functional>
 
@@ -43,17 +44,21 @@ static bool start(QProcess &p, const QString &python, const QString &fixture)
     return until(p, [&] { return p.state() == QProcess::Running; });
 }
 
-static bool distinctLiveRows(const QJsonObject &snapshot, QSet<QUuid> &rows)
+static bool modelMembership(const QJsonObject &snapshot, QSet<QUuid> &rows, QList<qsizetype> &groupSizes)
 {
     const auto groups = snapshot.value(QStringLiteral("groups")).toArray();
     const auto windows = snapshot.value(QStringLiteral("windows")).toArray();
-    if (groups.size() != 1 || (windows.size() != 1 && windows.size() != 2)) return false;
     QSet<QUuid> grouped;
     QSet<int> indexes;
-    for (const auto value : groups.at(0).toObject().value(QStringLiteral("ids")).toArray()) {
-        const QUuid id(value.toString());
-        if (id.isNull() || grouped.contains(id)) return false;
-        grouped.insert(id);
+    for (const auto group : groups) {
+        const auto ids = group.toObject().value(QStringLiteral("ids")).toArray();
+        if (ids.isEmpty()) return false;
+        groupSizes.append(ids.size());
+        for (const auto value : ids) {
+            const QUuid id(value.toString());
+            if (id.isNull() || grouped.contains(id)) return false;
+            grouped.insert(id);
+        }
     }
     for (const auto value : windows) {
         const auto row = value.toObject();
@@ -63,7 +68,49 @@ static bool distinctLiveRows(const QJsonObject &snapshot, QSet<QUuid> &rows)
         rows.insert(id);
         indexes.insert(index);
     }
+    std::sort(groupSizes.begin(), groupSizes.end());
     return grouped.size() == windows.size() && grouped == rows;
+}
+
+static bool distinctLiveRows(const QJsonObject &snapshot, QSet<QUuid> &rows)
+{
+    QList<qsizetype> sizes;
+    return modelMembership(snapshot, rows, sizes) && sizes.size() == 1 &&
+        (rows.size() == 1 || rows.size() == 2);
+}
+
+// Same receiver as the native owner; only genuine model rows arrive through
+// its private pipe. The independent fixture has no native pointer owner.
+static int groupedLive(const QStringList &args)
+{
+    if (args.isEmpty()) return 2;
+    QProcess child;
+    OrderPipe mailbox(child);
+    bool ready = false;
+    qsizetype rowCount = -1;
+    QList<qsizetype> groupSizes;
+    child.start(args.front(), args.mid(1));
+    until(child, [&] {
+        if (const auto snapshot = mailbox.current()) {
+            QSet<QUuid> rows;
+            QList<qsizetype> sizes;
+            const bool valid = modelMembership(*snapshot, rows, sizes);
+            rowCount = rows.size();
+            groupSizes = sizes;
+            ready |= valid && rows.size() == 3 && sizes == QList<qsizetype>{1, 2};
+        }
+        return ready || mailbox.poisoned() || child.state() == QProcess::NotRunning;
+    }, 15000);
+    const bool valid = ready && !mailbox.poisoned();
+    if (child.state() != QProcess::NotRunning) child.kill();
+    const bool disconnected = stopped(child) && !mailbox.current();
+    if (!valid || !disconnected) {
+        qCritical() << "T56_REAL_MODEL_GROUPS failed rows=" << rowCount << "sizes=" << groupSizes
+                    << "revision=" << mailbox.revision() << "poisoned=" << mailbox.poisoned();
+        return 1;
+    }
+    qInfo("T56_REAL_MODEL_GROUPS=pass rows=3 sizes=1,2 disconnect_invalidated");
+    return 0;
 }
 
 static int live(const QStringList &args)
@@ -116,6 +163,7 @@ int main(int argc, char **argv)
     QCoreApplication app(argc, argv);
     const auto args = app.arguments();
     if (args.size() >= 3 && args.at(1) == QStringLiteral("--live")) return live(args.mid(2));
+    if (args.size() >= 3 && args.at(1) == QStringLiteral("--grouped-live")) return groupedLive(args.mid(2));
     if (args.size() != 3) return 2;
     const auto python = args.at(1), fixture = args.at(2);
     Window a(QStringLiteral("A"), QUuid(QStringLiteral("{00000000-0000-0000-0000-000000000001}")));
