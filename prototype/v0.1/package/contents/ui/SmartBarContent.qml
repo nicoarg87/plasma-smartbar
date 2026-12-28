@@ -1700,6 +1700,12 @@ Item {
     // Las dos superficies Popup de Malvina son el editor y Web/IA.
     // Coordenadas respecto del contenido compartido; los límites nativos
     // recortarán su máscara a la ventana visible, sin bloquear el resto.
+    // Tamaño solicitado separado de las coordenadas efectivas de la máscara:
+    // el compositor/Popup puede corregir estas últimas durante un resize.
+    readonly property real malvinaRequestedPopupRight:
+        malvinaHotspot.x + malvinaHotspot.searchTarget.x + malvinaHotspot.searchTarget.requestedPopupRight
+    readonly property real malvinaRequestedPopupBottom:
+        malvinaHotspot.y + malvinaHotspot.searchTarget.y + malvinaHotspot.searchTarget.requestedPopupBottom
     readonly property real malvinaFieldInputX:
         malvinaHotspot.x + malvinaHotspot.searchTarget.x + malvinaHotspot.searchTarget.fieldRegionX
     readonly property real malvinaFieldInputY:

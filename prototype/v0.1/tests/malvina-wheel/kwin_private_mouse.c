@@ -64,12 +64,13 @@ int main(void) {
     if (!sync_pause(display,1000)) return 5;
     move(32,65);
     if (!sync_pause(display,150)) return 5;
-    axis(15); if (!sync_pause(display,150)) return 5;
-    axis(15); if (!sync_pause(display,150)) return 5;
-    axis(15); if (!sync_pause(display,150)) return 5;
+    // KWin virtual protocol axis units: 10 maps to one Qt 120-angle detent.
+    axis(10); if (!sync_pause(display,150)) return 5;
+    axis(10); if (!sync_pause(display,150)) return 5;
+    axis(10); if (!sync_pause(display,150)) return 5;
     move(32,108);
     if (!sync_pause(display,150)) return 5;
-    axis(-15); if (!sync_pause(display,150)) return 5;
+    axis(-10); if (!sync_pause(display,150)) return 5;
     click(BTN_MIDDLE);
     if (!sync_pause(display,200)) return 5;
     wl_display_disconnect(display);

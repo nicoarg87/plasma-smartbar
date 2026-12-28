@@ -85,6 +85,24 @@ for (const expected of [
     "probe.close()"
 ]) assert(qml.includes(expected), "Falta protección en ensayo: " + expected);
 
+// El Popup puede desplazarse mientras ajusta el Window; el tamaño solicitado
+// no debe depender de X/Y efectivos ni la máscara dejar de seguirlos.
+const requestedSize = qml.slice(qml.indexOf("width: Math.max(1, Math.ceil(bar.actualMalvinaWidth),"),
+                               qml.indexOf("readonly property string inputGeometrySignature:"));
+assert(requestedSize.includes("Math.ceil(bar.malvinaRequestedPopupRight)") &&
+       requestedSize.includes("Math.ceil(bar.malvinaRequestedPopupBottom)") &&
+       !/malvina(Field|Options)Input[XY]/.test(requestedSize),
+       "El tamaño del host debe ser independiente de la recolocación efectiva");
+for (const required of [
+    "fieldDesiredX: 73", "fieldDesiredY: 1",
+    "optionsDesiredY: desiredEditorHeight + 6",
+    "fieldDesiredX + fieldPopup.width", "fieldDesiredY + fieldPopup.height",
+    "optionsLeftOffset + options.width", "optionsDesiredY + options.height",
+    "x: search.fieldDesiredX", "y: search.fieldDesiredY",
+    "y: search.optionsDesiredY"
+]) assert(search.includes(required), "Separar geometría deseada: " + required);
+assert(shared.includes("searchTarget.requestedPopupRight") &&
+       shared.includes("searchTarget.requestedPopupBottom"));
 // La región debe publicarse ya con la geometría QML y revalidarse tras configure.
 const refreshChange = qml.match(/onInputGeometrySignatureChanged:\s*\{([\s\S]*?)\n    \}/);
 assert(refreshChange, "La firma geométrica debe actualizar la unión de regiones");

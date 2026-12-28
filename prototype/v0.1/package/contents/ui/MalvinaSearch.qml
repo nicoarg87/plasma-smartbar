@@ -258,6 +258,18 @@ Item {
     // Regiones de entrada de la prueba LayerShell. Estos valores leen la
     // geometría de los Popup existentes y NO crean controles nuevos.
     // X/Y son locales al Item de MalvinaSearch.
+    // El Popup puede recolocarse temporalmente para caber en el Window.
+    // La superficie LayerShell se dimensiona por la posición SOLICITADA,
+    // no por esa recolocación; así no se realimenta su propio tamaño.
+    readonly property real fieldDesiredX: 73
+    readonly property real fieldDesiredY: 1
+    readonly property real optionsDesiredY: desiredEditorHeight + 6
+    readonly property real requestedPopupRight: Math.max(
+        fieldPopup.visible ? fieldDesiredX + fieldPopup.width : 0,
+        options.visible ? optionsLeftOffset + options.width : 0)
+    readonly property real requestedPopupBottom: Math.max(
+        fieldPopup.visible ? fieldDesiredY + fieldPopup.height : 0,
+        options.visible ? optionsDesiredY + options.height : 0)
     readonly property bool fieldRegionVisible: fieldPopup.visible
     readonly property real fieldRegionX: fieldPopup.x
     readonly property real fieldRegionY: fieldPopup.y
@@ -532,9 +544,9 @@ Item {
     QQC2.Popup {
         id: fieldPopup
         parent: search
-        x: 73
-        y: 1
-        width: Math.max(80, search.width - 73)
+        x: search.fieldDesiredX
+        y: search.fieldDesiredY
+        width: Math.max(80, search.width - search.fieldDesiredX)
         height: search.desiredEditorHeight
         padding: 0
         modal: false
@@ -701,7 +713,7 @@ Item {
         id: options
         parent: search
         x: search.optionsLeftOffset
-        y: search.desiredEditorHeight + 6
+        y: search.optionsDesiredY
         width: search.optionsWidth
         // Padding + pestañas + separación + cuadrícula (o aviso vacío).
         height: 16 + 44 + 4 + (search.providerRows ? search.providerGridHeight : 35) +

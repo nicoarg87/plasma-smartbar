@@ -129,15 +129,9 @@ Window {
     // La ventana nativa aumenta SOLO cuando Malvina abre el editor o
     // Web/IA. Los píxeles del resto de la ventana siguen sin entrada.
     width: Math.max(1, Math.ceil(bar.actualMalvinaWidth),
-                    Math.ceil(bar.malvinaFieldInputX +
-                              bar.malvinaFieldInputWidth),
-                    Math.ceil(bar.malvinaOptionsInputX +
-                              bar.malvinaOptionsInputWidth))
+                    Math.ceil(bar.malvinaRequestedPopupRight))
     height: Math.max(1, Math.ceil(bar.actualMalvinaHeight),
-                     Math.ceil(bar.malvinaFieldInputY +
-                               bar.malvinaFieldInputHeight),
-                     Math.ceil(bar.malvinaOptionsInputY +
-                               bar.malvinaOptionsInputHeight))
+                     Math.ceil(bar.malvinaRequestedPopupBottom))
     // Publicar la unión exacta de las regiones QML antes del configure;
     // repetir de forma coalescida cuando el tamaño nativo se estabilice.
     // El compositor recorta al buffer actual, nunca a una región de pantalla completa.
