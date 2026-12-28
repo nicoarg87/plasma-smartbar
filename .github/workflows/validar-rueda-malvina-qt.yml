@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: MIT
+name: Validar rueda Malvina Qt
+on:
+  push:
+    branches: [prototype/v0.1-islas-so]
+    paths:
+      - 'prototype/v0.1/package/contents/ui/Malvina*.qml'
+      - 'prototype/v0.1/package/contents/ui/Malvina*.js'
+      - 'prototype/v0.1/tests/malvina-wheel/**'
+      - 'prototype/v0.1/tests/test_malvina_wheel.cjs'
+      - '.github/workflows/validar-rueda-malvina-qt.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rueda:
+    runs-on: ubuntu-24.04
+    container: debian:13
+    timeout-minutes: 12
+    env:
+      QT_QPA_PLATFORM: offscreen
+      QT_QUICK_BACKEND: software
+      QT_SCALE_FACTOR: '1'
+      QT_QUICK_CONTROLS_STYLE: Basic
+    steps:
+      - name: Qt Quick Test Debian 13
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git qt6-qpa-plugins fonts-dejavu-core qt6-declarative-dev-tools qml6-module-qttest qml6-module-qtquick qml6-module-qtquick-window qml6-module-qtquick-controls qml6-module-qtquick-templates qml6-module-qtquick-layouts qml6-module-qtquick-effects qml6-module-qtqml qml6-module-qtqml-models qml6-module-qtqml-workerscript qml6-module-org-kde-kirigami
+      - uses: actions/checkout@v4
+      - name: Rueda real en componente de producción (sin abrir URLs)
+        run: /usr/lib/qt6/bin/qmltestrunner -input prototype/v0.1/tests/malvina-wheel -o -,txt

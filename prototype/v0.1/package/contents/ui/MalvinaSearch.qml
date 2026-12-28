@@ -7,6 +7,7 @@ import QtQuick.Controls as QQC2
 import "MalvinaUrlPolicy.js" as UrlPolicy
 import "MalvinaSlots.js" as Slots
 import "MalvinaKeyboard.js" as Keyboard
+import "MalvinaWheel.js" as Wheel
 import "MalvinaPresentation.js" as Presentation
 
 Item {
@@ -184,6 +185,23 @@ Item {
         navigationSection = 0
         navigationIndex = 0
         activeEditorFocus()
+    }
+    // La rueda recorre el orden visible y confirma la selección como un clic,
+    // sin despacho, reordenamiento, cambio de texto ni preferencia persistida.
+    function wheelCategory(steps) {
+        if (!expanded || !options.visible) return
+        const selected = Wheel.choice(categoryOrder, visibleSection, steps)
+        if (selected !== undefined && selected !== visibleSection)
+            selectCategory(selected)
+    }
+    function wheelProvider(steps) {
+        if (!expanded || !options.visible) return
+        const section = visibleSection
+        const selected = navigationSection === section ? navigationIndex :
+            (section === 1 ? webIndex : section === 2 ? aiIndex : mailIndex)
+        const candidate = Wheel.choice(enabledIndices(section), selected, steps)
+        if (candidate !== undefined)
+            chooseProvider(section, candidate)
     }
     function reorderCategory(section, destinationIndex) {
         // Mail permanece tercera hasta comprobar búsqueda real.
@@ -725,6 +743,10 @@ Item {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 44
                 spacing: search.providerGap
+                MalvinaWheelHandler {
+                    enabled: search.expanded && options.visible
+                    onStepped: steps => search.wheelCategory(steps)
+                }
                 Repeater {
                     model: search.categoryOrder
                     delegate: MalvinaCategoryTab {
@@ -778,6 +800,10 @@ Item {
                 visible: search.providerRows > 0
                 columns: search.providerColumns
                 spacing: search.providerGap
+                MalvinaWheelHandler {
+                    enabled: search.expanded && options.visible && providersRow.visible
+                    onStepped: steps => search.wheelProvider(steps)
+                }
                     Repeater {
                         id: providerRepeater
                         model: search.visibleProviderIds
