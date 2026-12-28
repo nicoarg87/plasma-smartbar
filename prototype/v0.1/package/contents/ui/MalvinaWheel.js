@@ -1,6 +1,16 @@
 // SPDX-License-Identifier: MIT
 // Rueda local de Malvina: una muesca vertical (120 unidades) avanza una opción.
 .pragma library
+// angleDelta tiene prioridad: una muesca de ratón = 120.
+// Alternativa para eventos Wayland de sólo píxeles, 15 px por paso.
+// No sumar ambas unidades del mismo evento ni mezclar restos.
+function verticalDelta(angleY, pixelY) {
+    if (Number.isFinite(angleY) && angleY !== 0)
+        return {kind: "angle", units: angleY}
+    if (Number.isFinite(pixelY) && pixelY !== 0)
+        return {kind: "pixel", units: pixelY * 8}
+    return undefined
+}
 function step(remainder, delta) {
     if (!Number.isFinite(remainder) || Math.abs(remainder) >= 120)
         remainder = 0

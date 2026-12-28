@@ -200,6 +200,7 @@ Item {
         if (!candidate) return
         navigationSection = candidate.section
         navigationIndex = candidate.index
+        console.log("SmartBar MALVINA rueda candidato:", candidate.section, candidate.index)
         queryInput.forceActiveFocus()
     }
     function reorderCategory(section, destinationIndex) {
@@ -736,25 +737,20 @@ Item {
             outlineStyle: search.islandOutlineStyle
         }
         contentItem: Item {
-            // Único dueño de la rueda: incluye pestañas, fichas, huecos,
-            // avisos y padding, no el editor ni superficies externas.
+            // Un único receptor local para rueda y botón central. La rueda
+            // no depende de otro handler ni de la propagación entre hermanos.
             MalvinaWheelHandler {
-                enabled: search.expanded && options.visible
-                margin: options.padding
-                onStepped: steps => search.wheelNavigate(steps)
-            }
-            // Los Button de Qt pueden aceptar el press central antes de un
-            // TapHandler pasivo del padre. Una superficie local por encima
-            // acepta exclusivamente el botón central, sin bloquear rueda,
-            // clic izquierdo, hover, arrastre ni foco.
-            MouseArea {
                 anchors.fill: parent
                 anchors.margins: -options.padding
                 z: 100
                 enabled: search.expanded && options.visible
-                acceptedButtons: Qt.MiddleButton
-                onClicked: search.confirmCandidate()
-                onWheel: function(event) { event.accepted = false }
+                onStepped: steps => search.wheelNavigate(steps)
+                onConfirmed: {
+                    const section = search.navigationSection
+                    const index = search.navigationIndex
+                    if (search.confirmCandidate())
+                        console.log("SmartBar MALVINA rueda confirmada:", section, index)
+                }
             }
             ColumnLayout {
                 anchors.fill: parent

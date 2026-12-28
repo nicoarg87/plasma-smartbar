@@ -139,6 +139,25 @@ Item {
             compare(search.currentSection,2)
             noDispatch()
         }
+        function test_local_scope_and_reopen() {
+            mouseMove(root,xAt(32),yAt(3))
+            wheel(-120,3); candidate(2,1)
+            // Rueda fuera del menú no navega ni confirma.
+            mouseWheel(root,root.width-8,root.height-8,0,-120,Qt.NoButton,Qt.NoModifier)
+            candidate(2,1)
+            wheel(-60,71); candidate(2,1)
+            search.closeSearch()
+            wait(150)
+            search.focusSearch()
+            tryCompare(search,"optionsRegionVisible",true)
+            wait(100)
+            wheel(-60,28); compare(search.navigationSection,0)
+            wheel(-60,28); candidate(2,1)
+            mouseClick(root,xAt(32),yAt(3),Qt.MiddleButton)
+            tryCompare(search,"navigationSection",0)
+            compare(search.aiIndex,1)
+            noDispatch()
+        }
         function test_reordered() {
             search.webFirst=true
             search.selectCategory(1)
