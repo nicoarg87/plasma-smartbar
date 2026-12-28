@@ -14,8 +14,6 @@ Item {
         webFirst: false
         webOrder: "duck,google,yahoo"
         aiOrder: "chatgpt,claude,gemini"
-        webGoogleEnabled: false
-        extraMail: '[{"id":"mail-1","name":"Correo A","url":"https://example.org/mail","enabled":true},{"id":"mail-2","name":"Correo B","url":"https://example.com/mail","enabled":false},{"id":"mail-3","name":"Correo C","url":"https://example.net/mail","enabled":true}]'
     }
     SignalSpy { id: opens; target: search; signalName: "requestOpenUrl" }
     SignalSpy { id: orders; target: search; signalName: "requestOrderChange" }
@@ -26,6 +24,11 @@ Item {
         function init() {
             search.closeSearch()
             search.webFirst=false
+            search.webGoogleEnabled=true
+            search.webDuckEnabled=true
+            search.webYahooEnabled=true
+            search.hiddenWeb=""
+            search.hiddenAi=""
             search.extraAi="[]"
             search.extraMail='[{"id":"mail-1","name":"Correo A","url":"https://example.org/mail","enabled":true},{"id":"mail-2","name":"Correo B","url":"https://example.com/mail","enabled":false},{"id":"mail-3","name":"Correo C","url":"https://example.net/mail","enabled":true}]'
             search.queryText="texto local"
@@ -34,75 +37,119 @@ Item {
             wait(100)
             opens.clear(); orders.clear(); mailOrders.clear()
             compare(search.visibleSection,2)
+            compare(search.aiIndex,0)
         }
         function cleanup() { search.closeSearch(); wait(120) }
-        function track(d,xDelta,modifiers) {
-            mouseWheel(root, search.x+search.optionsRegionX+32,
-                       search.y+search.optionsRegionY+28, xDelta || 0,d,
+        function xAt(x) { return search.x+search.optionsRegionX+x }
+        function yAt(y) { return search.y+search.optionsRegionY+y }
+        function wheel(d,y,xDelta,modifiers) {
+            mouseWheel(root,xAt(32),yAt(y || 28),xDelta || 0,d,
                        Qt.NoButton, modifiers || Qt.NoModifier)
         }
-        function provider(d,x) {
-            mouseWheel(root, search.x+search.optionsRegionX+(x || 32),
-                       search.y+search.optionsRegionY+8+44+4+
-                          (search.visibleSection===3?22:0)+15,
-                       0,d,Qt.NoButton)
+        function candidate(section,index) {
+            tryCompare(search,"navigationSection",section)
+            tryCompare(search,"navigationIndex",index)
+            compare(search.visibleSection,section)
         }
         function noDispatch() {
             compare(opens.count,0); compare(orders.count,0); compare(mailOrders.count,0)
             compare(search.queryText,"texto local")
             compare(search.optionsRegionVisible,true)
         }
-        function test_categories() {
-            track(-120); tryCompare(search,"visibleSection",1)
-            track(-120); tryCompare(search,"visibleSection",3)
-            track(-120); tryCompare(search,"visibleSection",2)
-            track(120); tryCompare(search,"visibleSection",3)
-            track(240); tryCompare(search,"visibleSection",2)
-            track(0,120); compare(search.visibleSection,2)
-            track(-120,0,Qt.ControlModifier); compare(search.visibleSection,2)
+        function test_continuous_tabs() {
+            // Puntero quieto sobre IA: no salta a Web hasta terminar IA.
+            wheel(-120); candidate(2,1)
+            wheel(-120); candidate(2,2)
+            wheel(-120); candidate(1,0)
+            wheel(-120); candidate(1,1)
+            wheel(-120); candidate(1,2)
+            wheel(-120); candidate(3,0)
+            wheel(-120); candidate(3,2)
+            wheel(-120); candidate(2,0)
+            wheel(120); candidate(3,2)
+            wheel(240); candidate(1,2)
+            wheel(0,28,120); candidate(1,2)
+            wheel(-120,28,0,Qt.ControlModifier); candidate(1,2)
             noDispatch()
-        }
-        function test_provider() {
-            provider(-120); tryCompare(search,"aiIndex",1)
-            provider(-120); tryCompare(search,"aiIndex",2)
-            provider(-120); tryCompare(search,"aiIndex",0)
-            provider(120); tryCompare(search,"aiIndex",2)
-            track(-120); tryCompare(search,"visibleSection",1)
-            // Google deshabilitado: la rueda pasa de Duck a Yahoo.
-            provider(-120); tryCompare(search,"webIndex",2)
-            provider(-120); tryCompare(search,"webIndex",0)
-            track(-120); tryCompare(search,"visibleSection",3)
-            provider(-120); tryCompare(search,"mailIndex",2)
-            provider(120); tryCompare(search,"mailIndex",0)
+            compare(search.currentSection,2)
+            compare(search.aiIndex,0)
+            // Confirmar en una pestaña distinta de la actualmente resaltada.
+            mouseClick(root,xAt(32),yAt(28),Qt.MiddleButton)
+            tryCompare(search,"navigationSection",0)
+            compare(search.currentSection,1)
+            compare(search.webIndex,2)
             noDispatch()
             keyClick(Qt.Key_Return)
             tryCompare(opens,"count",1)
-            compare(opens.signalArguments[0][0],"https://example.org/mail")
+            verify(opens.signalArguments[0][0].includes("yahoo"))
+        }
+        function test_continuous_providers() {
+            // Puntero sin mover sobre primera fila: mismo recorrido.
+            search.webGoogleEnabled=false
+            wheel(-120,71); candidate(2,1)
+            wheel(-120,71); candidate(2,2)
+            wheel(-120,71); candidate(1,0)
+            wheel(-120,71); candidate(1,2)
+            wheel(-120,71); candidate(3,0)
+            wheel(-120,71); candidate(3,2)
+            noDispatch()
+            // Clic central en la misma zona (aviso/ficha según layout).
+            mouseClick(root,xAt(32),yAt(71),Qt.MiddleButton)
+            tryCompare(search,"navigationSection",0)
+            compare(search.currentSection,3)
+            compare(search.mailIndex,2)
+            noDispatch()
+            keyClick(Qt.Key_Return)
+            tryCompare(opens,"count",1)
+            compare(opens.signalArguments[0][0],"https://example.net/mail")
             compare(search.queryText,"texto local")
         }
         function test_fractional_and_focus() {
-            track(-60); compare(search.visibleSection,2)
-            track(-60); tryCompare(search,"visibleSection",1)
-            provider(-60); compare(search.webIndex,0)
-            provider(-60); tryCompare(search,"webIndex",2)
+            wheel(-60); compare(search.navigationSection,0)
+            wheel(-60,71); candidate(2,1)
+            wheel(-120,71); candidate(2,2)
+            keyClick(Qt.Key_Right); candidate(2,0)
+            wheel(120); candidate(3,2)
             noDispatch()
-            keyClick(Qt.Key_Tab); tryCompare(search,"navigationSection",1)
-            keyClick(Qt.Key_Right); tryCompare(search,"navigationIndex",0)
-            provider(-120); tryCompare(search,"webIndex",2)
-            compare(search.navigationSection,0)
+            // Clic central también en el padding superior.
+            mouseClick(root,xAt(32),yAt(3),Qt.MiddleButton)
+            tryCompare(search,"navigationSection",0)
+            compare(search.currentSection,3)
+            compare(search.mailIndex,2)
+            noDispatch()
+            keyClick(Qt.Key_Tab); candidate(3,2)
+            keyClick(Qt.Key_Space); tryCompare(search,"navigationSection",0)
             noDispatch()
         }
-        function test_empty_mail_and_click() {
+        function test_empty_and_left_click() {
             search.extraMail="[]"
-            track(120); tryCompare(search,"visibleSection",3)
-            compare(search.mailIndex,-1)
-            keyClick(Qt.Key_Return); compare(opens.count,0)
-            track(-120); tryCompare(search,"visibleSection",2)
-            // La rueda no roba clic ni modifica el orden.
-            mouseClick(root,search.x+search.optionsRegionX+32,
-                         search.y+search.optionsRegionY+28,Qt.LeftButton)
-            tryCompare(search,"visibleSection",2)
+            search.hiddenWeb="duck,google,yahoo"
+            wheel(120); candidate(2,2)
+            wheel(-120); candidate(2,0)
             noDispatch()
+            // Clic izquierdo conserva selección directa de pestañas incluso vacías.
+            mouseClick(root,xAt(search.optionsRegionWidth/3+32),yAt(28),Qt.LeftButton)
+            tryCompare(search,"currentSection",1)
+            compare(search.visibleSection,1)
+            compare(search.webIndex,-1)
+            keyClick(Qt.Key_Return); compare(opens.count,0)
+            wheel(-120); candidate(2,0)
+            mouseClick(root,xAt(32),yAt(28),Qt.MiddleButton)
+            tryCompare(search,"navigationSection",0)
+            compare(search.currentSection,2)
+            noDispatch()
+        }
+        function test_reordered() {
+            search.webFirst=true
+            search.selectCategory(1)
+            wheel(-360); candidate(2,0)
+            wheel(120); candidate(1,2)
+            noDispatch()
+            // Cambio de selección por Enter conserva confirmación y despacho único.
+            keyClick(Qt.Key_Return)
+            tryCompare(opens,"count",1)
+            compare(search.currentSection,1)
+            compare(search.webIndex,2)
         }
     }
 }

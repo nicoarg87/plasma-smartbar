@@ -11,13 +11,32 @@ function step(remainder, delta) {
     const steps = Math.trunc(total / 120)
     return {steps: steps || 0, remainder: total - steps * 120}
 }
-// Conserva el orden visible, omite candidatos deshabilitados ya filtrados
-// y permite volver del último al primero (y viceversa).
-function choice(eligible, current, steps) {
-    if (!eligible.length || !Number.isSafeInteger(steps) || steps === 0)
+// Aplana categorías según su orden visual, y fichas habilitadas en
+// su orden de visualización. Una sola secuencia circular y bidireccional.
+function nextProvider(groups, section, index, steps) {
+    if (!Number.isSafeInteger(steps) || steps === 0)
         return undefined
-    const count = eligible.length
-    let at = eligible.indexOf(current)
-    if (at < 0) at = steps > 0 ? -1 : 0
-    return eligible[((at + steps % count) % count + count) % count]
+    const candidates = []
+    let current = -1, first = 0, after = 0, sectionFound = false
+    for (const group of groups) {
+        const active = group.section === section
+        if (active) {
+            sectionFound = true
+            first = candidates.length
+        }
+        for (const row of group.indices) {
+            if (active && row === index) current = candidates.length
+            candidates.push({section: group.section, index: row})
+        }
+        if (active) after = candidates.length
+    }
+    if (!candidates.length) return undefined
+    // Sin candidato válido (pestaña vacía o ficha retirada), partir del
+    // primer/último habilitado de esa categoría, o de la siguiente/anterior.
+    if (current < 0) {
+        if (!sectionFound) { first = 0; after = candidates.length }
+        current = steps > 0 ? first - 1 : after
+    }
+    const n = candidates.length
+    return candidates[((current + steps % n) % n + n) % n]
 }
