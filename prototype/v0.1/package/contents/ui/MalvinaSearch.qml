@@ -735,8 +735,7 @@ Item {
             outlineWidth: search.islandOutlineWidth
             outlineStyle: search.islandOutlineStyle
         }
-        contentItem: ColumnLayout {
-            spacing: 4
+        contentItem: Item {
             // Único dueño de la rueda: incluye pestañas, fichas, huecos,
             // avisos y padding, no el editor ni superficies externas.
             MalvinaWheelHandler {
@@ -744,207 +743,217 @@ Item {
                 margin: options.padding
                 onStepped: steps => search.wheelNavigate(steps)
             }
-            TapHandler {
+            // Los Button de Qt pueden aceptar el press central antes de un
+            // TapHandler pasivo del padre. Una superficie local por encima
+            // acepta exclusivamente el botón central, sin bloquear rueda,
+            // clic izquierdo, hover, arrastre ni foco.
+            MouseArea {
+                anchors.fill: parent
+                anchors.margins: -options.padding
+                z: 100
                 enabled: search.expanded && options.visible
-                margin: options.padding
                 acceptedButtons: Qt.MiddleButton
-                gesturePolicy: TapHandler.DragThreshold
-                onTapped: search.confirmCandidate()
+                onClicked: search.confirmCandidate()
+                onWheel: function(event) { event.accepted = false }
             }
-            Row {
-                id: categoryTrack
-                Layout.fillWidth: true
-                Layout.preferredHeight: 44
-                spacing: search.providerGap
-                Repeater {
-                    model: search.categoryOrder
-                    delegate: MalvinaCategoryTab {
-                        id: categoryTab
-                        required property int modelData
-                        required property int index
-                        width: Math.max(1,(categoryTrack.width - 2 * categoryTrack.spacing) / 3)
-                        height: 44
-                        category: modelData
-                        selected: search.visibleSection === modelData
-                        selectionColor: selected ? Qt.rgba(search.providerSelectionColor.r,
-                            search.providerSelectionColor.g, search.providerSelectionColor.b,
-                            search.providerFocusOpacity) : search.providerSelectionColor
-                        canReorder: modelData !== 3
-                        z: dragging ? 10 : 0
-                        onClicked: search.selectCategory(modelData)
-                        onReorderRequested: function(delta) {
-                            const step = width + categoryTrack.spacing
-                            const dest = Math.max(0, Math.min(1,index + Math.round(delta / Math.max(1,step))))
-                            search.reorderCategory(modelData,dest)
-                            search.activeEditorFocus()
+            ColumnLayout {
+                anchors.fill: parent
+                spacing: 4
+                Row {
+                    id: categoryTrack
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 44
+                    spacing: search.providerGap
+                    Repeater {
+                        model: search.categoryOrder
+                        delegate: MalvinaCategoryTab {
+                            id: categoryTab
+                            required property int modelData
+                            required property int index
+                            width: Math.max(1,(categoryTrack.width - 2 * categoryTrack.spacing) / 3)
+                            height: 44
+                            category: modelData
+                            selected: search.visibleSection === modelData
+                            selectionColor: selected ? Qt.rgba(search.providerSelectionColor.r,
+                                search.providerSelectionColor.g, search.providerSelectionColor.b,
+                                search.providerFocusOpacity) : search.providerSelectionColor
+                            canReorder: modelData !== 3
+                            z: dragging ? 10 : 0
+                            onClicked: search.selectCategory(modelData)
+                            onReorderRequested: function(delta) {
+                                const step = width + categoryTrack.spacing
+                                const dest = Math.max(0, Math.min(1,index + Math.round(delta / Math.max(1,step))))
+                                search.reorderCategory(modelData,dest)
+                                search.activeEditorFocus()
+                            }
                         }
                     }
                 }
-            }
-            QQC2.Label {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 35
-                visible: search.visibleProviderIds.length === 0
-                text: search.visibleSection === 3
-                    ? "Añadí proveedores Mail en Configuración"
-                    : "No hay proveedores visibles en esta categoría"
-                color: "#eaf7ff"
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-                elide: Text.ElideRight
-            }
-            QQC2.Label {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 18
-                visible: search.visibleSection === 3 && search.orderedMailIds.length > 0
-                text: "Enter abre el correo elegido · no se envía el texto"
-                color: "#ffe29a"
-                font.pixelSize: 11
-                elide: Text.ElideRight
-            }
-            Grid {
-                id: providersRow
-                Layout.fillWidth: true
-                Layout.preferredHeight: search.providerGridHeight
-                visible: search.providerRows > 0
-                columns: search.providerColumns
-                spacing: search.providerGap
-                    Repeater {
-                        id: providerRepeater
-                        model: search.visibleProviderIds
-                        delegate: IslandButton {
-                            id: providerButton
-                            required property string modelData
-                            required property int index
-                            readonly property int section: search.visibleSection
-                            readonly property var presentation: Presentation.display(search.providerPresentation,
-                                modelData, search.nameFor(modelData), false)
-                            readonly property var artwork: Presentation.artworkFor(search.providerPresentation,modelData)
-                            readonly property bool inViewport: options.visible && providersRow.visible
-                            readonly property url privateImageUrl: inViewport && presentation.showIcon &&
-                                artwork.imageKey && search.iconBackend ?
-                                    search.iconBackend.providerIconUrl(artwork.imageKey) : ""
-                            property real dragX: 0
-                            property real dragY: 0
-                            width: Math.max(1,(providersRow.width - 2 * providersRow.spacing) / 3)
-                            TextMetrics {
-                                id: providerLabelMetrics
-                                text: providerButton.text
-                                font.pixelSize: 13
-                            }
-                            height: search.providerCellHeight
-                            text: search.nameFor(modelData)
-                            enabled: search.enabledFor(modelData)
-                            inheritIslandFill: true
-                            taskDisplayMode: presentation.mode
-                            taskFrameShape: search.taskFrameShape
-                            taskFrameColor: search.taskFrameColor
-                            taskFrameOpacity: search.taskFrameOpacity
-                            taskFrameWidth: search.taskFrameWidth
-                            taskIsActive: (search.navigationSection === section &&
-                                           search.navigationIndex === index) ||
-                                (search.navigationSection === 0 && search.currentSection === section &&
-                                 (section === 1 ? search.webIndex : section === 2 ? search.aiIndex : search.mailIndex) === index)
-                            taskActiveGlowEnabled: false
-                            taskActiveDoubleBorderEnabled: true
-                            taskActiveBorderColor: search.providerSelectionColor
-                            taskActiveBorderWidth: search.navigationSection === section ? 2.5 : 2
-                            taskActiveBorderOpacity: taskIsActive ? search.providerFocusOpacity : 1
-                            Accessible.name: text
-                            // Reutilizar marco de IslandButton, pero no pedir iconos de
-                            // temas KDE ni del proveedor. La inicial es tipografía propia.
-                            contentItem: Item {
-                                RowLayout {
-                                    anchors.centerIn: parent
-                                    width: Math.max(0, Math.min(parent.width - 10,
-                                        (providerButton.presentation.showIcon ? 23 : 0) +
-                                        (providerButton.presentation.showName ? providerLabelMetrics.advanceWidth : 0) +
-                                        (providerButton.presentation.showIcon && providerButton.presentation.showName ? 5 : 0)))
-                                    height: parent.height
-                                    spacing: 5
-                                    Rectangle {
-                                        visible: providerButton.presentation.showIcon
-                                        Layout.preferredWidth: 23
-                                        Layout.preferredHeight: 23
-                                        Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                                        color: "#407f9db6"
-                                        radius: providerButton.artwork.shape === "circle" ? width/2 : 2
-                                        Loader {
-                                            id: providerArtwork
-                                            anchors.fill: parent
-                                            active: providerButton.inViewport && providerButton.presentation.showIcon &&
-                                                providerButton.privateImageUrl.toString().length > 0
-                                            sourceComponent: LogoArtwork {
-                                                imageUrl: providerButton.privateImageUrl
-                                                cropShape: providerButton.artwork.shape
-                                                fitMode: providerButton.artwork.fit
-                                                zoom: providerButton.artwork.zoom
-                                                panX: providerButton.artwork.panX
-                                                panY: providerButton.artwork.panY
-                                                minimumZoom: 0.5
-                                                allowUnderfillPan: true
-                                                maximumDecodedSize: 256
+                QQC2.Label {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 35
+                    visible: search.visibleProviderIds.length === 0
+                    text: search.visibleSection === 3
+                        ? "Añadí proveedores Mail en Configuración"
+                        : "No hay proveedores visibles en esta categoría"
+                    color: "#eaf7ff"
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    elide: Text.ElideRight
+                }
+                QQC2.Label {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 18
+                    visible: search.visibleSection === 3 && search.orderedMailIds.length > 0
+                    text: "Enter abre el correo elegido · no se envía el texto"
+                    color: "#ffe29a"
+                    font.pixelSize: 11
+                    elide: Text.ElideRight
+                }
+                Grid {
+                    id: providersRow
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: search.providerGridHeight
+                    visible: search.providerRows > 0
+                    columns: search.providerColumns
+                    spacing: search.providerGap
+                        Repeater {
+                            id: providerRepeater
+                            model: search.visibleProviderIds
+                            delegate: IslandButton {
+                                id: providerButton
+                                required property string modelData
+                                required property int index
+                                readonly property int section: search.visibleSection
+                                readonly property var presentation: Presentation.display(search.providerPresentation,
+                                    modelData, search.nameFor(modelData), false)
+                                readonly property var artwork: Presentation.artworkFor(search.providerPresentation,modelData)
+                                readonly property bool inViewport: options.visible && providersRow.visible
+                                readonly property url privateImageUrl: inViewport && presentation.showIcon &&
+                                    artwork.imageKey && search.iconBackend ?
+                                        search.iconBackend.providerIconUrl(artwork.imageKey) : ""
+                                property real dragX: 0
+                                property real dragY: 0
+                                width: Math.max(1,(providersRow.width - 2 * providersRow.spacing) / 3)
+                                TextMetrics {
+                                    id: providerLabelMetrics
+                                    text: providerButton.text
+                                    font.pixelSize: 13
+                                }
+                                height: search.providerCellHeight
+                                text: search.nameFor(modelData)
+                                enabled: search.enabledFor(modelData)
+                                inheritIslandFill: true
+                                taskDisplayMode: presentation.mode
+                                taskFrameShape: search.taskFrameShape
+                                taskFrameColor: search.taskFrameColor
+                                taskFrameOpacity: search.taskFrameOpacity
+                                taskFrameWidth: search.taskFrameWidth
+                                taskIsActive: (search.navigationSection === section &&
+                                               search.navigationIndex === index) ||
+                                    (search.navigationSection === 0 && search.currentSection === section &&
+                                     (section === 1 ? search.webIndex : section === 2 ? search.aiIndex : search.mailIndex) === index)
+                                taskActiveGlowEnabled: false
+                                taskActiveDoubleBorderEnabled: true
+                                taskActiveBorderColor: search.providerSelectionColor
+                                taskActiveBorderWidth: search.navigationSection === section ? 2.5 : 2
+                                taskActiveBorderOpacity: taskIsActive ? search.providerFocusOpacity : 1
+                                Accessible.name: text
+                                // Reutilizar marco de IslandButton, pero no pedir iconos de
+                                // temas KDE ni del proveedor. La inicial es tipografía propia.
+                                contentItem: Item {
+                                    RowLayout {
+                                        anchors.centerIn: parent
+                                        width: Math.max(0, Math.min(parent.width - 10,
+                                            (providerButton.presentation.showIcon ? 23 : 0) +
+                                            (providerButton.presentation.showName ? providerLabelMetrics.advanceWidth : 0) +
+                                            (providerButton.presentation.showIcon && providerButton.presentation.showName ? 5 : 0)))
+                                        height: parent.height
+                                        spacing: 5
+                                        Rectangle {
+                                            visible: providerButton.presentation.showIcon
+                                            Layout.preferredWidth: 23
+                                            Layout.preferredHeight: 23
+                                            Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                                            color: "#407f9db6"
+                                            radius: providerButton.artwork.shape === "circle" ? width/2 : 2
+                                            Loader {
+                                                id: providerArtwork
+                                                anchors.fill: parent
+                                                active: providerButton.inViewport && providerButton.presentation.showIcon &&
+                                                    providerButton.privateImageUrl.toString().length > 0
+                                                sourceComponent: LogoArtwork {
+                                                    imageUrl: providerButton.privateImageUrl
+                                                    cropShape: providerButton.artwork.shape
+                                                    fitMode: providerButton.artwork.fit
+                                                    zoom: providerButton.artwork.zoom
+                                                    panX: providerButton.artwork.panX
+                                                    panY: providerButton.artwork.panY
+                                                    minimumZoom: 0.5
+                                                    allowUnderfillPan: true
+                                                    maximumDecodedSize: 256
+                                                }
+                                            }
+                                            Text {
+                                                anchors.centerIn: parent
+                                                visible: !providerArtwork.item || !providerArtwork.item.ready
+                                                text: providerButton.presentation.initial
+                                                color: "#ffffff"
+                                                font.pixelSize: 14
+                                                font.bold: true
                                             }
                                         }
                                         Text {
-                                            anchors.centerIn: parent
-                                            visible: !providerArtwork.item || !providerArtwork.item.ready
-                                            text: providerButton.presentation.initial
-                                            color: "#ffffff"
-                                            font.pixelSize: 14
-                                            font.bold: true
+                                            visible: providerButton.presentation.showName
+                                            Layout.fillWidth: true
+                                            text: providerButton.text
+                                            font.pixelSize: 13
+                                            color: providerButton.enabled ? "#eaf7ff" : "#91a8b8"
+                                            elide: Text.ElideRight
+                                            verticalAlignment: Text.AlignVCenter
                                         }
                                     }
-                                    Text {
-                                        visible: providerButton.presentation.showName
-                                        Layout.fillWidth: true
-                                        text: providerButton.text
-                                        font.pixelSize: 13
-                                        color: providerButton.enabled ? "#eaf7ff" : "#91a8b8"
-                                        elide: Text.ElideRight
-                                        verticalAlignment: Text.AlignVCenter
+                                }
+                                z: dragControl.active ? 10 : 0
+                                transform: Translate { x: providerButton.dragX; y: providerButton.dragY }
+                                Accessible.description: "Arrastrá para cambiar prioridad"
+                                onClicked: search.chooseProvider(section,index)
+                                DragHandler {
+                                    id: dragControl
+                                    target: null
+                                    xAxis.enabled: true
+                                    yAxis.enabled: true
+                                    onTranslationChanged: if (active) {
+                                        providerButton.dragX = translation.x
+                                        providerButton.dragY = translation.y
                                     }
-                                }
-                            }
-                            z: dragControl.active ? 10 : 0
-                            transform: Translate { x: providerButton.dragX; y: providerButton.dragY }
-                            Accessible.description: "Arrastrá para cambiar prioridad"
-                            onClicked: search.chooseProvider(section,index)
-                            DragHandler {
-                                id: dragControl
-                                target: null
-                                xAxis.enabled: true
-                                yAxis.enabled: true
-                                onTranslationChanged: if (active) {
-                                    providerButton.dragX = translation.x
-                                    providerButton.dragY = translation.y
-                                }
-                                onActiveChanged: {
-                                    if (!active) {
-                                        const dx = providerButton.dragX, dy = providerButton.dragY
-                                        providerButton.dragX = 0
-                                        providerButton.dragY = 0
-                                        if (Math.abs(dx) > 18 || Math.abs(dy) > 12) {
-                                            const centerX = providerButton.x + providerButton.width/2 + dx
-                                            const centerY = providerButton.y + providerButton.height/2 + dy
-                                            let dest = index
-                                            let distance = Infinity
-                                            for (let i=0; i<providerRepeater.count; i++) {
-                                                const child = providerRepeater.itemAt(i)
-                                                if (!child) continue
-                                                const x = child.x + child.width/2 - centerX
-                                                const y = child.y + child.height/2 - centerY
-                                                const d = x*x + y*y
-                                                if (d < distance) { distance = d; dest = i }
+                                    onActiveChanged: {
+                                        if (!active) {
+                                            const dx = providerButton.dragX, dy = providerButton.dragY
+                                            providerButton.dragX = 0
+                                            providerButton.dragY = 0
+                                            if (Math.abs(dx) > 18 || Math.abs(dy) > 12) {
+                                                const centerX = providerButton.x + providerButton.width/2 + dx
+                                                const centerY = providerButton.y + providerButton.height/2 + dy
+                                                let dest = index
+                                                let distance = Infinity
+                                                for (let i=0; i<providerRepeater.count; i++) {
+                                                    const child = providerRepeater.itemAt(i)
+                                                    if (!child) continue
+                                                    const x = child.x + child.width/2 - centerX
+                                                    const y = child.y + child.height/2 - centerY
+                                                    const d = x*x + y*y
+                                                    if (d < distance) { distance = d; dest = i }
+                                                }
+                                                search.reorderProvider(providerButton.section,index,dest)
                                             }
-                                            search.reorderProvider(providerButton.section,index,dest)
+                                            search.activeEditorFocus()
                                         }
-                                        search.activeEditorFocus()
                                     }
                                 }
                             }
                         }
-                    }
+                }
             }
         }
     }

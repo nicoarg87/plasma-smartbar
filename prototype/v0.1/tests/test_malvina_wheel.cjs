@@ -51,5 +51,5 @@ state.expanded=false;wheelNavigate(1);check([state.navigationSection,state.navig
 state.expanded=true;state.options.visible=false;wheelNavigate(1);check([state.navigationSection,state.navigationIndex],[1,2]);
 check((qml.match(/MalvinaWheelHandler \{/g)||[]).length,1);
 check((qml.match(/acceptedButtons: Qt.MiddleButton/g)||[]).length,1);
-assert.match(qml,/onTapped: search\.confirmCandidate\(\)/);
+assert.match(qml,/onClicked: search\.confirmCandidate\(\)/);
 console.log("MALVINA_WHEEL_POLICY="+cases+"/"+cases);
