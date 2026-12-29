@@ -63,7 +63,7 @@ if [[ ! -f /etc/xdg/menus/plasma-applications.menu ]]; then
 <Menu><Name>Applications</Name><DefaultAppDirs/><Include><All/></Include></Menu>
 MENU
 fi
-mkdir "$work/model"
+mkdir "$work/model" "$XDG_DATA_HOME/applications"
 proto="$(find /usr/share -path '*/plasma-wayland-protocols/*' -name fake-input.xml -print -quit)"
 test -f "$proto"
 wayland-scanner client-header "$proto" "$work/model/fake-input-client-protocol.h"
