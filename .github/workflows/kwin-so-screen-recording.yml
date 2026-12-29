@@ -21,7 +21,7 @@ jobs:
       - name: Dependencias de construcción y ensayo
         run: |
           apt-get update
-          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates git cmake make g++ nodejs python3 binutils pkg-config dpkg-dev qt6-base-dev qt6-declarative-dev libpulse-dev libglib2.0-dev dbus-daemon libgl1-mesa-dri wayland-utils libwayland-dev wayland-protocols plasma-wayland-protocols spectacle pipewire wireplumber ffmpeg
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates git cmake make g++ nodejs python3 binutils pkg-config dpkg-dev qt6-base-dev qt6-declarative-dev libpulse-dev libglib2.0-dev dbus-daemon libgl1-mesa-dri wayland-utils libwayland-dev wayland-protocols plasma-wayland-protocols kde-spectacle pipewire wireplumber ffmpeg
       - uses: actions/checkout@v4
       - name: Construir e instalar paquete nativo exacto
         shell: bash
@@ -33,7 +33,7 @@ jobs:
           chown smartbar-test:smartbar-test native-out
           runuser -u smartbar-test -- bash prototype/v0.1/distribucion/empaquetar_nativo.sh deb native-out "$GITHUB_SHA"
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ./native-out/*.deb
-          dpkg-query -W kwin-wayland plasma-workspace libqt6core6t64 qml6-module-org-kde-layershell qml6-module-qtcore spectacle pipewire
+          dpkg-query -W kwin-wayland plasma-workspace libqt6core6t64 qml6-module-org-kde-layershell qml6-module-qtcore kde-spectacle pipewire
       - name: Grabar sólo la salida virtual privada y medir el launcher
         shell: bash
         run: |
