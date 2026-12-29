@@ -135,9 +135,11 @@ def pixel_check(path, bounds, offset_open, offset_close):
     assert opened>=.12 and opened>=noise+.08, "mapped launcher did not visibly alter recorded output"
     assert returned<=max(.07,noise+.03), "launcher crop did not restore after close"
 
-baseline,surface=open_launcher("SO_CAPTURE_BEFORE")
-time.sleep(1)
-close_launcher(surface)
+preflight = len(sys.argv) > 3 and sys.argv[3] == "--preflight"
+if not preflight:
+    baseline,surface=open_launcher("SO_CAPTURE_BEFORE")
+    time.sleep(1)
+    close_launcher(surface)
 assert not video_running(), "unexpected video stream before test"
 path=work/"recording.webm"
 command=["spectacle","-b","-n","-R","s","-o",str(path)]
@@ -147,9 +149,13 @@ with (work/"spectacle.log").open("wb") as output:
         # Spectacle requests ordinary screen selection, not a permission bypass.
         time.sleep(3)
         assert proc.poll() is None, f"Spectacle exited before screen selection: {proc.returncode}"
-        click(300,160)
+        click(int(os.environ["SO_CAPTURE_SELECT_X"]),int(os.environ["SO_CAPTURE_SELECT_Y"]))
+        def stream_or_failure():
+            if proc.poll() is not None:
+                raise AssertionError(f"Spectacle exited during stream creation: {proc.returncode}")
+            return video_running()
         try:
-            wait_for(video_running,"Spectacle did not establish live video source/consumer",25)
+            wait_for(stream_or_failure,"Spectacle did not establish live video source/consumer",25)
         except AssertionError:
             nodes=json.loads(subprocess.check_output(["pw-dump"],timeout=4))
             print("SO_CAPTURE_PIPEWIRE_NODES",[(n.get("info",{}).get("state"),n.get("info",{}).get("props",{}).get("media.class"),n.get("info",{}).get("props",{}).get("node.name")) for n in nodes if n.get("type")=="PipeWire:Interface:Node"],flush=True)
@@ -157,17 +163,25 @@ with (work/"spectacle.log").open("wb") as output:
         start=time.monotonic()
         print("SO_CAPTURE_STREAM=running",flush=True)
         time.sleep(4)
-        offset_open=time.monotonic()-start
-        bounds,surface=open_launcher("SO_CAPTURE_DURING")
-        time.sleep(5)
-        assert video_running(),"capture stream stopped while launcher was open"
-        offset_close=time.monotonic()-start
-        close_launcher(surface)
-        time.sleep(4)
+        if not preflight:
+            offset_open=time.monotonic()-start
+            bounds,surface=open_launcher("SO_CAPTURE_DURING")
+            time.sleep(5)
+            assert video_running(),"capture stream stopped while launcher was open"
+            offset_close=time.monotonic()-start
+            close_launcher(surface)
+            time.sleep(4)
+        else:
+            assert video_running(),"preflight stream stopped prematurely"
         subprocess.run(command,stdout=output,stderr=subprocess.STDOUT,timeout=15,check=True)
         wait_for(lambda: path.is_file() and path.stat().st_size>1000 and not video_running(),
                  "recording not finalized",25)
-        pixel_check(path,bounds,offset_open,offset_close)
+        if preflight:
+            duration=float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","default=nw=1:nk=1",str(path)],timeout=10))
+            assert duration >= 2, "preflight video too short"
+            print("SO_CAPTURE_PREFLIGHT=pass video_seconds=",duration,flush=True)
+        else:
+            pixel_check(path,bounds,offset_open,offset_close)
     finally:
         if proc.poll() is None:
             proc.terminate()
@@ -175,6 +189,8 @@ with (work/"spectacle.log").open("wb") as output:
             except subprocess.TimeoutExpired:
                 proc.kill()
                 proc.wait()
+if preflight:
+    sys.exit(0)
 after,surface=open_launcher("SO_CAPTURE_AFTER")
 close_launcher(surface)
 print("KWIN_SO_CAPTURE_VERIFIED=before,during,after pixels=pass live_stream=pass")

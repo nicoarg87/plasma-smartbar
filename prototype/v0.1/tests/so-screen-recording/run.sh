@@ -3,6 +3,11 @@
 # Private virtual output only; no user session or screenshot is accessed.
 set -euo pipefail
 ulimit -c 0
+mode=${1:-full}
+[[ "$mode" == full || "$mode" == --preflight ]] || exit 2
+if [[ "$mode" == --preflight ]] && command -v plasma-smartbar >/dev/null; then
+  echo 'SO_CAPTURE_PREFLIGHT_REFUSED: product already installed'; exit 2
+fi
 if [[ -n "${DISPLAY:-}" || -n "${WAYLAND_DISPLAY:-}" || -n "${WAYLAND_SOCKET:-}" || "$(id -u)" = 0 ]]; then
   echo 'SO_CAPTURE_TEST_REFUSED: must be an unprivileged isolated CI session'
   exit 2
@@ -23,6 +28,7 @@ cleanup() {
   if (( rc != 0 )); then
     for file in "$work/kwin.log" "$work/control.log" "$work/manager.log" "$work/groups.log" "$work/pipewire.log" "$work/wireplumber.log" "$work/spectacle.log"; do
       [[ ! -f "$file" ]] || { echo "=== ${file##*/} ==="; tail -n 35 "$file"; }
+      if [[ "$file" == "$work/spectacle.log" && -f "$file" ]]; then grep -Ei "error|failed|cancel|not available|no screen|encoder|screencast.*(failed|created|stream_output)" "$file" | head -n 60 || true; fi
       if [[ "$file" == "$work/kwin.log" && -f "$file" ]]; then grep -E 'OpenGL|EGL|QPainter|screenshot|screencast|compositing' "$file" | head -n 40 || true; fi
     done
     if [[ -n "$session" ]]; then
@@ -57,16 +63,6 @@ if [[ ! -f /etc/xdg/menus/plasma-applications.menu ]]; then
 <Menu><Name>Applications</Name><DefaultAppDirs/><Include><All/></Include></Menu>
 MENU
 fi
-plasma-smartbar install
-root="$XDG_DATA_HOME/plasma-smartbar-experimental"
-binary="$root/releases/$GITHUB_SHA/prototype/v0.1/bin/smartbar_input_mask_probe"
-desktop="$XDG_DATA_HOME/applications/org.plasmasmartbar.ExperimentalWindowManagement.desktop"
-test -x "$binary"
-test -f "$desktop"
-grep -Fx "Exec=\"$binary\"" "$desktop"
-grep -Fx 'X-KDE-Wayland-Interfaces=org_kde_plasma_window_management' "$desktop"
-test "$(grep -c '^X-KDE-.*Interfaces=' "$desktop")" = 1
-echo KWIN_PRODUCT_DECLARATION=exact_executable_window_management_only
 mkdir "$work/model"
 proto="$(find /usr/share -path '*/plasma-wayland-protocols/*' -name fake-input.xml -print -quit)"
 test -f "$proto"
@@ -122,6 +118,7 @@ cat > "$work/control.cpp" <<'CPP'
 #include <QLabel>
 #include <QTimer>
 #include <QWindow>
+#include <QScreen>
 #include <cstdio>
 int main(int argc,char **argv) {
     QApplication app(argc,argv);
@@ -129,7 +126,9 @@ int main(int argc,char **argv) {
     QLabel window(QStringLiteral("Ventana de control EB23"));
     window.setWindowTitle(QStringLiteral("SmartBar EB23 control"));
     window.resize(320,180);
-    window.show();
+    // Spectacle Screen requests queryWindowInfo: guarantee the click lands
+    // on a real window, not an arbitrary blank desktop coordinate.
+    window.showMaximized();
     QLabel second(QStringLiteral("Segunda ventana de control"));
     second.setWindowTitle(QStringLiteral("SmartBar EB23 control 2"));
     second.resize(320,180);
@@ -137,8 +136,13 @@ int main(int argc,char **argv) {
     QTimer timer;
     QObject::connect(&timer,&QTimer::timeout,&app,[&]{
         if(window.windowHandle() && window.windowHandle()->isExposed() &&
-           second.windowHandle() && second.windowHandle()->isExposed()) {
-            std::puts("CONTROL_EXPOSED"); std::fflush(stdout); timer.stop();
+           second.windowHandle() && second.windowHandle()->isExposed() &&
+           window.isMaximized() && window.windowHandle()->screen() &&
+           window.width() >= window.windowHandle()->screen()->geometry().width() - 32 &&
+           window.height() >= window.windowHandle()->screen()->geometry().height() - 32) {
+            const auto rect = window.windowHandle()->screen()->geometry();
+            std::printf("CONTROL_EXPOSED select=%d,%d\n",rect.center().x(),rect.center().y());
+            std::fflush(stdout); timer.stop();
         }
     });
     timer.start(100);
@@ -154,6 +158,25 @@ for _ in $(seq 1 100); do
   sleep .1
 done
 grep -F CONTROL_EXPOSED "$work/control.log"
+selection=$(sed -n 's/^CONTROL_EXPOSED select=\([0-9][0-9]*\),\([0-9][0-9]*\)$/\1 \2/p' "$work/control.log")
+read -r SO_CAPTURE_SELECT_X SO_CAPTURE_SELECT_Y <<< "$selection"
+test -n "$SO_CAPTURE_SELECT_X" && test -n "$SO_CAPTURE_SELECT_Y"
+export SO_CAPTURE_SELECT_X SO_CAPTURE_SELECT_Y
+export SMARTBAR_TEST_PRIVATE_RUNTIME="$work/runtime" QT_QPA_PLATFORM=wayland SO_CAPTURE_WORK="$work"
+if [[ "$mode" == --preflight ]]; then
+  python3 prototype/v0.1/tests/so-screen-recording/check.py /dev/null "$work/model/capture-mouse" --preflight
+  exit 0
+fi
+plasma-smartbar install
+root="$XDG_DATA_HOME/plasma-smartbar-experimental"
+binary="$root/releases/$GITHUB_SHA/prototype/v0.1/bin/smartbar_input_mask_probe"
+desktop="$XDG_DATA_HOME/applications/org.plasmasmartbar.ExperimentalWindowManagement.desktop"
+test -x "$binary"
+test -f "$desktop"
+grep -Fx "Exec=\"$binary\"" "$desktop"
+grep -Fx 'X-KDE-Wayland-Interfaces=org_kde_plasma_window_management' "$desktop"
+test "$(grep -c '^X-KDE-.*Interfaces=' "$desktop")" = 1
+echo KWIN_PRODUCT_DECLARATION=exact_executable_window_management_only
 # Valid isolated sentinels. Disable automatic wallpaper schedule for
 # this test profile only; do not override product defaults/code.
 panel="$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc"

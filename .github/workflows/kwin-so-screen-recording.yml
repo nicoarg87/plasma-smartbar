@@ -18,14 +18,19 @@ jobs:
     steps:
       - name: Dependencias de construcción y ensayo
         run: |
-          pacman -Syu --needed --noconfirm ca-certificates git cmake gcc nodejs python binutils pkgconf qt6-base qt6-declarative qt6-wayland libpulse glib2-devel dbus mesa wayland-utils wayland wayland-protocols plasma-wayland-protocols spectacle pipewire wireplumber ffmpeg
+          pacman -Syu --needed --noconfirm ca-certificates git cmake gcc nodejs python binutils pkgconf qt6-base qt6-declarative qt6-wayland libpulse glib2-devel dbus mesa wayland-utils wayland wayland-protocols plasma-wayland-protocols spectacle pipewire wireplumber ffmpeg kwin plasma-workspace layer-shell-qt
       - uses: actions/checkout@v4
-      - name: Construir e instalar paquete nativo exacto
+      - name: Prerrequisito real de grabación sin producto instalado
         shell: bash
         run: |
           set -euo pipefail
           useradd -m smartbar-test
           chown -R smartbar-test:smartbar-test "$GITHUB_WORKSPACE"
+          runuser -u smartbar-test -- dbus-run-session -- bash prototype/v0.1/tests/so-screen-recording/run.sh --preflight
+      - name: Construir e instalar paquete nativo exacto
+        shell: bash
+        run: |
+          set -euo pipefail
           mkdir -p native-out
           chown smartbar-test:smartbar-test native-out
           runuser -u smartbar-test -- bash prototype/v0.1/distribucion/empaquetar_nativo.sh arch native-out "$GITHUB_SHA"
