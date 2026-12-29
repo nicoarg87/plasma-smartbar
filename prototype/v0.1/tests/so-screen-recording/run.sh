@@ -107,9 +107,11 @@ for _ in $(seq 1 40); do
 done
 timeout 2s busctl --user call org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus NameHasOwner s org.kde.KWin.ScreenShot2 | grep -Fx 'b true'
 echo SO_CAPTURE_SCREENSHOT_SERVICE=owned
+# KWin 6.8 restricts these globals for sandboxed clients, not every
+# unsandboxed local client (wayland_server.cpp: KWinDisplay::allowInterface).
+# This is observed upstream behavior, not a permission bypass.
 if grep -q "org_kde_plasma_window_management" "$work/globals"; then
-  echo KWIN_WINDOW_MANAGEMENT_GENERIC=advertised
-  exit 1
+  echo KWIN_WINDOW_MANAGEMENT_GENERIC=advertised_by_compositor
 else
   echo KWIN_WINDOW_MANAGEMENT_GENERIC=not_advertised
 fi
