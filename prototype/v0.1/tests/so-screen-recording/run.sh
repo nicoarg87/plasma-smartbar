@@ -101,12 +101,12 @@ grep -F 'zwlr_layer_shell_v1' "$work/globals"
 echo KWIN_VIRTUAL_CLIENT=connected
 # Spectacle requires the real screenshot effect; do not spoof its DBus service.
 for _ in $(seq 1 40); do
-  if timeout 2s busctl --user call org.kde.KWin /Effects org.kde.kwin.Effects isEffectLoaded s screenshot | grep -Fx 'b true'; then break; fi
+  if timeout 2s busctl --user call org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus NameHasOwner s org.kde.KWin.ScreenShot2 | grep -Fx 'b true'; then break; fi
   kill -0 "$compositor"
   sleep .25
 done
-timeout 2s busctl --user call org.kde.KWin /Effects org.kde.kwin.Effects isEffectLoaded s screenshot | grep -Fx 'b true'
-echo SO_CAPTURE_EFFECT=loaded
+timeout 2s busctl --user call org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus NameHasOwner s org.kde.KWin.ScreenShot2 | grep -Fx 'b true'
+echo SO_CAPTURE_SCREENSHOT_SERVICE=owned
 if grep -q "org_kde_plasma_window_management" "$work/globals"; then
   echo KWIN_WINDOW_MANAGEMENT_GENERIC=advertised
   exit 1
