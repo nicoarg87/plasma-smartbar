@@ -1,0 +1,40 @@
+name: Launcher SO durante grabación Spectacle
+on:
+  push:
+    branches: ["prototype/v0.1-islas-so"]
+    paths:
+      - ".github/workflows/kwin-so-screen-recording.yml"
+      - "prototype/v0.1/tests/so-screen-recording/**"
+      - "prototype/v0.1/package/contents/ui/LayerShellLauncherWindow.qml"
+      - "prototype/v0.1/package/contents/ui/SoledadLauncherHost.qml"
+      - "prototype/v0.1/package/contents/ui/SmartBarContent.qml"
+      - "prototype/v0.1/preview_soledad_input_mask.qml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  debian:
+    runs-on: ubuntu-24.04
+    container: debian:13
+    timeout-minutes: 25
+    steps:
+      - name: Dependencias de construcción y ensayo
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates git cmake make g++ nodejs python3 binutils pkg-config dpkg-dev qt6-base-dev qt6-declarative-dev libpulse-dev libglib2.0-dev dbus-daemon libgl1-mesa-dri wayland-utils libwayland-dev wayland-protocols plasma-wayland-protocols spectacle pipewire wireplumber ffmpeg
+      - uses: actions/checkout@v4
+      - name: Construir e instalar paquete nativo exacto
+        shell: bash
+        run: |
+          set -euo pipefail
+          useradd -m smartbar-test
+          chown -R smartbar-test:smartbar-test "$GITHUB_WORKSPACE"
+          mkdir -p native-out
+          chown smartbar-test:smartbar-test native-out
+          runuser -u smartbar-test -- bash prototype/v0.1/distribucion/empaquetar_nativo.sh deb native-out "$GITHUB_SHA"
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ./native-out/*.deb
+          dpkg-query -W kwin-wayland plasma-workspace libqt6core6t64 qml6-module-org-kde-layershell qml6-module-qtcore spectacle pipewire
+      - name: Grabar sólo la salida virtual privada y medir el launcher
+        shell: bash
+        run: |
+          runuser -u smartbar-test -- dbus-run-session -- bash prototype/v0.1/tests/so-screen-recording/run.sh
