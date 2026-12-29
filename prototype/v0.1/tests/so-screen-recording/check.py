@@ -44,14 +44,24 @@ def so_point():
     return x+w-82, h//2
 
 def mapped_after(text):
-    # The independent launcher gets its own role, config and actual buffer.
+    # Require a newly configured, bounded, top-left LayerShell surface with
+    # committed buffer. Use actual protocol geometry, not suppressed QML logs.
     for role,surface in re.findall(r"zwlr_layer_shell_v1[#@]\d+\.get_layer_surface\(new id zwlr_layer_surface_v1[#@](\d+), wl_surface[#@](\d+)",text):
-        if all(re.search(p,text) for p in [
-            rf"zwlr_layer_surface_v1[#@]{role}\.configure\(",
-            rf"zwlr_layer_surface_v1[#@]{role}\.ack_configure\(",
+        pattern=rf"zwlr_layer_surface_v1[#@]{role}"
+        if not re.search(pattern+r"\.set_anchor\(5\)",text):
+            continue
+        configs=re.findall(pattern+r"\.configure\(\d+,\s*(\d+),\s*(\d+)\)",text)
+        margins=re.findall(pattern+r"\.set_margin\((-?\d+),\s*(-?\d+),\s*(-?\d+),\s*(-?\d+)\)",text)
+        if not configs or not all(re.search(p,text) for p in [
+            pattern+r"\.ack_configure\(",
             rf"wl_surface[#@]{surface}\.attach\(wl_buffer[#@]",
             rf"wl_surface[#@]{surface}\.commit\("]):
-            return surface
+            continue
+        w,h=map(int,configs[-1])
+        if w<200 or h<100:
+            continue
+        top,_,_,left=map(int,margins[-1]) if margins else (0,0,0,0)
+        return (left,top,w,h),surface
     return None
 
 def open_launcher(stage):
@@ -59,17 +69,16 @@ def open_launcher(stage):
     click(*so_point())
     def snapshot():
         text=read()[pos:]
-        m=re.search(r"SmartBar launcher LayerShell debajo de isla:\s*x=\s*(\d+)\s*y=\s*(\d+)\s*w=\s*(\d+)\s*h=\s*(\d+)",text)
-        surface=mapped_after(text)
-        if m and surface and "SmartBar SO botón:" in text:
-            return tuple(map(int,m.groups())),surface
-        return None
+        mapped=mapped_after(text)
+        delivered=re.search(r"wl_pointer[#@]\d+\.button\(\d+,\s*\d+,\s*272,\s*1\)",text)
+        return mapped if mapped and delivered else None
     try:
         bounds,surface=wait_for(snapshot,stage+": no launcher role/buffer after SO click",10)
     except AssertionError:
         print(stage,read()[pos:][-5000:],flush=True)
         raise
-    print(stage,"bounds=",bounds,"surface=",surface,flush=True)
+    print(stage,"protocol_bounds=",bounds,"surface=",surface,flush=True)
+    assert bounds[1]>=48, "launcher actual layer margin not below SO"
     return bounds,surface
 
 def close_launcher(surface):

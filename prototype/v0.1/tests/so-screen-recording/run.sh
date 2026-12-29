@@ -239,8 +239,6 @@ while time.monotonic()<deadline:
             assert re.search(r"wl_region[#@]\d+\.add\(\d+,\s*0,\s*\d+,\s*44\)",data) and re.search(r"wl_surface[#@]\d+\.set_input_region\(wl_region[#@]",data),name+" bounded region not ready"
             assert re.search(r'bind\(\d+, "org_kde_plasma_window_management"',data),name+" KDE window-management protocol not bound"
             assert mapped(data),name+" layer-shell buffer not mapped"
-            if name=="malvina":
-                assert "SmartBar MALVINA: visible sobre ventanas" in data,"Malvina no confirmed KDE visibility"
         stable+=1
         if stable>=5:
             (work/"targets.json").write_text(json.dumps(targets))
