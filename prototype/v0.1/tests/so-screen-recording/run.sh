@@ -169,7 +169,7 @@ test -x "$binary"
 test ! -e "$XDG_CONFIG_HOME/autostart/plasma-smartbar-experimental.desktop"
 # Keep the actual manager process as our child; its stop verb uses
 # identity/pidfd. Software Quick rendering on virtual Wayland only.
-QT_QUICK_BACKEND=software WAYLAND_DEBUG=client plasma-smartbar run --foreground > "$work/manager.log" 2>&1 &
+QT_LOGGING_RULES="default.debug=true;default.info=true;qml.debug=true;qml.info=true" QT_QUICK_BACKEND=software WAYLAND_DEBUG=client plasma-smartbar run --foreground > "$work/manager.log" 2>&1 &
 manager=$!
 for _ in $(seq 1 100); do
   if [[ -s "$logroot/ultima_sesion.txt" ]]; then session=$(cat "$logroot/ultima_sesion.txt"); break; fi
@@ -236,7 +236,7 @@ while time.monotonic()<deadline:
             cmd=(p/"cmdline").read_bytes().split(b"\0")
             assert str(exe.parent.parent/("preview_"+name+"_input_mask.qml")).encode() in cmd
             data=(session/(name+".log")).read_text(errors="replace")
-            assert "región de entrada acotada activa" in data,name+" QML/region not ready"
+            assert re.search(r"wl_region[#@]\d+\.add\(\d+,\s*0,\s*\d+,\s*44\)",data) and re.search(r"wl_surface[#@]\d+\.set_input_region\(wl_region[#@]",data),name+" bounded region not ready"
             assert re.search(r'bind\(\d+, "org_kde_plasma_window_management"',data),name+" KDE window-management protocol not bound"
             assert mapped(data),name+" layer-shell buffer not mapped"
             if name=="malvina":
