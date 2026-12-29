@@ -23,7 +23,7 @@ cleanup() {
   if (( rc != 0 )); then
     for file in "$work/kwin.log" "$work/control.log" "$work/manager.log" "$work/groups.log" "$work/pipewire.log" "$work/wireplumber.log" "$work/spectacle.log"; do
       [[ ! -f "$file" ]] || { echo "=== ${file##*/} ==="; tail -n 35 "$file"; }
-      if [[ "$file" == "$work/kwin.log" && -f "$file" ]]; then grep -E 'KWIN_UTILS|window_management|applications.menu' "$file" | tail -n 35 || true; fi
+      if [[ "$file" == "$work/kwin.log" && -f "$file" ]]; then grep -E 'OpenGL|EGL|QPainter|screenshot|screencast|compositing' "$file" | head -n 40 || true; fi
     done
     if [[ -n "$session" ]]; then
       for island in soledad malvina; do
@@ -88,7 +88,7 @@ wireplumber_pid=$!
 # Same unprivileged executable copy as EB22; never change installed
 # capabilities nor run the compositor with elevated privileges.
 install -m 0755 "$(command -v kwin_wayland)" "$work/kwin_wayland"
-QT_LOGGING_RULES="kwin_core.debug=true;KWIN_UTILS.debug=true" QT_QPA_PLATFORM=offscreen "$work/kwin_wayland" --virtual --socket smartbar-capture-ci > "$work/kwin.log" 2>&1 &
+QT_LOGGING_RULES="kwin_core.debug=true;KWIN_UTILS.debug=true;kwin_screencast.debug=true" QT_QPA_PLATFORM=offscreen "$work/kwin_wayland" --virtual --socket smartbar-capture-ci > "$work/kwin.log" 2>&1 &
 compositor=$!
 export WAYLAND_DISPLAY=smartbar-capture-ci
 for _ in $(seq 1 150); do
@@ -99,6 +99,14 @@ done
 test -s "$work/globals"
 grep -F 'zwlr_layer_shell_v1' "$work/globals"
 echo KWIN_VIRTUAL_CLIENT=connected
+# Spectacle requires the real screenshot effect; do not spoof its DBus service.
+for _ in $(seq 1 40); do
+  if timeout 2s busctl --user call org.kde.KWin /Effects org.kde.kwin.Effects isEffectLoaded s screenshot | grep -Fx 'b true'; then break; fi
+  kill -0 "$compositor"
+  sleep .25
+done
+timeout 2s busctl --user call org.kde.KWin /Effects org.kde.kwin.Effects isEffectLoaded s screenshot | grep -Fx 'b true'
+echo SO_CAPTURE_EFFECT=loaded
 if grep -q "org_kde_plasma_window_management" "$work/globals"; then
   echo KWIN_WINDOW_MANAGEMENT_GENERIC=advertised
   exit 1

@@ -133,12 +133,18 @@ assert not video_running(), "unexpected video stream before test"
 path=work/"recording.webm"
 command=["spectacle","-b","-n","-R","s","-o",str(path)]
 with (work/"spectacle.log").open("wb") as output:
-    proc=subprocess.Popen(command,stdout=output,stderr=subprocess.STDOUT)
+    proc=subprocess.Popen(command,stdout=output,stderr=subprocess.STDOUT,env={**os.environ,"WAYLAND_DEBUG":"client"})
     try:
         # Spectacle requests ordinary screen selection, not a permission bypass.
         time.sleep(3)
+        assert proc.poll() is None, f"Spectacle exited before screen selection: {proc.returncode}"
         click(300,160)
-        wait_for(video_running,"Spectacle did not establish live video source/consumer",25)
+        try:
+            wait_for(video_running,"Spectacle did not establish live video source/consumer",25)
+        except AssertionError:
+            nodes=json.loads(subprocess.check_output(["pw-dump"],timeout=4))
+            print("SO_CAPTURE_PIPEWIRE_NODES",[(n.get("info",{}).get("state"),n.get("info",{}).get("props",{}).get("media.class"),n.get("info",{}).get("props",{}).get("node.name")) for n in nodes if n.get("type")=="PipeWire:Interface:Node"],flush=True)
+            raise
         start=time.monotonic()
         print("SO_CAPTURE_STREAM=running",flush=True)
         time.sleep(4)
