@@ -1,6 +1,13 @@
 .pragma library
 // Selección conservadora de UNA ventana real activa; solo lectura.
 // No utiliza títulos de ventana para identificar aplicaciones.
+// La memoria de perfiles no es evidencia de una ventana fullscreen visible.
+function hasVisibleFullscreen(rows) {
+    return Array.isArray(rows) && rows.some(function(row) {
+        return row && row.fullscreen === true && row.minimized !== true;
+    });
+}
+
 function resolve(items) {
     if (!Array.isArray(items)) return { appId: "", appName: "", maximized: false, fullscreen: false, known: false };
     let active = null;

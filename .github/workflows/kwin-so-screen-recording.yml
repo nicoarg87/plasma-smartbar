@@ -3,12 +3,10 @@ on:
   push:
     branches: ["prototype/v0.1-islas-so"]
     paths:
-      - ".github/workflows/kwin-so-screen-recording.yml"
+      # La grabación aún no funciona en el fixture virtual (run 52417814816).
+      # No repetir la construcción al modificar producto. Revalidar el
+      # prerrequisito de grabación en un ensayo aislado antes de ampliarlo.
       - "prototype/v0.1/tests/so-screen-recording/**"
-      - "prototype/v0.1/package/contents/ui/LayerShellLauncherWindow.qml"
-      - "prototype/v0.1/package/contents/ui/SoledadLauncherHost.qml"
-      - "prototype/v0.1/package/contents/ui/SmartBarContent.qml"
-      - "prototype/v0.1/preview_soledad_input_mask.qml"
   workflow_dispatch:
 permissions:
   contents: read

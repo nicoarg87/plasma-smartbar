@@ -639,12 +639,13 @@ Window {
             const stillThere = rows.filter(function(row) {
                 return row.appId === trackedAppId
             })
+            // La retención del perfil visual durante un vacío transitorio
+            // no implica que siga existiendo una ventana fullscreen.
+            // Si desapareció/minimizó la última, liberar el bloqueo del launcher.
+            trackedFullscreen = RealActiveWindow.hasVisibleFullscreen(stillThere)
             if (stillThere.length > 0) {
                 trackedMaximized = stillThere.some(function(row) {
                     return row.maximized && !row.minimized && !row.fullscreen
-                })
-                trackedFullscreen = stillThere.some(function(row) {
-                    return row.fullscreen && !row.minimized
                 })
             } else if (kdeWindows.count > 0) {
                 // La última ventana conocida ya no está: retorno general.

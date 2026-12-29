@@ -1188,6 +1188,11 @@ Item {
     }
     property bool realTrackedMaximized: false
     property bool realTrackedFullscreen: false
+    // No dejar una petición invisible pendiente al entrar en fullscreen real.
+    onRealTrackedFullscreenChanged: {
+        if (realTrackedFullscreen && launcherRequestedOpen)
+            closeInstalledLauncher()
+    }
     property bool realTrackedKnown: false
     // Observación separada del foco: sigue habiendo una ventana MAXIMIZADA
     // aunque el usuario cambie a una ventana normal o al propio menú.
@@ -1928,6 +1933,13 @@ Item {
         // El launcher de aplicaciones instaladas pertenece SOLO a Soledad.
         // Malvina conserva su buscador web/IA, pero nunca abre este popup.
         if (source === "malvina") return
+        // Una ventana fullscreen real impide mostrar el host LayerShell.
+        // No aceptar una apertura que reaparecería sola al finalizar.
+        if (realTrackedFullscreen) {
+            closeInstalledLauncher()
+            console.warn("SmartBar launcher: apertura omitida por fullscreen real")
+            return
+        }
         const requestedSource = "so"
         // Un segundo clic sobre SO cierra el popup existente.
         if ((installedAppsPopup.visible || launcherRequestedOpen) &&
