@@ -219,8 +219,8 @@ for (const name of ["LayerShellTaskThumbnail.qml","LayerShellTaskGroupPicker.qml
     assert.match(popup,/TaskAudioControls\s*\{[\s\S]*?accentColor: theme\.accentColor[\s\S]*?glowColor: theme\.glowColor[\s\S]*?textColor: theme\.textColor/);
     assert.doesNotMatch(popup,/#172331|#263b4a|#30485a|#20313e/);
 }
-assert.match(host,/id: taskThumbnail\s+appearanceHost: bar/);
-assert.match(host,/id: groupPicker\s+appearanceHost: bar/);
+assert.match(host,/id: taskThumbnail\s+marginFactory: smartbarLauncherMargins\s+appearanceHost: bar/);
+assert.match(host,/id: groupPicker\s+marginFactory: smartbarLauncherMargins\s+appearanceHost: bar/);
 assert.match(controls,/Item\s*\{\s*id: control/);
 assert.doesNotMatch(controls,/#263b4a/);
 assert.match(controls,/icon.color: control.glowColor/);

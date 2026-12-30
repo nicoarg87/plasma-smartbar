@@ -5,6 +5,8 @@
 #include "../../native_probes/launcher_margin_factory.h"
 #include <QCoreApplication>
 #include <QFile>
+#include <QEventLoop>
+#include <QTimer>
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QMargins>
@@ -45,7 +47,7 @@ import QtQuick.Window
 import org.kde.layershell 1.0 as LayerShell
 Window {
     required property var marginFactory
-    visible: false
+    visible: true // offscreen platform only, required for real width-change signals
     width: 300
     height: 150
     property real leftOffset: 123.6
@@ -88,7 +90,11 @@ Window {
     if (sni) {
         if (!root->setProperty("centerX",screenWidth+200)) return 2;
         ok=measure("right-bound",QMargins(screenWidth-300,0,0,0))&&ok;
-        if (!root->setProperty("width",240)) return 2;
+        window->setWidth(240);
+        QEventLoop settle;
+        QTimer::singleShot(100,&settle,&QEventLoop::quit);
+        settle.exec();
+        if (window->width()!=240) { qCritical()<<"offscreen width did not change"<<window->width(); return 2; }
         ok=measure("width-rebound",QMargins(screenWidth-240,0,0,0))&&ok;
     }
     qInfo()<<name<<"native geometry"<<ok<<"QJSValue-to-QMargins warnings"<<conversionWarnings.load();
