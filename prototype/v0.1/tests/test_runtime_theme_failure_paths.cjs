@@ -4,7 +4,7 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
 const root=path.resolve(__dirname,"..");
 const read=p=>fs.readFileSync(path.join(root,p),"utf8");
 const bar=read("package/contents/ui/SmartBarContent.qml"),host=read("preview_soledad_input_mask.qml");
-const a=bar.indexOf("    function passToNextRuntimeTheme()");
+const a=bar.indexOf("    function passToNextRuntimeTheme(");
 const b=bar.indexOf("    function passToNextPackTheme()",a);
 assert(a>=0&&b>a);
 const calls=[],logs=[];
@@ -49,6 +49,7 @@ assert.equal(ctx.manualPackThemeIndex,0);
 const schedule={};
 vm.runInNewContext(read("package/contents/ui/ThemeSchedule.js").replace(/^\.pragma library\s*/,""),schedule);
 ctx.ThemeSchedule=schedule;
+ctx.runtimeThemeCurrentIndexResolver=null;
 ctx.runtimeThemePackJson=JSON.stringify({version:1,packId:"playa-24hs",themesSequence:["sunset","night","day"],themes:{day:patch,sunset:patch,night:patch}});
 ctx.runtimeThemeClockAvailable=true;
 ctx.runtimeThemeClockReady=true;
@@ -120,6 +121,65 @@ assert.equal(ctx.checkRuntimeThemeSchedule(clock(20,0)),false);
 assert.deepEqual(calls,[]);
 assert.equal(ctx.lastScheduledSlotKey,"");
 assert.deepEqual(Array.from(ctx.runtimeThemeSequence(JSON.parse(ctx.runtimeThemePackJson))),["sunset","night","day"]);
+// Reconciling a stale cursor must not skip sunset at 13:03.
+// Use the real visual matcher, including the two occurrences of sunset.
+const appearance={};
+vm.runInNewContext(read("package/contents/ui/RuntimeAppearance.js").replace(/^\.pragma library\s*/,""),appearance);
+const profiles=Object.fromEntries(["day","sunset","night"].map(name=>[
+    name,Object.fromEntries(Array.from({length:55},(_,i)=>["field"+i,name+i]))
+]));
+const duplicate=["sunset","day","sunset","night"];
+assert.equal(appearance.closestThemeIndex(profiles.day,profiles,duplicate,2,1),1);
+assert.equal(appearance.closestThemeIndex(profiles.sunset,profiles,duplicate,2,0),2);
+assert.equal(appearance.closestThemeIndex(profiles.sunset,profiles,duplicate,-1,0),0);
+assert.equal(appearance.closestThemeIndex(profiles.sunset,profiles,duplicate,-1,2),2);
+assert.equal(appearance.closestThemeIndex(profiles.sunset,profiles,duplicate,-1,1),-1);
+assert.equal(appearance.closestThemeIndex(profiles.day,{...profiles,sunset:profiles.day},duplicate,1,1),-1);
+ctx.themeScheduleSlots4Json=JSON.stringify([{start:"06:00",theme:"sunset"},{start:"08:00",theme:"day"},{start:"18:00",theme:"sunset"},{start:"20:00",theme:"night"}]);
+ctx.runtimeThemePackJson=JSON.stringify({version:1,packId:"playa-24hs",themesSequence:["sunset","night","day"],themes:profiles});
+let active=profiles.day;
+let reads=0;
+ctx.runtimeThemeCurrentIndexResolver=(data,sequence,preferred,scheduled)=>{
+    reads++;
+    return appearance.closestThemeIndex(active,data.themes,sequence,preferred,scheduled);
+};
+ctx.requestRuntimeAppearancePatch=json=>{calls.push("appearance");active=JSON.parse(json);ctx.runtimeLastAppearanceCommitOk=true};
+ctx.manualPackThemeIndex=2; // wrong: indices were desynchronized
+calls.length=0;
+assert.equal(ctx.passToNextRuntimeTheme(clock(13,3)),true);
+assert.deepEqual(calls,["sunset","appearance"]);
+assert.equal(ctx.manualPackThemeIndex,2);
+assert.equal(ctx.passToNextRuntimeTheme(clock(13,3)),true);
+assert.equal(ctx.manualPackThemeIndex,3); // preserve consecutive manual selection
+assert.equal(ctx.passToNextRuntimeTheme(clock(13,3)),true);
+assert.equal(ctx.manualPackThemeIndex,0); // keep both sunset phases
+assert.equal(ctx.passToNextRuntimeTheme(clock(13,3)),true);
+assert.equal(ctx.manualPackThemeIndex,1);
+assert.equal(reads,4);
+ctx.manualPackThemeIndex=-1; // schedule edited, current visual remains day
+ctx.runtimeThemePatchValidator=()=>false;
+calls.length=0;
+assert.equal(ctx.passToNextRuntimeTheme(clock(13,3)),false);
+assert.equal(ctx.manualPackThemeIndex,-1);
+assert.deepEqual(calls,[]);
+ctx.runtimeThemePatchValidator=()=>true;
+assert.equal(ctx.passToNextRuntimeTheme(clock(13,3)),true);
+assert.equal(ctx.manualPackThemeIndex,2);
+assert.equal(ctx.checkRuntimeThemeSchedule(clock(18,0)),true);
+assert.equal(reads,6); // no profile read on automatic scheduler
+assert.equal(ctx.manualPackThemeIndex,2);
+ctx.themeScheduleSlotCount=3;
+ctx.themeScheduleSlots3Json=schedule.serialize(schedule.defaults(3),3);
+ctx.manualPackThemeIndex=1; // stale index points to sunset in the 3-slot sequence
+active=profiles.day;
+calls.length=0;
+assert.equal(ctx.passToNextRuntimeTheme(clock(13,3)),true);
+assert.deepEqual(calls,["sunset","appearance"]);
+assert.equal(ctx.manualPackThemeIndex,1);
+ctx.themeScheduleEnabled=false;
+assert.equal(ctx.passToNextRuntimeTheme(clock(13,3)),true);
+assert.equal(ctx.manualPackThemeIndex,2); // manual cycle with clock disabled
+assert(host.includes("runtimeThemeCurrentIndexResolver: function(pack, sequence, preferred, scheduled)"));
 const page=read("package/contents/ui/SoledadThemesPage.qml");
 assert(page.includes("se aplica al complemento SmartBar — Fundido cuando está activo"));
 assert(page.includes("enabled: !settings.runtimeThemeHost || settings.runtimeThemeClockAvailable"));

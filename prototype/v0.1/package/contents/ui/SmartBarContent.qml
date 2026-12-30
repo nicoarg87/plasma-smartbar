@@ -166,6 +166,8 @@ Item {
     property int manualPackThemeIndex: -1
     property string runtimeThemePackJson: ""
     property var runtimeThemePatchValidator: null
+    // Lectura puntual, solo ante una acción manual; sin sondeo permanente.
+    property var runtimeThemeCurrentIndexResolver: null
     readonly property bool runtimeThemeSwitchAvailable:
         runtimeAppearanceEnabled && runtimeThemePackJson.length > 0
     // Confirmación sincrónica del helper nativo del ensayo LayerShell.
@@ -175,9 +177,10 @@ Item {
     signal requestRuntimeWallpaperThemeChange(string themeName)
     signal requestRuntimeWallpaperUndo()
 
-    function passToNextRuntimeTheme() {
-        const key = runtimeThemeClockAvailable && themeScheduleEnabled ? runtimeScheduleKey(new Date()) : ""
-        const success = applyRuntimeTheme(-1)
+    function passToNextRuntimeTheme(clock) {
+        const now = clock || new Date()
+        const key = runtimeThemeClockAvailable && themeScheduleEnabled ? runtimeScheduleKey(now) : ""
+        const success = applyRuntimeTheme(-1, now)
         if (success && key) lastScheduledSlotKey = key
         return success
     }
@@ -217,7 +220,17 @@ Item {
         if (success || runtimeWallpaperRetryAt <= Date.now()) lastScheduledSlotKey = key
         return success
     }
-    function applyRuntimeTheme(requestedIndex) {
+    function runtimeCurrentThemeIndex(data, sequence, clock) {
+        if (typeof runtimeThemeCurrentIndexResolver !== "function") return -1
+        const slot = runtimeThemeClockAvailable && themeScheduleEnabled
+            ? runtimeScheduleSelection(clock || new Date()) : null
+        try {
+            const index = runtimeThemeCurrentIndexResolver(data, sequence,
+                manualPackThemeIndex, slot ? slot.index : -1)
+            return Number.isInteger(index) && index >= 0 && index < sequence.length ? index : -1
+        } catch (_) { return -1 }
+    }
+    function applyRuntimeTheme(requestedIndex, clock) {
         if (!runtimeThemeSwitchAvailable) {
             console.warn("SmartBar temas: cambio no disponible; falta pack privado válido")
             return false
@@ -237,7 +250,13 @@ Item {
         const sequence = runtimeThemeSequence(data)
         const count = sequence.length
         if (!count) return false
-        const index = requestedIndex >= 0 ? requestedIndex : (manualPackThemeIndex + 1) % count
+        // El cursor puede quedar obsoleto al reaplicar apariencia o editar
+        // franjas. Reconciliar con el perfil real antes del salto manual.
+        // No alterar el cursor si falla la transacción de tema y wallpaper.
+        const resolved = requestedIndex < 0 && runtimeThemeClockAvailable
+            ? runtimeCurrentThemeIndex(data, sequence, clock) : -1
+        const current = resolved >= 0 ? resolved : manualPackThemeIndex
+        const index = requestedIndex >= 0 ? requestedIndex : (current + 1) % count
         if (!Number.isInteger(index) || index < 0 || index >= count) return false
         const theme = sequence[index]
         const originalPatch = data.themes[theme]

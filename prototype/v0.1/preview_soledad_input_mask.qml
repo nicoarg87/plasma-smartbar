@@ -1340,6 +1340,16 @@ Window {
                 try { return JSON.parse(runtimeThemePackJson).packId === "playa-24hs" }
                 catch (_) { return false }
             })()
+        runtimeThemeCurrentIndexResolver: function(pack, sequence, preferred, scheduled) {
+            const current = RuntimeAppearance.parse(soledadInputMask.readAppearanceJson())
+            const themes = {}
+            for (let i = 0; i < sequence.length; ++i) {
+                const theme = sequence[i]
+                if (themes[theme] === undefined)
+                    themes[theme] = RuntimeAppearance.withThemeOpacity(pack.themes[theme], pack.packId)
+            }
+            return RuntimeAppearance.closestThemeIndex(current, themes, sequence, preferred, scheduled)
+        }
         themeScheduleEnabled: runtimeThemeSettings.automaticEnabled
         themeScheduleSlotCount: runtimeThemeSettings.slotCount === 3 ? 3 : 4
         themeScheduleSlots3Json: runtimeThemeSettings.slots3Json
@@ -1445,10 +1455,8 @@ Window {
         if (bar.runtimeThemeSwitchAvailable) {
             try {
                 const pack=JSON.parse(bar.runtimeThemePackJson)
-                const current=RuntimeAppearance.parse(
-                    soledadInputMask.readAppearanceJson())
-                bar.manualPackThemeIndex=RuntimeAppearance.closestThemeIndex(
-                    current,pack.themes,bar.runtimeThemeSequence(pack))
+                bar.manualPackThemeIndex=bar.runtimeCurrentThemeIndex(
+                    pack,bar.runtimeThemeSequence(pack),new Date())
             } catch (error) {
                 console.warn("SmartBar temas: tema activo sin identificar")
             }

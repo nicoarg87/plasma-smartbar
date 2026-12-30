@@ -213,11 +213,17 @@ function themeToPatch(snapshot) {
 }
 
 
-function closestThemeIndex(current, themes, sequence) {
+function closestThemeIndex(current, themes, sequence, preferredIndex, scheduledIndex) {
     if (!current || !themes || !Array.isArray(sequence)) return -1
     let best = -1, bestScore = 0, second = 0
+    // Amanecer y atardecer pueden referenciar el mismo perfil. Medir
+    // competencia entre identidades visuales, no entre franjas repetidas.
+    const seen = new Set()
     for (let i=0; i<sequence.length; ++i) {
-        const patch=themes[sequence[i]]
+        const theme = sequence[i]
+        if (seen.has(theme)) continue
+        seen.add(theme)
+        const patch=themes[theme]
         if (!patch || typeof patch !== "object") continue
         let comparable=0, equal=0
         for (const key of Object.keys(patch)) {
@@ -234,5 +240,14 @@ function closestThemeIndex(current, themes, sequence) {
         else if(score>second) second=score
     }
     // Solo identificar si el parecido es alto y no hay otro tema ambiguo.
-    return bestScore>=0.80 && bestScore-second>=0.08 ? best : -1
+    if (bestScore < 0.80 || bestScore-second < 0.08) return -1
+    const theme = sequence[best]
+    // Conservar la fase de un ciclo manual confirmado. Al iniciar, usar
+    // la franja horaria solo si representa el perfil visual identificado.
+    if (Number.isInteger(preferredIndex) && sequence[preferredIndex] === theme)
+        return preferredIndex
+    if (Number.isInteger(scheduledIndex) && sequence[scheduledIndex] === theme)
+        return scheduledIndex
+    // Sin evidencia para elegir entre dos ocurrencias, no inventar fase.
+    return sequence.lastIndexOf(theme) === best ? best : -1
 }
