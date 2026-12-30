@@ -19,7 +19,7 @@ jobs:
       - name: Dependencias aisladas Debian 13
         run: |
           apt-get update
-          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates git cmake g++ pkg-config qt6-base-dev libpulse-dev pipewire pipewire-bin pipewire-pulse wireplumber pulseaudio-utils dbus ffmpeg nodejs python3
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates git cmake make g++ pkg-config qt6-base-dev libpulse-dev pipewire pipewire-bin pipewire-pulse wireplumber pulseaudio-utils dbus ffmpeg nodejs python3
       - uses: actions/checkout@v4
       - name: Compilar consumidor TaskAudio real
         shell: bash
