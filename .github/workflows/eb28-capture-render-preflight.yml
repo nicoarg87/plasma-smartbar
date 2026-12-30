@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: MIT
+name: EB28 prerrequisito gráfico independiente de Spectacle
+on:
+  push:
+    branches: ["prototype/v0.1-islas-so"]
+    paths:
+      - ".github/workflows/eb28-capture-render-preflight.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render-preflight:
+    runs-on: ubuntu-24.04
+    container: archlinux:base-devel
+    timeout-minutes: 15
+    steps:
+      - name: Comprobar acceso real sin alterar dispositivos ni instalar SmartBar
+        id: render
+        shell: bash
+        run: |
+          set -euo pipefail
+          useradd -m smartbar-test
+          # KWin 6.8 needs a RenderDevice: DRM or software udmabuf.
+          # open(2) only, no ioctl, device writes, chmod, privileges or kernel changes.
+          if runuser -u smartbar-test -- bash -c '
+            shopt -s nullglob
+            for node in /dev/udmabuf /dev/dri/renderD* /dev/dri/card*; do
+              [[ -c "$node" ]] || continue
+              if { exec {fd}<>"$node"; } 2>/dev/null; then
+                exec {fd}>&-
+                printf "Accessible render candidate: %s\n" "${node##*/}"
+                exit 0
+              fi
+            done
+            exit 1
+          '; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Captura bloqueada por ausencia de dispositivo de render accesible
+        if: steps.render.outputs.available == 'false'
+        run: echo "No se repite KWin virtual, no se instala SmartBar, no se afirma captura válida."
+      - name: Dependencias de preflight real, sin producto
+        if: steps.render.outputs.available == 'true'
+        run: |
+          pacman -Syu --needed --noconfirm ca-certificates git gcc python pkgconf qt6-base qt6-wayland dbus mesa wayland-utils wayland wayland-protocols plasma-wayland-protocols spectacle pipewire wireplumber ffmpeg kwin plasma-workspace layer-shell-qt
+      - uses: actions/checkout@v4
+        if: steps.render.outputs.available == 'true'
+      - name: Capturar salida privada sin SmartBar instalado
+        if: steps.render.outputs.available == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          chown -R smartbar-test:smartbar-test "$GITHUB_WORKSPACE"
+          runuser -u smartbar-test -- dbus-run-session -- bash prototype/v0.1/tests/so-screen-recording/run.sh --preflight
