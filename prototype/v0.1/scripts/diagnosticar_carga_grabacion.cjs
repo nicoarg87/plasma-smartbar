@@ -17,6 +17,14 @@ const groups={
     ffmpeg_independent:["ffmpeg"]
 };
 const byExecutable=new Map(Object.entries(groups).flatMap(([g,names])=>names.map(n=>[n,g])));
+// Debian PipeWire can launch the Pulse server from the same resolved ELF.
+// Distinguish only this known executable by exact kernel comm, not argv,
+// and do not treat comm as an authorization or trusted identity.
+function classifyExecutable(exe,comm){
+    const name=path.basename(exe);
+    if(name==="pipewire"&&comm==="pipewire-pulse")return "pipewire_pulse";
+    return byExecutable.get(name);
+}
 const round=n=>Number(n.toFixed(3));
 const positive=v=>/^[0-9]+$/.test(v)&&Number.isSafeInteger(Number(v));
 function systemCpu(raw){
@@ -33,16 +41,22 @@ function readSnapshot(){
     for(const name of fs.readdirSync("/proc")){
         if(!/^[1-9]\d*$/.test(name))continue;
         const dir="/proc/"+name;
-        let exe,group;
+        let exe,group,comm;
         try{
             if(fs.statSync(dir).uid!==process.getuid())continue;
             exe=fs.readlinkSync(dir+"/exe");
-            group=byExecutable.get(path.basename(exe));
+            group=classifyExecutable(exe);
         }catch{continue;}
         if(!group)continue;
         try{
+            if(path.basename(exe)==="pipewire"){
+                comm=fs.readFileSync(dir+"/comm","utf8").trim();
+                group=classifyExecutable(exe,comm);
+            }
             const value=readProcess(Number(name));
-            if(fs.readlinkSync(dir+"/exe")!==exe)throw Error("ejecutable cambiado");
+            if(fs.readlinkSync(dir+"/exe")!==exe||
+               (comm!==undefined&&fs.readFileSync(dir+"/comm","utf8").trim()!==comm))
+                throw Error("ejecutable o nombre de tarea cambiado");
             processes.set(name+":"+value.start,{group,ticks:value.ticks});
         }catch{omitted++;}
     }
@@ -152,7 +166,7 @@ async function sample(phase,count,{read=readSnapshot,sleep=delay,monitor=monitor
         ...summarize(samples,hz),observerOwnCpuPercent:round((used.user+used.system)*100/(elapsed*1000)),
         pipewire:await pipewire,
         limitations:["Fase declarada por usuario, no acredita captura ni reproducción.",
-            "CPU de grupos: porcentaje de un núcleo lógico, sólo intervalos con mismo PID/inicio/ejecutable observado; altas/bajas o lecturas omitidas dejan cobertura incompleta. No es una identificación de versión ni del par SmartBar.",
+            "CPU de grupos: porcentaje de un núcleo lógico, sólo intervalos con mismo PID/inicio/ejecutable observado; PipeWire/Pulse con ELF compartido se distingue por nombre de tarea exacto y estable, no es identidad de seguridad; altas/bajas o lecturas omitidas dejan cobertura incompleta. No es una identificación de versión ni del par SmartBar.",
             "CPU global: porcentaje de todos los núcleos; no sumar con porcentajes de grupos. ffmpeg no se atribuye a Spectacle.",
             "PipeWire ERR: aumentos observados por nodo (audio o vídeo), no sumar como número de cortes audibles; no prueba causa. Cambios de nodo/formato, reinicios o formato de pw-top no reconocido reducen cobertura.",
             "No mide GPU, aceleración de códec ni latencia subjetiva; pw-top es un observador adicional con ventana propia aproximadamente concurrente. No publica nombres de procesos ajenos, rutas, IDs ni metadatos."]};
@@ -164,4 +178,4 @@ if(require.main===module){
         console.error("Diagnóstico no disponible o parámetros inválidos; sin cambios al escritorio.");process.exitCode=2;
     });
 }
-module.exports={systemCpu,readSnapshot,summarize,parsePipewire,sample};
+module.exports={classifyExecutable,systemCpu,readSnapshot,summarize,parsePipewire,sample};

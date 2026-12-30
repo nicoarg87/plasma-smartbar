@@ -2,7 +2,11 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),os=require("node:os"),path=require("node:path");
 const {spawn}=require("node:child_process"),{once}=require("node:events");
-const {systemCpu,readSnapshot,summarize,parsePipewire,sample}=require("../scripts/diagnosticar_carga_grabacion.cjs");
+const {classifyExecutable,systemCpu,readSnapshot,summarize,parsePipewire,sample}=require("../scripts/diagnosticar_carga_grabacion.cjs");
+assert.equal(classifyExecutable("/usr/bin/pipewire","pipewire-pulse"),"pipewire_pulse");
+assert.equal(classifyExecutable("/usr/bin/pipewire","pipewire"),"pipewire");
+assert.equal(classifyExecutable("/usr/bin/pipewire-pulse","pipewire-pulse"),"pipewire_pulse");
+assert.equal(classifyExecutable("/usr/bin/unrelated","pipewire-pulse"),undefined);
 assert.deepEqual(systemCpu("cpu  100 2 30 400 5 6 7 8 90 90\ncpu0 1"),{total:558n,idle:405n});
 assert.throws(()=>systemCpu("cpu 1 2 3"));
 const records=[
@@ -39,7 +43,7 @@ assert(real.processes instanceof Map&&typeof real.cpu.total==="bigint");
 (async()=>{
     // Real /proc, controlled child only; not Brave or a user process.
     const temp=fs.mkdtempSync(path.join(os.tmpdir(),"smartbar-capture-load-"));
-    let child;
+    let child,pulse,core;
     try{
         const bin=path.join(temp,"brave");
         fs.copyFileSync("/bin/sleep",bin);fs.chmodSync(bin,0o700);
@@ -47,9 +51,17 @@ assert(real.processes instanceof Map&&typeof real.cpu.total==="bigint");
         await once(child,"spawn");
         const snapshot=readSnapshot();
         assert([...snapshot.processes].some(([key,value])=>key.startsWith(child.pid+":")&&value.group==="brave"));
+        const shared=path.join(temp,"pipewire"),alias=path.join(temp,"pipewire-pulse");
+        fs.copyFileSync("/bin/sleep",shared);fs.chmodSync(shared,0o700);fs.symlinkSync("pipewire",alias);
+        core=spawn(shared,["10"],{stdio:"ignore"});await once(core,"spawn");
+        pulse=spawn(alias,["10"],{stdio:"ignore"});await once(pulse,"spawn");
+        assert.equal(fs.readlinkSync("/proc/"+pulse.pid+"/exe"),fs.readlinkSync("/proc/"+core.pid+"/exe"));
+        const actual=readSnapshot();
+        assert([...actual.processes].some(([key,value])=>key.startsWith(core.pid+":")&&value.group==="pipewire"));
+        assert([...actual.processes].some(([key,value])=>key.startsWith(pulse.pid+":")&&value.group==="pipewire_pulse"));
     }finally{
-        if(child&&child.exitCode===null&&child.signalCode===null){
-            const ended=once(child,"exit");child.kill();await ended;
+        for(const process of [child,pulse,core])if(process&&process.exitCode===null&&process.signalCode===null){
+            const ended=once(process,"exit");process.kill();await ended;
         }
         fs.rmSync(temp,{recursive:true,force:true});
     }

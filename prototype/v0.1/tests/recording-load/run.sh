@@ -40,6 +40,10 @@ for ((i=0;i<100;i++)); do
 done
 test -S "$XDG_RUNTIME_DIR/pulse/native"
 timeout 2 pactl info | grep -F 'PulseAudio (on PipeWire'
+# Visible fixture-only identity evidence; no command arguments or user processes.
+for idx in 0 2; do
+  printf "Fixture executable=%s comm=%s\n" "$(basename "$(readlink "/proc/${pids[$idx]}/exe")")" "$(cat "/proc/${pids[$idx]}/comm")"
+done
 timeout 5 pactl load-module module-null-sink sink_name=smartbar_test rate=48000 channels=2
 # Generated zero PCM, no microphones, files or real device access.
 pacat --playback --raw --format=s16le --rate=48000 --channels=2 --device=smartbar_test --client-name=SmartBarFixture --stream-name=SmartBarFixture </dev/zero >"$work/player.log" 2>&1 & pids+=("$!")
