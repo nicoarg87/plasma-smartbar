@@ -11,6 +11,7 @@ import org.kde.layershell 1.0 as LayerShell
 
 Window {
     id: menu
+    required property var marginFactory
     property var reader: null
     property var appearanceHost: null
     readonly property bool solidBackground: !appearanceHost || appearanceHost.trayMenuColorOverride
@@ -203,10 +204,7 @@ Window {
     LayerShell.Window.layer: LayerShell.Window.LayerTop
     LayerShell.Window.exclusionZone: -1
     LayerShell.Window.keyboardInteractivity: LayerShell.Window.KeyboardInteractivityOnDemand
-    LayerShell.Window.margins: ({
-        left: Math.round(Math.max(0, Math.min(Screen.width - width, centerX - width / 2))),
-        top: Math.max(0, Math.round(topOffset)), right: 0, bottom: 0
-    })
+    LayerShell.Window.margins: marginFactory.create(Math.round(Math.max(0, Math.min(Screen.width - width, centerX - width / 2))), Math.max(0, Math.round(topOffset)), 0, 0)
 
     Item {
         anchors.fill: parent

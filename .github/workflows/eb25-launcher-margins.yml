@@ -6,6 +6,10 @@ on:
       - prototype/v0.1-islas-so
     paths:
       - 'prototype/v0.1/package/contents/ui/LayerShellLauncherWindow.qml'
+      - 'prototype/v0.1/package/contents/ui/LayerShellSniMenu.qml'
+      - 'prototype/v0.1/package/contents/ui/LayerShellTraySecondary.qml'
+      - 'prototype/v0.1/package/contents/ui/LayerShellTaskGroupPicker.qml'
+      - 'prototype/v0.1/package/contents/ui/LayerShellTaskThumbnail.qml'
       - 'prototype/v0.1/tests/launcher-margins/**'
       - 'prototype/v0.1/native_probes/launcher_margin_factory.h'
       - 'prototype/v0.1/preview_soledad_input_mask.qml'
@@ -40,3 +44,15 @@ jobs:
       - name: Producto intacto - ausencia de aviso QJSValue a QMargins
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: /tmp/eb25/eb25_measure "$PWD/prototype/v0.1/package/contents/ui/LayerShellLauncherWindow.qml" warning
+      - name: LayerShellTaskThumbnail - QMargins reales, rebinding y límites sin aviso
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: /tmp/eb25/eb27_measure_surfaces "$PWD/prototype/v0.1/package/contents/ui/LayerShellTaskThumbnail.qml"
+      - name: LayerShellTaskGroupPicker - QMargins reales, rebinding y límites sin aviso
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: /tmp/eb25/eb27_measure_surfaces "$PWD/prototype/v0.1/package/contents/ui/LayerShellTaskGroupPicker.qml"
+      - name: LayerShellTraySecondary - QMargins reales, rebinding y límites sin aviso
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: /tmp/eb25/eb27_measure_surfaces "$PWD/prototype/v0.1/package/contents/ui/LayerShellTraySecondary.qml"
+      - name: LayerShellSniMenu - QMargins reales, rebinding y límites sin aviso
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: /tmp/eb25/eb27_measure_surfaces "$PWD/prototype/v0.1/package/contents/ui/LayerShellSniMenu.qml"

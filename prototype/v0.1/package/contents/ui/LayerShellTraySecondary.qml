@@ -10,6 +10,7 @@ import org.kde.layershell 1.0 as LayerShell
 
 Window {
     id: panel
+    required property var marginFactory
     required property var appearanceHost
     property var sourceEntries: []
     property var placementController: null
@@ -47,10 +48,7 @@ Window {
     LayerShell.Window.layer: LayerShell.Window.LayerTop
     LayerShell.Window.exclusionZone: -1
     LayerShell.Window.keyboardInteractivity: LayerShell.Window.KeyboardInteractivityOnDemand
-    LayerShell.Window.margins: ({
-        left: Math.round(leftOffset),
-        top: Math.max(0, Math.round(topOffset)), right: 0, bottom: 0
-    })
+    LayerShell.Window.margins: marginFactory.create(Math.round(leftOffset), Math.max(0, Math.round(topOffset)), 0, 0)
     Item {
         id: surface
         anchors.fill: parent

@@ -11,6 +11,7 @@ import org.kde.pipewire as KPipeWire
 
 Window {
     id: chooser
+    required property var marginFactory
     property var appearanceHost: null
     property bool runtimeActive: false
     property var audioProvider: null
@@ -74,11 +75,7 @@ Window {
     LayerShell.Window.exclusionZone: -1
     LayerShell.Window.keyboardInteractivity:
         LayerShell.Window.KeyboardInteractivityOnDemand
-    LayerShell.Window.margins: ({
-        left: Math.max(0, Math.round(leftOffset)),
-        top: Math.max(48, Math.round(topOffset)),
-        right: 0, bottom: 0
-    })
+    LayerShell.Window.margins: marginFactory.create(Math.max(0, Math.round(leftOffset)), Math.max(48, Math.round(topOffset)), 0, 0)
 
     readonly property string audioSummary: "coincidencias=" + audioState.keys.length + "; ajustables=" + audioState.volumeKeys.length
     onAudioSummaryChanged: if (visible) console.log("SmartBar audio: miniatura grupo; " + audioSummary)

@@ -9,6 +9,7 @@ import org.kde.pipewire as KPipeWire
 
 Window {
     id: preview
+    required property var marginFactory
     property var appearanceHost: null
     property bool runtimeActive: false
     property var audioProvider: null
@@ -51,11 +52,7 @@ Window {
     LayerShell.Window.exclusionZone: -1
     LayerShell.Window.keyboardInteractivity:
         LayerShell.Window.KeyboardInteractivityNone
-    LayerShell.Window.margins: ({
-        left: Math.max(0, Math.round(leftOffset)),
-        top: Math.max(48, Math.round(topOffset)),
-        right: 0, bottom: 0
-    })
+    LayerShell.Window.margins: marginFactory.create(Math.max(0, Math.round(leftOffset)), Math.max(48, Math.round(topOffset)), 0, 0)
 
     TaskManager.ScreencastingRequest {
         id: request

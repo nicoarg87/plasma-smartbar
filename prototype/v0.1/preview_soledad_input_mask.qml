@@ -804,6 +804,7 @@ Window {
     // la región de clic de la superficie superior ni el grosor de SO.
     SmartBar.LayerShellTaskThumbnail {
         id: taskThumbnail
+        marginFactory: smartbarLauncherMargins
         appearanceHost: bar
         audioProvider: smartbarTaskAudio
         audioState: taskThumbnail.visible ? probe.audioForWindows([windowUuid]) : AudioPolicy.stateForIdentities([], [])
@@ -890,6 +891,7 @@ Window {
     // Selector interactivo solo para grupos; usa tareas individuales de KDE.
     SmartBar.LayerShellTaskGroupPicker {
         id: groupPicker
+        marginFactory: smartbarLauncherMargins
         appearanceHost: bar
         audioProvider: smartbarTaskAudio
         audioState: groupPicker.visible ? probe.audioForWindows(groupUuids) : AudioPolicy.stateForIdentities([], [])
@@ -972,6 +974,7 @@ Window {
     }
     SmartBar.LayerShellTraySecondary {
         id: traySecondary
+        marginFactory: smartbarLauncherMargins
         onVisibleChanged: if (!visible) trayExternalFocusDismiss.stop()
         screen: probe.screen
         appearanceHost: bar
@@ -1022,6 +1025,7 @@ Window {
 
     SmartBar.LayerShellSniMenu {
         id: trayMenu
+        marginFactory: smartbarLauncherMargins
         property bool fromSecondary: false
         screen: probe.screen
         reader: smartbarSniMenu
