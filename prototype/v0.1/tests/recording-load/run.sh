@@ -25,7 +25,7 @@ trap 'exit 143' TERM
 unset PULSE_SINK PULSE_SOURCE PULSE_COOKIE PIPEWIRE_CORE PIPEWIRE_RUNTIME_DIR PIPEWIRE_CONFIG_DIR PIPEWIRE_CONFIG_PREFIX
 export HOME="$work/home" XDG_CONFIG_HOME="$work/config" XDG_DATA_HOME="$work/data" XDG_STATE_HOME="$work/state" XDG_CACHE_HOME="$work/cache" XDG_RUNTIME_DIR="$work/runtime"
 mkdir -m 700 "$HOME" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_STATE_HOME" "$XDG_CACHE_HOME" "$XDG_RUNTIME_DIR"
-export PIPEWIRE_REMOTE=pipewire-0 PULSE_SERVER="unix:$XDG_RUNTIME_DIR/pulse/native" LC_ALL=C
+export PIPEWIRE_REMOTE=pipewire-0 PULSE_SERVER="unix:$XDG_RUNTIME_DIR/pulse/native" LC_ALL=C.UTF-8
 pipewire >"$work/pipewire.log" 2>&1 & pids+=("$!")
 for ((i=0;i<100;i++)); do
   if [[ -S "$XDG_RUNTIME_DIR/pipewire-0" ]] && timeout 2 pw-cli info 0 >/dev/null 2>&1; then break; fi
@@ -80,6 +80,7 @@ for entry in playback-off recording-on recording-off playback-on; do
     kill -0 "$encoder"
   fi
   node "$diag" "$phase" 8 >"$report/$entry.json"
+  cat "$report/$entry.json"
   if [[ "$phase" == recording ]]; then wait "$encoder"; unset 'pids[-1]'; fi
   wait "$observer"; unset 'pids[-1]'
   grep '^CPU_PERCENT ' "$work/$entry.log" >"$report/$entry.cpu"

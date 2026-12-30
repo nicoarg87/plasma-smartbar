@@ -28,10 +28,13 @@ int main(int argc, char **argv) {
     std::puts("READY"); std::fflush(stdout);
     // Both modes use an identical event loop; only the production audio
     // observer is enabled/disabled. No calls to volume or mute.
-    QTimer::singleShot(13000,&app,&QCoreApplication::quit);
+    QTimer::singleShot(13000,Qt::PreciseTimer,&app,&QCoreApplication::quit);
     app.exec();
     const auto end=std::clock();
-    if (end<cpu || wall.elapsed()<12500 || audio.streams().size()!=(enabled?1:0)) return 5;
+    if (end<cpu || wall.elapsed()<12900 || audio.streams().size()!=(enabled?1:0)) {
+        qCritical()<<"invalid sample"<<"wallMs"<<wall.elapsed()<<"cpuClockValid"<<(end>=cpu)<<"streams"<<audio.streams().size()<<"expected"<<(enabled?1:0);
+        return 5;
+    }
     std::printf("CPU_PERCENT %.6f\n",100000.0*double(end-cpu)/CLOCKS_PER_SEC/wall.elapsed());
     return 0;
 }
