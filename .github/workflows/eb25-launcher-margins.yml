@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: MIT
+name: EB25 - conversión real de márgenes LayerShell en Qt
+on:
+  push:
+    branches:
+      - prototype/v0.1-islas-so
+    paths:
+      - 'prototype/v0.1/package/contents/ui/LayerShellLauncherWindow.qml'
+      - 'prototype/v0.1/tests/launcher-margins/**'
+      - '.github/workflows/eb25-launcher-margins.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    container: debian:13
+    timeout-minutes: 10
+    env:
+      QT_QPA_PLATFORM: offscreen
+      QT_QUICK_BACKEND: software
+    steps:
+      - name: Dependencias Qt de ensayo aislado
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates git cmake g++ make qt6-base-dev qt6-declarative-dev qml6-module-qtquick qml6-module-qtquick-window qml6-module-qtqml qml6-module-qtqml-models qml6-module-qtqml-workerscript qml6-module-org-kde-layershell
+          dpkg-query -W libqt6core6t64 qml6-module-org-kde-layershell
+      - uses: actions/checkout@v4
+      - name: Compilar medidor de propiedad nativa (sin KDE instalado por SmartBar)
+        id: build
+        run: |
+          cmake -S prototype/v0.1/tests/launcher-margins -B /tmp/eb25
+          cmake --build /tmp/eb25 --parallel 2
+      - name: Producto intacto - márgenes iniciales, dinámicos y límites
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: /tmp/eb25/eb25_measure "$PWD/prototype/v0.1/package/contents/ui/LayerShellLauncherWindow.qml" actual geometry
+      - name: Producto intacto - ausencia de aviso QJSValue a QMargins
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: /tmp/eb25/eb25_measure "$PWD/prototype/v0.1/package/contents/ui/LayerShellLauncherWindow.qml" actual warning
+      - name: Alternativa sólo en fixture - márgenes iniciales, dinámicos y límites
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: /tmp/eb25/eb25_measure "$PWD/prototype/v0.1/package/contents/ui/LayerShellLauncherWindow.qml" typed geometry
+      - name: Alternativa sólo en fixture - ausencia de aviso QJSValue a QMargins
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: /tmp/eb25/eb25_measure "$PWD/prototype/v0.1/package/contents/ui/LayerShellLauncherWindow.qml" typed warning
