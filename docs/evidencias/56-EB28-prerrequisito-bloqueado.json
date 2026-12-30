@@ -1,0 +1,16 @@
+{
+  "task": "#56/EB28 prerrequisito de captura",
+  "policyBlob": "71070525519803c0f92c50eb62d683ad3e84daec",
+  "status": "blocked",
+  "scope": "Prueba del launcher SO durante captura real Spectacle en KWin 6.8",
+  "acceptance": "Preflight sin SmartBar con stream y vídeo válidos antes de instalar producto; después launcher visible/click correcto, caída/cierre seguro",
+  "stage": "Disponibilidad del backend de captura real independiente",
+  "evidence": "52452524165 job 162261849155 rejected stream_output Unsupported compositing type; 52798036391 job 163428063302 clasifica ausencia de dispositivo accesible y omite captura e instalación.",
+  "operation": "Ejecutar preflight del compositor de captura sin producto",
+  "error": "KWin virtual rechazó tipo de composición; contenedor sin RenderDevice accesible para proceso no privilegiado.",
+  "alternatives": [
+    "Preflight explícito de dispositivos DRM/udmabuf y consulta de código KWin Plasma/6.8 (backend Wayland/X11 exige RenderDevice)",
+    "Prueba real aislada PipeWire/encoder EB26 independiente, no acreditación de captura"
+  ],
+  "next": "No repetir KWin virtual en ese runner. Cuando haya backend autorizado con render accesible, ejecutar EB28 primero; no pedir acción humana ahora."
+}

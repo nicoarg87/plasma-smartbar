@@ -1,0 +1,61 @@
+{
+  "task": "T47-EB27",
+  "policyBlob": "71070525519803c0f92c50eb62d683ad3e84daec",
+  "status": "verified",
+  "outcome": "corrected",
+  "scope": "Conversión de márgenes de cuatro superficies flotantes, no física",
+  "acceptance": "Fórmulas intactas, factory inyectada, propiedad KWin LayerShell QMargins real y rebinding/clamps/ausencia de aviso, integración de ambas islas, Node y paquetes, documentación",
+  "commits": [
+    "119367184ee391c90cec8bb70e5e1abd4bdc0c7e",
+    "da0d0fc9a50d7fe854dc92c241ef04596d034aad"
+  ],
+  "requiredChecks": [
+    "static",
+    "node",
+    "native",
+    "ci",
+    "document"
+  ],
+  "checks": [
+    {
+      "kind": "static",
+      "result": "pass",
+      "evidence": "Test local test_floating_surface_typed_margins.cjs; 18 fuentes publicadas en conjunto releídas exactas, incluidas las cuatro QML, anfitrión y fixture."
+    },
+    {
+      "kind": "node",
+      "result": "pass",
+      "evidence": "52797920433 job 163427673295 179/179; final 52799070325 job 163431563650 179/179."
+    },
+    {
+      "kind": "native",
+      "result": "pass",
+      "evidence": "52797920415 job 163427673353, cuatro bindings reales Qt LayerShell offscreen, QMargins exactos y 0 avisos; SNI width-rebound 560 esperado 560; 52797432354 job 163426064542 KWin pareja 2/2, SO 4/4, Malvina 5/5, aislamiento."
+    },
+    {
+      "kind": "ci",
+      "result": "pass",
+      "evidence": "52797432371 jobs 163426064841 Arch y 163426065445 Debian; superficies 52797432404, SNI 52797432425; paquete 52797432313 y dependencias 52797432396 success. Producto exacto igual en los commits de pruebas siguientes."
+    },
+    {
+      "kind": "document",
+      "result": "pass",
+      "evidence": "Tres documentos main 72166974b0eeb3cf4881be45e028fee1dbe9995c releídos exactamente."
+    }
+  ],
+  "documentation": [
+    {
+      "path": "docs/ESTADO_PROYECTO.md",
+      "blob": "a381a55edf3b9bd85664c281a3e40de912025261"
+    },
+    {
+      "path": "docs/PLAN_SANEAMIENTO.md",
+      "blob": "8ce1a5203fc0e1bacf25fa5226564745c6f4f0a3"
+    },
+    {
+      "path": "docs/COMPATIBILIDAD_T47.md",
+      "blob": "3ecca61d5eccc1607a853fd591c19cb498b059d0"
+    }
+  ],
+  "next": "Compatibilidad física del equipo del mantenedor no comprobada; no atribuir mejora CPU ni solucionar #56 por esta corrección."
+}

@@ -1,0 +1,16 @@
+{
+  "task": "#57 causa física",
+  "policyBlob": "71070525519803c0f92c50eb62d683ad3e84daec",
+  "status": "blocked",
+  "scope": "Audio entrecortado y lentitud durante grabación Spectacle y YouTube en equipo del mantenedor",
+  "acceptance": "Evidencia concurrente de reproducción/captura real y procesos, GPU/códec y ERR, comparar con y sin SmartBar; reproducción de síntomas y corrección verificada si defecto propio",
+  "stage": "Medición física y atribución causal",
+  "evidence": "PipeWire real aislado 52798476281: TaskAudio 0.087031% de un núcleo con codificador 68.64%, 0 aumentos ERR en intervalos comparables; sin GPU ni dispositivos reales. Preflight EB28 52798036391: dispositivo no accesible. La sesión del usuario no está conectada.",
+  "operation": "Reproducir captura Spectacle real concurrente con YouTube y medir procesos y audio sin intervenir en equipo",
+  "error": "No hay acceso a sesión del mantenedor ni dispositivo de render accesible del runner; preflight sin SmartBar 52452524165 falló por Unsupported compositing type.",
+  "alternatives": [
+    "PipeWire real y codificación independiente en cuatro condiciones, éxito 52798476281",
+    "Prerrequisito de RenderDevice independiente 52798036391, rama anidada no satisface dispositivo según código KWin 6.8"
+  ],
+  "next": "Retomar sólo en entorno de captura validado o si evidencia local voluntaria disponible. No exigir comandos, no alterar PipeWire, panel, permisos ni configuración del equipo."
+}
