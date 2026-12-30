@@ -40,6 +40,21 @@ assert.equal(parsePipewire([header,row(2,0,"foo")].join("\n")).status,"unavailab
 assert.equal(parsePipewire([header,row(2,1,"foo"),header,row(2,2,"bar")].join("\n")).status,"unavailable");
 const real=readSnapshot();
 assert(real.processes instanceof Map&&typeof real.cpu.total==="bigint");
+async function awaitGroup(child,group){
+    // Spawn means the exec was requested; /proc observation can race with
+    // process initialization on a loaded runner. Bounded readiness, not a relaxed assertion.
+    const until=Date.now()+1500;
+    do {
+        const current=readSnapshot();
+        if([...current.processes].some(([key,value])=>key.startsWith(child.pid+":")&&value.group===group))return;
+        if(child.exitCode!==null||child.signalCode!==null)break;
+        await new Promise(resolve=>setTimeout(resolve,25));
+    }while(Date.now()<until);
+    const dir="/proc/"+child.pid;
+    let comm="unavailable",exe="unavailable";
+    try{comm=fs.readFileSync(dir+"/comm","utf8").trim();exe=path.basename(fs.readlinkSync(dir+"/exe"));}catch{}
+    assert.fail("fixture group not observed: "+group+" executable="+exe+" comm="+comm);
+}
 (async()=>{
     // Real /proc, controlled child only; not Brave or a user process.
     const temp=fs.mkdtempSync(path.join(os.tmpdir(),"smartbar-capture-load-"));
@@ -49,16 +64,14 @@ assert(real.processes instanceof Map&&typeof real.cpu.total==="bigint");
         fs.copyFileSync("/bin/sleep",bin);fs.chmodSync(bin,0o700);
         child=spawn(bin,["10"],{stdio:"ignore"});
         await once(child,"spawn");
-        const snapshot=readSnapshot();
-        assert([...snapshot.processes].some(([key,value])=>key.startsWith(child.pid+":")&&value.group==="brave"));
+        await awaitGroup(child,"brave");
         const shared=path.join(temp,"pipewire"),alias=path.join(temp,"pipewire-pulse");
         fs.copyFileSync("/bin/sleep",shared);fs.chmodSync(shared,0o700);fs.symlinkSync("pipewire",alias);
         core=spawn(shared,["10"],{stdio:"ignore"});await once(core,"spawn");
         pulse=spawn(alias,["10"],{stdio:"ignore"});await once(pulse,"spawn");
         assert.equal(fs.readlinkSync("/proc/"+pulse.pid+"/exe"),fs.readlinkSync("/proc/"+core.pid+"/exe"));
-        const actual=readSnapshot();
-        assert([...actual.processes].some(([key,value])=>key.startsWith(core.pid+":")&&value.group==="pipewire"));
-        assert([...actual.processes].some(([key,value])=>key.startsWith(pulse.pid+":")&&value.group==="pipewire_pulse"));
+        await awaitGroup(core,"pipewire");
+        await awaitGroup(pulse,"pipewire_pulse");
     }finally{
         for(const process of [child,pulse,core])if(process&&process.exitCode===null&&process.signalCode===null){
             const ended=once(process,"exit");process.kill();await ended;
