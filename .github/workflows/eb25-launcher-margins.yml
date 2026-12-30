@@ -7,6 +7,7 @@ on:
     paths:
       - 'prototype/v0.1/package/contents/ui/LayerShellLauncherWindow.qml'
       - 'prototype/v0.1/tests/launcher-margins/**'
+      - 'prototype/v0.1/native_probes/launcher_margin_factory.h'
       - '.github/workflows/eb25-launcher-margins.yml'
   workflow_dispatch:
 permissions:
@@ -33,13 +34,7 @@ jobs:
           cmake --build /tmp/eb25 --parallel 2
       - name: Producto intacto - márgenes iniciales, dinámicos y límites
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: /tmp/eb25/eb25_measure "$PWD/prototype/v0.1/package/contents/ui/LayerShellLauncherWindow.qml" actual geometry
+        run: /tmp/eb25/eb25_measure "$PWD/prototype/v0.1/package/contents/ui/LayerShellLauncherWindow.qml" geometry
       - name: Producto intacto - ausencia de aviso QJSValue a QMargins
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: /tmp/eb25/eb25_measure "$PWD/prototype/v0.1/package/contents/ui/LayerShellLauncherWindow.qml" actual warning
-      - name: Alternativa sólo en fixture - márgenes iniciales, dinámicos y límites
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: /tmp/eb25/eb25_measure "$PWD/prototype/v0.1/package/contents/ui/LayerShellLauncherWindow.qml" typed geometry
-      - name: Alternativa sólo en fixture - ausencia de aviso QJSValue a QMargins
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: /tmp/eb25/eb25_measure "$PWD/prototype/v0.1/package/contents/ui/LayerShellLauncherWindow.qml" typed warning
+        run: /tmp/eb25/eb25_measure "$PWD/prototype/v0.1/package/contents/ui/LayerShellLauncherWindow.qml" warning

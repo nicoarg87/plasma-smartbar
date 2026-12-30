@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // EB25: actual LayerShell attached-property conversion in an isolated Qt
 // process. No compositor, display server, SmartBar installation or panel.
+#include "../../native_probes/launcher_margin_factory.h"
 #include <QCoreApplication>
 #include <QFile>
 #include <QGuiApplication>
@@ -26,50 +27,22 @@ static void logMessage(QtMsgType type, const QMessageLogContext &, const QString
     std::fprintf(stderr, "%s\n", bytes.constData());
 }
 
-class MarginFactory : public QObject
-{
-    Q_OBJECT
-public:
-    Q_INVOKABLE QVariant create(int left, int top, int right, int bottom) const
-    {
-        return QVariant::fromValue(QMargins(left, top, right, bottom));
-    }
-};
-
 int main(int argc, char **argv)
 {
     QGuiApplication app(argc, argv);
-    if (argc != 4 || QGuiApplication::platformName() != "offscreen")
+    if (argc != 3 || QGuiApplication::platformName() != "offscreen")
         return 2;
-    const QString variant = QString::fromLocal8Bit(argv[2]);
-    const QString check = QString::fromLocal8Bit(argv[3]);
-    if ((variant != "actual" && variant != "typed") ||
-        (check != "geometry" && check != "warning"))
-        return 2;
+    const QString check = QString::fromLocal8Bit(argv[2]);
+    if (check != "geometry" && check != "warning") return 2;
     qInstallMessageHandler(logMessage);
-    qRegisterMetaType<QMargins>();
-    qInfo() << "EB25_QT" << qVersion() << variant << check;
+    qInfo() << "EB25_QT" << qVersion() << check;
 
     QFile file(QString::fromLocal8Bit(argv[1]));
     if (!file.open(QIODevice::ReadOnly)) return 2;
-    QByteArray source = file.readAll();
-    const QByteArray original = R"QML(LayerShell.Window.margins: ({
-        left: ownerBar ? Math.max(0, Math.round(ownerBar.installedLauncherScreenLeft)) : 0,
-        top: Math.max(48, Math.round(topOffset)),
-        right: 0, bottom: 0
-    }))QML";
-    const QByteArray typed = R"QML(LayerShell.Window.margins: eb25MarginFactory.create(
-        ownerBar ? Math.max(0, Math.round(ownerBar.installedLauncherScreenLeft)) : 0,
-        Math.max(48, Math.round(topOffset)), 0, 0
-    ))QML";
-    // Even the unmodified branch refuses to test a source with a different
-    // binding. The alternative is a private fixture only, not product code.
-    if (source.count(original) != 1) return 2;
-    if (variant == "typed") source.replace(original, typed);
-
-    MarginFactory factory;
+    const QByteArray source = file.readAll();
+    // Test the product verbatim and the very same factory built into it.
+    LauncherMarginFactory factory;
     QQmlEngine engine;
-    engine.rootContext()->setContextProperty("eb25MarginFactory", &factory);
     QQmlComponent ownerComponent(&engine);
     ownerComponent.setData(R"QML(import QtQml
 QtObject {
@@ -90,7 +63,8 @@ QtObject {
     QQmlComponent component(&engine);
     component.setData(source, QUrl::fromLocalFile(file.fileName()));
     std::unique_ptr<QObject> root(component.createWithInitialProperties(
-        {{"ownerBar", QVariant::fromValue(owner.get())}}));
+        {{"ownerBar", QVariant::fromValue(owner.get())},
+         {"marginFactory", QVariant::fromValue(static_cast<QObject *>(&factory))}}));
     if (!root) {
         qCritical() << component.errors();
         return 2;
@@ -114,7 +88,7 @@ QtObject {
         const bool typedValue = value.metaType() == QMetaType::fromType<QMargins>();
         const auto actual = value.value<QMargins>();
         const bool equal = typedValue && actual == expected;
-        qInfo() << "EB25_MARGIN" << variant << phase << "typed" << typedValue
+        qInfo() << "EB25_MARGIN" << phase << "typed" << typedValue
                 << "actual" << actual << "expected" << expected << "ok" << equal;
         return equal;
     };
@@ -126,11 +100,10 @@ QtObject {
     if (!owner->setProperty("installedLauncherScreenLeft", -12.5) ||
         !root->setProperty("topOffset", 21.0)) return 2;
     geometry = measure("clamped", QMargins(0, 48, 0, 0)) && geometry;
-    qInfo() << "EB25_RESULT" << variant << "geometry" << geometry
+    qInfo() << "EB25_RESULT" << "geometry" << geometry
             << "conversionWarnings" << conversionWarnings.load();
     // The two CI steps independently expose geometry and warnings.
     // Neither calls an expected product failure a success.
     return (check == "geometry" ? geometry : conversionWarnings.load() == 0) ? 0 : 1;
 }
 
-#include "measure.moc"

@@ -795,6 +795,7 @@ Window {
     SmartBar.LayerShellLauncherWindow {
         id: launcherHost
         ownerBar: bar
+        marginFactory: smartbarLauncherMargins
         runtimeActive: smartbarContinuousMode
         topOffset: probe.height + 8
     }

@@ -2,6 +2,7 @@
 // Ensayo diagnóstico nativo: ventana LayerShellQt FIJA + región de entrada.
 // NO instala plasmoides, no modifica ventanas externas ni guarda preferencias.
 #include "session_parent_guard.h"
+#include "launcher_margin_factory.h"
 #include "status_notifier_bridge.h"
 #include "native_battery_indicator.h"
 #include "native_network_indicator.h"
@@ -405,6 +406,7 @@ int main(int argc, char *argv[]) {
     }
 
     InputMaskBridge input;
+    LauncherMarginFactory launcherMargins;
     QQmlApplicationEngine engine;
     // Sesión continua: proveedores reales por defecto. El ensayo breve
     // solo los habilita explícitamente. Un 0 explícito los deshabilita,
@@ -448,6 +450,7 @@ int main(int argc, char *argv[]) {
     engine.rootContext()->setContextProperty("smartbarNativeBluetooth", &nativeBluetooth);
     engine.rootContext()->setContextProperty("smartbarSniMenu", &sniMenu);
     engine.rootContext()->setContextProperty("soledadInputMask", &input);
+    engine.rootContext()->setContextProperty("smartbarLauncherMargins", &launcherMargins);
     // Solo el lanzador conjunto habilita sesiones sin autocierre; el resto
     // de los ensayos conserva sus límites de tiempo y su seguridad.
     engine.rootContext()->setContextProperty(

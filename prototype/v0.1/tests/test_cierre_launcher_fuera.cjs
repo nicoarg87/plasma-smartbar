@@ -32,4 +32,12 @@ assert.match(bar, /function triggerSOButton\(leftClick, wasOpenAtPress\)/,
 assert.doesNotMatch(host, /LayerShell\.Window\.AnchorBottom/,
     "no añadir una capa de entrada que abarque toda la pantalla");
 
-console.log("OK: cierre por foco externo del launcher aislado; SO y panel KDE no intervenidos.");
+// EB25: no dejar un objeto JS para una propiedad QMargins nativa.
+assert.match(host, /required property var marginFactory/);
+assert.match(host, /LayerShell\.Window\.margins:\s*marginFactory\.create\(/);
+assert.doesNotMatch(host, /LayerShell\.Window\.margins:\s*\(\{/);
+assert.match(host, /Math\.max\(0, Math\.round\(ownerBar\.installedLauncherScreenLeft\)\)/);
+assert.match(host, /Math\.max\(48, Math\.round\(topOffset\)\), 0, 0/);
+const preview=fs.readFileSync(path.join(ui,"../../../preview_soledad_input_mask.qml"),"utf8");
+assert.match(preview,/SmartBar\.LayerShellLauncherWindow\s*\{[\s\S]*?marginFactory: smartbarLauncherMargins/);
+console.log("OK: cierre por foco externo y transporte de márgenes del launcher aislado; SO y panel KDE no intervenidos.");

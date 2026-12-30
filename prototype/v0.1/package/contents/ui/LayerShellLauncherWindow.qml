@@ -9,6 +9,7 @@ import org.kde.layershell 1.0 as LayerShell
 Window {
     id: shellLauncher
     property var ownerBar: null
+    required property var marginFactory
     property bool runtimeActive: false
     property real topOffset: 52
 
@@ -33,11 +34,12 @@ Window {
     LayerShell.Window.exclusionZone: -1
     LayerShell.Window.keyboardInteractivity:
         LayerShell.Window.KeyboardInteractivityOnDemand
-    LayerShell.Window.margins: ({
-        left: ownerBar ? Math.max(0, Math.round(ownerBar.installedLauncherScreenLeft)) : 0,
-        top: Math.max(48, Math.round(topOffset)),
-        right: 0, bottom: 0
-    })
+    // LayerShell espera QMargins; un objeto JS no se convierte de forma
+    // fiable en Qt 6.8. Usar el valor nativo sin cambiar las coordenadas.
+    LayerShell.Window.margins: marginFactory.create(
+        ownerBar ? Math.max(0, Math.round(ownerBar.installedLauncherScreenLeft)) : 0,
+        Math.max(48, Math.round(topOffset)), 0, 0
+    )
 
     // Popup.Item no recibe eventos de ratón de OTRAS ventanas Wayland.
     // Por eso CloseOnPressOutside no alcanza con este alojamiento LayerShell.
