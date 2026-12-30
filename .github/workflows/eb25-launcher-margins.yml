@@ -8,6 +8,8 @@ on:
       - 'prototype/v0.1/package/contents/ui/LayerShellLauncherWindow.qml'
       - 'prototype/v0.1/tests/launcher-margins/**'
       - 'prototype/v0.1/native_probes/launcher_margin_factory.h'
+      - 'prototype/v0.1/preview_soledad_input_mask.qml'
+      - 'prototype/v0.1/preview_malvina_input_mask.qml'
       - '.github/workflows/eb25-launcher-margins.yml'
   workflow_dispatch:
 permissions:

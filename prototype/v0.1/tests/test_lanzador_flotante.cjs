@@ -79,7 +79,8 @@ for(const expected of [
     "LayerShell.Window.layer: LayerShell.Window.LayerTop",
     "LayerShell.Window.exclusionZone: -1",
     "LayerShell.Window.KeyboardInteractivityOnDemand",
-    "top: Math.max(48, Math.round(topOffset))",
+    "LayerShell.Window.margins: marginFactory.create(",
+    "Math.max(48, Math.round(topOffset)), 0, 0",
     "ownerBar.installedLauncherScreenLeft",
     "ownerBar.installedLauncherPopupWidth",
     "ownerBar.installedLauncherPopupHeight",
@@ -89,6 +90,8 @@ for(const expected of [
 for(const probe of [so,mal]) {
     assert(probe.includes("SmartBar.LayerShellLauncherWindow {"),
            "Los dos procesos deben usar alojamiento LayerShell para launcher");
+    assert.match(probe,/SmartBar\.LayerShellLauncherWindow\s*\{[\s\S]*?marginFactory: smartbarLauncherMargins/,
+           "Los dos procesos deben inyectar el proveedor QMargins real");
     assert(probe.includes("layerShellLauncherHost: smartbarContinuousMode ? launcherHost : null"),
            "El alojamiento no debe estar activo en el visor de 90/180s");
     assert(probe.includes("Math.min(760, probe.Screen.height - probe.height - 32)"),

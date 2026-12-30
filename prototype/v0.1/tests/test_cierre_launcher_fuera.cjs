@@ -38,6 +38,8 @@ assert.match(host, /LayerShell\.Window\.margins:\s*marginFactory\.create\(/);
 assert.doesNotMatch(host, /LayerShell\.Window\.margins:\s*\(\{/);
 assert.match(host, /Math\.max\(0, Math\.round\(ownerBar\.installedLauncherScreenLeft\)\)/);
 assert.match(host, /Math\.max\(48, Math\.round\(topOffset\)\), 0, 0/);
-const preview=fs.readFileSync(path.join(ui,"../../../preview_soledad_input_mask.qml"),"utf8");
-assert.match(preview,/SmartBar\.LayerShellLauncherWindow\s*\{[\s\S]*?marginFactory: smartbarLauncherMargins/);
+for(const island of ["soledad","malvina"]){
+    const preview=fs.readFileSync(path.join(ui,"../../../preview_"+island+"_input_mask.qml"),"utf8");
+    assert.match(preview,/SmartBar\.LayerShellLauncherWindow\s*\{[\s\S]*?marginFactory: smartbarLauncherMargins/);
+}
 console.log("OK: cierre por foco externo y transporte de márgenes del launcher aislado; SO y panel KDE no intervenidos.");
