@@ -58,23 +58,18 @@ async function awaitGroup(child,group){
 (async()=>{
     // Real /proc, controlled child only; not Brave or a user process.
     const temp=fs.mkdtempSync(path.join(os.tmpdir(),"smartbar-capture-load-"));
-    let child,pulse,core;
+    let child;
     try{
         const bin=path.join(temp,"brave");
         fs.copyFileSync("/bin/sleep",bin);fs.chmodSync(bin,0o700);
         child=spawn(bin,["10"],{stdio:"ignore"});
         await once(child,"spawn");
         await awaitGroup(child,"brave");
-        const shared=path.join(temp,"pipewire"),alias=path.join(temp,"pipewire-pulse");
-        fs.copyFileSync("/bin/sleep",shared);fs.chmodSync(shared,0o700);fs.symlinkSync("pipewire",alias);
-        core=spawn(shared,["10"],{stdio:"ignore"});await once(core,"spawn");
-        pulse=spawn(alias,["10"],{stdio:"ignore"});await once(pulse,"spawn");
-        assert.equal(fs.readlinkSync("/proc/"+pulse.pid+"/exe"),fs.readlinkSync("/proc/"+core.pid+"/exe"));
-        await awaitGroup(core,"pipewire");
-        await awaitGroup(pulse,"pipewire_pulse");
+        // Exact shared-ELF behavior is covered with actual PipeWire/Pulse in
+        // CI recording-load, not an imitation system daemon executable.
     }finally{
-        for(const process of [child,pulse,core])if(process&&process.exitCode===null&&process.signalCode===null){
-            const ended=once(process,"exit");process.kill();await ended;
+        if(child&&child.exitCode===null&&child.signalCode===null){
+            const ended=once(child,"exit");child.kill();await ended;
         }
         fs.rmSync(temp,{recursive:true,force:true});
     }
