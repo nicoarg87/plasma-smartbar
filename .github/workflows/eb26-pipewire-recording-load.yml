@@ -1,0 +1,70 @@
+name: EB26 PipeWire y carga de codificación aislada
+on:
+  push:
+    branches: ["prototype/v0.1-islas-so"]
+    paths:
+      - "prototype/v0.1/tests/recording-load/**"
+      - "prototype/v0.1/native_probes/task_audio*.h"
+      - "prototype/v0.1/scripts/diagnosticar_carga_grabacion.cjs"
+      - ".github/workflows/eb26-pipewire-recording-load.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  private-pipewire:
+    runs-on: ubuntu-24.04
+    container: debian:13
+    timeout-minutes: 15
+    steps:
+      - name: Dependencias aisladas Debian 13
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates git cmake g++ pkg-config qt6-base-dev libpulse-dev pipewire pipewire-bin pipewire-pulse wireplumber pulseaudio-utils dbus ffmpeg nodejs python3
+      - uses: actions/checkout@v4
+      - name: Compilar consumidor TaskAudio real
+        shell: bash
+        run: |
+          set -euo pipefail
+          useradd -m smartbar-measure
+          chown -R smartbar-measure:smartbar-measure "$GITHUB_WORKSPACE"
+          runuser -u smartbar-measure -- cmake -S prototype/v0.1/tests/recording-load -B /tmp/smartbar-audio-build -DCMAKE_BUILD_TYPE=Release
+          runuser -u smartbar-measure -- cmake --build /tmp/smartbar-audio-build --parallel 2
+      - name: Medir cuatro condiciones con PipeWire real y codificador independiente
+        id: measure
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Writable repo directory, no privileged audio/session operation.
+          result_output=$(mktemp)
+          chown smartbar-measure:smartbar-measure "$result_output"
+          runuser -u smartbar-measure -- env GITHUB_OUTPUT="$result_output" dbus-run-session -- bash prototype/v0.1/tests/recording-load/run.sh /tmp/smartbar-audio-build/audio-observer
+          cat "$result_output" >> "$GITHUB_OUTPUT"
+          rm "$result_output"
+      - name: Codificación sin observador — ERR no aumentó en intervalos observados
+        if: steps.measure.outputs.recording_off_err == 'zero'
+        run: echo "Sin aumento observado; no equivale a ausencia de cortes audibles."
+      - name: Codificación sin observador — ERR aumentó en intervalos observados
+        if: steps.measure.outputs.recording_off_err == 'increased'
+        run: echo "Hubo aumento observado incluso sin TaskAudio."
+      - name: Codificación con observador — ERR no aumentó en intervalos observados
+        if: steps.measure.outputs.recording_on_err == 'zero'
+        run: echo "Sin aumento observado; no equivale a ausencia de cortes audibles."
+      - name: Codificación con observador — ERR aumentó en intervalos observados
+        if: steps.measure.outputs.recording_on_err == 'increased'
+        run: echo "Hubo aumento observado; no demuestra causalidad."
+      - name: TaskAudio con codificación — CPU del proceso inferior a 1% de un núcleo
+        if: steps.measure.outputs.recording_on_cpu == 'under_1'
+        run: echo "Banda medida, no estimación de SmartBar completo."
+      - name: TaskAudio con codificación — CPU del proceso entre 1% y 5% de un núcleo
+        if: steps.measure.outputs.recording_on_cpu == 'under_5'
+        run: echo "Banda medida, no estimación de SmartBar completo."
+      - name: TaskAudio con codificación — CPU del proceso al menos 5% de un núcleo
+        if: steps.measure.outputs.recording_on_cpu == 'at_least_5'
+        run: echo "Banda medida, no estimación de SmartBar completo."
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pipewire-recording-load
+          path: recording-load-results/
+          if-no-files-found: warn
+          retention-days: 30

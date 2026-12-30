@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MIT
+cmake_minimum_required(VERSION 3.20)
+project(smartbar_recording_audio_observer LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_AUTOMOC ON)
+find_package(Qt6 6.2 REQUIRED COMPONENTS Core)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(PULSE REQUIRED IMPORTED_TARGET libpulse)
+add_executable(audio-observer measure.cpp ../../native_probes/task_audio.h)
+target_compile_definitions(audio-observer PRIVATE SMARTBAR_HAS_PULSE=1)
+target_link_libraries(audio-observer PRIVATE Qt6::Core PkgConfig::PULSE)
