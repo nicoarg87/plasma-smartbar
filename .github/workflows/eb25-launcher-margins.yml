@@ -56,3 +56,15 @@ jobs:
       - name: LayerShellSniMenu - QMargins reales, rebinding y límites sin aviso
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: /tmp/eb25/eb27_measure_surfaces "$PWD/prototype/v0.1/package/contents/ui/LayerShellSniMenu.qml"
+      - name: Anfitrión soledad - reproducir aviso del binding intacto
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: /tmp/eb25/eb27_measure_surfaces "$PWD/prototype/v0.1/preview_soledad_input_mask.qml" baseline
+      - name: Anfitrión soledad - comparar valor tipado con cero avisos
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: /tmp/eb25/eb27_measure_surfaces "$PWD/prototype/v0.1/preview_soledad_input_mask.qml" candidate
+      - name: Anfitrión malvina - reproducir aviso del binding intacto
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: /tmp/eb25/eb27_measure_surfaces "$PWD/prototype/v0.1/preview_malvina_input_mask.qml" baseline
+      - name: Anfitrión malvina - comparar valor tipado con cero avisos
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: /tmp/eb25/eb27_measure_surfaces "$PWD/prototype/v0.1/preview_malvina_input_mask.qml" candidate
