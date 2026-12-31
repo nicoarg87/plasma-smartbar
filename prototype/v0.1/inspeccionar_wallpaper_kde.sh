@@ -51,11 +51,10 @@ SCRIPT='
   }));
 })();'
 printf 'Diagnóstico de fondos KDE (solo lectura; sin rutas privadas):\n'
-if command -v timeout >/dev/null 2>&1; then
-    timeout 10s "$DBUS" org.kde.plasmashell /PlasmaShell \
-       org.kde.PlasmaShell.evaluateScript "$SCRIPT"
-else
-    "$DBUS" org.kde.plasmashell /PlasmaShell \
-       org.kde.PlasmaShell.evaluateScript "$SCRIPT"
+if ! command -v timeout >/dev/null 2>&1; then
+    printf 'Falta timeout: diagnóstico cancelado sin consultar KDE.\n' >&2
+    exit 3
 fi
+timeout 10s "$DBUS" org.kde.plasmashell /PlasmaShell \
+   org.kde.PlasmaShell.evaluateScript "$SCRIPT"
 printf 'No se modificó ningún wallpaper ni el panel KDE.\n'
