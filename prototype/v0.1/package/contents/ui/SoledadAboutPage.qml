@@ -1,4 +1,4 @@
-// Página de Ayuda/Acerca de trasladada sin alterar textos ni enlaces.
+// Página de Ayuda/Acerca de; enlaces a la documentación vigente del proyecto.
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
@@ -32,7 +32,7 @@ QQC2.ScrollView {
         QQC2.Button {
             text: "Abrir manual del proyecto"
             icon.name: "help-contents"
-            onClicked: Qt.openUrlExternally("https://github.com/nicoarg87/plasma-smartbar/blob/prototype/v0.1-islas-so/docs/MANUAL_MAESTRO.md")
+            onClicked: Qt.openUrlExternally("https://github.com/nicoarg87/plasma-smartbar/blob/main/docs/MANUAL_MAESTRO.md")
         }
         QQC2.Label {
             text: "Acerca de Plasma SmartBar Islands"
@@ -77,7 +77,7 @@ QQC2.ScrollView {
             onClicked: Qt.openUrlExternally("https://github.com/nicoarg87/plasma-smartbar/blob/main/LICENSE")
         }
         QQC2.Label {
-            text: "Imágenes: licencias independientes. El GIF tropical de OpenAI es el recurso predeterminado de SO (CC0 1.0 según los derechos disponibles). La imagen exacta se distribuye en el ZIP de prueba hasta incorporarla al repositorio. Golden Dog sigue excluido."
+            text: "Imágenes: el GIF tropical de OpenAI, el PNG tropical y los tres wallpapers originales se distribuyen en el paquete experimental bajo CC0 1.0, en la medida de los derechos disponibles. El GIF es el recurso predeterminado de SO. Golden Dog sigue excluido."
             color: "#ddd6e8"
             Layout.fillWidth: true
             wrapMode: Text.WordWrap

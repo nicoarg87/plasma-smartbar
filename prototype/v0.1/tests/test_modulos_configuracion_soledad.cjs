@@ -48,6 +48,10 @@ assert(!host.includes('id: taskStylesScroll'),
     "No crear una segunda instancia del editor anterior");
 
 assert.match(about, /QQC2\.ScrollView\s*\{\s*id: page/);
+assert(about.includes("blob/main/docs/MANUAL_MAESTRO.md"), "El manual canónico reside en main");
+assert(about.includes("el PNG tropical y los tres wallpapers originales se distribuyen en el paquete experimental"), "Informar los recursos realmente distribuidos");
+assert(about.includes("CC0 1.0, en la medida de los derechos disponibles") && about.includes("Golden Dog sigue excluido."), "Preservar las condiciones de licencia");
+assert(!about.includes("ZIP de prueba hasta incorporarla al repositorio"), "No mantener una afirmación histórica superada");
 assert.match(about, /width: Math\.max\(0, page\.availableWidth - 32\)/);
 for (const fragment of ["Ayuda rápida", "Abrir manual del proyecto",
       "Autor: nicoarg87", "Contacto para consultas: nicoarg87@gmail.com",
