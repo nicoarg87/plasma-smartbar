@@ -12,6 +12,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import tempfile
 
 SMARTBAR = "plasma-smartbar-experimental"
 NAME = r"[a-zA-Z0-9][a-zA-Z0-9.+_-]*"
@@ -81,6 +82,34 @@ def debian_package(name):
             "notice": notice(Path("/usr/share/doc") / binary.split(":")[0] / "copyright", debian=True)}
 
 
+
+def arch_notice(path, root=Path("/usr/share/licenses")):
+    # pacman can list a symlink to another package's license directory without
+    # a trailing slash. Preserve that reference and hash its real files.
+    target = path.resolve()
+    if not target.is_relative_to(root.resolve()):
+        return {"path": str(path), "status": "outside-license-root"}
+    if target.is_dir():
+        entries = []
+        for child in sorted(target.rglob("*")):
+            if child.is_dir():
+                continue
+            resolved = child.resolve()
+            if not resolved.is_relative_to(root.resolve()):
+                entries.append({"path": str(child), "status": "outside-license-root"})
+            else:
+                entries.append(notice(child))
+            if len(entries) > 512:
+                raise ValueError("Directorio de licencias demasiado amplio: " + str(path))
+        return {"path": str(path), "status": "directory-reference", "resolved": str(target), "entries": entries}
+    return notice(path)
+
+def notice_incomplete(entry):
+    if entry["status"] == "directory-reference":
+        return not entry["entries"] or any(notice_incomplete(child) for child in entry["entries"])
+    return entry["status"] != "present"
+
+
 def arch_package(name):
     fields = parse_arch_info(run("pacman", "-Qi", name))
     if fields.get("Name") != name or not fields.get("Version") or not fields.get("Licenses"):
@@ -89,7 +118,7 @@ def arch_package(name):
     for line in run("pacman", "-Ql", name).splitlines():
         owner, _, file = line.partition(" ")
         if owner == name and file.startswith("/usr/share/licenses/") and not file.endswith("/"):
-            paths.append(notice(Path(file)))
+            paths.append(arch_notice(Path(file)))
     return {"name": name, "version": fields["Version"], "declared_dependencies": fields["Depends On"],
             "license_metadata": fields["Licenses"], "notices": paths}
 
@@ -110,8 +139,8 @@ def inventory(platform, package=SMARTBAR):
         if own["notice"]["status"] != "present":
             missing.append(own["name"])
     else:
-        missing = [row["name"] for row in dependencies if row["license_metadata"] == "None"]
-        if own["license_metadata"] == "None":
+        missing = [row["name"] for row in dependencies if row["license_metadata"] == "None" or any(notice_incomplete(n) for n in row["notices"])]
+        if own["license_metadata"] == "None" or any(notice_incomplete(n) for n in own["notices"]):
             missing.append(own["name"])
         if package == SMARTBAR and not {"MIT", "CC0-1.0"}.issubset(own["license_metadata"].split()):
             raise ValueError("Metadatos de licencia del producto no coinciden con política aprobada")
@@ -133,6 +162,19 @@ def self_test():
         except ValueError:
             continue
         raise AssertionError("Dependencia no resoluble aceptada: " + term)
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        actual = root / "qt6-base"
+        actual.mkdir()
+        (actual / "LICENSE").write_bytes(b"fixture only")
+        alias = root / "qt6-wayland"
+        alias.symlink_to(actual, target_is_directory=True)
+        entry = arch_notice(alias, root)
+        assert entry["status"] == "directory-reference" and entry["resolved"] == str(actual)
+        assert len(entry["entries"]) == 1 and not notice_incomplete(entry)
+        missing = root / "dangling"
+        missing.symlink_to(root / "absent")
+        assert notice_incomplete(arch_notice(missing, root))
     print("T46_LICENSE_INVENTORY_SELF_TEST=pass")
 
 
