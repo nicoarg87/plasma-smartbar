@@ -50,7 +50,7 @@ for (const expected of [
     "LayerShell.Window.AnchorLeft",
     "LayerShell.Window.exclusionZone: -1",
     "LayerShell.Window.KeyboardInteractivityOnDemand",
-    "LayerShell.Window.margins: ({left: 0, top: 0, right: 0, bottom: 0})",
+    "LayerShell.Window.margins: smartbarLauncherMargins.create(0, 0, 0, 0)",
     "width: Math.max(1, Math.ceil(bar.actualMalvinaWidth),",
     "height: Math.max(1, Math.ceil(bar.actualMalvinaHeight),",
     "inputGeometrySignature",

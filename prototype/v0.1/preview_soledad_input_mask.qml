@@ -40,7 +40,7 @@ Window {
                                : LayerShell.Window.KeyboardInteractivityNone
     // Alineación al borde físico superior: sin el hueco previo de 6 px.
     // El Window continúa fijo; la máscara de entrada solo cubre Soledad.
-    LayerShell.Window.margins: ({ left: 0, top: 0, right: 0, bottom: 0 })
+    LayerShell.Window.margins: smartbarLauncherMargins.create(0, 0, 0, 0)
 
     // Reutilizar la LÓGICA de perfiles del visor Qt, pero con preferencias
     // separadas para este ejecutable experimental. No tocar los perfiles

@@ -158,7 +158,7 @@ Window {
     // sin apropiarse permanentemente del teclado del escritorio.
     LayerShell.Window.keyboardInteractivity:
         LayerShell.Window.KeyboardInteractivityOnDemand
-    LayerShell.Window.margins: ({left: 0, top: 0, right: 0, bottom: 0})
+    LayerShell.Window.margins: smartbarLauncherMargins.create(0, 0, 0, 0)
 
     function refreshInputRegion() {
         if (!bar || bar.actualMalvinaWidth <= 0 || bar.actualMalvinaHeight <= 0)

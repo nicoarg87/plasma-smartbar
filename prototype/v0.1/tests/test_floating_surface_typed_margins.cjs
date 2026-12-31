@@ -35,3 +35,14 @@ for(const [name,id,formula] of expected){
     assert(host.includes("SmartBar."+name+" {\n        id: "+id+"\n        marginFactory: smartbarLauncherMargins"),name);
 }
 console.log("Cuatro superficies flotantes: fórmulas preservadas e inyección de QMargins compartida.");
+
+// Same shared factory is injected by the native host before either root is loaded.
+const cpp=read("native_probes/soledad_input_mask_main.cpp");
+const inject=cpp.indexOf('engine.rootContext()->setContextProperty("smartbarLauncherMargins", &launcherMargins);');
+assert(inject>=0 && inject<cpp.indexOf("engine.load("));
+for(const island of ["soledad","malvina"]){
+    const host=read("preview_"+island+"_input_mask.qml");
+    assert.equal((host.match(/LayerShell\.Window\.margins:/g)||[]).length,1,island);
+    assert(host.includes("LayerShell.Window.margins: smartbarLauncherMargins.create(0, 0, 0, 0)"),island);
+}
+console.log("Anfitriones Soledad y Malvina: margen fijo cero con tipo nativo antes de cargar Window.");

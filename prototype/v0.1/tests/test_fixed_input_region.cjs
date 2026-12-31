@@ -50,7 +50,7 @@ for (const marker of [
     "LayerShell.Window.AnchorRight", "LayerShell.Window.LayerTop",
     "LayerShell.Window.exclusionZone: -1",
     "LayerShell.Window.KeyboardInteractivityNone",
-    "LayerShell.Window.margins: ({ left: 0, top: 0, right: 0, bottom: 0 })",
+    "LayerShell.Window.margins: smartbarLauncherMargins.create(0, 0, 0, 0)",
     "function refreshInputRegion()", "soledadInputMask.setIslandRect(",
     "width: probe.width", "height: probe.height", "x: 0", "y: 0",
     "layerShellDragCompensation: false",
@@ -142,7 +142,7 @@ assert(!outsideWrites.includes("profileSettings.setValue("),
 assert(qml.includes('profileSettings.setValue("generalSoledadOffsetV1", probe.generalOffset)') &&
        qml.includes('profileSettings.setValue("soledadRealPositionProfilesV1", json)'),
        "Solamente las posiciones confirmadas explícitamente se pueden guardar");
-assert(qml.includes("LayerShell.Window.margins: ({ left: 0, top: 0, right: 0, bottom: 0 })"),
+assert(qml.includes("LayerShell.Window.margins: smartbarLauncherMargins.create(0, 0, 0, 0)"),
        "La ventana debe seguir fija y sin obstruir Brave");
 // Ambas islas deben comenzar en el borde físico superior, SIN
 // aumentar alturas ni alterar el anclaje horizontal o los controles.
