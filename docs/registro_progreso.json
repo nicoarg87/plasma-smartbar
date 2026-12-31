@@ -5008,5 +5008,55 @@
       ],
       "next": "T46 inventario de licencias/terceros/versiones de distribución, luego T50/T04-B. #56/#57 requieren preflight gráfico real y #50 espera upstream; no declarar beta."
     }
+  },
+  {
+    "id": "2026-12-31-control-registro-pendiente",
+    "kind": "progress",
+    "task": "Control P08 - coherencia documental",
+    "stage": "Clasificación histórica corregida y registro real validado",
+    "evidence": {
+      "task": "Control P08 - coherencia documental",
+      "policyBlob": "71070525519803c0f92c50eb62d683ad3e84daec",
+      "scope": "Clasificación de eventos históricos pendientes y validador operativo; sin cambios de producto",
+      "acceptance": "Conservar evidencia histórica íntegra, mantener requisito P08 verified para progress, distinguir pending, detectar repetición idéntica y validar registro completo",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "static",
+        "node",
+        "document"
+      ],
+      "commits": [
+        "26eacfd1f38deea6811f9fa2ef199d38ccbecf3f"
+      ],
+      "checks": [
+        {
+          "kind": "static",
+          "result": "pass",
+          "evidence": "15 kind corregidos de progress a pending; ninguna modificación de evidencia ni task/id/etapa; registro de 107 entradas."
+        },
+        {
+          "kind": "node",
+          "result": "pass",
+          "evidence": "24 casos de coherencia operativa, registro completo y 21 casos del control de evidencia aprobados localmente; las 15 infracciones originales desaparecieron."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Cinco blobs de main 26eacfd1f38deea6811f9fa2ef199d38ccbecf3f releídos exactos; encabezado único de Estado en línea 3 y referencia al Plan."
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/evidencias/CONTROL_REGISTRO_PENDIENTE_2026-12-31.md",
+          "blob": "7a3c8f87e042fa1fccd3ec097f8976e5a1f7cf92"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "00f2afd32374a302139b262fbd36c6b245dc0e98"
+        }
+      ],
+      "next": "T46 inventario de terceros y distribución, sin declarar cierres físicos pendientes."
+    }
   }
 ]
