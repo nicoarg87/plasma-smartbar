@@ -1,0 +1,77 @@
+{
+  "task": "T46-INV",
+  "policyBlob": "71070525519803c0f92c50eb62d683ad3e84daec",
+  "scope": "Inventario SPDX de recursos gráficos autorizados y dependencias directas reales de distribución Arch/Debian; no auditoría legal ni REUSE lint global",
+  "acceptance": "Cinco hashes autorizados, atribución y modalidad de distribución, dependencia directa/versión/metadato/notice por sistema real, corregir referencias Qt, dos trabajos completos, documentar evidencia y límites",
+  "status": "verified",
+  "outcome": "corrected",
+  "requiredChecks": [
+    "static",
+    "node",
+    "native",
+    "ci",
+    "document"
+  ],
+  "commits": [
+    "bfdd2fbc6d46236fc6852ca366d5eedecc60a7ca",
+    "4530f6fc29c5591614e3ba6ef75f478f32756855"
+  ],
+  "checks": [
+    {
+      "kind": "static",
+      "result": "pass",
+      "evidence": "Dos blobs iniciales y blob final de auditor releídos exactos; script y YAML válidos, fixture de dpkg-query con base temporal, enlace válido/roto/externo. No cambia runtime ni paquete."
+    },
+    {
+      "kind": "node",
+      "result": "pass",
+      "evidence": "52896817735 job 163761847101 179/179."
+    },
+    {
+      "kind": "native",
+      "result": "pass",
+      "evidence": "52896817752 jobs 163761847359 Arch 17/17 metadatos completos, 2 enlaces a qt6-base con 38 archivos reales cada referencia, Debian 163761847078 33/33 notices y versiones, 30 DEP-5/3 no DEP-5, 33 filas exactas al primer ensayo; terminal success y artefactos 18302595041/18301678894. Paquete previo 52895175688 5 hashes exactos."
+    },
+    {
+      "kind": "ci",
+      "result": "pass",
+      "evidence": "52896817752 distribución, 52896817735 Node, 52896817714 KWin virtual, terminal success; KWin job 163761846925 par 2/2, aislamiento."
+    },
+    {
+      "kind": "document",
+      "result": "pass",
+      "evidence": "Siete documentos/inventarios publicados en main b0790f8a493fcba497ab340802da44f452b731e3 y releídos exactos."
+    }
+  ],
+  "documentation": [
+    {
+      "path": "docs/INVENTARIO_T46.md",
+      "blob": "6d9519485ba94c284679d17329f63d322771f48c"
+    },
+    {
+      "path": "docs/evidencias/T46-2026-12-31-arch-final.json",
+      "blob": "0565ed5776a36af77c562e0745c04e8e5238d2ea"
+    },
+    {
+      "path": "docs/evidencias/T46-2026-12-31-debian-final.json",
+      "blob": "9b79c28bfc809f5abd90b1c1b1bf8c9a6ab14fd2"
+    },
+    {
+      "path": "docs/PLAN_SANEAMIENTO.md",
+      "blob": "1b33c7324d56856f77dcd804860a95073a45125e"
+    },
+    {
+      "path": "docs/ESTADO_PROYECTO.md",
+      "blob": "2a662419b5ec91f53f5ed8050ae6981334a88131"
+    },
+    {
+      "path": "docs/LICENCIAS_RECURSOS_GRAFICOS.md",
+      "blob": "0bddaf0e52ed3c7f11bfd083b17e180f1bee9bd6"
+    },
+    {
+      "path": "docs/ESTABILIZACION_BETA_2026-12-21.md",
+      "blob": "1b3bbdfe609a22498cf4839b2bd503ba4a2a4177"
+    }
+  ],
+  "next": "T50/T04-B auditoría integral, cotejo final atribuciones/REUSE por archivo, mantener #56/#57 y #50 abiertos sin alterar permisos/panel."
+}
