@@ -5141,5 +5141,65 @@
       ],
       "next": "T50/T04-B auditoría integral, cotejo final atribuciones/REUSE por archivo, mantener #56/#57 y #50 abiertos sin alterar permisos/panel."
     }
+  },
+  {
+    "id": "2026-12-31-t50-a01-audit",
+    "kind": "progress",
+    "task": "T50-A01",
+    "stage": "Auditoría estática automatizada y diagnóstico actual",
+    "evidence": {
+      "task": "T50-A01",
+      "policyBlob": "71070525519803c0f92c50eb62d683ad3e84daec",
+      "scope": "Control estático continuo y diagnóstico de corte exacto, sin declarar auditoría final ni conformidad REUSE universal",
+      "acceptance": "Disparar auditoría en cambios fuente, inventariar SPDX explícitos, ejecutar auditoría e interpretar imports de fixtures, suite Node y documento verificable",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "static",
+        "node",
+        "ci",
+        "document"
+      ],
+      "commits": [
+        "c80c37bc8ab2ae21c6de583d3896a187e91e69ba"
+      ],
+      "checks": [
+        {
+          "kind": "static",
+          "result": "pass",
+          "evidence": "Dos blobs releídos exactos; node --check y YAML; fixture local de MIT, tercero, ausente, copyright y recuento. Cotejo seis profile.py y dos workflows para 25 imports de fixtures."
+        },
+        {
+          "kind": "node",
+          "result": "pass",
+          "evidence": "52897724771 job 163764804784, 179/179."
+        },
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "52897724823 job 163764805026 success terminal, 559 fuentes, 0 errores sintaxis, 0 duplicados config, cero imports producción; 25 fixtures preparados; 282 MIT 277 sin marcador, 0 no MIT, 7 copyright; 31 archivos candidatos operaciones sistema no clasificados."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Tres blobs main 4d9bb851fbec9be124da856f25cead7888ec9202 releídos exactos, JSON del log preservado."
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "528990f63883eef578d07b69e72d211aa00d407e"
+        },
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "eed0521449b37c30181d70c5d4de2ca31f3ecd74"
+        },
+        {
+          "path": "docs/evidencias/T50-A01-auditoria-estatica-2026-12-31.json",
+          "blob": "adb645a3d1a13f225558579936905fa604bc224c"
+        }
+      ],
+      "next": "Corregir T51 mensaje obsoleto, luego clasificar operaciones candidatas y completar puertas T50/T04-B; #56/#57 y #50 abiertos."
+    }
   }
 ]
