@@ -5201,5 +5201,61 @@
       ],
       "next": "Corregir T51 mensaje obsoleto, luego clasificar operaciones candidatas y completar puertas T50/T04-B; #56/#57 y #50 abiertos."
     }
+  },
+  {
+    "id": "2026-12-31-t51-mensaje-arranque",
+    "kind": "progress",
+    "task": "T51",
+    "stage": "Mensaje de arranque corregido y probado",
+    "evidence": {
+      "task": "T51",
+      "policyBlob": "71070525519803c0f92c50eb62d683ad3e84daec",
+      "scope": "Únicamente mensaje informativo de arranque, no cambio funcional",
+      "acceptance": "Distinguir sesión experimental de plasmoide y disponibilidad condicionada de miniaturas y wallpaper; no cambiar ejecución; prueba negativa original, positiva candidata, syntax y suite, publicación",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "static",
+        "node",
+        "ci",
+        "document"
+      ],
+      "commits": [
+        "9d2a951ea9073405b6a4a245adb2081c1b0bd47c"
+      ],
+      "checks": [
+        {
+          "kind": "static",
+          "result": "pass",
+          "evidence": "Un literal printf sustituido, test existente actualizado; modos de archivos conservados; bash -n, ejecución aislada del printf exacto y dos blobs releídos exactos."
+        },
+        {
+          "kind": "node",
+          "result": "pass",
+          "evidence": "Prueba negativa con original/positiva con candidato; 52898183849 job 163766268676 179/179."
+        },
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "52898183849 Node y 52898183892 auditoría job 163766269014 terminal success; cero errores sintaxis/imports de producción/duplicados; hashes wallpaper correctos. Otras CI automáticas aún en curso, no necesarias para acreditar cambio del literal."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Estado/Plan main 51b829eb5ddfcb69abc0202dc5ebaa7933e5d216 releídos exactos; T51 cierre textual y próximo paso T50."
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "ef7462e108fe7fa51546ffdf20ad5c499c805790"
+        },
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "00664fd91c5bc668bbd476f8ff0b062934d8e311"
+        }
+      ],
+      "next": "T50 clasificación de candidatos de operaciones de sistema y puertas pendientes; #56/#57 y #50 siguen abiertos, no distribuir beta."
+    }
   }
 ]
