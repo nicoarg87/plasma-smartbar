@@ -3,7 +3,9 @@ on:
   push:
     branches: [prototype/v0.1-islas-so]
     paths:
-      - 'prototype/v0.1/scripts/auditar_codigo_politicas.cjs'
+      - 'prototype/v0.1/**'
+      - 'LICENSE'
+      - 'docs/LICENCIAS_RECURSOS_GRAFICOS.md'
       - '.github/workflows/auditar-politicas-v01.yml'
   workflow_dispatch:
 permissions:

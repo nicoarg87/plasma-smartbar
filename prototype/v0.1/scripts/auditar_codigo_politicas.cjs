@@ -11,6 +11,8 @@ const tracked = execFileSync("git", ["ls-files", "-z"], {cwd:root, encoding:"utf
 const trackedSet = new Set(tracked);
 const sourceFiles = tracked.filter(p => /\.(qml|js|cjs|cpp|h|sh|py|xml|json|yml)$/.test(p));
 const findings = {missingImports:[], assetCandidates:[], syntaxErrors:[], assetIntegrity:[], defaults:[], factoryPresets:[], duplicateConfigKeys:[], directSystemOperationCandidates:[], tests:{total:0,sourceReads:0,vm:0,childProcess:0}, qml:{files:0,withAccessibleMarker:0}, largestSources:[]};
+// Marcadores declarados, no dictamen de titularidad ni ejecución de REUSE lint.
+const sourceLicenseMarkers = {scope:"tracked sourceFiles and first 50 lines; global MIT policy is separate; absent header is not proof of missing license",filesScanned:0,byExpression:Object.create(null),unmarked:[],nonMitHeaders:[],copyrightHeaders:[]};
 const extensions = {};
 const candidateRx = /(?:\b(?:pkill|killall|sudo|rm\s+-rf|chmod|qdbus6?|kwriteconfig6?|plasmashell)\b|QProcess::(?:startDetached|execute)|QDesktopServices::openUrl|Qt\.openUrlExternally|spawnSync\s*\(|execFileSync\s*\()/;
 const defaultsRx = /^\s*(?:readonly\s+)?property\s+bool\s+((?:demo)?(?:AutoCollapseSO|AutoCollapseTray|AutoReturnRight|SoLeftClickOpensLauncher|autoCollapseSO|autoCollapseTray|autoReturnRight|soLeftClickOpensLauncher))\s*:\s*(true|false)\b/gm;
@@ -30,6 +32,15 @@ for(const file of sourceFiles) {
     const raw = fs.readFileSync(path.join(root,file),"utf8");
     const lines = raw.split("\n");
     const ext = path.extname(file);
+    const header = lines.slice(0,50);
+    sourceLicenseMarkers.filesScanned++;
+    const markers = [...new Set(header.map(line => line.match(/^\s*(?:(?:\/\/|#|\/\*+|\*|<!--)\s*)SPDX-License-Identifier:\s*(.+?)\s*(?:\*\/|-->)?\s*$/)).filter(Boolean).map(match=>match[1]))];
+    if(!markers.length) sourceLicenseMarkers.unmarked.push(file);
+    for(const expression of markers) {
+        sourceLicenseMarkers.byExpression[expression] = (sourceLicenseMarkers.byExpression[expression] || 0) + 1;
+        if(expression !== "MIT") sourceLicenseMarkers.nonMitHeaders.push({file,expression});
+    }
+    if(header.some(line=>/^\s*(?:(?:\/\/|#|\/\*+|\*|<!--)\s*)(?:SPDX-FileCopyrightText:|Copyright\b)/i.test(line))) sourceLicenseMarkers.copyrightHeaders.push(file);
     findings.largestSources.push({file,lines:lines.length-Number(raw.endsWith("\n"))});
     if(ext === ".qml") {
         findings.qml.files++;
@@ -79,6 +90,6 @@ findings.assetCandidates = [...new Map(findings.assetCandidates.map(a=>[a.file+"
 findings.largestSources.sort((a,b)=>b.lines-a.lines);
 findings.largestSources=findings.largestSources.slice(0,12);
 console.log("AUDITORIA_POLITICAS_BEGIN");
-console.log(JSON.stringify({tracked:tracked.length,sourceFiles:sourceFiles.length,extensions,findings},null,2));
+console.log(JSON.stringify({tracked:tracked.length,sourceFiles:sourceFiles.length,extensions,sourceLicenseMarkers,findings},null,2));
 console.log("AUDITORIA_POLITICAS_END");
 console.log("Diagnóstico de solo lectura; candidatos no equivalen a defectos. No ejecuta Qt ni acciones del programa.");
