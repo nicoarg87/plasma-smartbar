@@ -66,8 +66,18 @@ jobs:
           set -euo pipefail
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ./native-out/*.deb
           runuser -u smartbar-build -- bash prototype/v0.1/distribucion/test_instalacion_nativa.sh "$GITHUB_SHA"
+          runuser -u smartbar-build -- python3 prototype/v0.1/distribucion/inventario_licencias.py --self-test
+          runuser -u smartbar-build -- python3 prototype/v0.1/distribucion/inventario_licencias.py debian > native-out/inventario-licencias.json
+          cat native-out/inventario-licencias.json
           dpkg -r plasma-smartbar-experimental
           test ! -e /usr/bin/plasma-smartbar
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smartbar-debian13-licencias
+          path: native-out/inventario-licencias.json
+          if-no-files-found: warn
+          retention-days: 30
       - uses: actions/upload-artifact@v4
         with:
           name: smartbar-debian13-amd64
@@ -101,8 +111,18 @@ jobs:
           set -euo pipefail
           pacman -U --noconfirm native-out/*.pkg.tar.zst
           runuser -u smartbar-build -- bash prototype/v0.1/distribucion/test_instalacion_nativa.sh "$GITHUB_SHA"
+          runuser -u smartbar-build -- python3 prototype/v0.1/distribucion/inventario_licencias.py --self-test
+          runuser -u smartbar-build -- python3 prototype/v0.1/distribucion/inventario_licencias.py arch > native-out/inventario-licencias.json
+          cat native-out/inventario-licencias.json
           pacman -R --noconfirm plasma-smartbar-experimental
           test ! -e /usr/bin/plasma-smartbar
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smartbar-arch-licencias
+          path: native-out/inventario-licencias.json
+          if-no-files-found: warn
+          retention-days: 30
       - uses: actions/upload-artifact@v4
         with:
           name: smartbar-arch-x86_64
