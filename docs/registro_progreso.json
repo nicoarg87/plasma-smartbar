@@ -5257,5 +5257,65 @@
       ],
       "next": "T50 clasificación de candidatos de operaciones de sistema y puertas pendientes; #56/#57 y #50 siguen abiertos, no distribuir beta."
     }
+  },
+  {
+    "id": "2026-12-31-t50-a02-ayuda",
+    "kind": "progress",
+    "task": "T50-A02",
+    "stage": "Clasificación inicial y corrección informativa verificadas",
+    "evidence": {
+      "task": "T50-A02",
+      "policyBlob": "71070525519803c0f92c50eb62d683ad3e84daec",
+      "scope": "Clasificación inicial de 31 candidatos y corrección informativa de Ayuda, no auditoría completa de seguridad ni interfaz física",
+      "acceptance": "Cotejar contexto de candidatos, corregir texto de arte distribuido y enlace a manual main, preservar controles, prueba negativa/positiva, suite y auditoría, documentación",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "static",
+        "node",
+        "ci",
+        "document"
+      ],
+      "commits": [
+        "48d18b974af09439af6032488507c6dabc5599bd"
+      ],
+      "checks": [
+        {
+          "kind": "static",
+          "result": "pass",
+          "evidence": "31 archivos candidatos cotejados por contexto; se identifica siguiente fallback diagnóstico sin límite. Dos blobs QML/test releídos exactos, sólo comentario/texto/URL en QML sin cambio de layout/control."
+        },
+        {
+          "kind": "node",
+          "result": "pass",
+          "evidence": "Prueba negativa original/positiva candidato. 52898613111 job 163767654561, 179/179."
+        },
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "52898613111 Node y 52898613140 auditoría job 163767654724 terminal success, cero errores sintaxis/imports de producción/duplicados XML. Validación en alcance texto/URL, no certificación visual."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Tres documentos main a888d81399274a0769476f84307a7af557d456e6 releídos exactos, categorías y límites."
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "bcb0b3dcf9de93627dc3bf290ad690aad656eaf9"
+        },
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "c8e6311afd8eab732f6e8073d2cde0f7aabd74ec"
+        },
+        {
+          "path": "docs/evidencias/T50-A02-clasificacion-operaciones.md",
+          "blob": "01dcbc448c077a90e46583f835ae7ccac7183e27"
+        }
+      ],
+      "next": "T50-A03 acotar fallback sin timeout del diagnóstico auxiliar wallpaper; restante T50/T04-B y bloqueos físicos/upstream."
+    }
   }
 ]
