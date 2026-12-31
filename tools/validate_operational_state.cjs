@@ -51,16 +51,22 @@ function validate(read, records) {
       need(nonempty(id) && !ids.has(id), label+": id ausente o repetido");
       ids.add(id);
       need(nonempty(task) && nonempty(stage), label+": falta tarea o etapa");
-      need(["progress","no-progress"].includes(kind), label+": clase inválida");
+      need(["progress","pending","no-progress"].includes(kind), label+": clase inválida");
       if (kind === "progress") {
         const e = validateEvidence(evidence);
         for (const msg of e) errors.push(label+": "+msg);
         need(evidence?.task === task && evidence?.status === "verified", label+": progreso requiere resultado verificado P08");
+      } else if (kind === "pending") {
+        const e = validateEvidence(evidence);
+        for (const msg of e) errors.push(label+": "+msg);
+        need(evidence?.task === task && evidence?.status === "pending", label+": avance pendiente requiere evidencia P08 pendiente, no acredita cierre");
       } else if (kind === "no-progress") {
         need(nonempty(evidence?.reason) && nonempty(evidence?.next), label+": falta motivo y acción correctiva");
       }
       if (previous && task === previous.task && stage === previous.stage) {
         need(!(kind === "no-progress" && previous.kind === "no-progress"), label+": estancamiento reiterado; cambiar procedimiento");
+        if (kind === "pending" && previous.kind === "pending")
+          need(JSON.stringify(evidence) !== JSON.stringify(previous.evidence), label+": avance pendiente reiterado sin evidencia nueva");
         if (kind === "progress" && previous.kind === "progress")
           need(JSON.stringify(evidence?.commits || []) !== JSON.stringify(previous.evidence?.commits || []) || JSON.stringify(evidence?.checks || []) !== JSON.stringify(previous.evidence?.checks || []), label+": evidencia repetida sin avance nuevo");
       }
@@ -95,7 +101,13 @@ function selfTest() {
   assert.deepEqual(check({},[event,stalled]),[]);
   for(const list of [[],[null],[event,event],[event,{...event,id:"2"}],[event,{...event,id:"2",evidence:{...evidence,checks:[]}}],[stalled,{...stalled,id:"3"}],[{...stalled,evidence:{}}]]) assert.ok(check({},list).length);
   assert.deepEqual(check({},[event,{...event,id:"2",evidence:{...evidence,commits:["b".repeat(40)]}}]),[]);
-  console.log("19 casos de coherencia operativa aprobados");
+  const pending={id:"4",kind:"pending",task:"#26",stage:"CI",evidence:{task:"#26",policyBlob:sha,scope:"fixture",acceptance:"CI real",status:"pending",stage:"CI",evidence:"CI iniciada",next:"consultar ejecución"}};
+  assert.deepEqual(check({},[event,pending]),[]);
+  assert.ok(check({},[event,{...pending,kind:"progress"}]).length);
+  assert.ok(check({},[event,{...pending,evidence:{...evidence}}]).length);
+  assert.ok(check({},[event,{...pending,task:"#99"}]).length);
+  assert.ok(check({},[event,pending,{...pending,id:"5"}]).length);
+  console.log("24 casos de coherencia operativa aprobados");
 }
 if (require.main === module) {
   if (process.argv[2] === "--self-test") selfTest();

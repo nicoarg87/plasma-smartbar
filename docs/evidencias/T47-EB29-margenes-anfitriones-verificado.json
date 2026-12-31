@@ -1,0 +1,61 @@
+{
+  "task": "T47-EB29",
+  "policyBlob": "71070525519803c0f92c50eb62d683ad3e84daec",
+  "status": "verified",
+  "outcome": "corrected",
+  "scope": "Conversión nativa de márgenes fijos de los dos anfitriones de producción Soledad y Malvina; sin medición de CPU ni captura física",
+  "acceptance": "Reproducir aviso en cada binding original, conservar QMargins(0,0,0,0), eliminar aviso en ambos bindings exactos de producto, conservar otras cinco superficies, arranque/cierre integral aislado, suite Node, documentación",
+  "commits": [
+    "e2ccc4cb0907b3919aeeb71b3f3113be1bdc53ee",
+    "65df3e9bd8584b0c3590dcae571231033222f52b"
+  ],
+  "requiredChecks": [
+    "static",
+    "node",
+    "native",
+    "ci",
+    "document"
+  ],
+  "checks": [
+    {
+      "kind": "static",
+      "result": "pass",
+      "evidence": "Siete archivos de los dos commits releídos exactos; factory inyectada antes de engine.load; solo expresión QML raíz de márgenes fijos cambiada."
+    },
+    {
+      "kind": "node",
+      "result": "pass",
+      "evidence": "Pruebas dirigidas y suite 52895175697 job 163756494263, 179/179."
+    },
+    {
+      "kind": "native",
+      "result": "pass",
+      "evidence": "Qt 52894959422 job 163755792785 baseline: 1 aviso por raíz, candidato 0, QMargins cero; Qt 52895175698 job 163756494186 producto: las dos raíces y otras cinco superficies, 0 avisos y geometría esperada. KWin 52895175717 job 163756494569 roots/buffers 2/2, cierre 2/2 y aislamiento."
+    },
+    {
+      "kind": "ci",
+      "result": "pass",
+      "evidence": "Node, Qt, KWin virtual, superficies Qt 52895175720, dependencias 52895175702, paquete 52895175688 terminal success; paquete comprueba 5 hashes autorizados."
+    },
+    {
+      "kind": "document",
+      "result": "pass",
+      "evidence": "Tres documentos main 1e351781ec0be3e7a35748b182015fecdf2d197e releídos exactos; encabezado operativo único restaurado en línea 3."
+    }
+  ],
+  "documentation": [
+    {
+      "path": "docs/ESTADO_PROYECTO.md",
+      "blob": "3e86dc59040485ffcbc3ccc2417953ccb9e9c76c"
+    },
+    {
+      "path": "docs/PLAN_SANEAMIENTO.md",
+      "blob": "75f91e74edc2d3ad24006fa0d919b5adb9b534d0"
+    },
+    {
+      "path": "docs/COMPATIBILIDAD_T47.md",
+      "blob": "6c9425ec24c4be13a08f39b8e41b45ef4c5e382a"
+    }
+  ],
+  "next": "T46 inventario de licencias/terceros/versiones de distribución, luego T50/T04-B. #56/#57 requieren preflight gráfico real y #50 espera upstream; no declarar beta."
+}
