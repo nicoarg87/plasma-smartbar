@@ -1,0 +1,50 @@
+{
+  "task": "T50-A03",
+  "policyBlob": "71070525519803c0f92c50eb62d683ad3e84daec",
+  "scope": "Diagnóstico auxiliar de wallpaper, no helper productivo ni captura física",
+  "acceptance": "Ausencia timeout cancela antes de proveedor, 10s con timeout, expiración propaga sin reintento; prueba negativa original/positiva candidato con proveedor ficticio, syntax y suite, documentación",
+  "status": "verified",
+  "outcome": "corrected",
+  "requiredChecks": [
+    "static",
+    "node",
+    "ci",
+    "document"
+  ],
+  "commits": [
+    "b345bccc677200d1a4ddde5964eff1a1fafb2abb"
+  ],
+  "checks": [
+    {
+      "kind": "static",
+      "result": "pass",
+      "evidence": "bash -n, dos blobs releídos exactos, sin cambio en helper, KDE o permisos reales."
+    },
+    {
+      "kind": "node",
+      "result": "pass",
+      "evidence": "Subproceso real de diagnóstico con PATH, qdbus y timeout ficticios: original retorna 0 sin timeout, candidato cancela 3 sin invocar, normal 0 y expiración 124 sin falsa confirmación. 52899042038 job 163769052962, 180/180."
+    },
+    {
+      "kind": "ci",
+      "result": "pass",
+      "evidence": "52899042038 Node y 52899042032 auditoría job 163769053259 terminal success; 0 errores sintaxis/imports producción/duplicados XML."
+    },
+    {
+      "kind": "document",
+      "result": "pass",
+      "evidence": "Estado/Plan main d5e12fd068b2179ae90b8e110897993444c3b184 releídos exactos; próxima puerta T50, límites físicos."
+    }
+  ],
+  "documentation": [
+    {
+      "path": "docs/PLAN_SANEAMIENTO.md",
+      "blob": "ea2ecbeba85fe97af989e9169b637058657c7091"
+    },
+    {
+      "path": "docs/ESTADO_PROYECTO.md",
+      "blob": "26b0afe3fb31736d3e28947e46bbf960f6c93e08"
+    }
+  ],
+  "next": "T50/T04-B restantes candidatos y puertas, factores físicos de #56/#57 y #50 CSD, no declarar beta."
+}
