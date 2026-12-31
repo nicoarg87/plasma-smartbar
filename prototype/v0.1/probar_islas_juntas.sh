@@ -269,7 +269,7 @@ fi
 printf 'Malvina se autooculta; acercá el cursor a la esquina superior izquierda.\n'
 printf 'Los perfiles de Soledad y las preferencias de Malvina siguen separados.\n'
 printf 'La apariencia visual se comparte localmente, sin tocar los temas originales.\n'
-printf 'NO es un plasmoide instalado; miniaturas y wallpaper real continúan pendientes.\n'
+printf 'Sesión experimental LayerShell, no un plasmoide del panel; miniaturas y wallpaper disponibles según los proveedores de KDE/Wayland.\n'
 printf 'Logs privados: %s\n' "$SESSION_DIR"
 printf 'En otra Konsole: tail -f "%s/soledad.log" "%s/malvina.log"\n' "$SESSION_DIR" "$SESSION_DIR"
 

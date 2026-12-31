@@ -13,6 +13,12 @@ const mal = read("preview_malvina_input_mask.qml");
 const source = read("package/contents/ui/SmartBarContent.qml");
 
 assert(launcher.startsWith("#!/usr/bin/env bash"));
+assert(launcher.includes("Sesión experimental LayerShell, no un plasmoide del panel"),
+       "Distinguir la sesión experimental del panel Plasma");
+assert(launcher.includes("miniaturas y wallpaper disponibles según los proveedores de KDE/Wayland"),
+       "Informar disponibilidad condicionada, no certificación física");
+assert(!launcher.includes("miniaturas y wallpaper real continúan pendientes"),
+       "No mantener un mensaje de tareas superadas");
 for (const requirement of [
     'XDG_SESSION_TYPE:-', 'WAYLAND_DISPLAY:-',
     'mktemp -d', 'QT_QPA_PLATFORM=wayland',
