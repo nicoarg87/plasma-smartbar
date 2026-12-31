@@ -1,0 +1,834 @@
+{
+  "revision": "c80c37bc8ab2ae21c6de583d3896a187e91e69ba",
+  "run": 52897724823,
+  "job": 163764805026,
+  "report": {
+    "tracked": 603,
+    "sourceFiles": 559,
+    "extensions": {
+      ".md": 26,
+      ".yml": 25,
+      "(sin extensión)": 3,
+      ".qml": 117,
+      ".py": 26,
+      ".sh": 34,
+      ".txt": 5,
+      ".h": 30,
+      ".cpp": 38,
+      ".json": 5,
+      ".xml": 2,
+      ".js": 53,
+      ".gif": 1,
+      ".png": 4,
+      ".cjs": 229,
+      ".c": 3,
+      ".inc": 2
+    },
+    "sourceLicenseMarkers": {
+      "scope": "tracked sourceFiles and first 50 lines; global MIT policy is separate; absent header is not proof of missing license",
+      "filesScanned": 559,
+      "byExpression": {
+        "MIT": 282
+      },
+      "unmarked": [
+        ".github/workflows/auditar-politicas-v01.yml",
+        ".github/workflows/eb26-pipewire-recording-load.yml",
+        ".github/workflows/essential-startup.yml",
+        ".github/workflows/experimental-package.yml",
+        ".github/workflows/kwin-so-screen-recording.yml",
+        ".github/workflows/kwin-ssd-gesture.yml",
+        ".github/workflows/kwin-ssd-order-contract.yml",
+        ".github/workflows/kwin-ssd-target.yml",
+        ".github/workflows/kwin-virtual-startup.yml",
+        ".github/workflows/native-packages.yml",
+        ".github/workflows/validar-degradacion-opcional-qt.yml",
+        ".github/workflows/validar-node-v01.yml",
+        ".github/workflows/validar-sni-qt.yml",
+        ".github/workflows/validar-visor-kdialog.yml",
+        "prototype/v0.1/OverlayProbe.qml",
+        "prototype/v0.1/catalogo_aplicaciones.py",
+        "prototype/v0.1/comparar_atardecer_islas.sh",
+        "prototype/v0.1/guardar_dia_actual.sh",
+        "prototype/v0.1/inspeccionar_perfiles_playa.sh",
+        "prototype/v0.1/inspeccionar_recuperacion_atardecer.sh",
+        "prototype/v0.1/inspeccionar_wallpaper_kde.sh",
+        "prototype/v0.1/native_probes/soledad_input_mask_main.cpp",
+        "prototype/v0.1/native_probes/status_notifier_bridge.cpp",
+        "prototype/v0.1/native_probes/status_notifier_bridge.h",
+        "prototype/v0.1/native_probes/status_notifier_readonly.cpp",
+        "prototype/v0.1/native_probes/tests/fixture_applet_no_id.json",
+        "prototype/v0.1/native_probes/tests/fixture_applet_wrong_id.json",
+        "prototype/v0.1/native_probes/tests/test_sni_refresh_latency.cpp",
+        "prototype/v0.1/package/contents/config/config.qml",
+        "prototype/v0.1/package/contents/config/main.xml",
+        "prototype/v0.1/package/contents/ui/AppearanceEditor.qml",
+        "prototype/v0.1/package/contents/ui/DayEntryCleanup.js",
+        "prototype/v0.1/package/contents/ui/DemoAudioButton.qml",
+        "prototype/v0.1/package/contents/ui/DemoAudioState.js",
+        "prototype/v0.1/package/contents/ui/DemoPreviewVolume.qml",
+        "prototype/v0.1/package/contents/ui/DemoTaskChip.qml",
+        "prototype/v0.1/package/contents/ui/DemoWindowInstances.js",
+        "prototype/v0.1/package/contents/ui/DemoWindows.js",
+        "prototype/v0.1/package/contents/ui/IslandButton.qml",
+        "prototype/v0.1/package/contents/ui/IslandPopupSurface.qml",
+        "prototype/v0.1/package/contents/ui/KwinTopEdgeProbe.js",
+        "prototype/v0.1/package/contents/ui/LayerShellDragCompensation.js",
+        "prototype/v0.1/package/contents/ui/LayerShellLauncherWindow.qml",
+        "prototype/v0.1/package/contents/ui/LogoArtwork.qml",
+        "prototype/v0.1/package/contents/ui/LogoEditor.qml",
+        "prototype/v0.1/package/contents/ui/MalvinaIsland.qml",
+        "prototype/v0.1/package/contents/ui/MalvinaKeyboard.js",
+        "prototype/v0.1/package/contents/ui/MalvinaProvidersPage.qml",
+        "prototype/v0.1/package/contents/ui/MalvinaRuntimeIsland.qml",
+        "prototype/v0.1/package/contents/ui/MalvinaSearch.qml",
+        "prototype/v0.1/package/contents/ui/MalvinaSlots.js",
+        "prototype/v0.1/package/contents/ui/MalvinaTipSurface.qml",
+        "prototype/v0.1/package/contents/ui/MalvinaUrlPolicy.js",
+        "prototype/v0.1/package/contents/ui/OutlineStyle.qml",
+        "prototype/v0.1/package/contents/ui/PaletteExtractor.js",
+        "prototype/v0.1/package/contents/ui/RealActiveWindow.js",
+        "prototype/v0.1/package/contents/ui/RealTaskStatus.js",
+        "prototype/v0.1/package/contents/ui/RuntimeAppearance.js",
+        "prototype/v0.1/package/contents/ui/RuntimeAppearanceBridge.qml",
+        "prototype/v0.1/package/contents/ui/SmartBarContent.qml",
+        "prototype/v0.1/package/contents/ui/SniMenuIcons.js",
+        "prototype/v0.1/package/contents/ui/SoActivityEditor.qml",
+        "prototype/v0.1/package/contents/ui/SoActivityOutline.qml",
+        "prototype/v0.1/package/contents/ui/SoLauncherPopup.qml",
+        "prototype/v0.1/package/contents/ui/SoledadAboutPage.qml",
+        "prototype/v0.1/package/contents/ui/SoledadAppearancePage.qml",
+        "prototype/v0.1/package/contents/ui/SoledadBehaviorPage.qml",
+        "prototype/v0.1/package/contents/ui/SoledadBreathingMath.js",
+        "prototype/v0.1/package/contents/ui/SoledadDemoReopenButton.qml",
+        "prototype/v0.1/package/contents/ui/SoledadDemoWindowControls.qml",
+        "prototype/v0.1/package/contents/ui/SoledadExpansionPolicy.js",
+        "prototype/v0.1/package/contents/ui/SoledadFactoryExportDialog.qml",
+        "prototype/v0.1/package/contents/ui/SoledadGeometryPage.qml",
+        "prototype/v0.1/package/contents/ui/SoledadGripControl.qml",
+        "prototype/v0.1/package/contents/ui/SoledadGripMenu.qml",
+        "prototype/v0.1/package/contents/ui/SoledadIslandSurface.qml",
+        "prototype/v0.1/package/contents/ui/SoledadLauncherHost.qml",
+        "prototype/v0.1/package/contents/ui/SoledadLauncherPlacement.js",
+        "prototype/v0.1/package/contents/ui/SoledadLogoPage.qml",
+        "prototype/v0.1/package/contents/ui/SoledadMainButton.qml",
+        "prototype/v0.1/package/contents/ui/SoledadPaletteSampler.qml",
+        "prototype/v0.1/package/contents/ui/SoledadPositionEditor.qml",
+        "prototype/v0.1/package/contents/ui/SoledadPositionProfiles.js",
+        "prototype/v0.1/package/contents/ui/SoledadRealTaskChip.qml",
+        "prototype/v0.1/package/contents/ui/SoledadSettings.qml",
+        "prototype/v0.1/package/contents/ui/SoledadSettingsBaseline.js",
+        "prototype/v0.1/package/contents/ui/SoledadSettingsSync.js",
+        "prototype/v0.1/package/contents/ui/SoledadSharedOutlinesPage.qml",
+        "prototype/v0.1/package/contents/ui/SoledadTaskSizing.js",
+        "prototype/v0.1/package/contents/ui/SoledadTaskStylesPage.qml",
+        "prototype/v0.1/package/contents/ui/SoledadTaskWidthSeparator.qml",
+        "prototype/v0.1/package/contents/ui/SoledadThemesPage.qml",
+        "prototype/v0.1/package/contents/ui/SoledadTipBackground.qml",
+        "prototype/v0.1/package/contents/ui/SoledadTrayToggle.qml",
+        "prototype/v0.1/package/contents/ui/StatusNotifierIds.js",
+        "prototype/v0.1/package/contents/ui/SystemTrayController.js",
+        "prototype/v0.1/package/contents/ui/SystemTrayModel.js",
+        "prototype/v0.1/package/contents/ui/SystemTrayRealView.qml",
+        "prototype/v0.1/package/contents/ui/SystemTrayView.qml",
+        "prototype/v0.1/package/contents/ui/TaskAppIcon.qml",
+        "prototype/v0.1/package/contents/ui/ThemeLibrary.js",
+        "prototype/v0.1/package/contents/ui/ThemePack.js",
+        "prototype/v0.1/package/contents/ui/ThemeSchedule.js",
+        "prototype/v0.1/package/contents/ui/WallpaperFadeDuration.js",
+        "prototype/v0.1/package/contents/ui/assets/FactoryDayTheme.js",
+        "prototype/v0.1/package/contents/ui/assets/FactoryNightTheme.js",
+        "prototype/v0.1/package/contents/ui/assets/FactorySunsetTheme.js",
+        "prototype/v0.1/package/contents/ui/assets/wallpapers/manifest.json",
+        "prototype/v0.1/package/contents/ui/configGeneral.qml",
+        "prototype/v0.1/package/contents/ui/main.qml",
+        "prototype/v0.1/package/metadata.json",
+        "prototype/v0.1/preparar_candidata_atardecer.sh",
+        "prototype/v0.1/preparar_pack_islas_juntas.sh",
+        "prototype/v0.1/preview_malvina_input_mask.qml",
+        "prototype/v0.1/preview_redimensionable.qml",
+        "prototype/v0.1/preview_soledad_input_mask.qml",
+        "prototype/v0.1/preview_soledad_layershell.qml",
+        "prototype/v0.1/preview_superposicion_interactiva_layershell.qml",
+        "prototype/v0.1/preview_superposicion_interactivo.qml",
+        "prototype/v0.1/preview_superposicion_layershell.qml",
+        "prototype/v0.1/preview_superposicion_mixta.qml",
+        "prototype/v0.1/preview_superposicion_pasivo.qml",
+        "prototype/v0.1/preview_ventanas_reales.qml",
+        "prototype/v0.1/probar.sh",
+        "prototype/v0.1/probar_ancho.sh",
+        "prototype/v0.1/probar_islas_juntas.sh",
+        "prototype/v0.1/probar_malvina_superposicion.sh",
+        "prototype/v0.1/probar_so_interactivo.sh",
+        "prototype/v0.1/probar_soledad_entrada_fija.sh",
+        "prototype/v0.1/probar_soledad_layershell.sh",
+        "prototype/v0.1/probar_superposicion.sh",
+        "prototype/v0.1/probar_superposicion_layershell.sh",
+        "prototype/v0.1/probar_superposicion_mixta.sh",
+        "prototype/v0.1/probar_ventanas.sh",
+        "prototype/v0.1/quitar_dos_temas_dia.sh",
+        "prototype/v0.1/resguardar_dia_biblioteca.sh",
+        "prototype/v0.1/resguardar_original_playa.sh",
+        "prototype/v0.1/scripts/archivar_dia_local.cjs",
+        "prototype/v0.1/scripts/archivar_original_playa.cjs",
+        "prototype/v0.1/scripts/audio_stream_match.py",
+        "prototype/v0.1/scripts/auditar_modulos_smartbar.cjs",
+        "prototype/v0.1/scripts/comparar_atardecer_islas.cjs",
+        "prototype/v0.1/scripts/comparar_biblioteca_dia_antes.cjs",
+        "prototype/v0.1/scripts/desmarcar_guardado_dia.qml",
+        "prototype/v0.1/scripts/diagnosticar_miniaturas_kde.sh",
+        "prototype/v0.1/scripts/diagnosticar_streams_audio.py",
+        "prototype/v0.1/scripts/fijar_atardecer_fabrica.cjs",
+        "prototype/v0.1/scripts/fijar_dia_fabrica.cjs",
+        "prototype/v0.1/scripts/fijar_noche_fabrica.cjs",
+        "prototype/v0.1/scripts/importar_apariencia_conjunta.cjs",
+        "prototype/v0.1/scripts/inspeccionar_bandeja_sni.sh",
+        "prototype/v0.1/scripts/inspeccionar_bandeja_sni_detalle.cjs",
+        "prototype/v0.1/scripts/inspeccionar_menu_sni_aislado.cjs",
+        "prototype/v0.1/scripts/inspeccionar_perfiles_playa.cjs",
+        "prototype/v0.1/scripts/inspeccionar_recuperacion_atardecer.cjs",
+        "prototype/v0.1/scripts/instalar_atardecer_provisional.cjs",
+        "prototype/v0.1/scripts/leer_apariencia_playa.qml",
+        "prototype/v0.1/scripts/leer_biblioteca_para_quitar_dia.qml",
+        "prototype/v0.1/scripts/leer_candidatos_atardecer.qml",
+        "prototype/v0.1/scripts/leer_candidatos_playa.qml",
+        "prototype/v0.1/scripts/leer_temas_locales.qml",
+        "prototype/v0.1/scripts/marcar_guardado_dia.qml",
+        "prototype/v0.1/scripts/preparar_candidata_atardecer.cjs",
+        "prototype/v0.1/scripts/preparar_pack_islas_juntas.cjs",
+        "prototype/v0.1/scripts/quitar_dos_entradas_dia.qml",
+        "prototype/v0.1/scripts/resguardar_apariencia_islas_actual.cjs",
+        "prototype/v0.1/scripts/resguardar_dia_biblioteca.cjs",
+        "prototype/v0.1/scripts/respaldar_biblioteca_antes_de_quitar_dia.cjs",
+        "prototype/v0.1/scripts/resumir_logs_smartbar.cjs",
+        "prototype/v0.1/scripts/sellar_tres_temas_fabrica.cjs",
+        "prototype/v0.1/scripts/sni_dbusmenu_action_policy.js",
+        "prototype/v0.1/scripts/sni_dbusmenu_layout.js",
+        "prototype/v0.1/scripts/sni_dbusmenu_revalidation.js",
+        "prototype/v0.1/scripts/verificar_correspondencia_audio.py",
+        "prototype/v0.1/scripts/verificar_limpieza_dos_dia.cjs",
+        "prototype/v0.1/scripts/wallpaper_playa_kde.cjs",
+        "prototype/v0.1/tests/test_apariencia_compartida.cjs",
+        "prototype/v0.1/tests/test_audio_stream_match.py",
+        "prototype/v0.1/tests/test_bar_theme_transition.cjs",
+        "prototype/v0.1/tests/test_breathing_menu.cjs",
+        "prototype/v0.1/tests/test_cierre_launcher_fuera.cjs",
+        "prototype/v0.1/tests/test_context_theme_wallpaper.cjs",
+        "prototype/v0.1/tests/test_day_entry_cleanup.cjs",
+        "prototype/v0.1/tests/test_demo_audio.cjs",
+        "prototype/v0.1/tests/test_demo_audio_state.cjs",
+        "prototype/v0.1/tests/test_demo_position_profiles_ui.cjs",
+        "prototype/v0.1/tests/test_demo_window_instances.cjs",
+        "prototype/v0.1/tests/test_demo_windows.cjs",
+        "prototype/v0.1/tests/test_diagnosticar_streams_audio.py",
+        "prototype/v0.1/tests/test_factory_night.cjs",
+        "prototype/v0.1/tests/test_factory_sunset.cjs",
+        "prototype/v0.1/tests/test_fixed_input_region.cjs",
+        "prototype/v0.1/tests/test_gradient_palette.cjs",
+        "prototype/v0.1/tests/test_immutable_themes.cjs",
+        "prototype/v0.1/tests/test_islas_juntas.cjs",
+        "prototype/v0.1/tests/test_kwin_top_edge_probe.cjs",
+        "prototype/v0.1/tests/test_lanzador_flotante.cjs",
+        "prototype/v0.1/tests/test_launcher_categorias_proporciones.cjs",
+        "prototype/v0.1/tests/test_layershell_drag_compensation.cjs",
+        "prototype/v0.1/tests/test_layershell_probe.cjs",
+        "prototype/v0.1/tests/test_license_policy.cjs",
+        "prototype/v0.1/tests/test_malvina_browser_choice.cjs",
+        "prototype/v0.1/tests/test_malvina_consent_probe.cjs",
+        "prototype/v0.1/tests/test_malvina_default_web_order.cjs",
+        "prototype/v0.1/tests/test_malvina_dismiss_on_search.cjs",
+        "prototype/v0.1/tests/test_malvina_enter.cjs",
+        "prototype/v0.1/tests/test_malvina_ia_menu.cjs",
+        "prototype/v0.1/tests/test_malvina_layershell_scope.cjs",
+        "prototype/v0.1/tests/test_malvina_slots.cjs",
+        "prototype/v0.1/tests/test_malvina_superposicion.cjs",
+        "prototype/v0.1/tests/test_malvina_url_policy.cjs",
+        "prototype/v0.1/tests/test_mixed_layershell_probe.cjs",
+        "prototype/v0.1/tests/test_modulo_apariencia_soledad.cjs",
+        "prototype/v0.1/tests/test_modulo_comportamiento_soledad.cjs",
+        "prototype/v0.1/tests/test_modulo_contornos_compartidos.cjs",
+        "prototype/v0.1/tests/test_modulo_controles_demo_soledad.cjs",
+        "prototype/v0.1/tests/test_modulo_ficha_real_soledad.cjs",
+        "prototype/v0.1/tests/test_modulo_geometria_soledad.cjs",
+        "prototype/v0.1/tests/test_modulo_host_launcher_soledad.cjs",
+        "prototype/v0.1/tests/test_modulo_interruptor_bandeja_soledad.cjs",
+        "prototype/v0.1/tests/test_modulo_logo_soledad.cjs",
+        "prototype/v0.1/tests/test_modulo_reapertura_demo_soledad.cjs",
+        "prototype/v0.1/tests/test_modulo_respiracion_soledad.cjs",
+        "prototype/v0.1/tests/test_modulo_separador_ancho_soledad.cjs",
+        "prototype/v0.1/tests/test_modulo_sincronizacion_preferencias.cjs",
+        "prototype/v0.1/tests/test_modulo_temas_soledad.cjs",
+        "prototype/v0.1/tests/test_modulos_configuracion_soledad.cjs",
+        "prototype/v0.1/tests/test_modulos_exportacion_y_paleta.cjs",
+        "prototype/v0.1/tests/test_modulos_isla_malvina_y_agarre.cjs",
+        "prototype/v0.1/tests/test_modulos_superficie_boton_menu_soledad.cjs",
+        "prototype/v0.1/tests/test_modulos_superficies_triangulares.cjs",
+        "prototype/v0.1/tests/test_opacidad_dia90.cjs",
+        "prototype/v0.1/tests/test_opacidad_uniforme_temas.cjs",
+        "prototype/v0.1/tests/test_overlay_probe.cjs",
+        "prototype/v0.1/tests/test_palette_extractor.cjs",
+        "prototype/v0.1/tests/test_posiciones_globales_y_por_app.cjs",
+        "prototype/v0.1/tests/test_qml_extracted_page_root_ids.cjs",
+        "prototype/v0.1/tests/test_quick_so_autocollapse.cjs",
+        "prototype/v0.1/tests/test_real_active_window_bridge.cjs",
+        "prototype/v0.1/tests/test_real_position_profiles_ui.cjs",
+        "prototype/v0.1/tests/test_real_soledad_layershell.cjs",
+        "prototype/v0.1/tests/test_real_task_click_toggle.cjs",
+        "prototype/v0.1/tests/test_real_task_close_placement.cjs",
+        "prototype/v0.1/tests/test_real_task_preview_close.cjs",
+        "prototype/v0.1/tests/test_real_task_status.cjs",
+        "prototype/v0.1/tests/test_resumen_logs_smartbar.cjs",
+        "prototype/v0.1/tests/test_settings_baseline_module.cjs",
+        "prototype/v0.1/tests/test_settings_window_controls.cjs",
+        "prototype/v0.1/tests/test_sin_barra_continua.cjs",
+        "prototype/v0.1/tests/test_single_layershell_input.cjs",
+        "prototype/v0.1/tests/test_single_task_thumbnail_hover.cjs",
+        "prototype/v0.1/tests/test_sni_dbusmenu_action_policy.cjs",
+        "prototype/v0.1/tests/test_sni_dbusmenu_aislado_mock.cjs",
+        "prototype/v0.1/tests/test_sni_dbusmenu_contract.cjs",
+        "prototype/v0.1/tests/test_sni_dbusmenu_layout.cjs",
+        "prototype/v0.1/tests/test_sni_dbusmenu_revalidation.cjs",
+        "prototype/v0.1/tests/test_sni_detalle_readonly.cjs",
+        "prototype/v0.1/tests/test_sni_live_view_contract.cjs",
+        "prototype/v0.1/tests/test_sni_native_snapshot_contract.cjs",
+        "prototype/v0.1/tests/test_sni_preflight_readonly.cjs",
+        "prototype/v0.1/tests/test_so_click_mapping_defaults.cjs",
+        "prototype/v0.1/tests/test_so_logo_schedule.cjs",
+        "prototype/v0.1/tests/test_soledad_layout_modules.cjs",
+        "prototype/v0.1/tests/test_soledad_position_profiles.cjs",
+        "prototype/v0.1/tests/test_status_notifier_ids.cjs",
+        "prototype/v0.1/tests/test_system_tray_modules.cjs",
+        "prototype/v0.1/tests/test_task_close_mode.cjs",
+        "prototype/v0.1/tests/test_task_separator_resize.cjs",
+        "prototype/v0.1/tests/test_theme_library_lookup.cjs",
+        "prototype/v0.1/tests/test_theme_library_module.cjs",
+        "prototype/v0.1/tests/test_theme_packs.cjs",
+        "prototype/v0.1/tests/test_theme_persistence.cjs",
+        "prototype/v0.1/tests/test_theme_schedule.cjs",
+        "prototype/v0.1/tests/test_theme_selector.cjs",
+        "prototype/v0.1/tests/test_wallpaper_transition_isolation.cjs",
+        "prototype/v0.1/tests/test_wallpapers_por_tema.cjs",
+        "prototype/v0.1/wallpaper-fade/metadata.json"
+      ],
+      "nonMitHeaders": [],
+      "copyrightHeaders": [
+        "prototype/v0.1/native_probes/soledad_input_mask_main.cpp",
+        "prototype/v0.1/native_probes/status_notifier_bridge.cpp",
+        "prototype/v0.1/native_probes/status_notifier_bridge.h",
+        "prototype/v0.1/native_probes/status_notifier_readonly.cpp",
+        "prototype/v0.1/native_probes/tests/test_sni_refresh_latency.cpp",
+        "prototype/v0.1/preview_malvina_input_mask.qml",
+        "prototype/v0.1/preview_soledad_input_mask.qml"
+      ]
+    },
+    "findings": {
+      "missingImports": [
+        {
+          "file": "prototype/v0.1/tests/profile-breathing/tst_cost.qml",
+          "target": "Scenario.js"
+        },
+        {
+          "file": "prototype/v0.1/tests/profile-breathing/tst_cost.qml",
+          "target": "SoledadBreathingMath.js"
+        },
+        {
+          "file": "prototype/v0.1/tests/profile-joint-graphics/tst_cost.qml",
+          "target": "Scenario.js"
+        },
+        {
+          "file": "prototype/v0.1/tests/profile-joint-graphics/tst_cost.qml",
+          "target": "SoledadBreathingMath.js"
+        },
+        {
+          "file": "prototype/v0.1/tests/profile-logo/tst_profile.qml",
+          "target": "Scenario.js"
+        },
+        {
+          "file": "prototype/v0.1/tests/profile-outline-pulse/tst_cost.qml",
+          "target": "Scenario.js"
+        },
+        {
+          "file": "prototype/v0.1/tests/profile-outline-pulse/tst_cost.qml",
+          "target": "variants"
+        },
+        {
+          "file": "prototype/v0.1/tests/profile-outline-pulse/tst_pixels.qml",
+          "target": "variants"
+        },
+        {
+          "file": "prototype/v0.1/tests/profile-outline-reset/tst_cost.qml",
+          "target": "Scenario.js"
+        },
+        {
+          "file": "prototype/v0.1/tests/profile-outline-reset/tst_cost.qml",
+          "target": "variants"
+        },
+        {
+          "file": "prototype/v0.1/tests/profile-outline-reset/tst_pixels.qml",
+          "target": "variants"
+        },
+        {
+          "file": "prototype/v0.1/tests/profile-outline/tst_cost.qml",
+          "target": "Scenario.js"
+        },
+        {
+          "file": "prototype/v0.1/tests/profile-outline/tst_cost.qml",
+          "target": "current"
+        },
+        {
+          "file": "prototype/v0.1/tests/profile-outline/tst_cost.qml",
+          "target": "reference"
+        },
+        {
+          "file": "prototype/v0.1/tests/visual-logo/tst_logo_artwork.qml",
+          "target": "current"
+        },
+        {
+          "file": "prototype/v0.1/tests/visual-logo/tst_logo_artwork.qml",
+          "target": "reference"
+        },
+        {
+          "file": "prototype/v0.1/tests/visual/tst_activity_outline.qml",
+          "target": "current"
+        },
+        {
+          "file": "prototype/v0.1/tests/visual/tst_activity_outline.qml",
+          "target": "reference"
+        },
+        {
+          "file": "prototype/v0.1/tests/visual/tst_exclusive_surfaces.qml",
+          "target": "current"
+        },
+        {
+          "file": "prototype/v0.1/tests/visual/tst_exclusive_surfaces.qml",
+          "target": "reference"
+        },
+        {
+          "file": "prototype/v0.1/tests/visual/tst_malvina_tip.qml",
+          "target": "current"
+        },
+        {
+          "file": "prototype/v0.1/tests/visual/tst_malvina_tip.qml",
+          "target": "reference"
+        },
+        {
+          "file": "prototype/v0.1/tests/visual/tst_palette_sampler.qml",
+          "target": "current"
+        },
+        {
+          "file": "prototype/v0.1/tests/visual/tst_popup_audio_visibility.qml",
+          "target": "current/TaskAudioPolicy.js"
+        },
+        {
+          "file": "prototype/v0.1/tests/visual/tst_popup_breathing.qml",
+          "target": "current"
+        }
+      ],
+      "assetCandidates": [],
+      "syntaxErrors": [],
+      "assetIntegrity": [
+        {
+          "file": "prototype/v0.1/package/contents/ui/assets/wallpapers/day.png",
+          "present": true,
+          "license": "CC0-1.0",
+          "bytesMatch": true,
+          "sha256Match": true
+        },
+        {
+          "file": "prototype/v0.1/package/contents/ui/assets/wallpapers/sunset.png",
+          "present": true,
+          "license": "CC0-1.0",
+          "bytesMatch": true,
+          "sha256Match": true
+        },
+        {
+          "file": "prototype/v0.1/package/contents/ui/assets/wallpapers/night.png",
+          "present": true,
+          "license": "CC0-1.0",
+          "bytesMatch": true,
+          "sha256Match": true
+        }
+      ],
+      "defaults": [
+        {
+          "file": "prototype/v0.1/package/contents/ui/SmartBarContent.qml",
+          "key": "autoReturnRight",
+          "value": "true"
+        },
+        {
+          "file": "prototype/v0.1/package/contents/ui/SmartBarContent.qml",
+          "key": "autoCollapseSO",
+          "value": "false"
+        },
+        {
+          "file": "prototype/v0.1/package/contents/ui/SmartBarContent.qml",
+          "key": "soLeftClickOpensLauncher",
+          "value": "true"
+        },
+        {
+          "file": "prototype/v0.1/package/contents/ui/SmartBarContent.qml",
+          "key": "autoCollapseTray",
+          "value": "false"
+        },
+        {
+          "file": "prototype/v0.1/package/contents/ui/SoledadSettings.qml",
+          "key": "autoCollapseSO",
+          "value": "false"
+        },
+        {
+          "file": "prototype/v0.1/package/contents/ui/SoledadSettings.qml",
+          "key": "soLeftClickOpensLauncher",
+          "value": "true"
+        },
+        {
+          "file": "prototype/v0.1/package/contents/ui/SoledadSettings.qml",
+          "key": "autoCollapseTray",
+          "value": "false"
+        },
+        {
+          "file": "prototype/v0.1/package/contents/ui/SoledadSettings.qml",
+          "key": "autoReturnRight",
+          "value": "true"
+        },
+        {
+          "file": "prototype/v0.1/preview_redimensionable.qml",
+          "key": "demoAutoReturnRight",
+          "value": "true"
+        },
+        {
+          "file": "prototype/v0.1/preview_redimensionable.qml",
+          "key": "demoAutoCollapseSO",
+          "value": "false"
+        },
+        {
+          "file": "prototype/v0.1/preview_redimensionable.qml",
+          "key": "demoSoLeftClickOpensLauncher",
+          "value": "true"
+        },
+        {
+          "file": "prototype/v0.1/preview_redimensionable.qml",
+          "key": "demoAutoCollapseTray",
+          "value": "false"
+        }
+      ],
+      "factoryPresets": [
+        {
+          "file": "prototype/v0.1/package/contents/ui/assets/FactoryDayTheme.js",
+          "nullPreset": true
+        },
+        {
+          "file": "prototype/v0.1/package/contents/ui/assets/FactoryNightTheme.js",
+          "nullPreset": true
+        },
+        {
+          "file": "prototype/v0.1/package/contents/ui/assets/FactorySunsetTheme.js",
+          "nullPreset": true
+        }
+      ],
+      "duplicateConfigKeys": [],
+      "directSystemOperationCandidates": [
+        {
+          "file": "prototype/v0.1/distribucion/empaquetar_nativo.sh",
+          "count": 5,
+          "lines": [
+            40,
+            56,
+            57,
+            60,
+            93
+          ]
+        },
+        {
+          "file": "prototype/v0.1/distribucion/test_instalacion_nativa.sh",
+          "count": 1,
+          "lines": [
+            7
+          ]
+        },
+        {
+          "file": "prototype/v0.1/empaquetar_experimental.sh",
+          "count": 4,
+          "lines": [
+            36,
+            110,
+            116,
+            147
+          ]
+        },
+        {
+          "file": "prototype/v0.1/inspeccionar_wallpaper_kde.sh",
+          "count": 4,
+          "lines": [
+            14,
+            21,
+            55,
+            58
+          ]
+        },
+        {
+          "file": "prototype/v0.1/instalar_experimental.py",
+          "count": 1,
+          "lines": [
+            128
+          ]
+        },
+        {
+          "file": "prototype/v0.1/native_probes/local_file_actions.h",
+          "count": 3,
+          "lines": [
+            87,
+            122,
+            124
+          ]
+        },
+        {
+          "file": "prototype/v0.1/native_probes/local_file_open_with.h",
+          "count": 1,
+          "lines": [
+            87
+          ]
+        },
+        {
+          "file": "prototype/v0.1/native_probes/native_applet_access.cpp",
+          "count": 1,
+          "lines": [
+            243
+          ]
+        },
+        {
+          "file": "prototype/v0.1/native_probes/native_battery_indicator.cpp",
+          "count": 1,
+          "lines": [
+            135
+          ]
+        },
+        {
+          "file": "prototype/v0.1/native_probes/native_bluetooth_indicator.cpp",
+          "count": 1,
+          "lines": [
+            162
+          ]
+        },
+        {
+          "file": "prototype/v0.1/native_probes/native_network_indicator.cpp",
+          "count": 1,
+          "lines": [
+            135
+          ]
+        },
+        {
+          "file": "prototype/v0.1/native_probes/soledad_input_mask_main.cpp",
+          "count": 4,
+          "lines": [
+            123,
+            187,
+            193,
+            205
+          ]
+        },
+        {
+          "file": "prototype/v0.1/package/contents/ui/MalvinaRuntimeIsland.qml",
+          "count": 1,
+          "lines": [
+            227
+          ]
+        },
+        {
+          "file": "prototype/v0.1/package/contents/ui/SoLauncherPopup.qml",
+          "count": 1,
+          "lines": [
+            616
+          ]
+        },
+        {
+          "file": "prototype/v0.1/package/contents/ui/SoledadAboutPage.qml",
+          "count": 5,
+          "lines": [
+            35,
+            50,
+            60,
+            77,
+            87
+          ]
+        },
+        {
+          "file": "prototype/v0.1/probar.sh",
+          "count": 1,
+          "lines": [
+            10
+          ]
+        },
+        {
+          "file": "prototype/v0.1/probar_islas_juntas.sh",
+          "count": 2,
+          "lines": [
+            42,
+            89
+          ]
+        },
+        {
+          "file": "prototype/v0.1/probar_malvina_superposicion.sh",
+          "count": 1,
+          "lines": [
+            19
+          ]
+        },
+        {
+          "file": "prototype/v0.1/probar_soledad_entrada_fija.sh",
+          "count": 1,
+          "lines": [
+            20
+          ]
+        },
+        {
+          "file": "prototype/v0.1/scripts/diagnosticar_carga_grabacion.cjs",
+          "count": 2,
+          "lines": [
+            16,
+            153
+          ]
+        },
+        {
+          "file": "prototype/v0.1/scripts/diagnosticar_pack_local.sh",
+          "count": 1,
+          "lines": [
+            20
+          ]
+        },
+        {
+          "file": "prototype/v0.1/scripts/diagnostico_metadatos.cjs",
+          "count": 2,
+          "lines": [
+            33,
+            48
+          ]
+        },
+        {
+          "file": "prototype/v0.1/scripts/diagnostico_procedencia.cjs",
+          "count": 1,
+          "lines": [
+            11
+          ]
+        },
+        {
+          "file": "prototype/v0.1/scripts/inspeccionar_bandeja_sni_detalle.cjs",
+          "count": 1,
+          "lines": [
+            22
+          ]
+        },
+        {
+          "file": "prototype/v0.1/scripts/inspeccionar_menu_sni_aislado.cjs",
+          "count": 1,
+          "lines": [
+            28
+          ]
+        },
+        {
+          "file": "prototype/v0.1/scripts/inventario_indicadores_plasma.cjs",
+          "count": 1,
+          "lines": [
+            15
+          ]
+        },
+        {
+          "file": "prototype/v0.1/scripts/medir_recursos.cjs",
+          "count": 1,
+          "lines": [
+            38
+          ]
+        },
+        {
+          "file": "prototype/v0.1/scripts/revisar_informe_local.cjs",
+          "count": 1,
+          "lines": [
+            99
+          ]
+        },
+        {
+          "file": "prototype/v0.1/scripts/sellar_tres_temas_fabrica.cjs",
+          "count": 2,
+          "lines": [
+            32,
+            94
+          ]
+        },
+        {
+          "file": "prototype/v0.1/scripts/wallpaper_fade_package.cjs",
+          "count": 1,
+          "lines": [
+            41
+          ]
+        },
+        {
+          "file": "prototype/v0.1/scripts/wallpaper_playa_kde.cjs",
+          "count": 3,
+          "lines": [
+            46,
+            61,
+            62
+          ]
+        }
+      ],
+      "tests": {
+        "total": 179,
+        "sourceReads": 165,
+        "vm": 64,
+        "childProcess": 23
+      },
+      "qml": {
+        "files": 117,
+        "withAccessibleMarker": 18
+      },
+      "largestSources": [
+        {
+          "file": "prototype/v0.1/package/contents/ui/SmartBarContent.qml",
+          "lines": 2631
+        },
+        {
+          "file": "prototype/v0.1/package/contents/ui/SoledadSettings.qml",
+          "lines": 2124
+        },
+        {
+          "file": "prototype/v0.1/preview_redimensionable.qml",
+          "lines": 1770
+        },
+        {
+          "file": "prototype/v0.1/preview_soledad_input_mask.qml",
+          "lines": 1486
+        },
+        {
+          "file": "prototype/v0.1/package/contents/ui/SoLauncherPopup.qml",
+          "lines": 1240
+        },
+        {
+          "file": "prototype/v0.1/package/contents/ui/SoledadLogoPage.qml",
+          "lines": 1076
+        },
+        {
+          "file": "prototype/v0.1/package/contents/ui/MalvinaSearch.qml",
+          "lines": 1006
+        },
+        {
+          "file": "prototype/v0.1/tests/test_fixed_input_region.cjs",
+          "lines": 800
+        },
+        {
+          "file": "prototype/v0.1/package/contents/ui/SoledadAppearancePage.qml",
+          "lines": 768
+        },
+        {
+          "file": "prototype/v0.1/package/contents/ui/MalvinaProvidersPage.qml",
+          "lines": 752
+        },
+        {
+          "file": "prototype/v0.1/package/contents/ui/SoledadThemesPage.qml",
+          "lines": 635
+        },
+        {
+          "file": "prototype/v0.1/package/contents/ui/IslandButton.qml",
+          "lines": 613
+        }
+      ]
+    }
+  }
+}
