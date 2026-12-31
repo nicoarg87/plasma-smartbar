@@ -1,5 +1,7 @@
 # Licencias y procedencia de recursos gráficos — Plasma SmartBar Islands
 
+> **Verificación vigente — 31/12/2026:** [inventario T46](INVENTARIO_T46.md) y [cinco archivos con SHA-256, tamaño, blob, SPDX y procedencia](evidencias/T46-2026-12-31-graficos.json). El paquete experimental [CI 52895175688](https://github.com/nicoarg87/plasma-smartbar/actions/runs/52895175688), job 163756494393, verificó bytes de `so-tropical.png`, `so-tropical.gif` y los tres wallpapers originales CC0-1.0; los cinco están en la rama experimental. Se conservan intactos, Golden Dog y recursos privados quedan excluidos. Los antecedentes de archivos aún no incluidos quedan superados por esta evidencia, no por una modificación de licencia ni certificación jurídica.
+
 > **Verificación de distribución — 06/12/2026:** la rama experimental en `ea9d2ae8f7ca581e8a668e11d534d2e514c65700` contiene los tres PNG de wallpaper; la [auditoría CI 47692498123](https://github.com/nicoarg87/plasma-smartbar/actions/runs/47692498123), job 146217939386, confirma tamaño y SHA-256 de los tres contra el manifest CC0. También figuran `so-tropical.png` y `so-tropical.gif` en el árbol (sin nuevo cálculo de sus hashes en este corte). `so-night.gif` no figura; los tres módulos de preset de fábrica siguen con `preset = null`. No confundir distribución experimental con distribución en main ni validación de integridad con autorización de terceros. Las notas fechadas de publicación pendiente que siguen son antecedentes cuando han sido superadas por esta evidencia. Golden Dog continúa excluido.
 
 

@@ -1,0 +1,960 @@
+{
+  "schema_version": 1,
+  "distribution": "debian",
+  "product": {
+    "name": "plasma-smartbar-experimental",
+    "version": "0.1.0~experimental.1798689048.4530f6fc29c5-1",
+    "declared_dependencies": "bash (>= 5.1), python3 (>= 3.9), nodejs, util-linux, coreutils, plasma-workspace (>= 6), kwin-wayland, qt6-wayland, qml6-module-qtcore, qml6-module-qtqml, qml6-module-qtqml-models, qml6-module-qtqml-workerscript, qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-templates, qml6-module-qtquick-window, qml6-module-qtquick-layouts, qml6-module-qtquick-dialogs, qml6-module-qtquick-effects, qml6-module-qt-labs-folderlistmodel, qml6-module-org-kde-layershell, qml6-module-org-kde-pipewire, qml6-module-org-kde-kirigami, libc6 (>= 2.38), libgcc-s1 (>= 3.0), libglib2.0-0t64 (>= 2.28.0), libpulse0 (>= 0.99.1), libqt6core6t64 (>= 6.8.2), libqt6dbus6 (>= 6.4.0), libqt6gui6 (>= 6.4.0), libqt6qml6 (>= 6.6.0), libqt6quick6 (>= 6.6.0), libstdc++6 (>= 5)",
+    "notice": {
+      "path": "/usr/share/doc/plasma-smartbar-experimental/copyright",
+      "status": "present",
+      "sha256": "e12feeee409d12a300872e3aedabce7ff1163f0d2270ea83ce8b47a8071cc9ba",
+      "license_labels": [],
+      "format": "non-DEP-5"
+    }
+  },
+  "scope": "direct installed package dependencies; not transitive; not legal certification",
+  "source": "native package manager and local license notices",
+  "dependencies": [
+    {
+      "name": "bash",
+      "version": "5.2.37-2+b10",
+      "declared_dependencies": "base-files (>= 2.1.12), debianutils (>= 5.6-0.1)",
+      "notice": {
+        "path": "/usr/share/doc/bash/copyright",
+        "status": "present",
+        "sha256": "06319d84c3e5ed096036f6a9310a030c7e84e50dff2b8a6792285c83ec0ada73",
+        "license_labels": [
+          "BSD-4-clause-UC",
+          "BSD-4-clause-UC and MIT-like",
+          "GFDL-NIV-1.3",
+          "GPL-2+",
+          "GPL-3+",
+          "GPL-3+ with Bison exception",
+          "Latex2e",
+          "MIT-like",
+          "permissive"
+        ],
+        "format": "DEP-5"
+      }
+    },
+    {
+      "name": "coreutils",
+      "version": "9.7-3",
+      "declared_dependencies": "",
+      "notice": {
+        "path": "/usr/share/doc/coreutils/copyright",
+        "status": "present",
+        "sha256": "3a63d4b11a7ba4c1c17175072ea28e07b0f80c7bc1ca042b27431fe65a14755b",
+        "license_labels": [
+          "BSD-4-clause-UC",
+          "FSFULLR",
+          "GFDL-NIV-1.3",
+          "GPL-3+",
+          "GPL-3+ and BSD-4-clause-UC",
+          "GPL-3+ and ISC",
+          "ISC"
+        ],
+        "format": "DEP-5"
+      }
+    },
+    {
+      "name": "kwin-wayland",
+      "version": "4:6.3.6-1+deb13u1",
+      "declared_dependencies": "libcap2-bin, xwayland, libc6 (>= 2.38), libcanberra0 (>= 0.2), libepoxy0 (>= 1.0), libkdecorations3-6 (>= 4:6.3.4~), libkf6configcore6 (>= 6.10.0~), libkf6configgui6 (>= 6.10.0~), libkf6configwidgets6 (>= 6.10.0~), libkf6coreaddons6 (>= 6.10.0~), libkf6crash6 (>= 6.10.0~), libkf6dbusaddons6 (>= 6.10.0~), libkf6globalaccel6 (>= 6.10.0~), libkf6i18n6 (>= 6.10.0~), libkf6idletime6 (>= 6.10.0~), libkf6notifications6 (>= 6.10.0~), libkf6service-bin, libkf6service6 (>= 6.10.0~), libkf6svg6 (>= 6.10.0~), libkf6windowsystem6 (>= 6.10.0~), libkglobalacceld0 (>= 6.3.4~), libkwin6 (>= 4:6.3.6), libqaccessibilityclient-qt6-0 (>= 0.6.0), libqt6core6t64 (>= 6.8.2), libqt6dbus6 (>= 6.7.0~), libqt6gui6 (>= 6.7.0~), libqt6qml6 (>= 6.7.0~), libqt6quick6 (>= 6.7.0~), libqt6widgets6 (>= 6.7.0~), libstdc++6 (>= 13.1), libsystemd0 (>= 214), libxcb-composite0, libxcb-randr0 (>= 1.3), libxcb-xfixes0, libxcb1 (>= 1.8), qt6-base-private-abi (= 6.8.2), qt6-declarative-private-abi (= 6.8.2)",
+      "notice": {
+        "path": "/usr/share/doc/kwin-wayland/copyright",
+        "status": "present",
+        "sha256": "2accc76785d2c0356cca191ecafc4debfbf734ec43a09a0042881f4cff3ab7b5",
+        "license_labels": [
+          "BSD-2-Clause",
+          "BSD-3-Clause",
+          "CC0-1.0",
+          "GPL-2.0-only",
+          "GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL",
+          "GPL-2.0-or-later",
+          "GPL-3.0-only",
+          "HPND-sell-variant",
+          "LGPL-2.0-only",
+          "LGPL-2.0-or-later",
+          "LGPL-2.1-only",
+          "LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL",
+          "LGPL-2.1-or-later",
+          "LGPL-3.0-only",
+          "LicenseRef-KDE-Accepted-GPL",
+          "LicenseRef-KDE-Accepted-LGPL",
+          "MIT"
+        ],
+        "format": "DEP-5"
+      }
+    },
+    {
+      "name": "libc6:amd64",
+      "version": "2.41-12+deb13u6",
+      "declared_dependencies": "libgcc-s1",
+      "notice": {
+        "path": "/usr/share/doc/libc6/copyright",
+        "status": "present",
+        "sha256": "f5788886720a2605a946e81d571e6c8162b09f58d2e2ceb8d36e5768fccd850d",
+        "license_labels": [
+          "BSD-2-clause",
+          "BSD-2-clause or GPL-2",
+          "BSD-3-clause-Berkeley",
+          "BSD-3-clause-Berkeley and BSD-3-clause-WIDE",
+          "BSD-3-clause-Berkeley and DEC",
+          "BSD-3-clause-Berkeley and DEC and IBM and ISC",
+          "BSD-3-clause-Berkeley and DEC and ISC",
+          "BSD-3-clause-Berkeley and DEC and ISC and LGPL-2.1+",
+          "BSD-3-clause-Berkeley and DEC and LGPL-2.1+",
+          "BSD-3-clause-Berkeley and ISC",
+          "BSD-3-clause-Berkeley and LGPL-2.1+",
+          "BSD-3-clause-Berkeley and LGPL-2.1+ and Univ-Coimbra",
+          "BSD-3-clause-Carnegie",
+          "BSD-3-clause-Oracle",
+          "BSD-3-clause-WIDE",
+          "BSD-like-Spencer",
+          "BSL-1.0",
+          "CORE-MATH",
+          "Carnegie",
+          "Carnegie and LGPL-2.1+",
+          "DEC",
+          "FSFAP",
+          "GPL-2",
+          "GPL-2+",
+          "GPL-2+-with-link-exception",
+          "GPL-3+",
+          "IBM",
+          "IBM and ISC",
+          "ISC",
+          "ISC and LGPL-2.1+",
+          "Inner-Net",
+          "Inner-Net and LGPL-2.1+",
+          "LGPL-2+",
+          "LGPL-2.1+",
+          "LGPL-2.1+ and GPL-2",
+          "LGPL-2.1+ and SunPro",
+          "LGPL-2.1+-with-link-exception",
+          "LGPL-3+",
+          "MIT-like-Lord",
+          "PCRE",
+          "SunPro",
+          "Unicode-DFS-2016",
+          "Univ-Coimbra",
+          "public-domain"
+        ],
+        "format": "DEP-5"
+      }
+    },
+    {
+      "name": "libgcc-s1:amd64",
+      "version": "14.2.0-19",
+      "declared_dependencies": "gcc-14-base (= 14.2.0-19), libc6 (>= 2.35)",
+      "notice": {
+        "path": "/usr/share/doc/libgcc-s1/copyright",
+        "status": "present",
+        "sha256": "20390f8a6f3b1e4d7cb45dd8652dabb259bbef688cbad839bcdb0b9ba7252f79",
+        "license_labels": [],
+        "format": "non-DEP-5"
+      }
+    },
+    {
+      "name": "libglib2.0-0t64:amd64",
+      "version": "2.84.4-3~deb13u5",
+      "declared_dependencies": "libatomic1 (>= 4.8), libc6 (>= 2.38), libffi8 (>= 3.4), libmount1 (>= 2.40~rc2), libpcre2-8-0 (>= 10.22), libselinux1 (>= 3.1~), zlib1g (>= 1:1.2.2)",
+      "notice": {
+        "path": "/usr/share/doc/libglib2.0-0t64/copyright",
+        "status": "present",
+        "sha256": "b9fe78c8a0720c051c9ac8e8c6f25663b54f228e501d24fc0ba89c66cec7f7c1",
+        "license_labels": [
+          "AFL-2.0",
+          "AFL-2.0 or LGPL-2.1+",
+          "Apache-2.0 with LLVM exception",
+          "CC-BY-SA-3.0",
+          "CC0-1.0",
+          "CC0-1.0 or Mingw-PD",
+          "Expat",
+          "FSFULLR",
+          "GPL-2+",
+          "Iconv-PD",
+          "Janik-permissive",
+          "Janik-permissive and old-glib-tests",
+          "Kuchling-PD",
+          "LGPL-2+",
+          "LGPL-2.1+",
+          "LGPL-2.1+ and Kuchling-PD and Plumb-PD",
+          "LGPL-3+",
+          "Mingw-PD",
+          "Plumb-PD",
+          "Unicode-DFS-2016",
+          "bzip2-1.0.6",
+          "cmph",
+          "old-glib-tests"
+        ],
+        "format": "DEP-5"
+      }
+    },
+    {
+      "name": "libpulse0:amd64",
+      "version": "17.0+dfsg1-2+b1",
+      "declared_dependencies": "libasyncns0 (>= 0.3), libc6 (>= 2.38), libdbus-1-3 (>= 1.10), libsndfile1 (>= 1.0.20), libsystemd0, libx11-6, libx11-xcb1, libxcb1",
+      "notice": {
+        "path": "/usr/share/doc/libpulse0/copyright",
+        "status": "present",
+        "sha256": "aff3f1d729168de06e34d940dc493cc305a6e4a6278f1ac38ee52ec0f69e342c",
+        "license_labels": [
+          "GPL-2+",
+          "LGPL-2+",
+          "LGPL-2.1+",
+          "other"
+        ],
+        "format": "DEP-5"
+      }
+    },
+    {
+      "name": "libqt6core6t64:amd64",
+      "version": "6.8.2+dfsg-9+deb13u2",
+      "declared_dependencies": "shared-mime-info, libb2-1 (>= 0.98.1), libc6 (>= 2.35), libdouble-conversion3 (>= 2.0.0), libgcc-s1 (>= 3.3.1), libglib2.0-0t64 (>= 2.26.0), libicu76 (>= 76.1-1~), libpcre2-16-0 (>= 10.22), libstdc++6 (>= 14), libzstd1 (>= 1.5.5), zlib1g (>= 1:1.2.0)",
+      "notice": {
+        "path": "/usr/share/doc/libqt6core6t64/copyright",
+        "status": "present",
+        "sha256": "f3dcba89cb3374a12866b0adb0e3d5caf950416bf3a5230341549da3b229e47d",
+        "license_labels": [
+          "Apache-2.0",
+          "Apache-2.0 or Expat",
+          "BSD-2-clause",
+          "BSD-3-clause",
+          "Bitstream",
+          "Boost-1.0",
+          "CC0-1.0",
+          "Expat",
+          "FTL",
+          "GFDL-NIV-1.3",
+          "GPL-2",
+          "GPL-2+",
+          "GPL-2+ or FTL",
+          "GPL-3",
+          "GPL-3 with Qt-1.0 exception",
+          "Harfbuzz",
+          "Hybrid-BSD",
+          "ICC",
+          "ISC",
+          "LGPL-3",
+          "LGPL-3 or GPL-2",
+          "Unicode",
+          "W3C",
+          "Zlib",
+          "brg-endian",
+          "libjpeg",
+          "libjpeg and BSD-3-clause and Zlib",
+          "libpng",
+          "public-domain"
+        ],
+        "format": "DEP-5"
+      }
+    },
+    {
+      "name": "libqt6dbus6:amd64",
+      "version": "6.8.2+dfsg-9+deb13u2",
+      "declared_dependencies": "libc6 (>= 2.14), libdbus-1-3 (>= 1.10), libqt6core6t64 (>= 6.8.2), libstdc++6 (>= 5), qt6-base-private-abi (= 6.8.2)",
+      "notice": {
+        "path": "/usr/share/doc/libqt6dbus6/copyright",
+        "status": "present",
+        "sha256": "f3dcba89cb3374a12866b0adb0e3d5caf950416bf3a5230341549da3b229e47d",
+        "license_labels": [
+          "Apache-2.0",
+          "Apache-2.0 or Expat",
+          "BSD-2-clause",
+          "BSD-3-clause",
+          "Bitstream",
+          "Boost-1.0",
+          "CC0-1.0",
+          "Expat",
+          "FTL",
+          "GFDL-NIV-1.3",
+          "GPL-2",
+          "GPL-2+",
+          "GPL-2+ or FTL",
+          "GPL-3",
+          "GPL-3 with Qt-1.0 exception",
+          "Harfbuzz",
+          "Hybrid-BSD",
+          "ICC",
+          "ISC",
+          "LGPL-3",
+          "LGPL-3 or GPL-2",
+          "Unicode",
+          "W3C",
+          "Zlib",
+          "brg-endian",
+          "libjpeg",
+          "libjpeg and BSD-3-clause and Zlib",
+          "libpng",
+          "public-domain"
+        ],
+        "format": "DEP-5"
+      }
+    },
+    {
+      "name": "libqt6gui6:amd64",
+      "version": "6.8.2+dfsg-9+deb13u2",
+      "declared_dependencies": "fontconfig, libc6 (>= 2.38), libdrm2 (>= 2.4.62), libegl1, libfontconfig1 (>= 2.12.6), libfreetype6 (>= 2.11.1), libgcc-s1 (>= 3.0), libglib2.0-0t64 (>= 2.26.0), libglx0, libharfbuzz0b (>= 2.1.1), libice6 (>= 1:1.0.0), libinput10 (>= 1.19.1), libjpeg62-turbo (>= 1.3.1), libmd4c0 (>= 0.2.7), libmtdev1t64 (>= 1.0.8), libopengl0, libpng16-16t64 (>= 1.6.46), libqt6core6t64 (>= 6.8.2), libqt6dbus6 (>= 6.8.2), libsm6 (>= 2:1.2.6), libstdc++6 (>= 12), libts0t64 (>= 1.15), libudev1 (>= 183), libx11-6, libx11-xcb1, libxcb-cursor0 (>= 0.0.99), libxcb-glx0, libxcb-icccm4 (>= 0.4.2), libxcb-image0 (>= 0.2.1), libxcb-keysyms1 (>= 0.4.1), libxcb-randr0 (>= 1.12), libxcb-render-util0, libxcb-render0, libxcb-shape0, libxcb-shm0 (>= 1.10), libxcb-sync1, libxcb-xfixes0, libxcb-xinput0 (>= 1.17.0), libxcb-xkb1, libxcb1 (>= 1.8), libxkbcommon-x11-0 (>= 0.5.0), libxkbcommon0 (>= 0.5.0), qt6-base-private-abi (= 6.8.2), zlib1g (>= 1:1.1.4)",
+      "notice": {
+        "path": "/usr/share/doc/libqt6gui6/copyright",
+        "status": "present",
+        "sha256": "f3dcba89cb3374a12866b0adb0e3d5caf950416bf3a5230341549da3b229e47d",
+        "license_labels": [
+          "Apache-2.0",
+          "Apache-2.0 or Expat",
+          "BSD-2-clause",
+          "BSD-3-clause",
+          "Bitstream",
+          "Boost-1.0",
+          "CC0-1.0",
+          "Expat",
+          "FTL",
+          "GFDL-NIV-1.3",
+          "GPL-2",
+          "GPL-2+",
+          "GPL-2+ or FTL",
+          "GPL-3",
+          "GPL-3 with Qt-1.0 exception",
+          "Harfbuzz",
+          "Hybrid-BSD",
+          "ICC",
+          "ISC",
+          "LGPL-3",
+          "LGPL-3 or GPL-2",
+          "Unicode",
+          "W3C",
+          "Zlib",
+          "brg-endian",
+          "libjpeg",
+          "libjpeg and BSD-3-clause and Zlib",
+          "libpng",
+          "public-domain"
+        ],
+        "format": "DEP-5"
+      }
+    },
+    {
+      "name": "libqt6qml6:amd64",
+      "version": "6.8.2+dfsg-7",
+      "declared_dependencies": "libc6 (>= 2.38), libgcc-s1 (>= 3.0), libqt6core6t64 (>= 6.8.2+dfsg~), libqt6network6 (>= 6.8.2+dfsg~), libstdc++6 (>= 13.1), qt6-base-private-abi (= 6.8.2)",
+      "notice": {
+        "path": "/usr/share/doc/libqt6qml6/copyright",
+        "status": "present",
+        "sha256": "899d36b0633e24e20c2ceef0c97f213e193a87d1ba5396997c649a77897bd9af",
+        "license_labels": [
+          "Apache-2.0",
+          "BSD-2-clause",
+          "BSD-3-clause",
+          "BSD-3-clause-Ecma",
+          "Expat",
+          "GFDL-NIV-1.3",
+          "GPL-2",
+          "GPL-2+",
+          "GPL-3",
+          "GPL-3 with Qt-1.0 exception",
+          "LGPL-2.1",
+          "LGPL-3",
+          "LGPL-3 or GPL-2",
+          "LGPL-3 or GPL-2+",
+          "MPL-1.1",
+          "MPL-1.1 and GPL-2+ and LGPL-2.1"
+        ],
+        "format": "DEP-5"
+      }
+    },
+    {
+      "name": "libqt6quick6:amd64",
+      "version": "6.8.2+dfsg-7",
+      "declared_dependencies": "libc6 (>= 2.38), libqt6core6t64 (>= 6.8.2+dfsg~), libqt6gui6 (>= 6.8.2+dfsg~), libqt6network6 (>= 6.8.2+dfsg~), libqt6opengl6 (>= 6.8.2+dfsg~), libqt6qml6 (>= 6.7.2), libqt6qmlmeta6 (>= 6.8.2), libqt6qmlmodels6 (>= 6.6.0), libstdc++6 (>= 12), qt6-base-private-abi (= 6.8.2), qt6-declarative-private-abi (= 6.8.2)",
+      "notice": {
+        "path": "/usr/share/doc/libqt6quick6/copyright",
+        "status": "present",
+        "sha256": "899d36b0633e24e20c2ceef0c97f213e193a87d1ba5396997c649a77897bd9af",
+        "license_labels": [
+          "Apache-2.0",
+          "BSD-2-clause",
+          "BSD-3-clause",
+          "BSD-3-clause-Ecma",
+          "Expat",
+          "GFDL-NIV-1.3",
+          "GPL-2",
+          "GPL-2+",
+          "GPL-3",
+          "GPL-3 with Qt-1.0 exception",
+          "LGPL-2.1",
+          "LGPL-3",
+          "LGPL-3 or GPL-2",
+          "LGPL-3 or GPL-2+",
+          "MPL-1.1",
+          "MPL-1.1 and GPL-2+ and LGPL-2.1"
+        ],
+        "format": "DEP-5"
+      }
+    },
+    {
+      "name": "libstdc++6:amd64",
+      "version": "14.2.0-19",
+      "declared_dependencies": "gcc-14-base (= 14.2.0-19), libc6 (>= 2.38), libgcc-s1 (>= 4.3)",
+      "notice": {
+        "path": "/usr/share/doc/libstdc++6/copyright",
+        "status": "present",
+        "sha256": "20390f8a6f3b1e4d7cb45dd8652dabb259bbef688cbad839bcdb0b9ba7252f79",
+        "license_labels": [],
+        "format": "non-DEP-5"
+      }
+    },
+    {
+      "name": "nodejs",
+      "version": "20.19.2+dfsg-1+deb13u3",
+      "declared_dependencies": "libc6 (>= 2.34), libnode115 (= 20.19.2+dfsg-1+deb13u3), node-corepack",
+      "notice": {
+        "path": "/usr/share/doc/nodejs/copyright",
+        "status": "present",
+        "sha256": "2a18cfb5f806aa60e67e4b6fa9a84945a3b0294412081188e3697f4c04ce2dc0",
+        "license_labels": [
+          "Apache-2.0",
+          "BSD-2-clause",
+          "BSD-2-clause~holders",
+          "BSD-2-clause~holders and Expat",
+          "BSD-3-clause~Google",
+          "BSD-3-clause~Intel",
+          "BSD-3-clause~Intel or GPL-2",
+          "BSD-3-clause~Sun",
+          "BSD-3-clause~contributors",
+          "BSD-3-clause~contributors or W3C-Test-Suite",
+          "BSD-3-clause~holders",
+          "BSD-3-clause~holders or GPL-2",
+          "BSD-3-clause~intel or GPL-2",
+          "BSD-4-clause~author",
+          "CC0",
+          "CC0 or BSD-2-clause~holders",
+          "Expat",
+          "Expat or Apache-2.0",
+          "GPL-2",
+          "GPL3+ with autoconf exception",
+          "ISC",
+          "ISC-no-disclaim",
+          "LGPL-2.1+",
+          "MIT/X11",
+          "MPL-2.0",
+          "Python",
+          "W3C-Test-Suite",
+          "curl",
+          "unlicense"
+        ],
+        "format": "DEP-5"
+      }
+    },
+    {
+      "name": "plasma-workspace",
+      "version": "4:6.3.6-2",
+      "declared_dependencies": "default-dbus-session-bus | dbus-session-bus, drkonqi (>= 6.2.90~), frameworkintegration6, gdb, iso-codes, kactivitymanagerd (>= 6.2.90~), kded6, kglobalacceld (>= 6.2.90~), kwin-common (>= 4:6.2.90~), kwin-wayland (>= 4:6.2.90~), libkf6config-bin, milou (>= 4:6.2.90~), plasma-desktoptheme, plasma-integration (>= 6.2.90~), plasma-workspace-data (>= 4:6.3.6-2), python3:any, qdbus-qt6, qml6-module-org-kde-activities, qml6-module-org-kde-breeze, qml6-module-org-kde-config, qml6-module-org-kde-coreaddons, qml6-module-org-kde-draganddrop, qml6-module-org-kde-kcmutils, qml6-module-org-kde-kholidays, qml6-module-org-kde-kirigami, qml6-module-org-kde-kirigamiaddons-components, qml6-module-org-kde-kitemmodels, qml6-module-org-kde-kquickcontrols, qml6-module-org-kde-kquickcontrolsaddons, qml6-module-org-kde-ksvg, qml6-module-org-kde-ksysguard, qml6-module-org-kde-kwindowsystem, qml6-module-org-kde-newstuff, qml6-module-org-kde-notifications, qml6-module-org-kde-pipewire, qml6-module-org-kde-plasma-plasma5support, qml6-module-org-kde-prison, qml6-module-org-kde-quickcharts, qml6-module-org-kde-userfeedback, qml6-module-qt5compat-graphicaleffects, qml6-module-qtcore, qml6-module-qtpositioning, qml6-module-qtqml, qml6-module-qtqml-models, qml6-module-qtqml-workerscript, qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-dialogs, qml6-module-qtquick-layouts, qml6-module-qtquick-shapes, qml6-module-qtquick-templates, qml6-module-qtquick-virtualkeyboard, qml6-module-qtquick-window, qt6-wayland, udisks2, x11-utils, x11-xserver-utils, init-system-helpers (>= 1.52), kio6, kwallet6, libappstreamqt3 (>= 1.0.5), libbatterycontrol6 (>= 4:6.1.4), libc6 (>= 2.38), libcanberra0 (>= 0.2), libcolorcorrect6 (>= 4:6.1.0), libcrypt1 (>= 1:4.1.0), libdbus-1-3 (>= 1.10), libfontconfig1 (>= 2.12.6), libfreetype6 (>= 2.2.1), libgcc-s1 (>= 3.0), libice6 (>= 1:1.0.0), libicu76 (>= 76.1-1~), libkexiv2qt6-0 (>= 24.05.1), libkf6archive6 (>= 6.10.0~), libkf6authcore6 (>= 6.10.0~), libkf6baloo6 (>= 6.2.0~), libkf6bookmarks6 (>= 6.0.0), libkf6calendarevents6 (>= 6.10.0~), libkf6colorscheme6 (>= 6.0.0), libkf6completion6 (>= 6.0.0), libkf6configcore6 (>= 6.0.0), libkf6configgui6 (>= 6.3.0), libkf6configqml6 (>= 6.0.0), libkf6configwidgets6 (>= 6.0.0), libkf6coreaddons6 (>= 6.10.0~), libkf6crash6 (>= 6.10.0~), libkf6dbusaddons6 (>= 6.10.0~), libkf6globalaccel6 (>= 6.10.0~), libkf6guiaddons6 (>= 6.10.0~), libkf6holidays6 (>= 6.2.0~), libkf6i18n6 (>= 6.10.0~), libkf6i18nlocaledata6 (>= 6.10.0~), libkf6iconthemes6 (>= 6.10.0~), libkf6jobwidgets6 (>= 6.0.0), libkf6kcmutils6 (>= 6.10.0~), libkf6kcmutilscore6 (>= 6.10.0~), libkf6kcmutilsquick6 (>= 6.10.0~), libkf6kiocore6 (>= 6.10.0~), libkf6kiofilewidgets6 (>= 6.10.0~), libkf6kiogui6 (>= 6.10.0~), libkf6kiowidgets6 (>= 6.10.0~), libkf6networkmanagerqt6 (>= 6.10.0~), libkf6newstuffcore6 (>= 6.10.0~), libkf6newstuffwidgets6 (>= 6.10.0~), libkf6notifications6 (>= 6.10.0~), libkf6notifyconfig6 (>= 6.10.0~), libkf6package6 (>= 6.10.0~), libkf6parts6 (>= 6.10.0~), libkf6prison6 (>= 6.10.0~), libkf6runner6 (>= 6.10.0~), libkf6service-bin, libkf6service6 (>= 6.0.0), libkf6solid6 (>= 6.0.0), libkf6statusnotifieritem6 (>= 6.10.0~), libkf6svg6 (>= 6.10.0~), libkf6texteditor-bin (>= 6.10.0~), libkf6texteditor6 (>= 6.10.0~), libkf6textwidgets6 (>= 6.10.0~), libkf6unitconversion6 (>= 6.10.0~), libkf6userfeedbackcore6 (>= 6.2.0~), libkf6wallet6 (>= 6.10.0~), libkf6widgetsaddons6 (>= 6.0.0), libkf6windowsystem6 (>= 6.0.0), libkf6xmlgui6 (>= 6.0.0), libkfontinst6 (>= 4:6.1.90), libkfontinstui6 (>= 4:6.1.4), libklipper6 (>= 4:6.2.90), libkmpris6 (>= 4:6.1.4), libkscreenlocker6 (>= 6.3.4~), libksysguardsensorfaces2 (>= 4:6.3.4~), libkwaylandclient6 (>= 4:6.3.4~), libkworkspace6-6 (>= 4:6.1.0), liblayershellqtinterface6 (>= 6.3.4~), libnotificationmanager1 (>= 4:6.1.0), libpackagekitqt6-1 (>= 1.1.1), libphonon4qt6-4t64 (>= 4:4.12.0), libplasma5support6 (>= 4:6.3.4~), libplasma6 (>= 6.3.4~), libplasmaactivities6 (>= 6.3.4~), libplasmaactivitiesstats1 (>= 6.3.4~), libplasmaquick6 (>= 6.3.4~), libpolkit-qt6-1-1 (>= 0.200.0), libprocesscore10 (>= 4:6.3.4~), libqalculate23 (>= 5.5.2), libqt6core6t64 (>= 6.8.2), libqt6dbus6 (>= 6.8.2), libqt6gui6 (>= 6.8.2), libqt6network6 (>= 6.7.0~), libqt6positioning6 (>= 6.7.0~), libqt6printsupport6 (>= 6.7.0~), libqt6qml6 (>= 6.7.0~), libqt6quick6 (>= 6.7.0~), libqt6sql6 (>= 6.7.0~), libqt6svg6 (>= 6.7.0~), libqt6waylandclient6 (>= 6.6.0), libqt6widgets6 (>= 6.7.0~), libqt6xml6 (>= 6.7.0~), libsm6 (>= 2:1.2.6), libstdc++6 (>= 13.1), libsystemd0, libtaskmanager6 (>= 4:6.1.90), libudev1 (>= 183), libwayland-client0 (>= 1.20.0), libweather-ion7 (>= 4:6.1.90), libx11-6, libxcb-composite0, libxcb-cursor0 (>= 0.0.99), libxcb-damage0, libxcb-image0 (>= 0.2), libxcb-shape0, libxcb-util1 (>= 0.4.0), libxcb1 (>= 1.6), libxcursor1 (>> 1.1.2), libxfixes3, libxft2 (>> 2.1.1), libxtst6 (>= 2:1.2.5), qt6-base-private-abi (= 6.8.2), qt6-declarative-private-abi (= 6.8.2), qt6-waylandclient-private-abi (= 6.8.2), zlib1g (>= 1:1.1.4)",
+      "notice": {
+        "path": "/usr/share/doc/plasma-workspace/copyright",
+        "status": "present",
+        "sha256": "7ebf39907eb39ea3477b832f81a6a82c535b7e2b923ff110ec62cf7726e50ea6",
+        "license_labels": [
+          "BSD-2-Clause",
+          "BSD-3-Clause",
+          "CC0-1.0",
+          "GFDL-1.2-or-later",
+          "GPL-2.0-only",
+          "GPL-2.0-only OR GPL-3.0-only",
+          "GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL",
+          "GPL-2.0-or-later",
+          "GPL-3.0-only",
+          "GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL",
+          "GPL-3.0-or-later",
+          "LGPL-2.0-only",
+          "LGPL-2.0-only OR GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL",
+          "LGPL-2.0-only_with_parts_in_Public_Domain_OR_MIT",
+          "LGPL-2.0-or-later",
+          "LGPL-2.1-only",
+          "LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL",
+          "LGPL-2.1-or-later",
+          "LGPL-3.0-only",
+          "LGPL-3.0-or-later",
+          "LicenseRef-KDE-Accepted-GPL",
+          "LicenseRef-KDE-Accepted-LGPL",
+          "MIT"
+        ],
+        "format": "DEP-5"
+      }
+    },
+    {
+      "name": "python3",
+      "version": "3.13.5-1",
+      "declared_dependencies": "python3.13 (>= 3.13.5-1~), libpython3-stdlib (= 3.13.5-1)",
+      "notice": {
+        "path": "/usr/share/doc/python3/copyright",
+        "status": "present",
+        "sha256": "5b274dbb44b28a54b795b9471c07ab045054d6b8a86273cb9feb632b6fd2760d",
+        "license_labels": [],
+        "format": "non-DEP-5"
+      }
+    },
+    {
+      "name": "qml6-module-org-kde-kirigami:amd64",
+      "version": "6.13.0-2",
+      "declared_dependencies": "libkirigami6 (= 6.13.0-2), libkirigamidelegates6 (= 6.13.0-2), libkirigamiplatform6 (= 6.13.0-2), qml6-module-qtqml, qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-layouts, qml6-module-qtquick-shapes, qml6-module-qtquick-templates, libc6 (>= 2.4), libkirigamidialogs6 (>= 6.3.0), libkirigamilayouts6 (>= 6.3.0), libkirigamiprimitives6 (>= 6.3.0), libkirigamiprivate6 (>= 6.13.0), libqt6core6t64 (>= 6.8.2), libqt6gui6 (>= 6.6.0~), libqt6qml6 (>= 6.6.0), libstdc++6 (>= 5)",
+      "notice": {
+        "path": "/usr/share/doc/qml6-module-org-kde-kirigami/copyright",
+        "status": "present",
+        "sha256": "9b9ef851f0e58ab8379d1dd15d736fda505182076b3b7565366059c79ce431f3",
+        "license_labels": [
+          "CC0-1.0",
+          "GPL-2.0-or-later",
+          "LGPL-2.0-or-later",
+          "LGPL-2.1-only",
+          "LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL",
+          "LGPL-2.1-or-later",
+          "LGPL-3.0-only",
+          "LicenseRef-KDE-Accepted-LGPL",
+          "MIT"
+        ],
+        "format": "DEP-5"
+      }
+    },
+    {
+      "name": "qml6-module-org-kde-layershell:amd64",
+      "version": "6.3.4-1",
+      "declared_dependencies": "libc6 (>= 2.4), liblayershellqtinterface6 (>= 6.1.0), libqt6core6t64 (>= 6.8.2), libqt6qml6 (>= 6.7.0~), libstdc++6 (>= 5)",
+      "notice": {
+        "path": "/usr/share/doc/qml6-module-org-kde-layershell/copyright",
+        "status": "present",
+        "sha256": "94ab3d90941ec9e113d2ccf6254f4eb99143674f2ff7e157cd98812561658420",
+        "license_labels": [
+          "BSD-3-Clause",
+          "CC0-1.0",
+          "Expat",
+          "LGPL-3+KDEeV",
+          "LGPL-3.0-or-later"
+        ],
+        "format": "DEP-5"
+      }
+    },
+    {
+      "name": "qml6-module-org-kde-pipewire:amd64",
+      "version": "6.3.6-1",
+      "declared_dependencies": "libc6 (>= 2.14), libkpipewire6 (>= 6.1.0), libkpipewirerecord6 (>= 6.1.0), libpipewire-0.3-0t64 (>= 0.3.1), libqt6core6t64 (>= 6.8.2), libqt6qml6 (>= 6.6.0+dfsg~), libqt6quick6 (>= 6.6.0+dfsg~), libstdc++6 (>= 5)",
+      "notice": {
+        "path": "/usr/share/doc/qml6-module-org-kde-pipewire/copyright",
+        "status": "present",
+        "sha256": "35b204e3614b82fb0c907f7c5a426036093bad96a2fa4ceebe3c1efebe003ff2",
+        "license_labels": [
+          "Apache-2.0",
+          "BSD-3-Clause",
+          "BSD-3-clause",
+          "CC0-1.0",
+          "GPL-2.0-or-later",
+          "LGPL-2.1-only",
+          "LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL",
+          "LGPL-3.0-only",
+          "LicenseRef-KDE-Accepted-LGPL"
+        ],
+        "format": "DEP-5"
+      }
+    },
+    {
+      "name": "qml6-module-qt-labs-folderlistmodel:amd64",
+      "version": "6.8.2+dfsg-7",
+      "declared_dependencies": "qml6-module-qtqml-models, libc6 (>= 2.14), libqt6core6t64 (>= 6.8.2+dfsg~), libqt6qml6 (>= 6.6.0), libstdc++6 (>= 5)",
+      "notice": {
+        "path": "/usr/share/doc/qml6-module-qt-labs-folderlistmodel/copyright",
+        "status": "present",
+        "sha256": "899d36b0633e24e20c2ceef0c97f213e193a87d1ba5396997c649a77897bd9af",
+        "license_labels": [
+          "Apache-2.0",
+          "BSD-2-clause",
+          "BSD-3-clause",
+          "BSD-3-clause-Ecma",
+          "Expat",
+          "GFDL-NIV-1.3",
+          "GPL-2",
+          "GPL-2+",
+          "GPL-3",
+          "GPL-3 with Qt-1.0 exception",
+          "LGPL-2.1",
+          "LGPL-3",
+          "LGPL-3 or GPL-2",
+          "LGPL-3 or GPL-2+",
+          "MPL-1.1",
+          "MPL-1.1 and GPL-2+ and LGPL-2.1"
+        ],
+        "format": "DEP-5"
+      }
+    },
+    {
+      "name": "qml6-module-qtcore:amd64",
+      "version": "6.8.2+dfsg-7",
+      "declared_dependencies": "qml6-module-qtqml, libc6 (>= 2.4), libqt6core6t64 (>= 6.8.2+dfsg~), libqt6qml6 (>= 6.6.0), libstdc++6 (>= 5)",
+      "notice": {
+        "path": "/usr/share/doc/qml6-module-qtcore/copyright",
+        "status": "present",
+        "sha256": "899d36b0633e24e20c2ceef0c97f213e193a87d1ba5396997c649a77897bd9af",
+        "license_labels": [
+          "Apache-2.0",
+          "BSD-2-clause",
+          "BSD-3-clause",
+          "BSD-3-clause-Ecma",
+          "Expat",
+          "GFDL-NIV-1.3",
+          "GPL-2",
+          "GPL-2+",
+          "GPL-3",
+          "GPL-3 with Qt-1.0 exception",
+          "LGPL-2.1",
+          "LGPL-3",
+          "LGPL-3 or GPL-2",
+          "LGPL-3 or GPL-2+",
+          "MPL-1.1",
+          "MPL-1.1 and GPL-2+ and LGPL-2.1"
+        ],
+        "format": "DEP-5"
+      }
+    },
+    {
+      "name": "qml6-module-qtqml:amd64",
+      "version": "6.8.2+dfsg-7",
+      "declared_dependencies": "qml6-module-qtqml-models, qml6-module-qtqml-workerscript, libc6 (>= 2.2.5), libqt6core6t64 (>= 6.8.2+dfsg~), libqt6qml6 (>= 6.6.0), libqt6qmlmeta6 (>= 6.8.2), libstdc++6 (>= 5)",
+      "notice": {
+        "path": "/usr/share/doc/qml6-module-qtqml/copyright",
+        "status": "present",
+        "sha256": "899d36b0633e24e20c2ceef0c97f213e193a87d1ba5396997c649a77897bd9af",
+        "license_labels": [
+          "Apache-2.0",
+          "BSD-2-clause",
+          "BSD-3-clause",
+          "BSD-3-clause-Ecma",
+          "Expat",
+          "GFDL-NIV-1.3",
+          "GPL-2",
+          "GPL-2+",
+          "GPL-3",
+          "GPL-3 with Qt-1.0 exception",
+          "LGPL-2.1",
+          "LGPL-3",
+          "LGPL-3 or GPL-2",
+          "LGPL-3 or GPL-2+",
+          "MPL-1.1",
+          "MPL-1.1 and GPL-2+ and LGPL-2.1"
+        ],
+        "format": "DEP-5"
+      }
+    },
+    {
+      "name": "qml6-module-qtqml-models:amd64",
+      "version": "6.8.2+dfsg-7",
+      "declared_dependencies": "libc6 (>= 2.2.5), libqt6core6t64 (>= 6.8.2+dfsg~), libqt6qml6 (>= 6.6.0), libqt6qmlmodels6 (>= 6.6.0), libstdc++6 (>= 5)",
+      "notice": {
+        "path": "/usr/share/doc/qml6-module-qtqml-models/copyright",
+        "status": "present",
+        "sha256": "899d36b0633e24e20c2ceef0c97f213e193a87d1ba5396997c649a77897bd9af",
+        "license_labels": [
+          "Apache-2.0",
+          "BSD-2-clause",
+          "BSD-3-clause",
+          "BSD-3-clause-Ecma",
+          "Expat",
+          "GFDL-NIV-1.3",
+          "GPL-2",
+          "GPL-2+",
+          "GPL-3",
+          "GPL-3 with Qt-1.0 exception",
+          "LGPL-2.1",
+          "LGPL-3",
+          "LGPL-3 or GPL-2",
+          "LGPL-3 or GPL-2+",
+          "MPL-1.1",
+          "MPL-1.1 and GPL-2+ and LGPL-2.1"
+        ],
+        "format": "DEP-5"
+      }
+    },
+    {
+      "name": "qml6-module-qtqml-workerscript:amd64",
+      "version": "6.8.2+dfsg-7",
+      "declared_dependencies": "libc6 (>= 2.2.5), libqt6core6t64 (>= 6.8.2+dfsg~), libqt6qml6 (>= 6.6.0), libqt6qmlworkerscript6 (>= 6.6.2), libstdc++6 (>= 5)",
+      "notice": {
+        "path": "/usr/share/doc/qml6-module-qtqml-workerscript/copyright",
+        "status": "present",
+        "sha256": "899d36b0633e24e20c2ceef0c97f213e193a87d1ba5396997c649a77897bd9af",
+        "license_labels": [
+          "Apache-2.0",
+          "BSD-2-clause",
+          "BSD-3-clause",
+          "BSD-3-clause-Ecma",
+          "Expat",
+          "GFDL-NIV-1.3",
+          "GPL-2",
+          "GPL-2+",
+          "GPL-3",
+          "GPL-3 with Qt-1.0 exception",
+          "LGPL-2.1",
+          "LGPL-3",
+          "LGPL-3 or GPL-2",
+          "LGPL-3 or GPL-2+",
+          "MPL-1.1",
+          "MPL-1.1 and GPL-2+ and LGPL-2.1"
+        ],
+        "format": "DEP-5"
+      }
+    },
+    {
+      "name": "qml6-module-qtquick:amd64",
+      "version": "6.8.2+dfsg-7",
+      "declared_dependencies": "qml6-module-qtqml, libc6 (>= 2.2.5), libqt6core6t64 (>= 6.8.2+dfsg~), libqt6qml6 (>= 6.6.0), libqt6quick6 (>= 6.6.0), libstdc++6 (>= 5)",
+      "notice": {
+        "path": "/usr/share/doc/qml6-module-qtquick/copyright",
+        "status": "present",
+        "sha256": "899d36b0633e24e20c2ceef0c97f213e193a87d1ba5396997c649a77897bd9af",
+        "license_labels": [
+          "Apache-2.0",
+          "BSD-2-clause",
+          "BSD-3-clause",
+          "BSD-3-clause-Ecma",
+          "Expat",
+          "GFDL-NIV-1.3",
+          "GPL-2",
+          "GPL-2+",
+          "GPL-3",
+          "GPL-3 with Qt-1.0 exception",
+          "LGPL-2.1",
+          "LGPL-3",
+          "LGPL-3 or GPL-2",
+          "LGPL-3 or GPL-2+",
+          "MPL-1.1",
+          "MPL-1.1 and GPL-2+ and LGPL-2.1"
+        ],
+        "format": "DEP-5"
+      }
+    },
+    {
+      "name": "qml6-module-qtquick-controls:amd64",
+      "version": "6.8.2+dfsg-7",
+      "declared_dependencies": "qml6-module-qtquick (= 6.8.2+dfsg-7), qml6-module-qtquick-templates (= 6.8.2+dfsg-7), qml6-module-qtquick-shapes, qml6-module-qtquick-window, libc6 (>= 2.4), libqt6core6t64 (>= 6.8.2+dfsg~), libqt6qml6 (>= 6.6.0), libqt6quickcontrols2-6 (>= 6.6.0), libstdc++6 (>= 5), qt6-base-private-abi (= 6.8.2), qt6-declarative-private-abi (= 6.8.2)",
+      "notice": {
+        "path": "/usr/share/doc/qml6-module-qtquick-controls/copyright",
+        "status": "present",
+        "sha256": "899d36b0633e24e20c2ceef0c97f213e193a87d1ba5396997c649a77897bd9af",
+        "license_labels": [
+          "Apache-2.0",
+          "BSD-2-clause",
+          "BSD-3-clause",
+          "BSD-3-clause-Ecma",
+          "Expat",
+          "GFDL-NIV-1.3",
+          "GPL-2",
+          "GPL-2+",
+          "GPL-3",
+          "GPL-3 with Qt-1.0 exception",
+          "LGPL-2.1",
+          "LGPL-3",
+          "LGPL-3 or GPL-2",
+          "LGPL-3 or GPL-2+",
+          "MPL-1.1",
+          "MPL-1.1 and GPL-2+ and LGPL-2.1"
+        ],
+        "format": "DEP-5"
+      }
+    },
+    {
+      "name": "qml6-module-qtquick-dialogs:amd64",
+      "version": "6.8.2+dfsg-7",
+      "declared_dependencies": "qml6-module-qt-labs-folderlistmodel, qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-layouts, qml6-module-qtquick-templates, libc6 (>= 2.14), libqt6core6t64 (>= 6.8.2+dfsg~), libqt6gui6 (>= 6.8.2+dfsg~), libqt6qml6 (>= 6.6.0), libqt6quick6 (>= 6.7.2), libqt6quicktemplates2-6 (>= 6.6.0), libstdc++6 (>= 5), qt6-base-private-abi (= 6.8.2), qt6-declarative-private-abi (= 6.8.2)",
+      "notice": {
+        "path": "/usr/share/doc/qml6-module-qtquick-dialogs/copyright",
+        "status": "present",
+        "sha256": "899d36b0633e24e20c2ceef0c97f213e193a87d1ba5396997c649a77897bd9af",
+        "license_labels": [
+          "Apache-2.0",
+          "BSD-2-clause",
+          "BSD-3-clause",
+          "BSD-3-clause-Ecma",
+          "Expat",
+          "GFDL-NIV-1.3",
+          "GPL-2",
+          "GPL-2+",
+          "GPL-3",
+          "GPL-3 with Qt-1.0 exception",
+          "LGPL-2.1",
+          "LGPL-3",
+          "LGPL-3 or GPL-2",
+          "LGPL-3 or GPL-2+",
+          "MPL-1.1",
+          "MPL-1.1 and GPL-2+ and LGPL-2.1"
+        ],
+        "format": "DEP-5"
+      }
+    },
+    {
+      "name": "qml6-module-qtquick-effects:amd64",
+      "version": "6.8.2+dfsg-7",
+      "declared_dependencies": "qml6-module-qtquick, libc6 (>= 2.14), libqt6core6t64 (>= 6.8.2+dfsg~), libqt6gui6 (>= 6.8.2+dfsg~), libqt6qml6 (>= 6.6.0), libqt6quick6 (>= 6.6.0), libstdc++6 (>= 5), qt6-base-private-abi (= 6.8.2), qt6-declarative-private-abi (= 6.8.2)",
+      "notice": {
+        "path": "/usr/share/doc/qml6-module-qtquick-effects/copyright",
+        "status": "present",
+        "sha256": "899d36b0633e24e20c2ceef0c97f213e193a87d1ba5396997c649a77897bd9af",
+        "license_labels": [
+          "Apache-2.0",
+          "BSD-2-clause",
+          "BSD-3-clause",
+          "BSD-3-clause-Ecma",
+          "Expat",
+          "GFDL-NIV-1.3",
+          "GPL-2",
+          "GPL-2+",
+          "GPL-3",
+          "GPL-3 with Qt-1.0 exception",
+          "LGPL-2.1",
+          "LGPL-3",
+          "LGPL-3 or GPL-2",
+          "LGPL-3 or GPL-2+",
+          "MPL-1.1",
+          "MPL-1.1 and GPL-2+ and LGPL-2.1"
+        ],
+        "format": "DEP-5"
+      }
+    },
+    {
+      "name": "qml6-module-qtquick-layouts:amd64",
+      "version": "6.8.2+dfsg-7",
+      "declared_dependencies": "qml6-module-qtquick, libc6 (>= 2.14), libqt6core6t64 (>= 6.8.2+dfsg~), libqt6gui6 (>= 6.8.2+dfsg~), libqt6qml6 (>= 6.6.0), libqt6quick6 (>= 6.6.0), libstdc++6 (>= 5), qt6-base-private-abi (= 6.8.2), qt6-declarative-private-abi (= 6.8.2)",
+      "notice": {
+        "path": "/usr/share/doc/qml6-module-qtquick-layouts/copyright",
+        "status": "present",
+        "sha256": "899d36b0633e24e20c2ceef0c97f213e193a87d1ba5396997c649a77897bd9af",
+        "license_labels": [
+          "Apache-2.0",
+          "BSD-2-clause",
+          "BSD-3-clause",
+          "BSD-3-clause-Ecma",
+          "Expat",
+          "GFDL-NIV-1.3",
+          "GPL-2",
+          "GPL-2+",
+          "GPL-3",
+          "GPL-3 with Qt-1.0 exception",
+          "LGPL-2.1",
+          "LGPL-3",
+          "LGPL-3 or GPL-2",
+          "LGPL-3 or GPL-2+",
+          "MPL-1.1",
+          "MPL-1.1 and GPL-2+ and LGPL-2.1"
+        ],
+        "format": "DEP-5"
+      }
+    },
+    {
+      "name": "qml6-module-qtquick-templates:amd64",
+      "version": "6.8.2+dfsg-7",
+      "declared_dependencies": "qml6-module-qtquick, libc6 (>= 2.2.5), libqt6core6t64 (>= 6.8.2+dfsg~), libqt6qml6 (>= 6.6.0), libqt6quick6 (>= 6.6.0), libqt6quicktemplates2-6 (>= 6.6.0), libstdc++6 (>= 5), qt6-declarative-private-abi (= 6.8.2)",
+      "notice": {
+        "path": "/usr/share/doc/qml6-module-qtquick-templates/copyright",
+        "status": "present",
+        "sha256": "899d36b0633e24e20c2ceef0c97f213e193a87d1ba5396997c649a77897bd9af",
+        "license_labels": [
+          "Apache-2.0",
+          "BSD-2-clause",
+          "BSD-3-clause",
+          "BSD-3-clause-Ecma",
+          "Expat",
+          "GFDL-NIV-1.3",
+          "GPL-2",
+          "GPL-2+",
+          "GPL-3",
+          "GPL-3 with Qt-1.0 exception",
+          "LGPL-2.1",
+          "LGPL-3",
+          "LGPL-3 or GPL-2",
+          "LGPL-3 or GPL-2+",
+          "MPL-1.1",
+          "MPL-1.1 and GPL-2+ and LGPL-2.1"
+        ],
+        "format": "DEP-5"
+      }
+    },
+    {
+      "name": "qml6-module-qtquick-window:amd64",
+      "version": "6.8.2+dfsg-7",
+      "declared_dependencies": "qml6-module-qtquick, libc6 (>= 2.2.5), libqt6core6t64 (>= 6.8.2+dfsg~), libqt6qml6 (>= 6.6.0), libstdc++6 (>= 5)",
+      "notice": {
+        "path": "/usr/share/doc/qml6-module-qtquick-window/copyright",
+        "status": "present",
+        "sha256": "899d36b0633e24e20c2ceef0c97f213e193a87d1ba5396997c649a77897bd9af",
+        "license_labels": [
+          "Apache-2.0",
+          "BSD-2-clause",
+          "BSD-3-clause",
+          "BSD-3-clause-Ecma",
+          "Expat",
+          "GFDL-NIV-1.3",
+          "GPL-2",
+          "GPL-2+",
+          "GPL-3",
+          "GPL-3 with Qt-1.0 exception",
+          "LGPL-2.1",
+          "LGPL-3",
+          "LGPL-3 or GPL-2",
+          "LGPL-3 or GPL-2+",
+          "MPL-1.1",
+          "MPL-1.1 and GPL-2+ and LGPL-2.1"
+        ],
+        "format": "DEP-5"
+      }
+    },
+    {
+      "name": "qt6-wayland:amd64",
+      "version": "6.8.2-4",
+      "declared_dependencies": "libc6 (>= 2.34), libegl1, libopengl0, libqt6core6t64 (>= 6.8.2+dfsg~), libqt6dbus6 (>= 6.8.2+dfsg~), libqt6gui6 (>= 6.8.2+dfsg~), libqt6opengl6 (>= 6.8.2+dfsg~), libqt6svg6 (>= 6.8.2~), libqt6waylandclient6 (>= 6.6.0), libqt6waylandcompositor6 (>= 6.6.0), libqt6wlshellintegration6 (>= 6.6.0), libstdc++6 (>= 12), libwayland-client0 (>= 1.20.0), libwayland-egl1 (>= 1.15.0), libwayland-server0 (>= 1.8.0), qt6-base-private-abi (= 6.8.2), qt6-waylandclient-private-abi (= 6.8.2), qt6-waylandcompositor-private-abi (= 6.8.2)",
+      "notice": {
+        "path": "/usr/share/doc/qt6-wayland/copyright",
+        "status": "present",
+        "sha256": "465c6e85b01f4c6acc3da2f56e0cc737c35b364ccfbea6b68df7c45154da6231",
+        "license_labels": [
+          "BSD-3-clause",
+          "Expat",
+          "GFDL-NIV-1.3",
+          "GPL-2",
+          "GPL-3",
+          "GPL-3 with Qt-1.0 exception",
+          "HPND",
+          "LGPL-3",
+          "LGPL-3 or GPL-2"
+        ],
+        "format": "DEP-5"
+      }
+    },
+    {
+      "name": "util-linux",
+      "version": "2.41.5-0+deb13u1",
+      "declared_dependencies": "",
+      "notice": {
+        "path": "/usr/share/doc/util-linux/copyright",
+        "status": "present",
+        "sha256": "56b67e2eb8bac5a15d91e261d558d73f1f029113cced229753138194997366b6",
+        "license_labels": [
+          "BSD-2-clause",
+          "BSD-3-clause",
+          "BSD-4-clause",
+          "BSLA",
+          "Expat",
+          "GPL-2",
+          "GPL-2+",
+          "GPL-3+",
+          "ISC",
+          "LGPL",
+          "LGPL-2+",
+          "LGPL-2.1+",
+          "LGPL-3+",
+          "public-domain"
+        ],
+        "format": "DEP-5"
+      }
+    }
+  ],
+  "missing_license_evidence": []
+}
