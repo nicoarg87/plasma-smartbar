@@ -1,0 +1,379 @@
+{
+  "schema_version": 1,
+  "distribution": "arch",
+  "product": {
+    "name": "plasma-smartbar-experimental",
+    "version": "0.1.0.experimental.1798688768.bfdd2fbc6d46-1",
+    "declared_dependencies": "bash  python  nodejs  util-linux  coreutils  glibc  gcc-libs  qt6-base>=6.8  qt6-declarative>=6.8  qt6-wayland  plasma-workspace>=6  kwin  layer-shell-qt  kpipewire  kirigami  libpulse  glib2",
+    "license_metadata": "MIT  CC0-1.0",
+    "notices": [
+      {
+        "path": "/usr/share/licenses/plasma-smartbar-experimental/LICENCIAS_RECURSOS_GRAFICOS.md",
+        "status": "present",
+        "sha256": "f74d49d43fca38bef9af8d5e3d3d3d692e6a791a6641028845fce0e9da295b7c"
+      },
+      {
+        "path": "/usr/share/licenses/plasma-smartbar-experimental/LICENSE",
+        "status": "present",
+        "sha256": "5242dbbcdfb02bc012ecc4f6822f4a76be28935facf6e2e05b5d1b56990ab8eb"
+      }
+    ]
+  },
+  "scope": "direct installed package dependencies; not transitive; not legal certification",
+  "source": "native package manager and local license notices",
+  "dependencies": [
+    {
+      "name": "bash",
+      "version": "5.3.20-1",
+      "declared_dependencies": "readline  libreadline.so=8-64  glibc  ncurses",
+      "license_metadata": "GPL-3.0-or-later",
+      "notices": []
+    },
+    {
+      "name": "coreutils",
+      "version": "9.12-3",
+      "declared_dependencies": "acl  attr  glibc  gmp  libcap  openssl",
+      "license_metadata": "GPL-3.0-or-later  GFDL-1.3-or-later",
+      "notices": []
+    },
+    {
+      "name": "gcc-libs",
+      "version": "16.2.1+r23+gd564253eb6c8-1",
+      "declared_dependencies": "glibc>=2.27  libasan  libatomic  libgcc  libgfortran  libgomp  libhwasan  liblsan  libobjc  libquadmath  libstdc++  libtsan  libubsan",
+      "license_metadata": "GPL-3.0-or-later WITH GCC-exception-3.1  GFDL-1.3-or-later",
+      "notices": []
+    },
+    {
+      "name": "glib2",
+      "version": "2.90.3-1",
+      "declared_dependencies": "bash  glibc  libffi  libsysprof-capture  pcre2  util-linux-libs  zlib  libffi.so=8-64  libmount.so=1-64",
+      "license_metadata": "LGPL-2.1-or-later",
+      "notices": []
+    },
+    {
+      "name": "glibc",
+      "version": "2.44+r118+gac9a357efef1-1",
+      "declared_dependencies": "linux-api-headers>=4.10  tzdata  filesystem",
+      "license_metadata": "GPL-2.0-or-later  LGPL-2.1-or-later",
+      "notices": []
+    },
+    {
+      "name": "kirigami",
+      "version": "6.33.0-1",
+      "declared_dependencies": "glibc  libgomp  libstdc++  qt6-base  qt6-declarative  qt6-svg",
+      "license_metadata": "LGPL-2.0-only  LGPL-3.0-only",
+      "notices": []
+    },
+    {
+      "name": "kpipewire",
+      "version": "6.8.4-1",
+      "declared_dependencies": "ffmpeg  glibc  kcoreaddons  ki18n  libdrm  libepoxy  libpipewire  libstdc++  libva  mesa  qt6-base  qt6-declarative",
+      "license_metadata": "LGPL-2.0-or-later",
+      "notices": []
+    },
+    {
+      "name": "kwin",
+      "version": "6.8.4-3",
+      "declared_dependencies": "aurorae  breeze  glibc  iio-sensor-proxy  plasma-activities  kauth  kcmutils  kcolorscheme  kconfig  kcoreaddons  kcrash  kdbusaddons  kdeclarative  kdecoration  kglobalaccel  kglobalacceld  kguiaddons  ki18n  kidletime  kirigami  kitemmodels  knewstuff  knighttime  knotifications  kpackage  kquickcharts  krunner  kscreenlocker  kservice  ksvg  kwayland  kwidgetsaddons  kwindowsystem  kxmlgui  lcms2  libcanberra  libdisplay-info  libdrm  libei  libepoxy  libevdev  libgcc  libinput  libpipewire  libqaccessibilityclient-qt6  libstdc++  libxcb  libxcvt  libxkbcommon  mesa  milou  pipewire-session-manager  libplasma  qt6-5compat  qt6-base  qt6-declarative  qt6-svg  qt6-tools  systemd-libs  vulkan-icd-loader  wayland  xcb-util-keysyms  xcb-util-wm",
+      "license_metadata": "LGPL-2.0-or-later",
+      "notices": []
+    },
+    {
+      "name": "layer-shell-qt",
+      "version": "6.8.4-1",
+      "declared_dependencies": "glibc  qt6-base  libstdc++  wayland",
+      "license_metadata": "GPL-2.0-or-later  LGPL-2.0-or-later",
+      "notices": []
+    },
+    {
+      "name": "libpulse",
+      "version": "17.0+r134+g77d25a1e6-2",
+      "declared_dependencies": "bash  dbus  glib2  glibc  libasyncns  libsndfile  libxcb  systemd-libs",
+      "license_metadata": "LGPL-2.1-or-later",
+      "notices": []
+    },
+    {
+      "name": "nodejs",
+      "version": "26.15.1-1",
+      "declared_dependencies": "abseil-cpp  ada  brotli  c-ares  icu  libffi  libnghttp2  libnghttp3  libngtcp2  libuv  openssl  simdjson  zlib  zstd",
+      "license_metadata": "MIT",
+      "notices": [
+        {
+          "path": "/usr/share/licenses/nodejs/LICENSE",
+          "status": "present",
+          "sha256": "1566d3e45ef9276ddbf693d9eb7e4fa60d25261c13f9feebb800158294d88cc8"
+        }
+      ]
+    },
+    {
+      "name": "plasma-workspace",
+      "version": "6.8.4-1",
+      "declared_dependencies": "accountsservice  appstream-qt  dbus  fontconfig  freetype2  glibc  icu  kactivitymanagerd  karchive  kauth  kbookmarks  kcmutils  kcolorscheme  kcompletion  kconfig  kconfigwidgets  kcoreaddons  kcrash  kde-cli-tools  kdeclarative  kded  kdbusaddons  kglobalaccel  kguiaddons  kholidays  ki18n  kiconthemes  kidletime  kio  kio-extras  kio-fuse  kirigami  kirigami-addons  kitemmodels  kjobwidgets  knewstuff  knighttime  knotifications  kpackage  kparts  kpipewire  krunner  kquickcharts  kscreenlocker  kservice  kstatusnotifieritem  ksvg  ksystemstats  ktexteditor  ktextwidgets  kuserfeedback  kwallet  kwayland  kwidgetsaddons  kwin  kwindowsystem  kxmlgui  layer-shell-qt  libcanberra  libice  libgcc  libkexiv2  libksysguard  libplasma  libqalculate  libsm  libstdc++  libx11  libxau  libxcb  libxcrypt  libxft  libxtst  milou  ocean-sound-theme  plasma-activities  plasma-activities-stats  prison  qt6-5compat  qt6-base  qt6-declarative  qt6-location  qt6-positioning  qt6-svg  qt6-tools  qt6-virtualkeyboard  sh  solid  systemd-libs  union  wayland  xcb-util  xcb-util-cursor  xcb-util-image  xcb-util-wm  xorg-xmessage  xorg-xrdb  xorg-xwayland  zlib  plasma-integration",
+      "license_metadata": "LGPL-2.0-or-later",
+      "notices": []
+    },
+    {
+      "name": "python",
+      "version": "3.14.10-1",
+      "declared_dependencies": "bzip2  expat  gdbm  libffi  libnsl  libxcrypt  openssl-3  zlib  tzdata  mpdecimal  zstd",
+      "license_metadata": "PSF-2.0",
+      "notices": []
+    },
+    {
+      "name": "qt6-base",
+      "version": "6.12.1-2",
+      "declared_dependencies": "brotli  dbus  double-conversion  fontconfig  freetype2  glib2  glibc  harfbuzz  icu  krb5  libb2  libcups  libdrm  libgcc  libgl  libice  libinput  libjpeg-turbo  libpng  libproxy  libsm  libstdc++  liburing  libx11  libxcb  libxkbcommon  libxkbcommon-x11  md4c  mesa  mtdev  openssl  pcre2  shared-mime-info  sqlite  systemd-libs  tslib  wayland  xcb-util-cursor  xcb-util-image  xcb-util-keysyms  xcb-util-renderutil  xcb-util-wm  xdg-utils  zlib  zstd  qt6-translations",
+      "license_metadata": "GPL-3.0-only  LGPL-3.0-only  LicenseRef-Qt-Commercial  Qt-GPL-exception-1.0",
+      "notices": [
+        {
+          "path": "/usr/share/licenses/qt6-base/AFL-2.1.txt",
+          "status": "present",
+          "sha256": "93bb4f7417aa775bab9026cc3d0af28aeb64451fc5a8ec651876785edd8eaf9b"
+        },
+        {
+          "path": "/usr/share/licenses/qt6-base/Apache-2.0.txt",
+          "status": "present",
+          "sha256": "e3ba223bb1423f0aad8c3dfce0fe3148db48926d41e6fbc3afbbf5ff9e1c89cb"
+        },
+        {
+          "path": "/usr/share/licenses/qt6-base/BSD-2-Clause.txt",
+          "status": "present",
+          "sha256": "8fda146749ca071ac9cdce2e24d25444676ea48d1f9dccc2b7c15c054b717db8"
+        },
+        {
+          "path": "/usr/share/licenses/qt6-base/BSD-3-Clause.txt",
+          "status": "present",
+          "sha256": "9f0490f18656c6f2435bd14f603ef0c96434d1825615363dce43abb42ed1dcce"
+        },
+        {
+          "path": "/usr/share/licenses/qt6-base/BSD-4-Clause.txt",
+          "status": "present",
+          "sha256": "83faa0d205c316ce3efeafee465b6a165914fb29595968c08dc6437021b7b6fd"
+        },
+        {
+          "path": "/usr/share/licenses/qt6-base/BSL-1.0.txt",
+          "status": "present",
+          "sha256": "3abd6471b9a9a08d65ce771143f8e278bb4c1aeb10c1c2d476935a6b049653f5"
+        },
+        {
+          "path": "/usr/share/licenses/qt6-base/Bitstream-Vera.txt",
+          "status": "present",
+          "sha256": "7a083b136e64d064794c3419751e5c7dd10d2f64c108fe5ba161eae5e5958a93"
+        },
+        {
+          "path": "/usr/share/licenses/qt6-base/CC0-1.0.txt",
+          "status": "present",
+          "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499"
+        },
+        {
+          "path": "/usr/share/licenses/qt6-base/FTL.txt",
+          "status": "present",
+          "sha256": "08c135755dd589039470f1fdbb400daaabaaa50d0b366d19cebff4d22986baa1"
+        },
+        {
+          "path": "/usr/share/licenses/qt6-base/GFDL-1.3-no-invariants-only.txt",
+          "status": "present",
+          "sha256": "110535522396708cea37c72a802c5e7e81391139f5f7985631c93ef242b206a4"
+        },
+        {
+          "path": "/usr/share/licenses/qt6-base/GPL-2.0-only.txt",
+          "status": "present",
+          "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
+        },
+        {
+          "path": "/usr/share/licenses/qt6-base/GPL-2.0-or-later.txt",
+          "status": "present",
+          "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
+        },
+        {
+          "path": "/usr/share/licenses/qt6-base/GPL-3.0-only.txt",
+          "status": "present",
+          "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+        },
+        {
+          "path": "/usr/share/licenses/qt6-base/HPND.txt",
+          "status": "present",
+          "sha256": "67ac968431270291f5e9cd3ed76705e1169f57082ee102093b2543b28cef63cf"
+        },
+        {
+          "path": "/usr/share/licenses/qt6-base/IJG.txt",
+          "status": "present",
+          "sha256": "1cb448f5e2e6d3aca60943f4eee1a04675628dc0266a074a42bc1560ebc28d61"
+        },
+        {
+          "path": "/usr/share/licenses/qt6-base/IPL-1.0.txt",
+          "status": "present",
+          "sha256": "d5328e672fb1bff47ee18e890784541453380081cf3771bb7b3c06fc19c7d503"
+        },
+        {
+          "path": "/usr/share/licenses/qt6-base/Imlib2.txt",
+          "status": "present",
+          "sha256": "8846f2baba1a7f4c36f7ca19a923a000d8a21afa37cf0fe006f6ce88a6058a89"
+        },
+        {
+          "path": "/usr/share/licenses/qt6-base/LGPL-2.1-or-later.txt",
+          "status": "present",
+          "sha256": "1ccf09bf2f598308df4bed9cd8e9657dc5cd0973d2800318f2e241486e2edf3f"
+        },
+        {
+          "path": "/usr/share/licenses/qt6-base/LGPL-3.0-only.txt",
+          "status": "present",
+          "sha256": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768"
+        },
+        {
+          "path": "/usr/share/licenses/qt6-base/Libpng.txt",
+          "status": "present",
+          "sha256": "58fe669792f9b4e0740bf75ecfe90b5326128bb2ce7e27e1c342abd9db4d8ea6"
+        },
+        {
+          "path": "/usr/share/licenses/qt6-base/LicenseRef-BSD-3-Clause-with-PCRE2-Binary-Like-Packages-Exception.txt",
+          "status": "present",
+          "sha256": "0526625fcc746a42d3f19a0ab357d3dc8479fdbe3bfd168825498f50215c7a63"
+        },
+        {
+          "path": "/usr/share/licenses/qt6-base/LicenseRef-ICC-License.txt",
+          "status": "present",
+          "sha256": "9e34ff47b3a44814e183342e7e198d127a6740e29d20e8381fba7688dafc79dd"
+        },
+        {
+          "path": "/usr/share/licenses/qt6-base/LicenseRef-Lcs-Telegraphics.txt",
+          "status": "present",
+          "sha256": "c10225ebbd5191bfdd761b0d7752c785f2453ab665d6c454473fb12d254668aa"
+        },
+        {
+          "path": "/usr/share/licenses/qt6-base/LicenseRef-Qt-Commercial.txt",
+          "status": "present",
+          "sha256": "9b1f50aae6267f9d5e0ceb6775ee86450262c25ec7c0573e151fe5d3f18a4700"
+        },
+        {
+          "path": "/usr/share/licenses/qt6-base/LicenseRef-SHA1-Public-Domain.txt",
+          "status": "present",
+          "sha256": "65d86b8ec6b1cd8b8f6e64fd8710274ba00d6a3c520e00dfdcd1c3d2071f3305"
+        },
+        {
+          "path": "/usr/share/licenses/qt6-base/Linux-syscall-note.txt",
+          "status": "present",
+          "sha256": "3f9e477523febab58de8b716ccfbcf02e6ef1c8e7728953905e8558637abe2a9"
+        },
+        {
+          "path": "/usr/share/licenses/qt6-base/MIT-Khronos-old.txt",
+          "status": "present",
+          "sha256": "3c58021633974f9ed3c3d445a374240a5244fd039628f4d7f6f3e674bc8e6694"
+        },
+        {
+          "path": "/usr/share/licenses/qt6-base/MIT-open-group.txt",
+          "status": "present",
+          "sha256": "c55d2ab72d8a4f9e9cd8fbd1379268e575e8cfa16874affa5899b75a6d754514"
+        },
+        {
+          "path": "/usr/share/licenses/qt6-base/MIT.txt",
+          "status": "present",
+          "sha256": "d040359701c01996a017d5c515678929cd1b0625e64cb86db44025fbb6cdf1fc"
+        },
+        {
+          "path": "/usr/share/licenses/qt6-base/MPL-2.0.txt",
+          "status": "present",
+          "sha256": "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04"
+        },
+        {
+          "path": "/usr/share/licenses/qt6-base/Qt-GPL-exception-1.0.txt",
+          "status": "present",
+          "sha256": "40678d338ce53cd93f8b22b281a2ecbcaa3ee65ce60b25ffb0c462b0530846b2"
+        },
+        {
+          "path": "/usr/share/licenses/qt6-base/SPL-1.0.txt",
+          "status": "present",
+          "sha256": "f58f2f30909982445f97f1a61667261920a7caeab21ef5bea1b740f5b144d141"
+        },
+        {
+          "path": "/usr/share/licenses/qt6-base/Unicode-3.0.txt",
+          "status": "present",
+          "sha256": "80bb6294022d8764adb36a9d65ebb6bd94efb1865918a71e31e6c247607d7634"
+        },
+        {
+          "path": "/usr/share/licenses/qt6-base/X11.txt",
+          "status": "present",
+          "sha256": "e2936c6509784b4f0ec27bac74182393866fad9422b29a70e085ff14aba87193"
+        },
+        {
+          "path": "/usr/share/licenses/qt6-base/Xerox.txt",
+          "status": "present",
+          "sha256": "b6bc52205d01e10cf43dbb7b8aec06dcaa3b21d1486e7c9c0bec329ee8244d8d"
+        },
+        {
+          "path": "/usr/share/licenses/qt6-base/Zlib.txt",
+          "status": "present",
+          "sha256": "d7e3139972874dc8abdbbfce27ec1e6f942b28279dd7d27453630a8b4610e080"
+        },
+        {
+          "path": "/usr/share/licenses/qt6-base/blessing.txt",
+          "status": "present",
+          "sha256": "592db1199aab67aafe4515db9808b420db122083807c5329b2f061951e79acbe"
+        },
+        {
+          "path": "/usr/share/licenses/qt6-base/libpng-2.0.txt",
+          "status": "present",
+          "sha256": "7317e078e2d3b5d7ba5a6159e650945153262b44b76f6700f8e9edb261c5143e"
+        }
+      ]
+    },
+    {
+      "name": "qt6-declarative",
+      "version": "6.12.1-1",
+      "declared_dependencies": "glibc  libgcc  libstdc++  qt6-base",
+      "license_metadata": "GPL-3.0-only  LGPL-3.0-only  LicenseRef-Qt-Commercial  Qt-GPL-exception-1.0",
+      "notices": [
+        {
+          "path": "/usr/share/licenses/qt6-declarative",
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "qt6-wayland",
+      "version": "6.12.1-1",
+      "declared_dependencies": "glibc  libglvnd  libstdc++  libxkbcommon  qt6-base  qt6-declarative  qt6-svg  wayland",
+      "license_metadata": "GPL-3.0-only  LGPL-3.0-only  LicenseRef-Qt-Commercial  Qt-GPL-exception-1.0",
+      "notices": [
+        {
+          "path": "/usr/share/licenses/qt6-wayland",
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "util-linux",
+      "version": "2.42.4-1",
+      "declared_dependencies": "util-linux-libs=2.42.4  coreutils  file  libmagic.so=1-64  glibc  libcap-ng  libgcc  libgcc_s.so=1-64  libxcrypt  libcrypt.so=2-64  ncurses  libncursesw.so=6-64  pam  readline  shadow  systemd-libs  libsystemd.so=0-64  libudev.so=1-64  zlib",
+      "license_metadata": "BSD-2-Clause  BSD-3-Clause  BSD-4-Clause-UC  GPL-2.0-only  GPL-2.0-or-later  GPL-3.0-or-later  ISC  LGPL-2.1-or-later  LicenseRef-PublicDomain",
+      "notices": [
+        {
+          "path": "/usr/share/licenses/util-linux/COPYING.BSD-2-Clause",
+          "status": "present",
+          "sha256": "527f738966ca396cd5a68c1509390de2a780c6b614d9ee57f7544a6161938ed1"
+        },
+        {
+          "path": "/usr/share/licenses/util-linux/COPYING.BSD-3-Clause",
+          "status": "present",
+          "sha256": "9b718a9460fed5952466421235bc79eb49d4e9eacc920d7a9dd6285ab8fd6c6d"
+        },
+        {
+          "path": "/usr/share/licenses/util-linux/COPYING.BSD-4-Clause-UC",
+          "status": "present",
+          "sha256": "ba7640f00d93e72e92b94b9d71f25ec53bac2f1682f5c4adcccb0018359f60f8"
+        },
+        {
+          "path": "/usr/share/licenses/util-linux/COPYING.ISC",
+          "status": "present",
+          "sha256": "e53348ce276358e9997014071c5294b36a18c4b34f32f00ee57b9acce0aafd63"
+        },
+        {
+          "path": "/usr/share/licenses/util-linux/util-linux-BSD-2-Clause.txt",
+          "status": "present",
+          "sha256": "6ffedbc0f7878612d2b23589f1ff2ab15633e1df7963a5d9fc750ec5500c7e7a"
+        }
+      ]
+    }
+  ],
+  "missing_license_evidence": []
+}

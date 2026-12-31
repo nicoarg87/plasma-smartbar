@@ -1,0 +1,78 @@
+{
+  "reviewedRevision": "65df3e9bd8584b0c3590dcae571231033222f52b",
+  "policyBlob": "71070525519803c0f92c50eb62d683ad3e84daec",
+  "ownNonGraphic": {
+    "spdx": "MIT",
+    "attribution": "Copyright (c) 2026 nicoarg87",
+    "licenseFile": "LICENSE"
+  },
+  "graphics": [
+    {
+      "path": "prototype/v0.1/package/contents/ui/assets/so-tropical.gif",
+      "bytes": 771293,
+      "gitBlob": "65b61ba3c1511e5a20e2a6ed66b51bdb30bf33d9",
+      "sha256": "a10b34548abae1d3e699d5b92a23f38745b349f9cf73ebc59806fce6f56f5621",
+      "spdx": "CC0-1.0",
+      "origin": "Arte original generado por IA a pedido del mantenedor, autorización CC0 hasta donde pueda conceder derechos"
+    },
+    {
+      "path": "prototype/v0.1/package/contents/ui/assets/so-tropical.png",
+      "bytes": 3528439,
+      "gitBlob": "0a75e3e2940bdc489b70a1ac5acc865cb5bdb9cf",
+      "sha256": "0c6e646886ba293db5b53d13f81a7421b4ceaee56d6bd92ed99745da273d4137",
+      "spdx": "CC0-1.0",
+      "origin": "Arte original generado por IA a pedido del mantenedor, autorización CC0 hasta donde pueda conceder derechos"
+    },
+    {
+      "path": "prototype/v0.1/package/contents/ui/assets/wallpapers/day.png",
+      "bytes": 3389007,
+      "gitBlob": "e9b3e08a908cc9e46706f7565877e6f2702ad9c2",
+      "sha256": "57c05a589acfc17e8adf9688cce1ee0f69cf585bd407de3c7d4956c4f0b90401",
+      "spdx": "CC0-1.0",
+      "origin": "Arte original generado por IA a pedido del mantenedor, autorización CC0 hasta donde pueda conceder derechos"
+    },
+    {
+      "path": "prototype/v0.1/package/contents/ui/assets/wallpapers/night.png",
+      "bytes": 4701188,
+      "gitBlob": "2160dfead1dd94bda94708f8def9fa66c3b780ff",
+      "sha256": "643454f74565e13782a42a0d7c5dc247a3d278f1ca5a1aa7669ecc4c96141633",
+      "spdx": "CC0-1.0",
+      "origin": "Arte original generado por IA a pedido del mantenedor, autorización CC0 hasta donde pueda conceder derechos"
+    },
+    {
+      "path": "prototype/v0.1/package/contents/ui/assets/wallpapers/sunset.png",
+      "bytes": 5014138,
+      "gitBlob": "7d0009d78e494a0754ff313f3bc74ec9f1831029",
+      "sha256": "426ad76fdab09aa28feba4d3d4b076c2638ec8ec7df02e743f949c796cf462ea",
+      "spdx": "CC0-1.0",
+      "origin": "Arte original generado por IA a pedido del mantenedor, autorización CC0 hasta donde pueda conceder derechos"
+    }
+  ],
+  "packagingEvidence": {
+    "run": 52895175688,
+    "job": 163756494393,
+    "hashesVerified": true,
+    "licenseDocIncluded": true,
+    "elfDependencies": [
+      "libQt6Core.so.6",
+      "libQt6DBus.so.6",
+      "libQt6Gui.so.6",
+      "libQt6Qml.so.6",
+      "libQt6Quick.so.6",
+      "libc.so.6",
+      "libgcc_s.so.1",
+      "libgio-2.0.so.0",
+      "libglib-2.0.so.0",
+      "libgobject-2.0.so.0",
+      "libpulse.so.0",
+      "libstdc++.so.6"
+    ],
+    "mode": "native bridge dynamically linked; own sources and five approved graphics; system dependencies not bundled by builder"
+  },
+  "excluded": [
+    "Golden Dog",
+    "so-night.gif not tracked in this cut",
+    "private local resources"
+  ],
+  "scope": "SPDX identifiers for authorized originals; no assertion of complete REUSE conformance or rights of third parties"
+}
