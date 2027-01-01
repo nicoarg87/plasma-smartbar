@@ -68,6 +68,7 @@ QQC2.Button {
     property real iconVisualScale: 1
     property url iconSource: ""
     property bool iconAnimated: false
+    property bool iconCacheBundledAnimation: false
     property bool iconAnimationEnabled: true
     // Only a permanently cropped host opts out. Never change saved artwork.
     property bool artworkSurfaceExposed: true
@@ -340,6 +341,7 @@ QQC2.Button {
                     height: iconLoader.height
                     imageUrl: control.iconSource
                     animateGif: control.iconAnimated
+                    cacheBundledAnimation: control.iconCacheBundledAnimation
                     animationAllowed: control.iconAnimationEnabled
                     cropShape: control.effectiveImageShape
                     imageRotation: control.iconRotation

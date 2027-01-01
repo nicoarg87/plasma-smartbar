@@ -9,6 +9,8 @@ Item {
     property url imageUrl: ""
     property bool animateGif: false
     property bool animationAllowed: true
+    // Opt-in only for the authorized small bundled animation; never cache arbitrary GIFs.
+    property bool cacheBundledAnimation: false
     property string cropShape: "square" // square, circle, diamond, heart, star
     property string fitMode: "fit" // fit=encajar, crop=recortar, stretch=estirar/deformar
     property real zoom: 1.0
@@ -78,7 +80,8 @@ Item {
             fillMode: artwork.fitMode === "stretch" ? Image.Stretch :
                 (artwork.fitMode === "fit" ? Image.PreserveAspectFit : Image.PreserveAspectCrop)
             smooth: true
-            cache: false
+            cache: artwork.cacheBundledAnimation && artwork.animateGif &&
+                   artwork.imageUrl.toString() === Qt.resolvedUrl("assets/so-tropical.gif").toString()
             playing: visible && artwork.visible && artwork.animationAllowed
         }
     }

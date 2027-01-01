@@ -20,6 +20,7 @@ Item {
     property bool underfill: false
     property bool animated: false
     property bool allowAnimation: false
+    property bool cacheBundled: true
     property int decodedLimit: 0
     property real artOpacity: 1
     property real artOffset: 0
@@ -33,6 +34,7 @@ Item {
         Current.LogoArtwork {
             id: actual
             anchors.fill: parent
+            cacheBundledAnimation: root.cacheBundled
             imageUrl: root.artUrl
             cropShape: root.shape
             fitMode: root.fit
@@ -169,10 +171,11 @@ Item {
         function test_each_gif_frame() {
             resetArt(); compared=0; noMaskCases=0; mismatches=[]
             root.animated=true; root.allowAnimation=false
-            root.artUrl=Qt.resolvedUrl("so-tropical.gif"); root.fit="crop"
+            root.artUrl=Qt.resolvedUrl("current/assets/so-tropical.gif"); root.fit="crop"
             tryCompare(actual,"ready",true); tryCompare(reference,"ready",true)
             let a=findChild(actual,"logoAnimatedSource"), b=findChild(reference,"logoAnimatedSource")
             verify(a.frameCount>1); compare(a.frameCount,b.frameCount)
+            compare(a.cache,true); compare(b.cache,false)
             for(const form of ["square","capsule"]) {
                 root.shape=form
                 for(let frame=0;frame<a.frameCount;frame++) {
@@ -185,10 +188,37 @@ Item {
             console.log("LOGO_ALL_GIF_FRAMES cases="+compared+" mismatch="+mismatches.length)
             verify(mismatches.length===0,mismatches.join("\n"))
         }
+        function test_cache_scope() {
+            resetArt()
+            root.cacheBundled=true; root.animated=true
+            root.artUrl=Qt.resolvedUrl("current/assets/so-tropical.gif")
+            tryCompare(actual,"ready",true)
+            let a=findChild(actual,"logoAnimatedSource")
+            tryCompare(a,"cache",true)
+            root.allowAnimation=true
+            tryCompare(a,"playing",true)
+            let first=a.currentFrame
+            tryVerify(function(){return a.currentFrame!==first},5000)
+            root.cacheBundled=false
+            tryCompare(a,"cache",false)
+            compare(findChild(actual,"logoAnimatedSource"),a)
+            compare(a.playing,true)
+            root.allowAnimation=false
+            root.artUrl=Qt.resolvedUrl("so-tropical.gif")
+            root.cacheBundled=true
+            tryCompare(actual,"ready",true)
+            tryCompare(a,"cache",false)
+            root.allowAnimation=true
+            tryCompare(a,"playing",true)
+            let later=a.currentFrame
+            tryVerify(function(){return a.currentFrame!==later},5000)
+            root.allowAnimation=false
+            console.log("LOGO_GIF_CACHE_SCOPE=opt_in_exact_bundle_only custom_uncached playback_preserved")
+        }
         function test_gif_and_transitions() {
             resetArt(); compared=0; noMaskCases=0; mismatches=[]
             root.animated=true; root.allowAnimation=false
-            root.artUrl=Qt.resolvedUrl("so-tropical.gif")
+            root.artUrl=Qt.resolvedUrl("current/assets/so-tropical.gif")
             root.fit="crop"
             for(const form of ["square","circle","square","capsule","square"]){
                 root.shape=form

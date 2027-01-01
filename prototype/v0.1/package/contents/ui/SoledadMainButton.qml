@@ -40,6 +40,7 @@ IslandButton {
                     activityShowWhenOpen: host.soActivityShowWhenOpen
                     iconSource: host.activeSoLogo
                     iconAnimated: host.activeSoLogoIsGif
+                    iconCacheBundledAnimation: host.soLogoMode === "default"
                     // Durante la demostración el logo de fondo queda oculto;
                     // no reproducir un segundo GIF innecesariamente.
                     iconAnimationEnabled: host.soLogoAnimate && !host.barColorPreviewActive

@@ -39,13 +39,14 @@ jobs:
         run: |
           set -eu
           dir="$RUNNER_TEMP/smartbar-logo-rhi"
-          mkdir -p "$dir/current" "$dir/reference"
+          mkdir -p "$dir/current/assets" "$dir/reference"
           path=prototype/v0.1/package/contents/ui/LogoArtwork.qml
           cp "$path" "$dir/current/LogoArtwork.qml"
           git -c safe.directory="$GITHUB_WORKSPACE" show "4fa611cf37779c73ad2507f30d7c73a62cfee834:$path" > "$dir/reference/LogoArtwork.qml"
           test "$(git -c safe.directory="$GITHUB_WORKSPACE" hash-object "$dir/reference/LogoArtwork.qml")" = 3113829c19f0f6f9eab5bdb95ea252983230e919
           cp prototype/v0.1/tests/visual-logo/tst_logo_artwork.qml "$dir/"
           cp prototype/v0.1/package/contents/ui/assets/so-tropical.gif "$dir/"
+          cp prototype/v0.1/package/contents/ui/assets/so-tropical.gif "$dir/current/assets/"
           python3 prototype/v0.1/tests/visual-logo/generate_images.py "$dir"
       - name: Comparar píxeles reales con OpenGL Mesa
         run: |
