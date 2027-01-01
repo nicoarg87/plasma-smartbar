@@ -681,7 +681,8 @@ for (const required of [
     'console.log("SmartBar maximizada superior:"'
 ]) assert(qml.includes(required), "Falta prioridad visual KDE: " + required);
 
-assert(qml.includes("function recoverInitialMaximizedAnchor(rows)") &&
+assert(qml.includes("function recoverInitialMaximizedAnchor(candidate)") &&
+       qml.includes("recoverInitialMaximizedAnchor(topmost)") &&
        qml.includes("RealActiveWindow.topmostMaximizedProfile(") &&
        qml.includes('console.log("SmartBar inicio anclaje: maximizada superior"'),
        "El ensayo incluye la reconciliación inicial sin nuevos botones");
