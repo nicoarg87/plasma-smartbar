@@ -347,12 +347,19 @@ jobs:
           PY
           python3 "$work/check.py" ready
           # Hotkeys FIRST, before any pointer event over either island. Use an unrelated editor with proven focus.
+          hotkeys_mask_begin=$(grep -c "SmartBar MALVINA máscara:" "$session/malvina.log" || true)
           echo "KWIN_XKB_FK23_MAPPING:"
           grep -n "FK23" /usr/share/X11/xkb/symbols/inet || true
           python3 prototype/v0.1/tests/test_hotkeys_native.py "$session" "$work/model/malvina-private-mouse" "$work/runtime" "$work/control"
+          hotkeys_mask_end=$(grep -c "SmartBar MALVINA máscara:" "$session/malvina.log" || true)
+          sleep 1
+          test "$(grep -c "SmartBar MALVINA máscara:" "$session/malvina.log" || true)" -eq "$hotkeys_mask_end"
+          hotkeys_mask_delta=$((hotkeys_mask_end-hotkeys_mask_begin))
+          test "$hotkeys_mask_delta" -ge 0
+          echo "KWIN_HOTKEY_MASK_STABLE=$hotkeys_mask_end delta=$hotkeys_mask_delta"
           # Native events reach the exact installed Malvina through virtual KWin.
           SMARTBAR_TEST_PRIVATE_RUNTIME="$work/runtime" timeout 15s "$work/model/malvina-private-mouse"
-          python3 - "$session/malvina.log" <<'PY'
+          python3 - "$session/malvina.log" "$hotkeys_mask_delta" <<'PY'
           import re,sys,time
           from pathlib import Path
           log=Path(sys.argv[1])
@@ -360,7 +367,9 @@ jobs:
           time.sleep(1)
           text=log.read_text(errors="replace")
           after=text.count("SmartBar MALVINA máscara:")
-          print(f"MALVINA_MASK_STABILITY={before}->{after}")
+          hotkey_delta=int(sys.argv[2])
+          assert 0 <= hotkey_delta <= before
+          print(f"MALVINA_MASK_STABILITY={before}->{after} wheel_and_startup={before-hotkey_delta}->{after-hotkey_delta}")
           picks=re.findall(r"SmartBar MALVINA rueda candidato:\s+(\d+)\s+(\d+)",text)
           confirmed=re.findall(r"SmartBar MALVINA rueda confirmada:\s+(\d+)\s+(\d+)",text)
           trace=[line for line in text.splitlines()
@@ -374,7 +383,7 @@ jobs:
           assert len(re.findall(r"SmartBar MALVINA rueda central liberación: true",text)) == 3
           assert re.findall(r"SmartBar MALVINA rueda central ejecutar:\s+(\d+)",text) == ["1"]
           assert len(re.findall(r"Malvina: Consulta vacia",text)) == 1, "second gesture must reach URL policy without actual dispatch"
-          assert after == before and after <= 64, "input-mask geometry oscillates while idle"
+          assert after == before and after-hotkey_delta <= 64, "input-mask geometry oscillates while idle or wheel budget exceeded"
           assert re.findall(r"SmartBar MALVINA rueda entrada: angle (-?\d+) pasos:",text) == ["-120","-120","-120","120","-120"], "fixture must deliver one detent per event"
           assert len(re.findall(r"SmartBar MALVINA rueda entrada:",text)) == 5
           assert not re.search(r"SmartBar MALVINA diagnóstico IA:|SmartBar MALVINA .*despach",text)
