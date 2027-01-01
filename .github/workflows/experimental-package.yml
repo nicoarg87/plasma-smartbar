@@ -4,6 +4,8 @@ on:
     branches: ["prototype/v0.1-islas-so"]
     paths:
       - "prototype/v0.1/empaquetar_experimental.sh"
+      - "prototype/v0.1/scripts/medir_recursos.cjs"
+      - "prototype/v0.1/scripts/resource_session.cjs"
       - "prototype/v0.1/scripts/diagnosticar_pack_local.sh"
       - "prototype/v0.1/probar_islas_juntas.sh"
       - "prototype/v0.1/instalar_experimental.py"
