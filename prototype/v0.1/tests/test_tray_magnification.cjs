@@ -45,6 +45,7 @@ Item {
     property url imageUrl: ""
     property bool animateGif: false
     property bool animationAllowed: true
+    property bool cacheBundledAnimation: false
     property string cropShape: "square"
     property string fitMode: "fit"
     property real zoom: 1
@@ -102,6 +103,7 @@ Item {
             const instance=loader.item
             verify(instance.imageUrl.toString().endsWith("fixture.gif"))
             compare(instance.animateGif,true)
+            compare(instance.cacheBundledAnimation,false)
             compare(loader.visible,false)
             button.customTextMode=true
             tryCompare(loader,"visible",true)
