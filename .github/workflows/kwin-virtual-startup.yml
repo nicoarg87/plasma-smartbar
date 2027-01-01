@@ -12,6 +12,8 @@ on:
       - "prototype/v0.1/package/**"
       - "prototype/v0.1/preview_*_input_mask.qml"
       - "prototype/v0.1/tests/kwin_wheel_real_model.py"
+      - "prototype/v0.1/tests/test_hotkeys_native.py"
+      - "prototype/v0.1/tests/malvina-wheel/kwin_private_mouse.c"
       - "prototype/v0.1/tests/t56-ssd-contract/**"
       - "prototype/v0.1/tests/t56-ssd-target/model_provider*"
   workflow_dispatch:
@@ -47,7 +49,7 @@ jobs:
           ulimit -c 0
           unset DISPLAY WAYLAND_DISPLAY WAYLAND_SOCKET QML_IMPORT_PATH QML2_IMPORT_PATH QT_PLUGIN_PATH QT_WAYLAND_SHELL_INTEGRATION KWIN_WAYLAND_NO_PERMISSION_CHECKS
           work=$(mktemp -d)
-          compositor="" control="" manager="" session="" groupfixture=""
+          compositor="" control="" manager="" session="" groupfixture="" conflictfixture=""
           cleanup() {
             rc=$?
             trap - EXIT
@@ -55,11 +57,11 @@ jobs:
               plasma-smartbar stop || kill -TERM "$manager" 2>/dev/null || true
               wait "$manager" 2>/dev/null || true
             fi
-            for pid in "$groupfixture" "$control" "$compositor"; do
+            for pid in "$groupfixture" "$conflictfixture" "$control" "$compositor"; do
               if [[ -n "$pid" ]]; then kill -TERM "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; fi
             done
             if (( rc != 0 )); then
-              for file in "$work/kwin.log" "$work/control.log" "$work/manager.log" "$work/groups.log"; do
+              for file in "$work/kwin.log" "$work/control.log" "$work/manager.log" "$work/groups.log" "$work/conflict.log" "$work/hotkeys-external.log"; do
                 [[ ! -f "$file" ]] || { echo "=== ${file##*/} ==="; tail -n 35 "$file"; }
                 if [[ "$file" == "$work/kwin.log" && -f "$file" ]]; then grep -E 'KWIN_UTILS|window_management|applications.menu' "$file" | tail -n 35 || true; fi
               done
@@ -173,11 +175,39 @@ jobs:
           cat > "$work/control.cpp" <<'CPP'
           #include <QApplication>
           #include <QLabel>
+          #include <QLineEdit>
+          #include <QAction>
+          #include <KGlobalAccel>
           #include <QTimer>
           #include <QWindow>
           #include <cstdio>
           int main(int argc,char **argv) {
               QApplication app(argc,argv);
+              if (argc==2 && QString::fromLocal8Bit(argv[1])==QStringLiteral("--conflict")) {
+                  QAction action(QStringLiteral("Private launcher fixture"));
+                  action.setObjectName(QStringLiteral("foreignLauncher"));
+                  action.setProperty("componentName",QStringLiteral("org.smartbar.eb23.foreign"));
+                  action.setProperty("componentDisplayName",QStringLiteral("Private external launcher"));
+                  const QList<QKeySequence> keys{QKeySequence(int(Qt::MetaModifier)),QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_F11)};
+                  if (!KGlobalAccel::setGlobalShortcut(&action,keys) || KGlobalAccel::self()->shortcut(&action)!=keys) return 7;
+                  QObject::connect(&action,&QAction::triggered,&app,[]{
+                      std::puts("FOREIGN_LAUNCHER_ACTIVATED"); std::fflush(stdout);
+                  });
+                  std::puts("FOREIGN_LAUNCHER_READY"); std::fflush(stdout);
+                  return app.exec();
+              }
+              if (argc==2 && QString::fromLocal8Bit(argv[1])==QStringLiteral("--hotkeys")) {
+                  app.setDesktopFileName(QStringLiteral("org.smartbar.eb23.hotkeys"));
+                  QLineEdit editor;
+                  editor.setWindowTitle(QStringLiteral("Private foreign keyboard-focus editor"));
+                  QObject::connect(&editor,&QLineEdit::textEdited,&app,[&]{
+                      std::printf("EXTERNAL_TYPED active=%d focused=%d\n",editor.isActiveWindow(),editor.hasFocus());
+                      std::fflush(stdout);
+                  });
+                  editor.showMaximized();
+                  editor.setFocus();
+                  return app.exec();
+              }
               app.setDesktopFileName(QStringLiteral("org.smartbar.eb23.control"));
               QLabel window(QStringLiteral("Ventana de control EB23"));
               window.setWindowTitle(QStringLiteral("SmartBar EB23 control"));
@@ -198,7 +228,7 @@ jobs:
               return app.exec();
           }
           CPP
-          g++ -std=c++17 -fPIC "$work/control.cpp" $(pkg-config --cflags --libs Qt6Widgets) -o "$work/control"
+          g++ -std=c++17 -fPIC "$work/control.cpp" $(pkg-config --cflags --libs Qt6Widgets) -I/usr/include/KF6/KGlobalAccel -lKF6GlobalAccel -o "$work/control"
           QT_QPA_PLATFORM=wayland "$work/control" > "$work/control.log" 2>&1 &
           control=$!
           for _ in $(seq 1 100); do
@@ -220,6 +250,16 @@ jobs:
           printf '[plasma-smartbar-v01-runtime-themes]\nautomaticEnabled=false\n[plasma-smartbar-v01-fixed-input-positions]\ngeneralSoledadOffsetV1=127\n' > "$XDG_CONFIG_HOME/PlasmaSmartBar/LayerShellProbe.conf"
           test -x "$binary"
           test ! -e "$XDG_CONFIG_HOME/autostart/plasma-smartbar-experimental.desktop"
+          # Reproduce the real desktop's reserved Meta key with a private
+          # KDE action; leave the owner's other binding intact on reassignment.
+          QT_QPA_PLATFORM=wayland "$work/control" --conflict > "$work/conflict.log" 2>&1 &
+          conflictfixture=$!
+          for _ in $(seq 1 100); do
+            grep -q FOREIGN_LAUNCHER_READY "$work/conflict.log" && break
+            kill -0 "$conflictfixture"
+            sleep .1
+          done
+          grep -F FOREIGN_LAUNCHER_READY "$work/conflict.log"
           # Keep the actual manager process as our child; its stop verb uses
           # identity/pidfd. Software Quick rendering on virtual Wayland only.
           QT_QUICK_BACKEND=software WAYLAND_DEBUG=client plasma-smartbar run --foreground > "$work/manager.log" 2>&1 &
@@ -306,6 +346,10 @@ jobs:
               raise SystemExit("KWIN_PAIR_NOT_READY: "+why)
           PY
           python3 "$work/check.py" ready
+          # Hotkeys FIRST, before any pointer event over either island. Use an unrelated editor with proven focus.
+          echo "KWIN_XKB_FK23_MAPPING:"
+          grep -n "FK23" /usr/share/X11/xkb/symbols/inet || true
+          python3 prototype/v0.1/tests/test_hotkeys_native.py "$session" "$work/model/malvina-private-mouse" "$work/runtime" "$work/control"
           # Native events reach the exact installed Malvina through virtual KWin.
           SMARTBAR_TEST_PRIVATE_RUNTIME="$work/runtime" timeout 15s "$work/model/malvina-private-mouse"
           python3 - "$session/malvina.log" <<'PY'
@@ -336,9 +380,6 @@ jobs:
           assert not re.search(r"SmartBar MALVINA diagnóstico IA:|SmartBar MALVINA .*despach",text)
           print("KWIN_MALVINA_WHEEL_VERIFIED=5/5 confirm=2/2 second_click_policy=1/1 native_private_pointer")
           PY
-          echo "KWIN_XKB_FK23_MAPPING:"
-          grep -n "FK23" /usr/share/X11/xkb/symbols/inet || true
-          python3 prototype/v0.1/tests/test_hotkeys_native.py "$session" "$work/model/malvina-private-mouse" "$work/runtime"
           rm -f "$mouseDesktop"
           # Check supervisor holds the lock; stop via real manager.
           if flock -n "$logroot/.islas-juntas.lock" true; then echo 'lock not held'; exit 1; fi

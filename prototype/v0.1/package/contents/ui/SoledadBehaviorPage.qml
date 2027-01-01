@@ -28,7 +28,7 @@ QQC2.ScrollView {
                         QQC2.Label {
                             text: settings.globalShortcutBackend && settings.globalShortcutBackend.supported
                                 ? "Predeterminados: Super → Soledad; Copilot o Super+Espacio → Malvina. Podés invertirlos o cambiar las teclas en los atajos de KDE. Si están ocupados, KDE permite resolver el conflicto de forma explícita."
-                                : "El paquete actual no incluye el puente de atajos globales de KDE."
+                                : "El paquete actual no incluye el puente de atajos globales de KDE. No puede abrir las islas desde otras aplicaciones."
                             wrapMode: Text.WordWrap
                             color: "#ddd6e8"
                             Layout.fillWidth: true
@@ -37,9 +37,24 @@ QQC2.ScrollView {
                             visible: settings.globalShortcutBackend && settings.globalShortcutBackend.supported
                             text: settings.globalShortcutBackend && settings.globalShortcutBackend.assignedKeys
                                 ? "Asignación de esta isla: " + settings.globalShortcutBackend.assignedKeys
-                                : "Esta isla aún no tiene un atajo asignado; revisá los conflictos en KDE."
+                                : "Esta isla no tiene una asignación global activa."
                             wrapMode: Text.WordWrap
                             color: "#ddd6e8"
+                            Layout.fillWidth: true
+                        }
+                        QQC2.Label {
+                            visible: settings.globalShortcutBackend && settings.globalShortcutBackend.supported &&
+                                settings.globalShortcutBackend.registrationState !== "assigned"
+                            text: {
+                                if (!settings.globalShortcutBackend) return ""
+                                const backend = settings.globalShortcutBackend
+                                if (backend.registrationState === "conflict")
+                                    return "Atajo ocupado: " + backend.registrationDetail +
+                                        ". Reasignalo en KDE para usarlo desde cualquier aplicación."
+                                return backend.registrationDetail || "Esperando el registro global de KDE."
+                            }
+                            wrapMode: Text.WordWrap
+                            color: "#f5c58b"
                             Layout.fillWidth: true
                         }
                         QQC2.Button {

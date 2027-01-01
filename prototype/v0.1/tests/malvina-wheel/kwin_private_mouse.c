@@ -45,6 +45,8 @@ static void axis(int amount) {
 int main(int argc,char **argv) {
     if (argc==2 && !strcmp(argv[1],"--copilot")) keyboard_mode=1;
     else if (argc==2 && !strcmp(argv[1],"--super")) keyboard_mode=2;
+    else if (argc==2 && !strcmp(argv[1],"--meta-space")) keyboard_mode=3;
+    else if (argc==2 && !strcmp(argv[1],"--focus-external")) keyboard_mode=4;
     else if (argc!=1) return 2;
     // Fail closed outside the named CI compositor and its private runtime.
     const char *socket=getenv("WAYLAND_DISPLAY"), *runtime=getenv("XDG_RUNTIME_DIR"),
@@ -62,10 +64,25 @@ int main(int argc,char **argv) {
     }
     org_kde_kwin_fake_input_authenticate(input,"SmartBar CI","Private virtual Malvina regression");
     if (!sync_pause(display,100)) return 5;
+    if (keyboard_mode==4) {
+        // Click the private maximized editor, well away from either island.
+        // A real text event proves this foreign application owns keyboard focus.
+        move(640,400);
+        if (!sync_pause(display,150)) return 5;
+        click(BTN_LEFT);
+        if (!sync_pause(display,200)) return 5;
+        org_kde_kwin_fake_input_keyboard_key(input,KEY_A,WL_KEYBOARD_KEY_STATE_PRESSED);
+        if (!sync_pause(display,50)) return 5;
+        org_kde_kwin_fake_input_keyboard_key(input,KEY_A,WL_KEYBOARD_KEY_STATE_RELEASED);
+        if (!sync_pause(display,100)) return 5;
+        wl_display_disconnect(display);
+        puts("SMARTBAR_EXTERNAL_TEST_PRIVATE_KEYS_SENT=A");
+        return 0;
+    }
     if (keyboard_mode) {
         // Conventional Copilot scancode sequence, only in this private compositor.
-        const uint32_t keys[]={KEY_LEFTMETA,KEY_LEFTSHIFT,KEY_F23};
-        const int count=keyboard_mode==1?3:1;
+        const uint32_t keys[]={KEY_LEFTMETA,keyboard_mode==3?KEY_SPACE:KEY_LEFTSHIFT,KEY_F23};
+        const int count=keyboard_mode==1?3:keyboard_mode==3?2:1;
         for (int i=0;i<count;++i) {
             org_kde_kwin_fake_input_keyboard_key(input,keys[i],WL_KEYBOARD_KEY_STATE_PRESSED);
             if (!sync_pause(display,50)) return 5;
@@ -75,7 +92,7 @@ int main(int argc,char **argv) {
             if (!sync_pause(display,50)) return 5;
         }
         wl_display_disconnect(display);
-        puts(keyboard_mode==1?"SMARTBAR_COPILOT_TEST_PRIVATE_KEYS_SENT=Meta+Shift+F23":"SMARTBAR_SUPER_TEST_PRIVATE_KEYS_SENT=Meta_only");
+        puts(keyboard_mode==1?"SMARTBAR_COPILOT_TEST_PRIVATE_KEYS_SENT=Meta+Shift+F23":keyboard_mode==3?"SMARTBAR_META_SPACE_TEST_PRIVATE_KEYS_SENT=Meta+Space":"SMARTBAR_SUPER_TEST_PRIVATE_KEYS_SENT=Meta_only");
         return 0;
     }
     // Hover reveals Malvina. Use the actual magnifier, then tabs and providers.

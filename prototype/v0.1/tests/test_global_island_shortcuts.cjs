@@ -10,6 +10,8 @@ const focus=read("package/contents/ui/GlobalShortcutFocus.qml");
 const launcher=read("package/contents/ui/LayerShellLauncherWindow.qml");
 const settings=read("package/contents/ui/SoledadBehaviorPage.qml");
 for(const marker of ["KGlobalAccel::setGlobalShortcut(m_action, defaults)","Qt::MetaModifier","Qt::META | Qt::SHIFT | Qt::Key_F23","Qt::META | Qt::SHIFT | Qt::Key_TouchpadOff","Qt::META | Qt::Key_Space","setAutoRepeat(false)","openSoledad","openMalvina","org.plasmasmartbar.Islands","WatchForRegistration","componentDisplayName"]) assert(cpp.includes(marker),marker);
+assert(cpp.includes("KGlobalAccel::globalShortcutsByKey(key)") && cpp.includes("SmartBar atajo global recibido:") && cpp.includes("registrationState") && cpp.includes("registrationDetail"));
+assert(settings.includes("registrationState") && settings.includes("Atajo ocupado:"));
 assert(!/stealShortcutSystemwide|removeAllShortcuts|kglobalshortcutsrc|\/dev\/input|NoAutoloading|startService\(/.test(cpp.replace(/\/\/[^\n]*/g,"")),"No global grabbing/stealing/config writes");
 assert(main.indexOf("GlobalIslandShortcuts globalShortcuts(")<main.indexOf("engine.load("));
 assert(main.includes("QTimer::singleShot(0, &globalShortcuts, &GlobalIslandShortcuts::start)"));

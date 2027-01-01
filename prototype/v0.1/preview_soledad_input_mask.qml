@@ -812,8 +812,15 @@ Window {
     Connections {
         target: smartbarGlobalShortcuts
         function onActivated() {
-            if (!smartbarContinuousMode || !probe.visible || bar.realTrackedFullscreen ||
-                    probe.snapshotRealWindows().some(function(row) { return row.fullscreen && !row.minimized })) return
+            if (!smartbarContinuousMode || !probe.visible) {
+                console.warn("SmartBar atajo Soledad: host no disponible")
+                return
+            }
+            if (bar.realTrackedFullscreen ||
+                    probe.snapshotRealWindows().some(function(row) { return row.fullscreen && !row.minimized })) {
+                console.log("SmartBar atajo Soledad: omitido por fullscreen")
+                return
+            }
             bar.openInstalledLauncher("so")
             if (bar.launcherRequestedOpen) {
                 probe.shortcutLauncherOpened = true

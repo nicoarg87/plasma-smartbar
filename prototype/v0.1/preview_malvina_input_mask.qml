@@ -167,8 +167,14 @@ Window {
     Connections {
         target: smartbarGlobalShortcuts
         function onActivated() {
-            if (!smartbarContinuousMode || !probe.bridgePrepared || !probe.visible ||
-                    probe.snapshotFullscreen()) return
+            if (!smartbarContinuousMode || !probe.bridgePrepared || !probe.visible) {
+                console.warn("SmartBar atajo Malvina: host no disponible")
+                return
+            }
+            if (probe.snapshotFullscreen()) {
+                console.log("SmartBar atajo Malvina: omitido por fullscreen")
+                return
+            }
             const opened = bar.toggleMalvinaFromGlobalShortcut()
             if (opened) Qt.callLater(function() {
                 if (bar.malvinaShortcutSearchOpen && probe.visible) shortcutFocus.request()
