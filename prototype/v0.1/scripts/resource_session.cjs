@@ -65,11 +65,10 @@ function readRange(fd,offset,length){
     }
     return buffer;
 }
-function withMalvinaLog(targets,fn){
+function withMalvinaLog(targets,readProcess,fn){
     let fd;
     try{
         const dir=sessionDir(targets), t=targets.find(x=>x.label==="malvina");
-        const {readProcess}=require("./medir_recursos.cjs");
         if(!t||readProcess(t.pid).start!==t.start)throw Error("identidad modificada");
         fd=fs.openSync(path.join(dir,"malvina.log"),fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW|fs.constants.O_NONBLOCK);
         const st=fs.fstatSync(fd,{bigint:true});
@@ -83,17 +82,17 @@ function withMalvinaLog(targets,fn){
         return value;
     }catch{return null;}finally{if(fd!==undefined)fs.closeSync(fd);}
 }
-function visibilityStart(targets){
-    return withMalvinaLog(targets,(fd,st)=>{
+function visibilityStart(targets,readProcess){
+    return withMalvinaLog(targets,readProcess,(fd,st)=>{
         const offset=Math.max(0,st.size-visibilityTailLimit);
         const tail=readRange(fd,offset,st.size-offset);
         const states=visibilityMarkers(tail,offset!==0);
         return {dev:st.dev,ino:st.ino,size:st.size,offset,tail,state:states.at(-1)??null};
     });
 }
-function visibilityFinish(targets,before){
+function visibilityFinish(targets,before,readProcess){
     if(!before)return null;
-    return withMalvinaLog(targets,(fd,st)=>{
+    return withMalvinaLog(targets,readProcess,(fd,st)=>{
         const delta=st.size-before.size;
         if(st.dev!==before.dev||st.ino!==before.ino||delta<0||delta>visibilityDeltaLimit||
            !readRange(fd,before.offset,before.tail.length).equals(before.tail))return null;

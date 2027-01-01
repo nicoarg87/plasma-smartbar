@@ -13,6 +13,8 @@ on:
       - "prototype/v0.1/preview_*_input_mask.qml"
       - "prototype/v0.1/tests/kwin_wheel_real_model.py"
       - "prototype/v0.1/tests/test_hotkeys_native.py"
+      - "prototype/v0.1/scripts/medir_recursos.cjs"
+      - "prototype/v0.1/scripts/resource_session.cjs"
       - "prototype/v0.1/tests/malvina-wheel/kwin_private_mouse.c"
       - "prototype/v0.1/tests/t56-ssd-contract/**"
       - "prototype/v0.1/tests/t56-ssd-target/model_provider*"

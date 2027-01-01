@@ -136,9 +136,9 @@ async function main(){
     const checkoutBefore=smartbar?cleanCheckout(path.resolve(__dirname,"..")):null;
     const session=smartbar?require("./resource_session.cjs"):null;
     const launchBefore=smartbar?session.readSession(targets,executableSha256):null;
-    const visibilityBefore=launchBefore?session.visibilityStart(targets):null;
+    const visibilityBefore=launchBefore?session.visibilityStart(targets,readProcess):null;
     const report=await sample(targets,scenario,{intervalMs:Number(interval),count:Number(count),detailed,graphicsEnergy});
-    const visibilityAfter=visibilityBefore?session.visibilityFinish(targets,visibilityBefore):null;
+    const visibilityAfter=visibilityBefore?session.visibilityFinish(targets,visibilityBefore,readProcess):null;
     if(smartbar){
         if(fingerprintPair(targets)!==executableSha256)throw Error("ejecutable modificado durante muestreo");
         if(installed){
