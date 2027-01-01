@@ -41,11 +41,13 @@ const context=vm.createContext({
     bar:{islandOffset:0}, rows:[],
     snapshotRealWindows(){ scans++; return context.rows; },
     SoledadPositionProfiles:{readProfiles(json){reads++;return JSON.parse(json);}},
-    console:{log(...args){logs.push(args);}}, Qt:{callLater(cb){queue.push(cb);}},
-    remainingStateRechecks:0, stateRecheckTimer:{restart(){restarts++;}}
+    console:{log(...args){logs.push(args);}}, Qt:{callLater(cb){if(!queue.includes(cb)) queue.push(cb);}},
+    remainingStateRechecks:0, pendingWindowRecheckReasons:[], stateRecheckTimer:{restart(){restarts++;}}
 });
-vm.runInContext(fn("reportKdeState")+"\n"+fn("reportProfileState")+"\n"+fn("scheduleWindowRecheck"),context);
-context.probe={refreshExternalWindow(){},reportKdeState:context.reportKdeState};
+vm.runInContext(fn("reportKdeState")+"\n"+fn("reportProfileState")+"\n"+fn("scheduleWindowRecheck")+(source.includes("function reportPendingWindowRechecks(") ? "\n"+fn("reportPendingWindowRechecks") : ""),context);
+let refreshes=0;
+context.probe={refreshExternalWindow(){refreshes++;},reportKdeState:context.reportKdeState,
+    reportPendingWindowRechecks:context.reportPendingWindowRechecks};
 const flush=()=>{while(queue.length)queue.shift()();};
 context.scheduleWindowRecheck("inicio");flush();
 assert.equal(scans,1); assert.equal(reads,1); assert.equal(logs.length,1);
@@ -67,4 +69,33 @@ assert.match(logs.at(-1).join(" "),/"stackingOrder":5/);
 context.rows=[];context.scheduleWindowRecheck("ventana retirada");flush();
 assert.match(logs.at(-1).join(" "),/estados=\[\]/);
 assert.equal(restarts,4);
+
+// KDE puede notificar varios roles de muchas ventanas en la misma vuelta
+// del bucle. Todos los callbacks originales leen la misma instantánea final.
+context.rows=Array.from({length:48},(_,i)=>({appId:"app"+i,active:i===0,
+    maximized:true,minimized:false,fullscreen:false,stackingOrder:i}));
+const before={scans,reads,logs:logs.length,restarts,refreshes};
+for(let i=0;i<48;i++) {
+    context.scheduleWindowRecheck("apilamiento");
+    context.scheduleWindowRecheck("foco");
+}
+context.rows[47].fullscreen=true;
+flush();
+assert.equal(scans-before.scans,1,"Una lectura de diagnóstico por ráfaga, no 96");
+assert.equal(reads-before.reads,1,"Una lectura de perfiles");
+assert.equal(logs.length-before.logs,1,"Un informe forzado del estado final");
+assert.equal(refreshes-before.refreshes,1,"Mismo refresh de control coalescido por Qt");
+assert.equal(restarts-before.restarts,96,"Conservar reinicio de asentamiento en cada señal");
+assert.equal(context.remainingStateRechecks,12);
+assert.equal(context.pendingWindowRecheckReasons.length,0);
+assert.match(logs.at(-1).join(" "),/senal apilamiento x48, foco x48/);
+assert.match(logs.at(-1).join(" "),/"fullscreen":true/);
+context.scheduleWindowRecheck("fullscreen");flush();
+assert.match(logs.at(-1).join(" "),/senal fullscreen/);
+assert.equal(scans-before.scans,2,"Siguiente vuelta conserva diagnóstico independiente");
+const silent=scans;
+context.scheduleWindowRecheck();flush();
+assert.equal(scans,silent,"Recheck sin motivo nunca fuerza diagnóstico");
+console.log("WINDOW_AUDIT_BURST: 96 señales, 1 lectura, 1 diagnóstico; control y asentamiento intactos");
+
 console.log("WINDOW_AUDIT_IDLE: 3600 ticks modeled, 0 scans installed; events, profiles, settling and probe retained");

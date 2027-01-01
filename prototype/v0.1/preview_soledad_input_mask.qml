@@ -235,12 +235,31 @@ Window {
     // roles después de crear/eliminar las ventanas. Releer unos segundos,
     // sin controlar ventanas ni usar polling permanente.
     property int remainingStateRechecks: 0
+    // Los callbacks anónimos de cada señal no se agrupan en Qt.callLater.
+    // Un solo informe por ráfaga conserva todos los motivos y cantidades,
+    // leyendo el estado final del modelo una vez. El circuito de control
+    // y los 12 reintentos de asentamiento siguen intactos.
+    property var pendingWindowRecheckReasons: []
+    function reportPendingWindowRechecks() {
+        const reasons = pendingWindowRecheckReasons
+        pendingWindowRecheckReasons = []
+        if (reasons.length === 0) return
+        const summary = reasons.map(function(entry) {
+            return entry.count === 1 ? entry.reason : entry.reason + " x" + entry.count
+        }).join(", ")
+        probe.reportKdeState("senal " + summary, true)
+    }
     function scheduleWindowRecheck(reason) {
         Qt.callLater(probe.refreshExternalWindow)
-        if (typeof reason === "string" && reason.length > 0)
-            Qt.callLater(function() {
-                probe.reportKdeState("senal " + reason, true)
+        if (typeof reason === "string" && reason.length > 0) {
+            const queueReport = pendingWindowRecheckReasons.length === 0
+            const entry = pendingWindowRecheckReasons.find(function(item) {
+                return item.reason === reason
             })
+            if (entry) entry.count++
+            else pendingWindowRecheckReasons.push({reason: reason, count: 1})
+            if (queueReport) Qt.callLater(probe.reportPendingWindowRechecks)
+        }
         remainingStateRechecks = 12
         stateRecheckTimer.restart()
     }
