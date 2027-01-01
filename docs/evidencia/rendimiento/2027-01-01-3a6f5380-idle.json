@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "kind": "native_sample_extract_and_descriptive_comparison",
+  "date": "2027-01-01",
+  "policyBlob": "e8aeb3cf2752918c34d8d25c084c6db6a4e227f0",
+  "originalSamplerSchemaVersion": 3,
+  "scenario": "idle",
+  "environment": {
+    "platform": "linux",
+    "arch": "x64",
+    "node": "22.23.1",
+    "clockTicksPerSecond": 100,
+    "pageSizeBytes": 4096
+  },
+  "requestedIntervalMs": 1000,
+  "source": "Salida de terminal pegada por el mantenedor; extracto fiel, no es ejecución local del asistente.",
+  "targetSelection": "unique_installed_smartbar_pair_same_executable",
+  "provenance": {
+    "executableSha256": "6cd5a80ba0f85eee2d220153aa9ff8f02b622a874ae32aeb82bc40cc84503fb4",
+    "sourceRevision": null,
+    "scope": "running_executable_only",
+    "checkoutRevision": null,
+    "checkoutScope": "clean_checkout_observed_at_sample_boundaries_not_loaded_source",
+    "launch": {
+      "artifactSha256": "6cd5a80ba0f85eee2d220153aa9ff8f02b622a874ae32aeb82bc40cc84503fb4",
+      "checkoutRevision": null,
+      "scope": "launch_record_matched_to_pair_not_loaded_source"
+    },
+    "installedSelectionRevision": "3a6f53806b87f54085765a8a6954fdc6497ccf76",
+    "installedSelectionScope": "selected_release_paths_and_inode_at_boundaries_not_loaded_source"
+  },
+  "processes": [
+    {
+      "label": "soledad",
+      "samples": 61,
+      "durationMs": 62337,
+      "cpuMeanPercent": 11.807,
+      "cpuPeakIntervalPercent": 14.435,
+      "rssMeanBytes": 280088576,
+      "rssPeakBytes": 280088576,
+      "pssSamples": 61,
+      "pssMeanBytes": 156008767,
+      "pssPeakBytes": 156064768,
+      "threadPeakCount": 21,
+      "threadOmittedReads": 0,
+      "unmatchedThreadIntervals": 0,
+      "observedThreads": 21,
+      "topThreadCpuPercent": [
+        5.775,
+        3.465,
+        0.321,
+        0.289,
+        0.257,
+        0.257,
+        0.257,
+        0.257
+      ],
+      "gpu": {
+        "supportedSamples": 61,
+        "omittedFdinfoReads": 0,
+        "matchedEngineIntervals": 300,
+        "unmatchedEngineIntervals": 0,
+        "counterRegressions": 0,
+        "renderBusyMs": 383.33568,
+        "otherEnginesBusyMs": 0
+      }
+    },
+    {
+      "label": "malvina",
+      "samples": 61,
+      "durationMs": 62335,
+      "cpuMeanPercent": 0.064,
+      "cpuPeakIntervalPercent": 0.964,
+      "rssMeanBytes": 224096256,
+      "rssPeakBytes": 224096256,
+      "pssSamples": 61,
+      "pssMeanBytes": 111149056,
+      "pssPeakBytes": 111149056,
+      "threadPeakCount": 12,
+      "threadOmittedReads": 0,
+      "unmatchedThreadIntervals": 0,
+      "observedThreads": 12,
+      "topThreadCpuPercent": [
+        0.048,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "gpu": {
+        "supportedSamples": 61,
+        "omittedFdinfoReads": 0,
+        "matchedEngineIntervals": 300,
+        "unmatchedEngineIntervals": 0,
+        "counterRegressions": 0,
+        "renderBusyMs": 0,
+        "otherEnginesBusyMs": 0
+      }
+    }
+  ],
+  "energy": {
+    "scope": "package_zones_not_processes",
+    "supportedSamples": 0,
+    "omittedReads": 122,
+    "unmatchedZoneIntervals": 0,
+    "discontinuities": 0,
+    "zones": []
+  },
+  "malvinaVisibility": {
+    "scope": "malvina_logical_visibility_from_private_log_not_compositor",
+    "stateAtStart": null,
+    "stateAtEnd": null,
+    "loggedTransitions": 0,
+    "classification": "unknown"
+  },
+  "comparison": {
+    "kind": "descriptive_only_visibility_not_established",
+    "againstEB32": {
+      "revision": "3d8b969d0967c6f754ad45887acefee485aed3b0",
+      "previous": {
+        "cpu": 15.798,
+        "pssMiB": 291.247198
+      },
+      "current": {
+        "cpu": 11.871,
+        "pssMiB": 254.781554
+      },
+      "cpuDeltaPercentagePoints": -3.927,
+      "relativeCpuChangePercent": -24.857577,
+      "soledadCpuChangePercent": -1.411156,
+      "malvinaCpuChangePercent": -98.325484,
+      "pssDeltaMiB": -36.465644,
+      "pssRelativeChangePercent": -12.520513
+    },
+    "againstEB19": {
+      "previous": {
+        "cpu": 11.733,
+        "pssMiB": 253.078877
+      },
+      "current": {
+        "cpu": 11.871,
+        "pssMiB": 254.781554
+      },
+      "cpuDeltaPercentagePoints": 0.138,
+      "pssDeltaMiB": 1.702677
+    },
+    "soledadShareOfCombinedCpuPercent": 99.460871,
+    "renderBusyMsPerSecond": {
+      "soledad": 6.149409,
+      "malvina": 0
+    }
+  },
+  "limitations": [
+    "CPU porcentaje de un núcleo lógico, no total máquina; RSS no sumar como memoria física única; PSS agregado descriptivo.",
+    "No conocemos estado visual real, ni hay marcador lógico inicial reconocido o transición reconocida en intervalo; 0 transiciones no acredita ocultamiento; no atribuir variación de CPU a corrección.",
+    "DRM: tiempo de motor/cliente, no utilización total ni energía; GPU render de Malvina 0 en los contadores observados, no afirma ausencia de todo trabajo gráfico.",
+    "Energía sin muestras disponibles; no estimar W/J.",
+    "Selección/huella y arranque coincidentes, no acredita QML cargado ni integridad manifiesto.",
+    "Sin E/S, latencia, procesos hijos, medición física continua; comparación no controlada por estado visual."
+  ]
+}
