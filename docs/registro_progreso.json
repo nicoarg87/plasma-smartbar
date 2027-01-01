@@ -5684,5 +5684,80 @@
       ],
       "next": "Confirmar CI complementaria; T40 sólo costes y equivalencia demostrables; #56/#57 preflight y captura física pendientes; T56/#50 diferida."
     }
+  },
+  {
+    "id": "2027-01-01-t54-g01-atajos-globales",
+    "kind": "progress",
+    "task": "T54-G01",
+    "stage": "Registro global configurable y activación real en KWin privado verificados",
+    "evidence": {
+      "task": "T54-G01",
+      "policyBlob": "e8aeb3cf2752918c34d8d25c084c6db6a4e227f0",
+      "scope": "Hotkeys globales predeterminados Super, Copilot (ambas traducciones XKB) y registro de Meta+Espacio; inversión configurable; apertura/foco/cierre y señal visual. No instalación física, conflicto local ni beta.",
+      "acceptance": "Registro KDE sin usurpar teclas, apertura/foco por teclas reales inyectadas en compositor privado con asignaciones normales e invertidas, restauración y aislamiento, regresiones Node, CI de paquete y documentación.",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "static",
+        "node",
+        "ci",
+        "native",
+        "document"
+      ],
+      "commits": [
+        "4c65a33c88567b0afa74d714298e39a23a743e4a",
+        "b9d959502befd6477c17b2c9df1afe18b21c5fdf"
+      ],
+      "checks": [
+        {
+          "kind": "static",
+          "result": "pass",
+          "evidence": "20 blobs del corte inicial y cinco de corrección exactos; inspección de KGlobalAccel, separación local/global, guardas y mapeo XKB efectivo; sin modificar panel ni ajustes KDE ajenos."
+        },
+        {
+          "kind": "node",
+          "result": "pass",
+          "evidence": "53164201296 job 164631391357, 184/184; GLOBAL_ISLAND_SHORTCUTS incluye política productiva y foco acotado."
+        },
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "Auditoría 53164201300, paquete 53164201359, dependencias 53164201315, rueda Qt 53164201371, jobs exitosos; distribución Arch 53164201281 exitosa, Debian aún en curso al redactar documentación."
+        },
+        {
+          "kind": "native",
+          "result": "pass",
+          "evidence": "Primer KWin 53163643960 falla Copilot sintético por traducción FK23 (XKB comprobado); 53164201302 job 164631391165 KWIN_GLOBAL_SHORTCUTS=Super+Copilot default_and_swapped focus cue_on_off real_private_keys; asignaciones [268435456] [318767174, 318767378, 268435488]; Meta+Espacio registrado, no inyectado por separado; READY/STOP 2/2; panel, apariencia y preferencias conservados."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "main 69595ffc3a50da528f1f4db3b5cbbb591ec2caaa releído exacto por cinco blobs, incluyendo requisitos y primer fallo, evidencia final y pendientes."
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "5f20468cadcc9939f4b1aeb5283300947cc7a1c6"
+        },
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "97c7705f4929172de21fa0a10241bd04e93f1a79"
+        },
+        {
+          "path": "docs/MANUAL_MAESTRO.md",
+          "blob": "df34546d729170b225f55ace327ff10c40952d1d"
+        },
+        {
+          "path": "docs/ARQUITECTURA_MODULAR.md",
+          "blob": "2347f366783e0cb9b4a409b11447bc3c9317b78a"
+        },
+        {
+          "path": "ROADMAP.md",
+          "blob": "5721906cbe40f71df8bb3d76dc705b58a7e17ed5"
+        }
+      ],
+      "next": "Retomar T40 con coste y equivalencia probados; #56/#57 captura física tras preflight; observar conflictos/teclado Copilot real al desplegar corte acumulativo. T56/#50 diferida."
+    }
   }
 ]
