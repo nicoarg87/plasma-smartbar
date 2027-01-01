@@ -5489,5 +5489,67 @@
       ],
       "next": "T50/T04-B revisar T41/T45, T46 atribución/REUSE, T47 física; T40/#56/#57 y T56 diferida."
     }
+  },
+  {
+    "id": "2027-01-01-t41-a01-nombres-accesibles",
+    "kind": "progress",
+    "task": "T41-A01",
+    "stage": "Etiquetas verificadas en alcance de contrato y arranque Qt",
+    "evidence": {
+      "task": "T41-A01",
+      "policyBlob": "e8aeb3cf2752918c34d8d25c084c6db6a4e227f0",
+      "scope": "Nombres/descripciones accesibles de SO/bandeja/agarre, no certificación de AT-SPI, contraste, foco, navegación ni hardware.",
+      "acceptance": "Usar propiedades Accessible sin cambios visibles de acciones, comprobar expresiones reales, prueba negativa/positiva, suite y arranque KWin virtual, documentación.",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "static",
+        "node",
+        "ci",
+        "native",
+        "document"
+      ],
+      "commits": [
+        "f2387ebd2133f917f52c80ca73fc424cdd61bf33"
+      ],
+      "checks": [
+        {
+          "kind": "static",
+          "result": "pass",
+          "evidence": "Compare 4 archivos, exclusivamente 6 propiedades Accessible en tres controles y test; cuatro blobs exactos."
+        },
+        {
+          "kind": "node",
+          "result": "pass",
+          "evidence": "Original falla etiqueta ausente, candidato 9 contratos; 53155170886 job 164603053558 182/182."
+        },
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "53155170886 Node, 53155170949 auditoría job 164603053168 terminal success; cero errores sintaxis/imports producción/duplicados XML, tres hashes. Distribución 53155170880 Arch 164603052940 y Debian 164603053189 ambos success confirmados después del registro documental."
+        },
+        {
+          "kind": "native",
+          "result": "pass",
+          "evidence": "KWin virtual 53155171020 job 164603053260 success: logs KWIN_PAIR_READY=2/2 roots=2/2 layer_shell_buffers=2/2 stable_samples=5, STOP 2/2, ISOLATION panel_unchanged appearance_unchanged prefs_preserved lock_released control_alive compositor_alive uninstall_ok. Arranque nativo virtual, no prueba lectora."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Plan/Estado 3ec61dd7c1f1ddba1d81d0333a490469a12cb7ce exactos releídos. Paquete local 53155170883 pendiente al registrar."
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "c6fd08dfe8f934ae454a4656811ab186f15cbe32"
+        },
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "605e7669b2516d7d677ebcf9676127103fa40bd4"
+        }
+      ],
+      "next": "T41 restante accesibilidad AT-SPI/contraste; revisar CI complementaria; T45/T46/T47 y T50/T04-B; #56/#57 física; T56 no reactivar."
+    }
   }
 ]
