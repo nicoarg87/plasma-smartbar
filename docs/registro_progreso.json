@@ -5775,5 +5775,91 @@
       "evidence": "d4543eeddd0d366c2d5f27603cb039a16df4aae6, bb413414ee71ac7e7752a8d0634f72346ee25732, f10b0ddeff6032703a842f08c367cb9ab29a6dde; Node 184/184 en 53166310438 y 53166606099; primer KWin error de enlace Qt DBus del fixture; segundo 53166606098 job 164638967572 demuestra conflicto, reasignación, Soledad global y Malvina sin foco; código KWin v6.3.6/v6.8.3 acceptsFocus booleano; Malvina vuelve None en reposo y activa sólo con editor, Node focal/Python/YAML locales aprobados, CI pendiente.",
       "next": "Consultar resultado nativo del tercer corte y reparar si falla; observar versión y conflicto de equipo real sólo con diagnóstico mínimo si indispensable."
     }
+  },
+  {
+    "id": "2027-01-01-t54-g02-a-foco-externo-verificado",
+    "kind": "progress",
+    "task": "T54-G02-A",
+    "stage": "Registro, conflicto, apertura, foco y escritura real de las teclas verificados en KWin virtual",
+    "evidence": {
+      "task": "T54-G02-A",
+      "policyBlob": "e8aeb3cf2752918c34d8d25c084c6db6a4e227f0",
+      "scope": "Corrección y regresión automatizada real con aplicación externa en KWin 6.3.6, no dispositivo ThinkPad ni instalación física.",
+      "acceptance": "Editor externo en foco y escritura previa, cinco rutas de pulsación real, apertura, escritura X/backspace, cierre, inversión, conflicto resuelto de forma explícita, rueda/máscara y aislamiento, CI completa.",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "static",
+        "node",
+        "ci",
+        "native",
+        "document"
+      ],
+      "commits": [
+        "d4543eeddd0d366c2d5f27603cb039a16df4aae6",
+        "bb413414ee71ac7e7752a8d0634f72346ee25732",
+        "f10b0ddeff6032703a842f08c367cb9ab29a6dde",
+        "9bfe650f13907e71dda1941de80c3fe69c24cbf6",
+        "3d8b969d0967c6f754ad45887acefee485aed3b0"
+      ],
+      "checks": [
+        {
+          "kind": "static",
+          "result": "pass",
+          "evidence": "Relectura exacta de todos los cambios. Fuentes KWin v6.3.6 y v6.8.3 acceptsFocus booleano; Malvina None sólo cerrada en sesión continua, OnDemand abierta, Exclusive transitorio. No invasión de panel ni asignaciones ajenas."
+        },
+        {
+          "kind": "node",
+          "result": "pass",
+          "evidence": "53167635323 job 164642199880: 184/184. 53167221151 183/184 por expectativa estática antigua corregida en 9bfe650, conservada garantía foco abierto."
+        },
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "Código f10b0dd: paquete 53167221156, distribución Arch/Debian 53167221154, dependencias 53167221176, auditoría 53167221238, rueda Qt 53167221205 success; commits posteriores sólo tests."
+        },
+        {
+          "kind": "native",
+          "result": "pass",
+          "evidence": "53167635333 job 164642200105: KWIN_META_CONFLICT=detected no_steal reassigned other_binding_preserved; cinco KWIN_FOREIGN_FOCUS_HOTKEY open_focus_close, editor externo active=1 focused=1, teclas X y backspace llegan a ambas islas, KWIN_HOTKEY_MASK_STABLE=58 delta=57, 68→68 (11→11 startup+wheel); 5/5 rueda, 2/2 confirmación, 1/1 segundo gesto, READY/STOP 2/2, aislamiento confirmado. Primer fallo QtDBus del fixture; segundo Malvina sin foco; tercero 5/5 con presupuesto acumulado obsoleto; corregidos y retesteados."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "main 1bbe8df2e8f7015d318a1b8e94141154730c23a7 Plan, Estado y Arquitectura releídos exactos; conserva pendientes local, diagnóstico, fallos y T56 diferida."
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "f1178a9bb84af53fd02a8c4faf78d920cad91722"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "3c94a7ac2c898a4b49ead348f9cfa424c0140742"
+        },
+        {
+          "path": "docs/ARQUITECTURA_MODULAR.md",
+          "blob": "aacbbacc52bc46c0a6f0fc3d5ff3b9bd6797d26c"
+        }
+      ],
+      "next": "T54-G02-L observar versión y asignación física tras despliegue; no inferir diagnóstico local. Retomar T40 y captura #56/#57 cuando corresponda."
+    }
+  },
+  {
+    "id": "2027-01-01-t54-g02-l-verificacion-local-pendiente",
+    "kind": "pending",
+    "task": "T54-G02-L",
+    "stage": "Validación del equipo del mantenedor pendiente",
+    "evidence": {
+      "task": "T54-G02-L",
+      "policyBlob": "e8aeb3cf2752918c34d8d25c084c6db6a4e227f0",
+      "scope": "Comprobar defecto informado de Super con otra app activa en ThinkPad; versión y dueño efectivo de atajos.",
+      "acceptance": "Versión desplegada identificada y funcionamiento en uso habitual sin clic previo; si persiste, diagnóstico de registro y recepción antes de corregir.",
+      "status": "pending",
+      "stage": "Sin acceso a sesión KDE física",
+      "evidence": "Mantenedor informa foco local; no confirma SHA instalado ni Copilot. T54-G02-A final 53167635333 éxito con conflicto privado y edición, no acredita teclado real. Entorno remoto no tiene copia ~/plasma-smartbar, WAYLAND_DISPLAY ni bus de sesión de ThinkPad. Publicación no instala ni reasigna KDE real.",
+      "next": "Actualizar mediante mecanismo de instalación existente; si KDE reservó Meta, una reasignación consentida en su diálogo; si continúa, consultar únicamente estado de registro nuevo en configuración, no exigir ronda de pruebas ni comandos redundantes."
+    }
   }
 ]
