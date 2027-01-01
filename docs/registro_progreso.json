@@ -5759,5 +5759,21 @@
       ],
       "next": "Retomar T40 con coste y equivalencia probados; #56/#57 captura física tras preflight; observar conflictos/teclado Copilot real al desplegar corte acumulativo. T56/#50 diferida."
     }
+  },
+  {
+    "id": "2027-01-01-t54-g02-foco-externo-pendiente",
+    "kind": "pending",
+    "task": "T54-G02",
+    "stage": "Corrección de foco de Malvina publicada y CI nativa en curso",
+    "evidence": {
+      "task": "T54-G02",
+      "policyBlob": "e8aeb3cf2752918c34d8d25c084c6db6a4e227f0",
+      "scope": "Regresión de atajos desde aplicación externa normal; no instalación física.",
+      "acceptance": "Foco externo probado antes de cada tecla, apertura/cierre/foco y escritura efectiva; registro, conflicto seguro, inversión y regresiones.",
+      "status": "pending",
+      "stage": "CI del corte corregido",
+      "evidence": "d4543eeddd0d366c2d5f27603cb039a16df4aae6, bb413414ee71ac7e7752a8d0634f72346ee25732, f10b0ddeff6032703a842f08c367cb9ab29a6dde; Node 184/184 en 53166310438 y 53166606099; primer KWin error de enlace Qt DBus del fixture; segundo 53166606098 job 164638967572 demuestra conflicto, reasignación, Soledad global y Malvina sin foco; código KWin v6.3.6/v6.8.3 acceptsFocus booleano; Malvina vuelve None en reposo y activa sólo con editor, Node focal/Python/YAML locales aprobados, CI pendiente.",
+      "next": "Consultar resultado nativo del tercer corte y reparar si falla; observar versión y conflicto de equipo real sólo con diagnóstico mínimo si indispensable."
+    }
   }
 ]
