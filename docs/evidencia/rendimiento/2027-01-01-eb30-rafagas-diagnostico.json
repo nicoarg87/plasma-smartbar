@@ -1,0 +1,109 @@
+{
+  "task": "T40-EB30",
+  "date": "2027-01-01",
+  "base": "f2387ebd2133f917f52c80ca73fc424cdd61bf33",
+  "candidate": "14d2604fed16373bb3c1cd44201046433c3ccca4",
+  "policyBlob": "e8aeb3cf2752918c34d8d25c084c6db6a4e227f0",
+  "scope": "Microensayo de funciones JavaScript productivas extraídas de los dos QML y readProfiles real. No Qt, KWin, hardware físico, salida de logs ni consumo total de SmartBar.",
+  "method": "Node v24.24.0, vm independiente por variante, 30 ráfagas de calentamiento, 5 pares alternados, 100 ráfagas de 96 señales (48 apilamiento y 48 foco), 48 ventanas sintéticas maximizadas, 48 perfiles, snapshot clona filas, Qt.callLater simulado coalesciendo solo igual identidad, console.log cuenta sin E/S, refreshExternalWindow y timer sin trabajo; process.cpuUsage(user+system) en milisegundos. Cada par conserva resultado final; test de producción independiente verifica motivos/conteos, refresh y 12 rechecks.",
+  "bursts": 100,
+  "signalsPerBurst": 96,
+  "rows": 48,
+  "pairs": [
+    [
+      {
+        "ms": 362.856,
+        "scans": 9600,
+        "reads": 9600,
+        "logs": 9600
+      },
+      {
+        "ms": 10.734,
+        "scans": 100,
+        "reads": 100,
+        "logs": 100
+      }
+    ],
+    [
+      {
+        "ms": 343.628,
+        "scans": 9600,
+        "reads": 9600,
+        "logs": 9600
+      },
+      {
+        "ms": 12.089,
+        "scans": 100,
+        "reads": 100,
+        "logs": 100
+      }
+    ],
+    [
+      {
+        "ms": 342.903,
+        "scans": 9600,
+        "reads": 9600,
+        "logs": 9600
+      },
+      {
+        "ms": 9.879,
+        "scans": 100,
+        "reads": 100,
+        "logs": 100
+      }
+    ],
+    [
+      {
+        "ms": 351.06,
+        "scans": 9600,
+        "reads": 9600,
+        "logs": 9600
+      },
+      {
+        "ms": 9.319,
+        "scans": 100,
+        "reads": 100,
+        "logs": 100
+      }
+    ],
+    [
+      {
+        "ms": 342.255,
+        "scans": 9600,
+        "reads": 9600,
+        "logs": 9600
+      },
+      {
+        "ms": 10.488,
+        "scans": 100,
+        "reads": 100,
+        "logs": 100
+      }
+    ]
+  ],
+  "medians": {
+    "beforeMs": 343.628,
+    "afterMs": 10.488,
+    "relativeReductionPercent": 96.94786222310174
+  },
+  "native": {
+    "run": 53160950326,
+    "job": 164621142135,
+    "scope": "Arranque y cierre virtual de ambas islas, no medición ni ráfaga física",
+    "result": "success"
+  },
+  "node": {
+    "run": 53160950548,
+    "job": 164621142279,
+    "passed": 182,
+    "total": 182
+  },
+  "audit": {
+    "run": 53160950411,
+    "job": 164621142054,
+    "syntaxErrors": 0,
+    "missingProductionImports": 0,
+    "duplicateConfigKeys": 0,
+    "wallpaperHashes": true
+  }
+}
