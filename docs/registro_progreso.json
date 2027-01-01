@@ -5551,5 +5551,71 @@
       ],
       "next": "T41 restante accesibilidad AT-SPI/contraste; revisar CI complementaria; T45/T46/T47 y T50/T04-B; #56/#57 física; T56 no reactivar."
     }
+  },
+  {
+    "id": "2027-01-01-t40-eb30-rafagas-diagnostico",
+    "kind": "progress",
+    "task": "T40-EB30",
+    "stage": "Coalescencia verificada",
+    "evidence": {
+      "task": "T40-EB30",
+      "policyBlob": "e8aeb3cf2752918c34d8d25c084c6db6a4e227f0",
+      "scope": "Coalescencia diagnóstica por ráfaga de señales KDE; no medir CPU total, GPU, energía ni captura real.",
+      "acceptance": "Lectura/informe único por ráfaga, conservar motivos/conteos y estado final, control/temporizador/12 rechecks intactos, siguiente vuelta independiente, prueba negativa/positiva, CI Node, auditoría y arranque virtual.",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "static",
+        "node",
+        "ci",
+        "native",
+        "document"
+      ],
+      "commits": [
+        "14d2604fed16373bb3c1cd44201046433c3ccca4"
+      ],
+      "checks": [
+        {
+          "kind": "static",
+          "result": "pass",
+          "evidence": "Dos blobs exactos y compare únicamente host/test; no cambio de funciones de control, diseño o preferencias."
+        },
+        {
+          "kind": "node",
+          "result": "pass",
+          "evidence": "Original 96 lecturas falla; candidato 1. Test y microensayo 5 pares, 9600→100 lecturas por lote, CPU Node mediana 343.628→10.488 ms (bloque sintético). CI 53160950548 job 164621142279 182/182."
+        },
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "Node, auditoría 53160950411 job 164621142054 success cero sintaxis/imports producción/duplicados XML, paquete 53160950393, superficies 53160950475, márgenes 53160950341, dependencias 53160950397 y Arch 53160950461 job 164621142249 success. Debian y SSD regresión automática pendientes al registrar."
+        },
+        {
+          "kind": "native",
+          "result": "pass",
+          "evidence": "KWin virtual 53160950326 job 164621142135 success; logs KWIN_PAIR_READY=2/2 roots=2/2 layer_shell_buffers=2/2 stable_samples=5; STOP=2/2; ISOLATION panel_unchanged appearance_unchanged prefs_preserved lock_released control_alive compositor_alive uninstall_ok. No ráfaga física ni captura."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Tres docs main 3412cb179f69fb2f4708889fd0d6791c7e9900e0 exactos releídos; microensayo datos 5 pares y método."
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "2bbb3feac133bbe8406fe8d7b3b8d677934d2c5f"
+        },
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "f5e8baa9869d64c03f7a736c9b8c24688633d37d"
+        },
+        {
+          "path": "docs/evidencia/rendimiento/2027-01-01-eb30-rafagas-diagnostico.json",
+          "blob": "8e1fa731fa34b7b86f1caf734cc5689ad63eda78"
+        }
+      ],
+      "next": "T40 relecturas de perfiles por instantánea; verificar CI complementaria; #56/#57 captura física pendiente; T56 diferida."
+    }
   }
 ]
