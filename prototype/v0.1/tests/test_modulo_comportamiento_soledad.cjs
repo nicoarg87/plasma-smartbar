@@ -38,7 +38,8 @@ assert.equal((view.match(/^\s*id:\s*\w+/gm) || []).length, 1,
   "no duplicar id en el mismo ScrollView: impide cargar QML");
 assert.ok(!view.includes("id: collapseScroll"),
   "el id anterior de la extracción debe estar eliminado");
-assert.equal((view.match(/QQC2.Button \{/g) || []).length, 5);
+assert.equal((view.match(/QQC2.Button \{/g) || []).length, 6);
+assert.ok(view.includes("Configurar atajos de Plasma SmartBar Islands…") && view.includes("globalShortcutBackend.openSettings()"), "Nuevo botón de atajos autorizado, sin persistencia duplicada");
 assert.equal((view.match(/QQC2.CheckBox \{/g) || []).length, 6);
 assert.equal((view.match(/QQC2.ComboBox \{/g) || []).length, 4);
 console.log("OK: módulo de comportamiento Soledad, controles originales y tres preferencias de ampliación.");

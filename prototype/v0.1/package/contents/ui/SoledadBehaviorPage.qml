@@ -17,6 +17,40 @@ QQC2.ScrollView {
                     width: Math.max(0, page.availableWidth - 32)
                     spacing: 16
                     ColumnLayout {
+                        visible: settings.behaviorScope === "shared" && settings.globalShortcutBackend !== null
+                        Layout.fillWidth: true
+                        QQC2.Label {
+                            text: "Atajos globales · Soledad y Malvina"
+                            color: "white"
+                            font.bold: true
+                            Layout.fillWidth: true
+                        }
+                        QQC2.Label {
+                            text: settings.globalShortcutBackend && settings.globalShortcutBackend.supported
+                                ? "Predeterminados: Super → Soledad; Copilot o Super+Espacio → Malvina. Podés invertirlos o cambiar las teclas en los atajos de KDE. Si están ocupados, KDE permite resolver el conflicto de forma explícita."
+                                : "El paquete actual no incluye el puente de atajos globales de KDE."
+                            wrapMode: Text.WordWrap
+                            color: "#ddd6e8"
+                            Layout.fillWidth: true
+                        }
+                        QQC2.Label {
+                            visible: settings.globalShortcutBackend && settings.globalShortcutBackend.supported
+                            text: settings.globalShortcutBackend && settings.globalShortcutBackend.assignedKeys
+                                ? "Asignación de esta isla: " + settings.globalShortcutBackend.assignedKeys
+                                : "Esta isla aún no tiene un atajo asignado; revisá los conflictos en KDE."
+                            wrapMode: Text.WordWrap
+                            color: "#ddd6e8"
+                            Layout.fillWidth: true
+                        }
+                        QQC2.Button {
+                            text: "Configurar atajos de Plasma SmartBar Islands…"
+                            Layout.fillWidth: true
+                            enabled: settings.globalShortcutBackend && settings.globalShortcutBackend.supported
+                            onClicked: if (!settings.globalShortcutBackend.openSettings())
+                                console.warn("SmartBar atajos: no se pudo abrir configuración de KDE")
+                        }
+                    }
+                    ColumnLayout {
                         visible: settings.behaviorScope === "soledad"
                         Layout.fillWidth: true
                         spacing: 12

@@ -18,6 +18,7 @@
 #include "provider_icon_store.h"
 #include <QQuickImageProvider>
 #include <QGuiApplication>
+#include "global_island_shortcuts.h"
 #include <QDesktopServices>
 #include <QProcess>
 #include <QStandardPaths>
@@ -412,6 +413,12 @@ int main(int argc, char *argv[]) {
     // solo los habilita explícitamente. Un 0 explícito los deshabilita,
     // pero nunca convierte una sesión continua en maqueta.
     const bool continuous = qEnvironmentVariableIntValue("SMARTBAR_CONTINUOUS") == 1;
+    const auto qmlFileName = QFileInfo(QString::fromLocal8Bit(argv[1])).fileName();
+    GlobalIslandShortcuts globalShortcuts(
+        qmlFileName == QStringLiteral("preview_soledad_input_mask.qml") ? QStringLiteral("soledad") :
+        qmlFileName == QStringLiteral("preview_malvina_input_mask.qml") ? QStringLiteral("malvina") : QString(),
+        continuous);
+    engine.rootContext()->setContextProperty("smartbarGlobalShortcuts", &globalShortcuts);
     const bool realTrayRequested = qEnvironmentVariableIsSet("SMARTBAR_ENABLE_REAL_TRAY")
         ? qEnvironmentVariableIntValue("SMARTBAR_ENABLE_REAL_TRAY") == 1 : continuous;
     const bool enableRealTray = realTrayRequested &&
@@ -497,6 +504,7 @@ int main(int argc, char *argv[]) {
         QMetaObject::invokeMethod(window, "refreshInputRegion",
                                   Qt::DirectConnection);
     });
+    QTimer::singleShot(0, &globalShortcuts, &GlobalIslandShortcuts::start);
     qInfo() << "SmartBar: región de entrada acotada activa. Ensayo sin panel.";
     return app.exec();
 }

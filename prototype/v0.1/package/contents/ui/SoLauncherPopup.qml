@@ -600,6 +600,7 @@ QQC2.Popup {
         launcher.currentFolder = homeFolder
         searchInput.forceActiveFocus()
     }
+    readonly property bool searchHasActiveFocus: searchInput.activeFocus
     function focusInput() { searchInput.forceActiveFocus() }
     // Abrir únicamente una carpeta local mediante la asociación XDG/KDE.
     // No ejecuta archivos de la lista ni construye comandos de shell.

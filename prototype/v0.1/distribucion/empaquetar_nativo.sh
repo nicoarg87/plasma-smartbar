@@ -41,7 +41,7 @@ trap 'rm -rf -- "$work"' EXIT
 stage="$work/stage"
 share="$stage/usr/share/$name"
 mkdir -p "$share" "$stage/usr/bin" "$stage/usr/share/licenses/$name"
-bash "$here/../empaquetar_experimental.sh" "$work" "$rev" --installer
+SMARTBAR_REQUIRE_GLOBALACCEL=1 bash "$here/../empaquetar_experimental.sh" "$work" "$rev" --installer
 bundle="plasma-smartbar-instalador-${rev:0:12}-x86_64"
 tar -xzf "$work/$bundle.tar.gz" -C "$work"
 (cd "$work/$bundle"; sha256sum -c --strict SHA256SUMS)
@@ -102,7 +102,7 @@ pkgdesc='Plasma SmartBar Islands experimental (user activation)'
 arch=('x86_64')
 url='https://github.com/nicoarg87/plasma-smartbar'
 license=('MIT' 'CC0-1.0')
-depends=('bash' 'python' 'nodejs' 'util-linux' 'coreutils' 'glibc' 'gcc-libs' 'qt6-base>=6.8' 'qt6-declarative>=6.8' 'qt6-wayland' 'plasma-workspace>=6' 'kwin' 'layer-shell-qt' 'kpipewire' 'kirigami' 'libpulse' 'glib2')
+depends=('bash' 'python' 'nodejs' 'util-linux' 'coreutils' 'glibc' 'gcc-libs' 'qt6-base>=6.8' 'qt6-declarative>=6.8' 'qt6-wayland' 'plasma-workspace>=6' 'kwin' 'layer-shell-qt' 'kpipewire' 'kirigami' 'kglobalaccel' 'libpulse' 'glib2')
 options=('!strip' '!debug')
 package() {
     cp -a "\$startdir/stage/usr" "\$pkgdir/"

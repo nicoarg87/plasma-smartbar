@@ -29,9 +29,13 @@ Item {
     id: root
     focus: true // Teclas locales al enfocar el visor; no captura atajos globales KWin.
     property bool superKeyPending: false
+    property bool localShortcutHandling: true
+    property var globalShortcutBackend: null
+    property bool shortcutSoledadReveal: false
     property bool soLauncherOpenOnLeftPress: false
     property bool soLauncherOpenOnRightPress: false
     Keys.onPressed: function(event) {
+        if (!root.localShortcutHandling) return
         // Detectar Super sola, sin activarla hasta soltar: evita abrir
         // launcher por Super+Espacio u otros atajos del escritorio.
         if (event.key === Qt.Key_Meta && !event.isAutoRepeat &&
@@ -43,6 +47,7 @@ Item {
         }
     }
     Keys.onReleased: function(event) {
+        if (!root.localShortcutHandling) return
         if (event.key === Qt.Key_Meta) {
             if (root.superKeyPending)
                 root.openInstalledLauncher("so")
@@ -814,7 +819,7 @@ Item {
         !autoRevealBlocked && launcherIslandVisible &&
         !malvinaDismissedAfterSearch &&
         (!autoHideMalvina || malvinaHoverRevealed || malvinaPopupActive ||
-         malvinaVisibilityCue)
+         malvinaVisibilityCue || shortcutSoledadReveal)
     onLauncherIslandVisibleChanged: {
         if (!launcherIslandVisible) {
             malvinaVisibilityCueTimer.stop()
@@ -1937,12 +1942,42 @@ Item {
     function openMalvinaSettings() {
         root.openSoledadSettings(0, 2)
     }
-    // Solo funciona dentro de la ventana Qt que ya tenga el foco.
-    // Meta+Espacio GLOBAL necesita una acción KF6/KGlobalAccel posterior.
+    // Local shortcut only in the visual test; runtime uses KGlobalAccel.
+    readonly property bool malvinaShortcutSearchOpen: malvinaHotspot.searchTarget.expanded
+    function toggleMalvinaFromGlobalShortcut() {
+        if (autoRevealBlocked || !launcherIslandVisible) return false
+        if (malvinaHotspot.searchTarget.expanded) {
+            malvinaHotspot.searchTarget.closeSearch()
+            if (autoHideMalvina && !malvinaHotspot.hoverTarget.hovered)
+                malvinaHideTimer.restart()
+            return false
+        }
+        malvinaDismissedAfterSearch = false
+        malvinaDismissRearmed = false
+        malvinaHideTimer.stop()
+        malvinaHotspot.searchTarget.focusSearch()
+        return true
+    }
+    function focusMalvinaShortcutEditor() {
+        if (!malvinaShortcutSearchOpen || autoRevealBlocked) return
+        malvinaHotspot.searchTarget.activeEditorFocus()
+        Qt.callLater(function() {
+            if (root.malvinaShortcutSearchOpen)
+                console.log("SmartBar atajo foco Malvina:", malvinaHotspot.searchTarget.editorHasActiveFocus)
+        })
+    }
+    function focusInstalledLauncherFromShortcut() {
+        if (!launcherRequestedOpen || realTrackedFullscreen) return
+        installedAppsPopup.focusInput()
+        Qt.callLater(function() {
+            if (root.launcherRequestedOpen)
+                console.log("SmartBar atajo foco Soledad:", installedAppsPopup.searchHasActiveFocus)
+        })
+    }
     Shortcut {
         sequence: "Meta+Space"
         context: Qt.WindowShortcut
-        enabled: root.launcherIslandVisible && !root.autoRevealBlocked
+        enabled: root.localShortcutHandling && root.launcherIslandVisible && !root.autoRevealBlocked
         onActivated: {
             root.superKeyPending = false
             malvinaHotspot.searchTarget.focusSearch()
@@ -2107,6 +2142,7 @@ Item {
 
     SoledadSettings {
         id: soledadSettings
+        globalShortcutBackend: root.globalShortcutBackend
         // Al cerrar el editor, ejecutar enseguida la franja vigente si el
         // usuario eligió Playa 24hs automático; no esperar al siguiente tick.
         onVisibleChanged: {

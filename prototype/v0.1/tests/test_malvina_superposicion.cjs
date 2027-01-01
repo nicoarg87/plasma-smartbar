@@ -130,8 +130,9 @@ assert(mask.includes("width <= 0 || height <= 0") &&
 // setIslandRect que era recortado al ancho colapsado. No basta dibujar el
 // campo: debe recibir clic y poder aceptar teclado, aun con popup abierto.
 assert(!qml.includes("LayerShell.Window.KeyboardInteractivityNone") &&
-       !qml.includes("LayerShell.Window.KeyboardInteractivityExclusive"),
-       "Foco a demanda, jamás NONE ni exclusivo");
+       qml.includes("shortcutFocus.pending ? LayerShell.Window.KeyboardInteractivityExclusive :") &&
+       qml.includes("LayerShell.Window.KeyboardInteractivityOnDemand"),
+       "Foco habitual a demanda; exclusividad temporal sólo tras atajo explícito");
 assert(!qml.includes("soledadInputMask.setIslandRect("),
        "El ensayo Malvina debe incluir las regiones de editor y Web/IA");
 for (const text of [

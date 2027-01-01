@@ -402,6 +402,7 @@ Item {
         if (search.expanded && fieldPopup.visible)
             queryInput.forceActiveFocus()
     }
+    readonly property bool editorHasActiveFocus: queryInput.activeFocus
     function activeEditorFocus() {
         queryInput.forceActiveFocus()
         // Qt puede cambiar foco al terminar el pointer release o al

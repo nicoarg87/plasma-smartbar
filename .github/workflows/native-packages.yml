@@ -24,7 +24,7 @@ jobs:
       - name: Dependencias Debian 13 de compilación
         run: |
           apt-get update
-          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates git cmake g++ nodejs python3 binutils pkg-config dpkg-dev qt6-base-dev qt6-declarative-dev libpulse-dev libglib2.0-dev
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates git cmake g++ nodejs python3 binutils pkg-config dpkg-dev qt6-base-dev qt6-declarative-dev libpulse-dev libglib2.0-dev libkf6globalaccel-dev
       - uses: actions/checkout@v4
       - name: Construir .deb como usuario sin privilegios
         shell: bash
@@ -93,7 +93,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          pacman -Syu --needed --noconfirm ca-certificates git cmake gcc nodejs python binutils pkgconf qt6-base qt6-declarative libpulse glib2-devel
+          pacman -Syu --needed --noconfirm ca-certificates git cmake gcc nodejs python binutils pkgconf qt6-base qt6-declarative libpulse glib2-devel kglobalaccel
       - uses: actions/checkout@v4
       - name: Construir paquete Pacman como usuario sin privilegios
         shell: bash

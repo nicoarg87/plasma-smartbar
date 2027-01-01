@@ -33,7 +33,14 @@ Window {
     LayerShell.Window.layer: LayerShell.Window.LayerTop
     LayerShell.Window.exclusionZone: -1
     LayerShell.Window.keyboardInteractivity:
-        LayerShell.Window.KeyboardInteractivityOnDemand
+        shortcutFocus.pending ? LayerShell.Window.KeyboardInteractivityExclusive :
+                                LayerShell.Window.KeyboardInteractivityOnDemand
+    GlobalShortcutFocus {
+        id: shortcutFocus
+        targetWindow: shellLauncher
+        onAcquired: if (shellLauncher.ownerBar) shellLauncher.ownerBar.focusInstalledLauncherFromShortcut()
+    }
+    function focusFromGlobalShortcut() { shortcutFocus.request() }
     // LayerShell espera QMargins; un objeto JS no se convierte de forma
     // fiable en Qt 6.8. Usar el valor nativo sin cambiar las coordenadas.
     LayerShell.Window.margins: marginFactory.create(

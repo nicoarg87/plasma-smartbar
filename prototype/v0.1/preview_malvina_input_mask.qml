@@ -157,7 +157,34 @@ Window {
     // KWin no le permitía recibir foco. OnDemand permite foco al clicar
     // sin apropiarse permanentemente del teclado del escritorio.
     LayerShell.Window.keyboardInteractivity:
-        LayerShell.Window.KeyboardInteractivityOnDemand
+        shortcutFocus.pending ? LayerShell.Window.KeyboardInteractivityExclusive :
+                                LayerShell.Window.KeyboardInteractivityOnDemand
+    SmartBar.GlobalShortcutFocus {
+        id: shortcutFocus
+        targetWindow: probe
+        onAcquired: bar.focusMalvinaShortcutEditor()
+    }
+    Connections {
+        target: smartbarGlobalShortcuts
+        function onActivated() {
+            if (!smartbarContinuousMode || !probe.bridgePrepared || !probe.visible ||
+                    probe.snapshotFullscreen()) return
+            const opened = bar.toggleMalvinaFromGlobalShortcut()
+            if (opened) Qt.callLater(function() {
+                if (bar.malvinaShortcutSearchOpen && probe.visible) shortcutFocus.request()
+            })
+            else shortcutFocus.cancel()
+            console.log("SmartBar atajo Malvina:", opened)
+        }
+        function onSoledadLauncherVisible(open) {
+            if (open && !bar.autoRevealBlocked && bar.launcherIslandVisible) {
+                bar.malvinaDismissedAfterSearch = false
+                bar.malvinaDismissRearmed = false
+            }
+            bar.shortcutSoledadReveal = open
+            console.log("SmartBar atajo Malvina revelación visual:", open)
+        }
+    }
     LayerShell.Window.margins: smartbarLauncherMargins.create(0, 0, 0, 0)
 
     function refreshInputRegion() {
@@ -299,6 +326,9 @@ Window {
         malvinaHeight: 44
         soledadHeight: 44
         launcherIslandVisible: true
+        localShortcutHandling: !smartbarContinuousMode
+        globalShortcutBackend: smartbarContinuousMode ? smartbarGlobalShortcuts : null
+        onMalvinaShortcutSearchOpenChanged: if (!malvinaShortcutSearchOpen) shortcutFocus.cancel()
         // Soledad belongs to the other window, not this cropped host.
         soledadSurfaceExposed: false
         // La prueba breve mantiene Malvina visible. La sesión conjunta usa

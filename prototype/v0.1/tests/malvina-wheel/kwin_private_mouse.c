@@ -11,11 +11,13 @@
 #include "fake-input-client-protocol.h"
 
 static struct org_kde_kwin_fake_input *input;
+static int keyboard_mode;
 static void global(void *data, struct wl_registry *registry, uint32_t name,
                    const char *interface, uint32_t version) {
     (void)data;
-    if (!strcmp(interface, org_kde_kwin_fake_input_interface.name) && version >= 3)
-        input=wl_registry_bind(registry,name,&org_kde_kwin_fake_input_interface,3);
+    const uint32_t required=keyboard_mode?4:3;
+    if (!strcmp(interface, org_kde_kwin_fake_input_interface.name) && version >= required)
+        input=wl_registry_bind(registry,name,&org_kde_kwin_fake_input_interface,required);
 }
 static void removed(void *data, struct wl_registry *registry, uint32_t name) {
     (void)data; (void)registry; (void)name;
@@ -40,7 +42,9 @@ static void click(uint32_t b) {
 static void axis(int amount) {
     org_kde_kwin_fake_input_axis(input,WL_POINTER_AXIS_VERTICAL_SCROLL,wl_fixed_from_int(amount));
 }
-int main(void) {
+int main(int argc,char **argv) {
+    if (argc==2 && !strcmp(argv[1],"--copilot")) keyboard_mode=1;
+    else if (argc!=1) return 2;
     // Fail closed outside the named CI compositor and its private runtime.
     const char *socket=getenv("WAYLAND_DISPLAY"), *runtime=getenv("XDG_RUNTIME_DIR"),
                *privateRuntime=getenv("SMARTBAR_TEST_PRIVATE_RUNTIME");
@@ -57,6 +61,21 @@ int main(void) {
     }
     org_kde_kwin_fake_input_authenticate(input,"SmartBar CI","Private virtual Malvina regression");
     if (!sync_pause(display,100)) return 5;
+    if (keyboard_mode) {
+        // Conventional Copilot scancode sequence, only in this private compositor.
+        const uint32_t keys[]={KEY_LEFTMETA,KEY_LEFTSHIFT,KEY_F23};
+        for (int i=0;i<3;++i) {
+            org_kde_kwin_fake_input_keyboard_key(input,keys[i],WL_KEYBOARD_KEY_STATE_PRESSED);
+            if (!sync_pause(display,50)) return 5;
+        }
+        for (int i=2;i>=0;--i) {
+            org_kde_kwin_fake_input_keyboard_key(input,keys[i],WL_KEYBOARD_KEY_STATE_RELEASED);
+            if (!sync_pause(display,50)) return 5;
+        }
+        wl_display_disconnect(display);
+        puts("SMARTBAR_COPILOT_TEST_PRIVATE_KEYS_SENT=Meta+Shift+F23");
+        return 0;
+    }
     // Hover reveals Malvina. Use the actual magnifier, then tabs and providers.
     move(60,22);
     if (!sync_pause(display,1000)) return 5;

@@ -808,6 +808,24 @@ Window {
         return false
     }
 
+    property bool shortcutLauncherOpened: false
+    Connections {
+        target: smartbarGlobalShortcuts
+        function onActivated() {
+            if (!smartbarContinuousMode || !probe.visible || bar.realTrackedFullscreen ||
+                    probe.snapshotRealWindows().some(function(row) { return row.fullscreen && !row.minimized })) return
+            bar.openInstalledLauncher("so")
+            if (bar.launcherRequestedOpen) {
+                probe.shortcutLauncherOpened = true
+                smartbarGlobalShortcuts.publishSoledadLauncher(true)
+                Qt.callLater(function() {
+                    if (bar.launcherRequestedOpen) launcherHost.focusFromGlobalShortcut()
+                })
+            }
+            console.log("SmartBar atajo Soledad:", bar.launcherRequestedOpen)
+        }
+    }
+
     // Launcher separado de la ventana de 44 px: KWin recibe una superficie
     // LayerShell acotada con margen físico bajo la isla, no un xdg_popup
     // cuya posición puede terminar en y=0.
@@ -1083,6 +1101,14 @@ Window {
         localFileActions: smartbarContinuousMode ? smartbarLocalFileActions : null
         localFileSearch: smartbarContinuousMode ? smartbarLocalFileSearch : null
         launcherIslandVisible: false
+        localShortcutHandling: !smartbarContinuousMode
+        globalShortcutBackend: smartbarContinuousMode ? smartbarGlobalShortcuts : null
+        onLauncherRequestedOpenChanged: {
+            if (!launcherRequestedOpen && probe.shortcutLauncherOpened) {
+                probe.shortcutLauncherOpened = false
+                smartbarGlobalShortcuts.publishSoledadLauncher(false)
+            }
+        }
         showBackground: false
         previewMaximized: false
         // Activar el menú CONTEXTUAL ya existente de «Recordar posición…»

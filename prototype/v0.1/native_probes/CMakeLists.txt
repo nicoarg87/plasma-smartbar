@@ -18,6 +18,7 @@ find_package(Qt6 6.2 QUIET COMPONENTS DBus)
 # cuando la instalación Qt6 provee ese módulo. Sin D-Bus sigue la demo.
 target_sources(smartbar_input_mask_probe PRIVATE
     launcher_margin_factory.h
+    global_island_shortcuts.h
     task_audio.h
     task_audio_process_identity.h
     local_file_actions.h
@@ -51,6 +52,13 @@ if(PkgConfig_FOUND)
         target_link_libraries(smartbar_input_mask_probe PRIVATE PkgConfig::SMARTBAR_GIO)
         target_compile_definitions(smartbar_input_mask_probe PRIVATE SMARTBAR_HAS_GIO=1)
     endif()
+endif()
+find_package(KF6GlobalAccel QUIET)
+if(TARGET KF6::GlobalAccel AND TARGET Qt6::DBus)
+    target_compile_definitions(smartbar_input_mask_probe PRIVATE SMARTBAR_HAS_GLOBALACCEL=1)
+    target_link_libraries(smartbar_input_mask_probe PRIVATE KF6::GlobalAccel)
+elseif("$ENV{SMARTBAR_REQUIRE_GLOBALACCEL}" STREQUAL "1")
+    message(FATAL_ERROR "El paquete nativo requiere KF6GlobalAccel y Qt6 DBus")
 endif()
 if(TARGET Qt6::DBus)
     target_compile_definitions(smartbar_input_mask_probe PRIVATE SMARTBAR_HAS_DBUS=1)

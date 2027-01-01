@@ -26,7 +26,7 @@ jobs:
       - name: Dependencias de construcción y ensayo
         run: |
           apt-get update
-          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates git cmake make g++ nodejs python3 binutils pkg-config dpkg-dev qt6-base-dev qt6-declarative-dev libpulse-dev libglib2.0-dev dbus-daemon libgl1-mesa-dri wayland-utils libwayland-dev wayland-protocols plasma-wayland-protocols
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates git cmake make g++ nodejs python3 binutils pkg-config dpkg-dev qt6-base-dev qt6-declarative-dev libpulse-dev libglib2.0-dev libkf6globalaccel-dev dbus-daemon libgl1-mesa-dri wayland-utils libwayland-dev wayland-protocols plasma-wayland-protocols
       - uses: actions/checkout@v4
       - name: Construir e instalar paquete nativo exacto
         shell: bash
@@ -336,6 +336,7 @@ jobs:
           assert not re.search(r"SmartBar MALVINA diagnóstico IA:|SmartBar MALVINA .*despach",text)
           print("KWIN_MALVINA_WHEEL_VERIFIED=5/5 confirm=2/2 second_click_policy=1/1 native_private_pointer")
           PY
+          python3 prototype/v0.1/tests/test_hotkeys_native.py "$session" "$work/model/malvina-private-mouse" "$work/runtime"
           rm -f "$mouseDesktop"
           # Check supervisor holds the lock; stop via real manager.
           if flock -n "$logroot/.islas-juntas.lock" true; then echo 'lock not held'; exit 1; fi
