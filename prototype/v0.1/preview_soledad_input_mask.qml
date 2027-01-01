@@ -126,7 +126,7 @@ Window {
         return SoledadPositionProfiles.withGeneralBaseline(
             rows, positionProfilesJson, generalOffset)
     }
-    function recoverInitialMaximizedAnchor(rows) {
+    function recoverInitialMaximizedAnchor(candidate) {
         // Arranque desde Konsole: identificar la maximizada VISIBLE más
         // alta según StackingOrder, aunque existan otras maximizadas detrás.
         // No elegir arbitrariamente si KDE no informó el orden.
@@ -134,8 +134,7 @@ Window {
                 fullscreenAnchorHeld || bar.draggingIslandGrip ||
                 bar.width <= 0 || bar.actualIslandWidth <= 0 ||
                 bar.maxIslandOffset <= 0) return false
-        const candidate = RealActiveWindow.topmostMaximizedProfile(
-            rows, allPositionProfiles(rows))
+        // El llamador ya resolvió la maximizada superior de esta misma instantánea.
         if (candidate.kind !== "profile") return false
         const offset = Math.min(bar.maxIslandOffset,
                                 Math.max(0, candidate.offset))
@@ -613,8 +612,10 @@ Window {
         const previousKnown = trackedKnown
         const previousHeldNormalFocusId = heldNormalFocusAppId
         const previousTopSignature = lastTopMaximizedSignature
-        const topmost = RealActiveWindow.topmostMaximizedProfile(
-            rows, allPositionProfiles(rows))
+        // Una lectura de perfiles por instantánea síncrona. El callback
+        // diferido vuelve a leer filas y perfiles para descartar cambios.
+        const profiles = allPositionProfiles(rows)
+        const topmost = RealActiveWindow.topmostMaximizedProfile(rows, profiles)
         const topSignature = topmost.kind + ":" + topmost.appId +
                              ":" + topmost.offset
         lastTopMaximizedSignature = topSignature
@@ -622,7 +623,7 @@ Window {
         // ventana maximizada y perfil guardado puede sembrar el anclaje,
         // aun si la aplicación activa es Konsole o Steam restaurada.
         const initialAnchorRestored = !anyFullscreen && !active.maximized &&
-            recoverInitialMaximizedAnchor(rows)
+            recoverInitialMaximizedAnchor(topmost)
         const activeExternal = active.known &&
             active.appId !== "org.qt-project.qml6" &&
             active.appId !== "smartbar_input_mask_probe"
@@ -632,8 +633,7 @@ Window {
         const unmaximizeFallback = activeExternal && !anyFullscreen &&
             !fullscreenAnchorHeld
             ? RealActiveWindow.fallbackAfterActiveUnmaximize(
-                rows, active, previousId, previousMaximized,
-                allPositionProfiles(rows))
+                rows, active, previousId, previousMaximized, profiles)
             : {kind: "normal", appId: "", offset: 0}
 
         if (activeExternal) {
