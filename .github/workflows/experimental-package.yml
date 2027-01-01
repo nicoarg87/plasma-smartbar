@@ -122,6 +122,16 @@ jobs:
           cmake -S prototype/v0.1/native_probes -B "$RUNNER_TEMP/provider-icons-test"
           cmake --build "$RUNNER_TEMP/provider-icons-test" --target smartbar_provider_icon_store_test --parallel 2
           "$RUNNER_TEMP/provider-icons-test/smartbar_provider_icon_store_test"
+      - name: Verificar visibilidad Malvina con registros Qt filtrados
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmake --build "$RUNNER_TEMP/provider-icons-test" --target smartbar_malvina_visibility_test --parallel 2
+          log="$RUNNER_TEMP/malvina-visibility-filtered.log"
+          QT_LOGGING_RULES='*.debug=false;*.info=false' "$RUNNER_TEMP/provider-icons-test/smartbar_malvina_visibility_test" prototype/v0.1/preview_malvina_input_mask.qml > "$log" 2>&1 || { cat "$log"; exit 1; }
+          cat "$log"
+          diff -u <(printf '%s\n' 'SmartBar MALVINA isla visible: false' 'SmartBar MALVINA isla visible: true' 'SmartBar MALVINA isla visible: false') <(grep -F 'SmartBar MALVINA isla visible:' "$log")
+          grep -Fx 'MALVINA_VISIBILITY_QT_FILTERED=old_suppressed native_state_changes guards' "$log"
       - name: Verificar interpretación de batería en Qt real
         shell: bash
         run: |

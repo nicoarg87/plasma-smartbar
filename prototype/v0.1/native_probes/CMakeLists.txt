@@ -18,6 +18,7 @@ find_package(Qt6 6.2 QUIET COMPONENTS DBus)
 # cuando la instalación Qt6 provee ese módulo. Sin D-Bus sigue la demo.
 target_sources(smartbar_input_mask_probe PRIVATE
     launcher_margin_factory.h
+    malvina_visibility_trace.h
     global_island_shortcuts.h
     task_audio.h
     task_audio_process_identity.h
@@ -87,4 +88,11 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_sni_menu_reader.cpp")
     add_executable(smartbar_sni_menu_test EXCLUDE_FROM_ALL
         tests/test_sni_menu_reader.cpp sni_menu_reader.cpp sni_menu_reader.h)
     target_link_libraries(smartbar_sni_menu_test PRIVATE Qt6::Core Qt6::Qml)
+endif()
+
+# Private visibility-record regression: no KDE, no window; Qt logging disabled.
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_malvina_visibility_trace.cpp")
+    add_executable(smartbar_malvina_visibility_test EXCLUDE_FROM_ALL
+        tests/test_malvina_visibility_trace.cpp malvina_visibility_trace.h)
+    target_link_libraries(smartbar_malvina_visibility_test PRIVATE Qt6::Core Qt6::Qml)
 endif()

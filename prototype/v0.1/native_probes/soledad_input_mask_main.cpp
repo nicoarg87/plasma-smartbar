@@ -3,6 +3,7 @@
 // NO instala plasmoides, no modifica ventanas externas ni guarda preferencias.
 #include "session_parent_guard.h"
 #include "launcher_margin_factory.h"
+#include "malvina_visibility_trace.h"
 #include "status_notifier_bridge.h"
 #include "native_battery_indicator.h"
 #include "native_network_indicator.h"
@@ -408,12 +409,15 @@ int main(int argc, char *argv[]) {
 
     InputMaskBridge input;
     LauncherMarginFactory launcherMargins;
-    QQmlApplicationEngine engine;
     // Sesión continua: proveedores reales por defecto. El ensayo breve
     // solo los habilita explícitamente. Un 0 explícito los deshabilita,
     // pero nunca convierte una sesión continua en maqueta.
     const bool continuous = qEnvironmentVariableIntValue("SMARTBAR_CONTINUOUS") == 1;
     const auto qmlFileName = QFileInfo(QString::fromLocal8Bit(argv[1])).fileName();
+    MalvinaVisibilityTrace malvinaVisibilityTrace(
+        continuous && qmlFileName == QStringLiteral("preview_malvina_input_mask.qml"));
+    QQmlApplicationEngine engine;
+    engine.rootContext()->setContextProperty("smartbarMalvinaVisibilityTrace", &malvinaVisibilityTrace);
     GlobalIslandShortcuts globalShortcuts(
         qmlFileName == QStringLiteral("preview_soledad_input_mask.qml") ? QStringLiteral("soledad") :
         qmlFileName == QStringLiteral("preview_malvina_input_mask.qml") ? QStringLiteral("malvina") : QString(),

@@ -49,7 +49,7 @@ function readSession(targets,hash){
  * Read only a bounded tail at each measurement boundary, never publish log text.
  * File descriptor identity, ownership, and the old tail must still match. */
 const visibilityTailLimit=64*1024, visibilityDeltaLimit=1024*1024;
-const marker=/^\[\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3}\] (?:debug|info): (?:qml: )?SmartBar MALVINA isla visible: (true|false)\r?$/;
+const marker=/^(?:\[\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3}\] (?:debug|info): (?:qml: )?)?SmartBar MALVINA isla visible: (true|false)\r?$/;
 function visibilityMarkers(bytes,skipFirst=false){
     if(bytes.length&&bytes.at(-1)!==10)throw Error("registro incompleto");
     const lines=bytes.toString("utf8").split("\n");

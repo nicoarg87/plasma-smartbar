@@ -340,11 +340,12 @@ Window {
         localShortcutHandling: !smartbarContinuousMode
         globalShortcutBackend: smartbarContinuousMode ? smartbarGlobalShortcuts : null
         onMalvinaShortcutSearchOpenChanged: if (!malvinaShortcutSearchOpen) shortcutFocus.cancel()
-        // Initial state and state changes, no periodic sampling or query text.
+        // Fixed native private-stream record, independent of Qt logging filters.
+        // Initial state and state changes only, no periodic sampling or query text.
         Component.onCompleted: if (smartbarContinuousMode)
-            console.log("SmartBar MALVINA isla visible:", malvinaActuallyVisible)
+            smartbarMalvinaVisibilityTrace.record(malvinaActuallyVisible)
         onMalvinaActuallyVisibleChanged: if (smartbarContinuousMode)
-            console.log("SmartBar MALVINA isla visible:", malvinaActuallyVisible)
+            smartbarMalvinaVisibilityTrace.record(malvinaActuallyVisible)
         // Soledad belongs to the other window, not this cropped host.
         soledadSurfaceExposed: false
         // La prueba breve mantiene Malvina visible. La sesión conjunta usa
