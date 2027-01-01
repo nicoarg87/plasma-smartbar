@@ -5617,5 +5617,72 @@
       ],
       "next": "T40 relecturas de perfiles por instantánea; verificar CI complementaria; #56/#57 captura física pendiente; T56 diferida."
     }
+  },
+  {
+    "id": "2027-01-01-t40-eb31-perfiles-instantanea",
+    "kind": "progress",
+    "task": "T40-EB31",
+    "stage": "Reutilización de perfiles por instantánea verificada",
+    "evidence": {
+      "task": "T40-EB31",
+      "policyBlob": "e8aeb3cf2752918c34d8d25c084c6db6a4e227f0",
+      "scope": "Reutilización síncrona de perfiles/selección de ventana, no CPU total, hardware ni captura real.",
+      "acceptance": "Mismo resultado y efectos en nueve transiciones, una lectura y selección síncronas por instantánea; callback diferido revalida datos frescos. Prueba negativa/positiva, CI completa, auditoría, arranque KWin virtual, documentación.",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "static",
+        "node",
+        "ci",
+        "native",
+        "document"
+      ],
+      "commits": [
+        "781df6d274fdcb2ba747f303eca4dc6aa9d84aa2",
+        "031d1427df190bd750a71b631051c76ef85e0903"
+      ],
+      "checks": [
+        {
+          "kind": "static",
+          "result": "pass",
+          "evidence": "Compare EB30 a corte final exclusivamente host y dos tests; tres blobs exactos; no persistencia ni cambio visual."
+        },
+        {
+          "kind": "node",
+          "result": "pass",
+          "evidence": "Original falla 3 vs 1 lectura. Candidato 9/9 estados/acciones iguales, 18→9 lecturas inmediatas, 25→16 con callback, 16 scans ambos. Primer CI 181/183 (firma de test antigua corregida; fixture desapareció, causa no probada; cinco repeticiones locales pasan sin modificación); final 53161944275 job 164624271370 183/183."
+        },
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "Node final y auditoría 53161944455 job 164624271917 success, cero sintaxis imports producción y duplicados config, hashes de tres fondos OK. Superficies 53161640493, Arch 53161640473 y dependencias 53161640464 success en corte de código; paquete y Debian aún pendientes al redactar docs."
+        },
+        {
+          "kind": "native",
+          "result": "pass",
+          "evidence": "KWin virtual 53161640562 job 164623315917 éxito; READY 2/2 roots=2/2 buffers=2/2 stable_samples=5; STOP 2/2; ISOLATION panel_unchanged appearance_unchanged prefs_preserved lock_released control_alive compositor_alive uninstall_ok. Código idéntico al corte final (segundo commit sólo test). No captura física."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Plan, Estado y evidencia diferencial main 7ad63e3ad1eb160e16337d5d373e85913f825353 exactos releídos; primera pérdida de prueba y corrección registradas."
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "dc2ba6230425209b981c107c175c67339bdef687"
+        },
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "db6c3fc39937d3480b14d2928b7c94f8de2700e1"
+        },
+        {
+          "path": "docs/evidencia/rendimiento/2027-01-01-eb31-perfiles-instantanea.json",
+          "blob": "87a1a0a71098a557cd652e4c4604df5dafb789c8"
+        }
+      ],
+      "next": "Confirmar CI complementaria; T40 sólo costes y equivalencia demostrables; #56/#57 preflight y captura física pendientes; T56/#50 diferida."
+    }
   }
 ]
