@@ -70,7 +70,7 @@ jobs:
                   file="$session/$island.log"
                   if [[ -f "$file" ]]; then
                     echo "=== $island diagnostic ==="
-                    grep -Ei 'QQmlApplicationEngine|not installed|is unavailable|QML no creó|region|región|SmartBar MALVINA|critical:|ReferenceError|TypeError|failed|Error:' "$file" | tail -n 80 || true
+                    grep -Ei 'QQmlApplicationEngine|not installed|is unavailable|QML no creó|region|región|SmartBar MALVINA|SmartBar atajo|keyboard_interactivity|wl_keyboard.*(enter|leave|key\()|critical:|ReferenceError|TypeError|failed|Error:' "$file" | tail -n 80 || true
                     grep -E 'org_kde_plasma_window_management|org_kde_plasma_window.*(app_id|title)|get_layer_surface|layer_surface_v1.*configure|wl_surface.*attach' "$file" | head -n 30 || true
                     tail -n 12 "$file"
                   fi

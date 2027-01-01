@@ -47,6 +47,7 @@ int main(int argc,char **argv) {
     else if (argc==2 && !strcmp(argv[1],"--super")) keyboard_mode=2;
     else if (argc==2 && !strcmp(argv[1],"--meta-space")) keyboard_mode=3;
     else if (argc==2 && !strcmp(argv[1],"--focus-external")) keyboard_mode=4;
+    else if (argc==2 && !strcmp(argv[1],"--editor-key")) keyboard_mode=5;
     else if (argc!=1) return 2;
     // Fail closed outside the named CI compositor and its private runtime.
     const char *socket=getenv("WAYLAND_DISPLAY"), *runtime=getenv("XDG_RUNTIME_DIR"),
@@ -64,6 +65,19 @@ int main(int argc,char **argv) {
     }
     org_kde_kwin_fake_input_authenticate(input,"SmartBar CI","Private virtual Malvina regression");
     if (!sync_pause(display,100)) return 5;
+    if (keyboard_mode==5) {
+        // Send a harmless letter and erase it; no Enter or external dispatch.
+        const uint32_t keys[]={KEY_X,KEY_BACKSPACE};
+        for (int i=0;i<2;++i) {
+            org_kde_kwin_fake_input_keyboard_key(input,keys[i],WL_KEYBOARD_KEY_STATE_PRESSED);
+            if (!sync_pause(display,50)) return 5;
+            org_kde_kwin_fake_input_keyboard_key(input,keys[i],WL_KEYBOARD_KEY_STATE_RELEASED);
+            if (!sync_pause(display,75)) return 5;
+        }
+        wl_display_disconnect(display);
+        puts("SMARTBAR_EDITOR_TEST_PRIVATE_KEYS_SENT=X_BACKSPACE");
+        return 0;
+    }
     if (keyboard_mode==4) {
         // Click the private maximized editor, well away from either island.
         // A real text event proves this foreign application owns keyboard focus.

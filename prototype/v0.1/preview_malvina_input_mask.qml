@@ -153,12 +153,17 @@ Window {
                                LayerShell.Window.AnchorLeft
     LayerShell.Window.layer: LayerShell.Window.LayerTop
     LayerShell.Window.exclusionZone: -1
-    // El modo None impedía escribir: Qt podía dibujar el TextArea, pero
-    // KWin no le permitía recibir foco. OnDemand permite foco al clicar
-    // sin apropiarse permanentemente del teclado del escritorio.
+    // KWin 6.3 y 6.8 representan la interactividad de LayerShell como
+    // un booleano acceptsFocus: OnDemand→Exclusive no pide foco de nuevo
+    // en una superficie ya mapeada. Solo el editor abierto necesita
+    // teclado; None mientras está cerrado permite que la apertura por
+    // clic o atajo produzca la transición real false→true. Al cerrar
+    // vuelve a None. El ensayo aislado mantiene su modo anterior.
     LayerShell.Window.keyboardInteractivity:
         shortcutFocus.pending ? LayerShell.Window.KeyboardInteractivityExclusive :
-                                LayerShell.Window.KeyboardInteractivityOnDemand
+        smartbarContinuousMode && !bar.malvinaShortcutSearchOpen
+            ? LayerShell.Window.KeyboardInteractivityNone
+            : LayerShell.Window.KeyboardInteractivityOnDemand
     SmartBar.GlobalShortcutFocus {
         id: shortcutFocus
         targetWindow: probe

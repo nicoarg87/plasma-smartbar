@@ -26,6 +26,10 @@ assert(so.includes("smartbarGlobalShortcuts.publishSoledadLauncher(false)"));
 assert(malvina.includes("probe.snapshotFullscreen()"));
 assert(malvina.includes("bar.toggleMalvinaFromGlobalShortcut()"));
 assert(malvina.includes("onSoledadLauncherVisible(open)"));
+// KWin maps both nonzero keyboard roles to acceptsFocus=true. The mapped
+// Malvina must start at None, then reacquire focus only on actual opening.
+assert(/smartbarContinuousMode && !bar\.malvinaShortcutSearchOpen\s*\? LayerShell\.Window\.KeyboardInteractivityNone\s*:\s*LayerShell\.Window\.KeyboardInteractivityOnDemand/.test(malvina));
+
 assert(settings.includes("globalShortcutBackend.openSettings()"));
 for(const p of [malvina,launcher]) assert(p.includes("shortcutFocus.pending ? LayerShell.Window.KeyboardInteractivityExclusive :"));
 function fn(src,name){

@@ -78,15 +78,24 @@ def verify_open(key,action,other,cue=False):
     assert f"SmartBar atajo {other}: true" not in since(other_log,other_offset)
     if cue:
         wait(mal,m,r"SmartBar atajo Malvina revelación visual: true")
+    # Prove that a real ordinary key arrives at the island, not merely
+    # a QML focus flag. Erase it without executing a search.
+    typed_before=off(target);foreign_before=off(editor_log)
+    press("--editor-key")
+    wait(target,typed_before,r"wl_keyboard[#@]\d+\.key\([^,\n]+,\s*[^,\n]+,\s*45,\s*1\)")
+    wait(target,typed_before,r"wl_keyboard[#@]\d+\.key\([^,\n]+,\s*[^,\n]+,\s*14,\s*1\)")
+    assert "EXTERNAL_TYPED" not in since(editor_log,foreign_before),"typing stayed in foreign editor"
     s,m=off(so),off(mal)
     target,offset=(so,s) if action=="Soledad" else (mal,m)
     press(key)
     wait(target,offset,rf"SmartBar atajo {action}: false")
     if cue:
         wait(mal,m,r"SmartBar atajo Malvina revelación visual: false")
+    if action=="Malvina":
+        wait(mal,m,r"zwlr_layer_surface_v1[#@]\d+\.set_keyboard_interactivity\(0\)")
     print(f"KWIN_FOREIGN_FOCUS_HOTKEY={key}:{action}:open_focus_close",flush=True)
 with editor_log.open("w") as out:
-    editor=subprocess.Popen([str(editor_bin),"--hotkeys"],stdout=out,stderr=subprocess.STDOUT)
+    editor=subprocess.Popen([str(editor_bin),"--hotkeys"],env=dict(os.environ,QT_QPA_PLATFORM="wayland"),stdout=out,stderr=subprocess.STDOUT)
     try:
         time.sleep(1)
         assert editor.poll() is None,"foreign editor exited"
