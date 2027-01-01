@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "kind": "native_sample_extract_and_descriptive_comparison",
+  "date": "2027-01-01",
+  "policyBlob": "e8aeb3cf2752918c34d8d25c084c6db6a4e227f0",
+  "originalSamplerSchemaVersion": 3,
+  "scenario": "idle",
+  "environment": {
+    "platform": "linux",
+    "arch": "x64",
+    "node": "22.23.1",
+    "clockTicksPerSecond": 100,
+    "pageSizeBytes": 4096
+  },
+  "requestedIntervalMs": 1000,
+  "source": "Salida pegar terminal del mantenedor; extracto fiel, sin reconstruir campos ausentes.",
+  "targetSelection": "unique_installed_smartbar_pair_same_executable",
+  "provenance": {
+    "executableSha256": "6cd5a80ba0f85eee2d220153aa9ff8f02b622a874ae32aeb82bc40cc84503fb4",
+    "sourceRevision": null,
+    "checkoutRevision": null,
+    "installedSelectionRevision": "3d8b969d0967c6f754ad45887acefee485aed3b0",
+    "installedSelectionScope": "selected_release_paths_and_inode_at_boundaries_not_loaded_source",
+    "launchArtifactSha256": "6cd5a80ba0f85eee2d220153aa9ff8f02b622a874ae32aeb82bc40cc84503fb4"
+  },
+  "processes": [
+    {
+      "label": "soledad",
+      "samples": 61,
+      "durationMs": 62543,
+      "cpuMeanPercent": 11.976,
+      "cpuPeakIntervalPercent": 19.129,
+      "rssMeanBytes": 303177728,
+      "rssPeakBytes": 303177728,
+      "pssSamples": 61,
+      "pssMeanBytes": 177945600,
+      "pssPeakBytes": 177945600,
+      "threadPeakCount": 31,
+      "threadOmittedReads": 0,
+      "unmatchedThreadIntervals": 0,
+      "observedThreads": 31,
+      "topThreadCpuPercent": [
+        6.268,
+        3.134,
+        0.384,
+        0.352,
+        0.24,
+        0.24,
+        0.24,
+        0.24
+      ],
+      "gpu": {
+        "supportedSamples": 61,
+        "omittedFdinfoReads": 0,
+        "matchedEngineIntervals": 300,
+        "unmatchedEngineIntervals": 0,
+        "counterRegressions": 0,
+        "renderBusyMs": 358.16534,
+        "otherEnginesBusyMs": 0
+      }
+    },
+    {
+      "label": "malvina",
+      "samples": 61,
+      "durationMs": 62536,
+      "cpuMeanPercent": 3.822,
+      "cpuPeakIntervalPercent": 5.761,
+      "rssMeanBytes": 251006976,
+      "rssPeakBytes": 251006976,
+      "pssSamples": 61,
+      "pssMeanBytes": 127449222,
+      "pssPeakBytes": 127453184,
+      "threadPeakCount": 13,
+      "threadOmittedReads": 0,
+      "unmatchedThreadIntervals": 0,
+      "observedThreads": 13,
+      "topThreadCpuPercent": [
+        1.471,
+        1.935,
+        0.224,
+        0.224,
+        0,
+        0,
+        0,
+        0
+      ],
+      "gpu": {
+        "supportedSamples": 61,
+        "omittedFdinfoReads": 0,
+        "matchedEngineIntervals": 300,
+        "unmatchedEngineIntervals": 0,
+        "counterRegressions": 0,
+        "renderBusyMs": 123.421636,
+        "otherEnginesBusyMs": 0
+      }
+    }
+  ],
+  "energy": {
+    "scope": "package_zones_not_processes",
+    "supportedSamples": 0,
+    "omittedReads": 122,
+    "unmatchedZoneIntervals": 0,
+    "discontinuities": 0,
+    "zones": []
+  },
+  "baseline": {
+    "path": "docs/evidencia/rendimiento/2026-12-23-9264801-idle.json",
+    "blob": "02253f2b0983d5bd639cb2306ddd123f0b0dfe22"
+  },
+  "comparison": {
+    "cpu": {
+      "old": 11.733,
+      "now": 15.798000000000002,
+      "delta": 4.065000000000001,
+      "pct": 34.64587062132448,
+      "malvinaContribution": 93.62853628536283
+    },
+    "pss": {
+      "old": 253.07887744903564,
+      "now": 291.2471981048584,
+      "delta": 38.168320655822754,
+      "pct": 15.081590783296006
+    },
+    "gpu": {
+      "oldS": 5.7811310689727025,
+      "newS": 5.726705466638952,
+      "oldM": 0,
+      "newM": 1.9736093769988488
+    },
+    "soledadMainAndWorker": 78.5070140280561,
+    "malvinaMainAndWorker": 89.1156462585034
+  },
+  "observations": [
+    "Estado visual de Malvina, apertura de buscador/launcher, carga y ajustes durante toma no confirmados; etiqueta idle no acredita reposo en ambas islas.",
+    "GPU DRM ms/s por cliente/motor, no utilización global. Energía indisponible. Ordinal de hilo no identifica función.",
+    "La selección instalada del corte y coincidencia de binario/arranque no acredita QML cargado; no se ha confirmado resultado físico de atajos.",
+    "Inspección de preview_malvina_input_mask.qml 7fe90167e9a39d9ba88712b9775478cdb2d30041 y SmartBarContent.qml 1d45e7071b0b22f78e349a9dc52b03dd64b4ef76: visibilidad por hover, popup, aviso, señal de launcher Soledad; respiración condicionada a malvinaActuallyVisible. Hipótesis de actividad visual, no causa demostrada."
+  ],
+  "next": "Precisar si Malvina estuvo autooculta todo el intervalo y si los launchers estaban cerrados. Si estuvo oculta, inspeccionar logs existentes de apertura/cierre/revelación, registro y máscara; si estuvo visible, medir una sola toma comparable autooculta. No cambiar código sin coste y equivalencia acreditados."
+}
