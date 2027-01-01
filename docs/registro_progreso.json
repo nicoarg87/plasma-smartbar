@@ -5433,5 +5433,61 @@
       ],
       "next": "T50/T04-B y puertas independientes; #56/#57 diagnóstico físico, T56 no reactivar sin orden expresa."
     }
+  },
+  {
+    "id": "2027-01-01-t50-a04-runner",
+    "kind": "progress",
+    "task": "T50-A04",
+    "stage": "Búsqueda sin proceso externo verificada",
+    "evidence": {
+      "task": "T50-A04",
+      "policyBlob": "e8aeb3cf2752918c34d8d25c084c6db6a4e227f0",
+      "scope": "Herramienta auxiliar de sellado de tres temas; no runtime, hardware ni sellado real.",
+      "acceptance": "Eliminar búsqueda externa ilimitada respetando prioridad y fallback; probar original/candidato con lectores ficticios, no consultar perfiles, revisar sintaxis, CI y documentos.",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "static",
+        "node",
+        "ci",
+        "document"
+      ],
+      "commits": [
+        "7a9e9ebb1c8bada2b0b3b0a48d68bc5aff3da37e"
+      ],
+      "checks": [
+        {
+          "kind": "static",
+          "result": "pass",
+          "evidence": "node --check y compare 2 archivos exclusivamente auxiliar y test; blobs releídos exactos."
+        },
+        {
+          "kind": "node",
+          "result": "pass",
+          "evidence": "Original falla por invocar which; candidato pasa 4 casos de búsqueda real en copia temporal, sin QSettings/temas. CI 53154761657 job 164601771505, 181/181."
+        },
+        {
+          "kind": "ci",
+          "result": "pass",
+          "evidence": "Node 53154761657 y auditoría 53154761659 job 164601771423 terminal success. 561 fuentes, 0 errores sintaxis, imports producción y duplicados XML; 3 hashes correctos."
+        },
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Plan/Estado main 77e6156fbd3fc8a96587bcb272ab61c2da45d7c9 releídos exactos."
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "bfbc967cc822cbd5c764c85b56c4dd611be4b0d7"
+        },
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "f8f2fac2857ee4828320e905d63fb7a92cb0d829"
+        }
+      ],
+      "next": "T50/T04-B revisar T41/T45, T46 atribución/REUSE, T47 física; T40/#56/#57 y T56 diferida."
+    }
   }
 ]
