@@ -134,9 +134,11 @@ async function main(){
     const targets=smartbar?discoverTargets(readProcess,selection):args.map(x=>{const [label,pid]=x.split("=");return {label,pid:Number(pid)};});
     const executableSha256=smartbar?fingerprintPair(targets):null;
     const checkoutBefore=smartbar?cleanCheckout(path.resolve(__dirname,"..")):null;
-    const readSession=smartbar?require("./resource_session.cjs").readSession:null;
-    const launchBefore=smartbar?readSession(targets,executableSha256):null;
+    const session=smartbar?require("./resource_session.cjs"):null;
+    const launchBefore=smartbar?session.readSession(targets,executableSha256):null;
+    const visibilityBefore=launchBefore?session.visibilityStart(targets):null;
     const report=await sample(targets,scenario,{intervalMs:Number(interval),count:Number(count),detailed,graphicsEnergy});
+    const visibilityAfter=visibilityBefore?session.visibilityFinish(targets,visibilityBefore):null;
     if(smartbar){
         if(fingerprintPair(targets)!==executableSha256)throw Error("ejecutable modificado durante muestreo");
         if(installed){
@@ -147,12 +149,15 @@ async function main(){
         }
         report.targetSelection=installed?"unique_installed_smartbar_pair_same_executable":"unique_smartbar_probe_pair_same_executable";
         const checkoutAfter=cleanCheckout(path.resolve(__dirname,".."));
-        const launchAfter=readSession(targets,executableSha256);
+        const launchAfter=session.readSession(targets,executableSha256);
+        const sameLaunch=launchBefore&&JSON.stringify(launchBefore)===JSON.stringify(launchAfter);
         report.provenance={executableSha256,sourceRevision:null,scope:"running_executable_only",
             checkoutRevision:checkoutBefore&&checkoutBefore===checkoutAfter?checkoutBefore:null,
             checkoutScope:"clean_checkout_observed_at_sample_boundaries_not_loaded_source",
-            launch:launchBefore&&JSON.stringify(launchBefore)===JSON.stringify(launchAfter)?launchBefore:null,
+            launch:sameLaunch?launchBefore:null,
             ...(installed?{installedSelectionRevision:selection.revision,installedSelectionScope:"selected_release_paths_and_inode_at_boundaries_not_loaded_source"}:{})};
+        report.malvinaVisibility=sameLaunch?visibilityAfter:null;
+        report.limitations.push("malvinaVisibility refleja estados lógicos registrados, no píxeles del compositor; null/desconocido si falta evidencia. Las transiciones se cuentan por anexos del log entre los límites del muestreo; no acreditan visibilidad física continua.");
         if(installed)report.limitations.push("installedSelectionRevision identifica la selección instalada y rutas/inodo coincidentes en ambos extremos; no acredita contenido QML cargado ni integridad del manifiesto.");
         report.limitations.push("SHA-256 identifica el ejecutable leído antes y después; no acredita revisión Git ni archivos QML cargados. checkoutRevision solo identifica el checkout limpio observado en ambos extremos, no el código ejecutado. launch identifica evidencia local de arranque coincidente con ambos procesos, no QML cargado.");
     }

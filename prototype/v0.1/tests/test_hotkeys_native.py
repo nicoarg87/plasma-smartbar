@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # CI only: native accelerator dispatcher and keyboard from the exact private KWin.
-import os,pathlib,re,shlex,subprocess,sys,time
+import json,os,pathlib,re,shlex,subprocess,sys,time
 
 session=pathlib.Path(sys.argv[1]).resolve()
 fixture=pathlib.Path(sys.argv[2]).resolve()
@@ -147,6 +147,17 @@ with editor_log.open("w") as out:
         time.sleep(.5)
         assert re.findall(r"SmartBar MALVINA isla visible:\s+(true|false)",since(mal,m))==vis
         print("KWIN_MALVINA_AUTOHIDE_AFTER_POPUP=hover_open_exit_escape_hidden_stable",flush=True)
+        # Measure the actual installed pair, not the fixture processes or
+        # compositor. This is a functional provenance check, no CPU threshold.
+        report=json.loads(subprocess.check_output([
+            "node","prototype/v0.1/scripts/medir_recursos.cjs",
+            "--smartbar","--installed","idle","1000","3"],text=True,timeout=20))
+        assert report["targetSelection"]=="unique_installed_smartbar_pair_same_executable"
+        assert report["malvinaVisibility"]=={
+            "scope":"malvina_logical_visibility_from_private_log_not_compositor",
+            "stateAtStart":False,"stateAtEnd":False,"loggedTransitions":0,
+            "classification":"hidden"},report["malvinaVisibility"]
+        print("KWIN_RESOURCE_MALVINA_VISIBILITY=installed_pair_hidden_log_verified",flush=True)
     finally:
         editor.terminate()
         editor.wait(timeout=10)
