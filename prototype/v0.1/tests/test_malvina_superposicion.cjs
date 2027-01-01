@@ -129,10 +129,8 @@ assert(mask.includes("width <= 0 || height <= 0") &&
 // Estado nativo y editor: antes se usaba KeyboardInteractivityNone y
 // setIslandRect que era recortado al ancho colapsado. No basta dibujar el
 // campo: debe recibir clic y poder aceptar teclado, aun con popup abierto.
-assert(!qml.includes("LayerShell.Window.KeyboardInteractivityNone") &&
-       qml.includes("shortcutFocus.pending ? LayerShell.Window.KeyboardInteractivityExclusive :") &&
-       qml.includes("LayerShell.Window.KeyboardInteractivityOnDemand"),
-       "Foco habitual a demanda; exclusividad temporal sólo tras atajo explícito");
+assert(/LayerShell\.Window\.keyboardInteractivity:\s*shortcutFocus\.pending\s*\?\s*LayerShell\.Window\.KeyboardInteractivityExclusive\s*:\s*smartbarContinuousMode\s*&&\s*!bar\.malvinaShortcutSearchOpen\s*\?\s*LayerShell\.Window\.KeyboardInteractivityNone\s*:\s*LayerShell\.Window\.KeyboardInteractivityOnDemand/.test(qml),
+       "Sin teclado sólo con editor cerrado en sesión continua; editor abierto a demanda; exclusividad temporal sólo tras atajo explícito");
 assert(!qml.includes("soledadInputMask.setIslandRect("),
        "El ensayo Malvina debe incluir las regiones de editor y Web/IA");
 for (const text of [
