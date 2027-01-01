@@ -6,6 +6,8 @@ IslandButton {
                     id: trayToggleButton
                     required property var host
                     text: host.traySecondaryOpen ? "▼" : (host.trayExpanded ? "▶" : "◀")
+                    Accessible.name: host.trayExpanded ? "Contraer bandeja del sistema" : "Expandir bandeja del sistema"
+                    Accessible.description: host.traySecondaryEnabled ? "Clic derecho: panel secundario de indicadores." : "Fila de indicadores del sistema."
                     frameShape: host.trayButtonShape
                     useTileColor: true
                     tileColor: host.effectiveTrayButtonColor

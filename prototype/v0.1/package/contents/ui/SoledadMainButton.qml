@@ -8,6 +8,8 @@ IslandButton {
     required property var islandTarget
     required property var launcherPopup
                     text: host.soLogoMode === "text" ? host.soTextLabel : "SO"
+                    Accessible.name: "SO — Lanzador y ventanas abiertas"
+                    Accessible.description: host.soLeftClickOpensLauncher ? "Activar: lanzador de aplicaciones. Clic derecho: ventanas abiertas." : "Activar: ventanas abiertas. Clic derecho: lanzador de aplicaciones."
                     customTextMode: host.soLogoMode === "text"
                     customTextColor: host.displaySoTextColor
                     customTextBackground: host.displaySoTextBackground

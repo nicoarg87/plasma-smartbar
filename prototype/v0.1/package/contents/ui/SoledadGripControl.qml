@@ -17,6 +17,8 @@ QQC2.Button {
                     implicitHeight: 34
                     hoverEnabled: true
                     focusPolicy: Qt.StrongFocus
+                    Accessible.name: "Agarre de Soledad"
+                    Accessible.description: "Arrastrar para mover la isla. Menú o Mayús+F10: opciones."
                     property bool draggedDuringPress: false
                     // Evitar que la ayuda quede flotando en la posición vieja
                     // cuando el agarre se desplaza o hay un menú abierto.
