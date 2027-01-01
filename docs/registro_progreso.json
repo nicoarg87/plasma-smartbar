@@ -5373,5 +5373,65 @@
       ],
       "next": "T50/T04-B restantes candidatos y puertas, factores físicos de #56/#57 y #50 CSD, no declarar beta."
     }
+  },
+  {
+    "id": "2027-01-01-t56-diferida",
+    "kind": "progress",
+    "task": "T56/#50 decisión de diferimiento",
+    "stage": "Diferimiento registrado y verificado, no cierre funcional",
+    "evidence": {
+      "task": "T56/#50 decisión de diferimiento",
+      "policyBlob": "e8aeb3cf2752918c34d8d25c084c6db6a4e227f0",
+      "scope": "Decisión documental explícita; no cierre funcional ni cambio del runtime/ensayos.",
+      "acceptance": "Retirar puerta beta y cola activa, conservar historial y GIT issue abierto, SO y prototipos intactos; comparar y releer documentos.",
+      "status": "verified",
+      "outcome": "corrected",
+      "requiredChecks": [
+        "document",
+        "static"
+      ],
+      "commits": [
+        "3b50ee313d02f8d79fffb513ac8e82b9bf996392"
+      ],
+      "checks": [
+        {
+          "kind": "document",
+          "result": "pass",
+          "evidence": "Seis blobs main exactos y rector íntegro releído; issue abierto renombrado Diferida y comentario 8283607694 releído."
+        },
+        {
+          "kind": "static",
+          "result": "pass",
+          "evidence": "Comparación contra 2857031d41399c2854f784905e2b851e703555d1: seis archivos exclusivamente documentales, sin modificaciones ni eliminación de código/ensayos; fila beta reemplazada y antecedente preservado."
+        }
+      ],
+      "documentation": [
+        {
+          "path": "docs/PLANTILLA_INSTRUCCIONES_CHATGPT.md",
+          "blob": "e8aeb3cf2752918c34d8d25c084c6db6a4e227f0"
+        },
+        {
+          "path": "docs/PLAN_SANEAMIENTO.md",
+          "blob": "8f6772dae9ed58c0f33726d8b573fbcf0c9f8abb"
+        },
+        {
+          "path": "docs/MANUAL_MAESTRO.md",
+          "blob": "a538b8f5f806562a3e9b0a5c9a3a358e57b4fe26"
+        },
+        {
+          "path": "ROADMAP.md",
+          "blob": "69248f8176a3221d16926a1aeb92bf84c5aa7ca9"
+        },
+        {
+          "path": "docs/ESTADO_PROYECTO.md",
+          "blob": "b002cfdc5f8ad6f9858acab9f8fc3a484bfca1e4"
+        },
+        {
+          "path": "docs/ESTABILIZACION_BETA_2026-12-21.md",
+          "blob": "dede94147720c10e50800dc2f3008b337a4f7f62"
+        }
+      ],
+      "next": "T50/T04-B y puertas independientes; #56/#57 diagnóstico físico, T56 no reactivar sin orden expresa."
+    }
   }
 ]
