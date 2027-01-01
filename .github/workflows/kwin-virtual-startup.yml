@@ -228,7 +228,7 @@ jobs:
               return app.exec();
           }
           CPP
-          g++ -std=c++17 -fPIC "$work/control.cpp" $(pkg-config --cflags --libs Qt6Widgets) -I/usr/include/KF6/KGlobalAccel -lKF6GlobalAccel -o "$work/control"
+          g++ -std=c++17 -fPIC "$work/control.cpp" $(pkg-config --cflags --libs Qt6Widgets Qt6DBus) -I/usr/include/KF6/KGlobalAccel -lKF6GlobalAccel -o "$work/control"
           QT_QPA_PLATFORM=wayland "$work/control" > "$work/control.log" 2>&1 &
           control=$!
           for _ in $(seq 1 100); do
