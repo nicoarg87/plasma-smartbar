@@ -336,6 +336,8 @@ jobs:
           assert not re.search(r"SmartBar MALVINA diagnóstico IA:|SmartBar MALVINA .*despach",text)
           print("KWIN_MALVINA_WHEEL_VERIFIED=5/5 confirm=2/2 second_click_policy=1/1 native_private_pointer")
           PY
+          echo "KWIN_XKB_FK23_MAPPING:"
+          grep -n "FK23" /usr/share/X11/xkb/symbols/inet || true
           python3 prototype/v0.1/tests/test_hotkeys_native.py "$session" "$work/model/malvina-private-mouse" "$work/runtime"
           rm -f "$mouseDesktop"
           # Check supervisor holds the lock; stop via real manager.

@@ -132,6 +132,9 @@ private:
         const QList<QKeySequence> defaults = soledad
             ? QList<QKeySequence>{QKeySequence(int(Qt::MetaModifier))}
             : QList<QKeySequence>{QKeySequence(Qt::META | Qt::SHIFT | Qt::Key_F23),
+                                  // XKB inet maps the same evdev FK23 to XF86TouchpadOff.
+                                  // Match the Copilot chord only, never unmodified TouchpadOff.
+                                  QKeySequence(Qt::META | Qt::SHIFT | Qt::Key_TouchpadOff),
                                   QKeySequence(Qt::META | Qt::Key_Space)};
         auto *accel = KGlobalAccel::self();
         connect(m_action, &QAction::triggered, this, [this]() { emit activated(); });

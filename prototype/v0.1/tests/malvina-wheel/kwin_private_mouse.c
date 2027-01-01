@@ -44,6 +44,7 @@ static void axis(int amount) {
 }
 int main(int argc,char **argv) {
     if (argc==2 && !strcmp(argv[1],"--copilot")) keyboard_mode=1;
+    else if (argc==2 && !strcmp(argv[1],"--super")) keyboard_mode=2;
     else if (argc!=1) return 2;
     // Fail closed outside the named CI compositor and its private runtime.
     const char *socket=getenv("WAYLAND_DISPLAY"), *runtime=getenv("XDG_RUNTIME_DIR"),
@@ -64,16 +65,17 @@ int main(int argc,char **argv) {
     if (keyboard_mode) {
         // Conventional Copilot scancode sequence, only in this private compositor.
         const uint32_t keys[]={KEY_LEFTMETA,KEY_LEFTSHIFT,KEY_F23};
-        for (int i=0;i<3;++i) {
+        const int count=keyboard_mode==1?3:1;
+        for (int i=0;i<count;++i) {
             org_kde_kwin_fake_input_keyboard_key(input,keys[i],WL_KEYBOARD_KEY_STATE_PRESSED);
             if (!sync_pause(display,50)) return 5;
         }
-        for (int i=2;i>=0;--i) {
+        for (int i=count-1;i>=0;--i) {
             org_kde_kwin_fake_input_keyboard_key(input,keys[i],WL_KEYBOARD_KEY_STATE_RELEASED);
             if (!sync_pause(display,50)) return 5;
         }
         wl_display_disconnect(display);
-        puts("SMARTBAR_COPILOT_TEST_PRIVATE_KEYS_SENT=Meta+Shift+F23");
+        puts(keyboard_mode==1?"SMARTBAR_COPILOT_TEST_PRIVATE_KEYS_SENT=Meta+Shift+F23":"SMARTBAR_SUPER_TEST_PRIVATE_KEYS_SENT=Meta_only");
         return 0;
     }
     // Hover reveals Malvina. Use the actual magnifier, then tabs and providers.
