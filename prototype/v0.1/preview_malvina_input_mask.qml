@@ -340,6 +340,9 @@ Window {
         localShortcutHandling: !smartbarContinuousMode
         globalShortcutBackend: smartbarContinuousMode ? smartbarGlobalShortcuts : null
         onMalvinaShortcutSearchOpenChanged: if (!malvinaShortcutSearchOpen) shortcutFocus.cancel()
+        // Local state-change diagnostics, no periodic sampling or query text.
+        onMalvinaActuallyVisibleChanged: if (smartbarContinuousMode)
+            console.log("SmartBar MALVINA isla visible:", malvinaActuallyVisible)
         // Soledad belongs to the other window, not this cropped host.
         soledadSurfaceExposed: false
         // La prueba breve mantiene Malvina visible. La sesión conjunta usa

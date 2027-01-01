@@ -48,6 +48,7 @@ int main(int argc,char **argv) {
     else if (argc==2 && !strcmp(argv[1],"--meta-space")) keyboard_mode=3;
     else if (argc==2 && !strcmp(argv[1],"--focus-external")) keyboard_mode=4;
     else if (argc==2 && !strcmp(argv[1],"--editor-key")) keyboard_mode=5;
+    else if (argc==2 && !strcmp(argv[1],"--malvina-autohide")) keyboard_mode=6;
     else if (argc!=1) return 2;
     // Fail closed outside the named CI compositor and its private runtime.
     const char *socket=getenv("WAYLAND_DISPLAY"), *runtime=getenv("XDG_RUNTIME_DIR"),
@@ -65,6 +66,22 @@ int main(int argc,char **argv) {
     }
     org_kde_kwin_fake_input_authenticate(input,"SmartBar CI","Private virtual Malvina regression");
     if (!sync_pause(display,100)) return 5;
+    if (keyboard_mode==6) {
+        // Reveal via actual hover, open the existing magnifier, then move
+        // outside while the editor remains open. ESC closes without a
+        // pointer movement or browser dispatch. Wait beyond the hide margin.
+        move(640,400); if (!sync_pause(display,500)) return 5;
+        move(60,22); if (!sync_pause(display,1000)) return 5;
+        click(BTN_LEFT); if (!sync_pause(display,800)) return 5;
+        move(640,400); if (!sync_pause(display,700)) return 5;
+        org_kde_kwin_fake_input_keyboard_key(input,KEY_ESC,WL_KEYBOARD_KEY_STATE_PRESSED);
+        if (!sync_pause(display,50)) return 5;
+        org_kde_kwin_fake_input_keyboard_key(input,KEY_ESC,WL_KEYBOARD_KEY_STATE_RELEASED);
+        if (!sync_pause(display,900)) return 5;
+        wl_display_disconnect(display);
+        puts("SMARTBAR_MALVINA_AUTOHIDE_PRIVATE_INPUT_SENT=hover_open_exit_escape");
+        return 0;
+    }
     if (keyboard_mode==5) {
         // Send a harmless letter and erase it; no Enter or external dispatch.
         const uint32_t keys[]={KEY_X,KEY_BACKSPACE};

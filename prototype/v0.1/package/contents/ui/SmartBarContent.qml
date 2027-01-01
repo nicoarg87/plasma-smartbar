@@ -815,6 +815,18 @@ Item {
         malvinaHotspot.searchTarget.expanded ||
         (soledadSettings.visible && soledadSettings.currentTab === 0 &&
          soledadSettings.currentIslandSubtab === 2)
+    // A pointer exit during an open popup deliberately leaves the hover
+    // reveal latched. Re-evaluate it when the last Malvina popup closes:
+    // Escape, loss of focus, settings and shortcuts use the same path.
+    onMalvinaPopupActiveChanged: {
+        if (malvinaPopupActive) {
+            malvinaHideTimer.stop()
+        } else if (autoHideMalvina && launcherIslandVisible && !autoRevealBlocked &&
+                   malvinaHoverRevealed && !malvinaHotspot.hoverTarget.hovered) {
+            malvinaHideTimer.restart()
+            console.log("SmartBar MALVINA autoocultamiento rearmado tras popup")
+        }
+    }
     readonly property bool malvinaActuallyVisible:
         !autoRevealBlocked && launcherIslandVisible &&
         !malvinaDismissedAfterSearch &&
@@ -1948,13 +1960,10 @@ Item {
         if (autoRevealBlocked || !launcherIslandVisible) return false
         if (malvinaHotspot.searchTarget.expanded) {
             malvinaHotspot.searchTarget.closeSearch()
-            if (autoHideMalvina && !malvinaHotspot.hoverTarget.hovered)
-                malvinaHideTimer.restart()
-            return false
+            return false // malvinaPopupActive handles the deferred hide
         }
         malvinaDismissedAfterSearch = false
         malvinaDismissRearmed = false
-        malvinaHideTimer.stop()
         malvinaHotspot.searchTarget.focusSearch()
         return true
     }

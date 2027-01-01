@@ -131,6 +131,22 @@ with editor_log.open("w") as out:
             assign("openMalvina",[])
             assign("openSoledad",orig_so)
             assign("openMalvina",orig_mal)
+        # Run after all no-pointer shortcut checks. Prove real pointer/ESC
+        # reaches the installed island and the visible hover latch clears.
+        foreign_focus()
+        time.sleep(.5)
+        m=off(mal)
+        press("--malvina-autohide")
+        trace=since(mal,m)
+        # Exact visibility signal, not top-level mapped transparent hotspot.
+        vis=re.findall(r"SmartBar MALVINA isla visible:\s+(true|false)",trace)
+        assert vis==["true","false"],("unexpected island visibility",vis,trace[-2500:])
+        rearmed=trace.find("SmartBar MALVINA autoocultamiento rearmado tras popup")
+        assert rearmed>=0 and trace.find("SmartBar MALVINA isla visible: false")>rearmed,trace[-2500:]
+        assert re.search(r"wl_keyboard[#@]\d+\.key\([^,\n]+,\s*[^,\n]+,\s*1,\s*1\)",trace),"Escape did not reach Malvina"
+        time.sleep(.5)
+        assert re.findall(r"SmartBar MALVINA isla visible:\s+(true|false)",since(mal,m))==vis
+        print("KWIN_MALVINA_AUTOHIDE_AFTER_POPUP=hover_open_exit_escape_hidden_stable",flush=True)
     finally:
         editor.terminate()
         editor.wait(timeout=10)

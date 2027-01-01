@@ -44,8 +44,11 @@ let opened=0,closed=0,stopped=0,restarted=0;
 const searchTarget={expanded:false,focusSearch(){this.expanded=true;opened++},closeSearch(){this.expanded=false;closed++}};
 const hotspot={searchTarget,hoverTarget:{hovered:false}},timer={stop(){stopped++},restart(){restarted++}};
 assert.equal(toggle(state,hotspot,timer),true);
-assert.equal(opened,1);assert.equal(stopped,1);assert.equal(state.malvinaDismissedAfterSearch,false);
-assert.equal(toggle(state,hotspot,timer),false);assert.equal(closed,1);assert.equal(restarted,1);
+assert.equal(opened,1);assert.equal(stopped,0);assert.equal(state.malvinaDismissedAfterSearch,false);
+assert.equal(toggle(state,hotspot,timer),false);assert.equal(closed,1);assert.equal(restarted,0);
+// All closing routes now share the production popup-active transition;
+// test_malvina_autohide_after_popup executes that handler and both timers.
+assert(host.includes("onMalvinaPopupActiveChanged:"));
 assert.equal(state.autoHideMalvina,true);
 state.autoRevealBlocked=true;assert.equal(toggle(state,hotspot,timer),false);
 state.autoRevealBlocked=false;state.launcherIslandVisible=false;assert.equal(toggle(state,hotspot,timer),false);
