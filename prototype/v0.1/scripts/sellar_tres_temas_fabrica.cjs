@@ -26,11 +26,18 @@ function findRunner() {
     const candidates = [process.env.QML_RUNNER, "qml6", "/usr/lib/qt6/bin/qml", "qmlscene6"]
         .filter(Boolean);
     for (const candidate of candidates) {
-        if (path.isAbsolute(candidate)) {
-            if (fs.existsSync(candidate)) return candidate;
-        } else {
-            const which = spawnSync("which", [candidate], {encoding:"utf8"});
-            if (which.status === 0) return which.stdout.trim();
+        // Resolver PATH sin lanzar un proceso externo sin límite. Sólo un
+        // archivo ejecutable (no directorio) puede ser el lector de perfiles.
+        const files = candidate.includes(path.sep)
+            ? [path.resolve(candidate)]
+            : (process.env.PATH ?? "/usr/bin:/bin").split(path.delimiter)
+                  .map(dir => path.resolve(dir, candidate));
+        for (const file of files) {
+            try {
+                if (!fs.statSync(file).isFile()) continue;
+                fs.accessSync(file, fs.constants.X_OK);
+                return file;
+            } catch (_) { /* candidato ausente o no ejecutable */ }
         }
     }
     die("No está disponible qml6. Ejecutá el visor normal primero y verificá qt6-declarative.");
