@@ -1,5 +1,28 @@
 # Arquitectura modular y seguridad de Plasma SmartBar
 
+**02/01/2027 — T40-EB38/#11/#25: revisión arquitectónica (propuestas, no cambios funcionales ratificados).** Inventario estático de `31239ff361a45aa940104cdfbb05931cd06ddac0`: 120 módulos QML/JS de interfaz, 22.541 líneas contando separador final; SmartBarContent 2.677, SoledadSettings 2.126, SoLauncherPopup 1.242 y MalvinaSearch 1.008; SoledadSettingsSync.js 170 accesos textuales a host, MalvinaRuntimeIsland.qml 142, SoledadMainButton.qml 76, SoledadLauncherHost.qml 71. No equivalen a complejidad ciclomática, tiempo de CPU ni dependencia efectiva por ejecución. Los dos modelos KDE (agrupado y plano) cumplen objetivos distintos: no fusionarlos sin demostrar equivalencia. Evitar borrado de fixtures, adaptadores alternativos, propiedades de introspección de pruebas y prototipos T56 preservados. Limpieza inmediata sólo de estado sin consumidores, con pruebas de comportamiento (EB38).
+
+**Flujo lógico actual (simplificado):**
+```mermaid
+flowchart TD
+    KDE["KDE / KWin / SNI / audio"] --> Native["Puentes nativos y modelos"]
+    Native --> SO["Host Soledad y SmartBarContent"]
+    SO --> UI["Botón SO, bandeja, launcher, geometría"]
+    SO --> EDIT["SoledadSettings"]
+    EDIT --> APPLY["Aplicar y verificar perfil privado"]
+    APPLY --> JSON["Perfil compartido"]
+    JSON --> BR["RuntimeAppearanceBridge"]
+    BR --> SO
+    BR --> MAL["Host Malvina independiente"]
+    MAL --> SEARCH["Búsqueda Web / IA / correo"]
+```
+
+**Propuestas verificables, en orden de prioridad y sin alterar los requisitos:**
+1. Identificar trabajo redundante de Soledad en reposo, no reducir FPS, opacidad, cadencia ni efectos. Continuar con medición diferencial aislada, comparar píxeles y contabilizar PSS y CPU; no inferir ahorro de la eliminación de líneas.
+2. Auditar funciones sin llamadores del controlador (dismissSoClock, toggleSO y returnToConfiguredPosition); comprobar consumidores dinámicos y pruebas que dependan de funciones como delimitadores antes de retirarlas. No borrar snapshotQuickTaskOrder ni alias inspeccionados por pruebas, ni el prototipo diferido T56.
+3. Evaluar reemplazar la relectura periódica del perfil privado (RuntimeAppearanceBridge, 1750 ms por proceso) por notificación del archivo/directorio o una señal acotada, con reenganche tras QSaveFile, relectura al inicio y recuperación de archivo perdido, sin relajar guardas, persistencia ni verificación de Aplicar. Primero cuantificar el beneficio; 2057 disparos por hora por proceso teóricos, no CPU medida.
+4. Delimitar contratos de estado/acciones para ventanas, expansión y launcher; dividir host monolítico por responsabilidades y migrar por comportamiento con pruebas de equivalencia, sin duplicar políticas ni construir abstracciones vacías. Revisar instanciación de SoledadSettings y sondas Image de presets (no asumir que son basura: validan arte); medir tiempo de inicio/PSS y primera apertura antes de hacer carga diferida. Evitar reescritura integral o introducir dependencias.
+
 **01/01/2027 — T54-G02-A, foco externo y estado de registro.** El host Malvina continuo usa keyboardInteractivity None con el buscador cerrado, OnDemand abierto y Exclusive sólo durante la solicitud de foco acotada; vuelve a None al cerrar. KWin v6.3.6/v6.8.3 representa ambos modos no nulos mediante un booleano acceptsFocus, de modo que la transición anterior OnDemand→Exclusive de una capa mapeada no activa de nuevo. La transición None→entrada permitida sí se validó en compositor privado KWin 6.3.6; no supone prueba de todo KWin 6.8.3. GlobalIslandShortcuts informa registro, espera, falta de asignación o conflicto mediante consulta de las teclas predeterminadas cuando no hay asignación; registra recepción separada de guardas de host/fullscreen, sin captura ni sondeo. [Pruebas y límites](PLAN_SANEAMIENTO.md).
 
 **01/01/2027 — T54-G01/#11, integración global.** Módulo nativo global_island_shortcuts.h con QAction y KGlobalAccel, componente org.plasmasmartbar.Islands, IDs estables openSoledad/openMalvina, sin sondeo ni escritura directa de ajustes KDE. Señal D-Bus limitada entre las dos islas para indicación visual de Soledad y limpieza ante pérdida del propietario. GlobalShortcutFocus.qml recupera foco por interacción explícita mediante transición acotada OnDemand/Exclusive y vuelta inmediata/timeout de 1200 ms; no mantiene captura exclusiva. Hosts supervisados deshabilitan atajos locales duplicados, preservan guardas fullscreen. Paquete Debian/Arch exige KF6GlobalAccel/DBus; compilaciones de ensayo sin dependencias degradan sin atajo global. Evidencia y limitaciones: [Plan](PLAN_SANEAMIENTO.md).
