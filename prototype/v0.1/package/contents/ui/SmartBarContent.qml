@@ -900,7 +900,6 @@ Item {
     // derecho = cajón de ventanas. El anfitrión conserva la preferencia guardada.
     // Mantener este predeterminado alineado con KConfig, visor y editor (#32).
     property bool soLeftClickOpensLauncher: true
-    property bool soTooltipSuppressed: false
     // Estética del launcher heredada de Soledad; solo el interruptor
     // tiene opciones independientes, desactivadas por defecto.
     property int launcherCategoryLayout: 0  // A = original, B = panel a la izquierda
@@ -1480,12 +1479,6 @@ Item {
     property real dragStartSoCenterX: 0
     readonly property real soAnchorCenterX: centeredPositionDragged
         ? manualSoCenterX : root.width / 2
-    // El centro se calcula con la isla CONTRAÍDA: al abrir SO la
-    // esquina izquierda permanece fija y las fichas crecen a derecha.
-    readonly property real centerBaseWidth: Math.max(soledadMinWidth,
-        12 + (soledadShape === "leftTip" ? 28 : 0) +
-        trayToggle.implicitWidth + soButton.implicitWidth +
-        moveGrip.implicitWidth + systemRow.spacing * 2)
     signal requestPositionModeChange(string mode)
     onPositionModeChanged: {
         centeredPositionDragged = false
@@ -1695,8 +1688,6 @@ Item {
     signal requestNativeVolume()
     signal requestRealTrayMenuRead(string registeredId, string title, real centerX)
     readonly property var demoTray: SystemTrayModel.demoEntries()
-    // Menú de muestra: NO representa las aplicaciones instaladas todavía.
-    readonly property var demoInstalledApps: ["Dolphin", "Konsole", "Brave", "Firefox", "Configuración"]
     property bool soHoldTriggered: false
     // Origen del lanzador compartido: cada isla lo abre debajo de sí misma.
     property string installedLauncherSource: "so"

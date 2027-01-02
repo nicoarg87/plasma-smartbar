@@ -31,6 +31,12 @@ for (const token of [
   "host.openInstalledLauncher(\"so\")", "launcherPopup.visible",
   "iconAnimationEnabled:", "activityExternalPulsePhase:"
 ]) assert.ok(button.includes(token), "Botón SO: " + token);
+// No conservar estados de tooltip sin consumidores ni defaults de demo
+// o cálculo de geometría que ya no participan en ningún binding.
+assert.doesNotMatch(main,/\b(?:soTooltipSuppressed|centerBaseWidth|demoInstalledApps)\b/);
+assert.doesNotMatch(button,/\bsoTooltipSuppressed\b|QQC2\.ToolTip\.(?:delay|text)\s*:/);
+assert.match(button,/QQC2\.ToolTip\.visible: false/);
+assert.match(button,/Accessible\.description: host\.soLeftClickOpensLauncher/);
 for (const token of [
   "required property var host", "required property var gripTarget",
   "required property var positionEditor", "required property var clockRevealTimer",

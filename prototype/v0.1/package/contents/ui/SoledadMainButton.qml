@@ -67,14 +67,10 @@ IslandButton {
                     // inversa muestra ventanas abiertas. Mantener ~400 ms
                     // conserva el lanzador sin disparar el clic al soltar.
                     onPressed: {
-                        host.soTooltipSuppressed = true
                         host.soHoldTriggered = false
                         host.soLauncherOpenOnLeftPress = launcherPopup.visible &&
                             host.installedLauncherSource === "so"
                         soHoldTimer.restart()
-                    }
-                    onHoveredChanged: {
-                        if (!hovered) host.soTooltipSuppressed = false
                     }
                     onReleased: soHoldTimer.stop()
                     onCanceled: soHoldTimer.stop()
@@ -115,7 +111,6 @@ IslandButton {
                         hoverEnabled: true
                         scrollGestureEnabled: false
                         onExited: {
-                            host.soTooltipSuppressed = false
                             if (quickWheel.item) quickWheel.item.reset()
                         }
                         onWheel: function(event) {
@@ -129,7 +124,6 @@ IslandButton {
                         }
                         onPressed: function(mouse) {
                             if (mouse.button !== Qt.RightButton) return
-                            host.soTooltipSuppressed = true
                             host.soLauncherOpenOnRightPress = launcherPopup.visible &&
                                 host.installedLauncherSource === "so"
                         }
@@ -155,9 +149,7 @@ IslandButton {
                             pointerInside: soInput.containsMouse
                         }
                     }
+                    // Mantener el tooltip visual desactivado; Accessible.description
+                    // conserva la descripción de ambas acciones.
                     QQC2.ToolTip.visible: false
-                    QQC2.ToolTip.delay: 900
-                    QQC2.ToolTip.text: host.soLeftClickOpensLauncher
-                        ? "Clic izquierdo: Launcher de aplicaciones\nClic derecho: Cajón de aplicaciones"
-                        : "Clic izquierdo: Cajón de aplicaciones\nClic derecho: Launcher de aplicaciones"
                 }

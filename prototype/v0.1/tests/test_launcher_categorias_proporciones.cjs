@@ -78,8 +78,27 @@ assert(popup.includes("launcher.selectApplication(modelData)"),
        "Mantener apertura real y búsquedas");
 assert(popup.includes("QQC2.ScrollBar.vertical"),
        "Conservar desplazamiento para nombres/filas que no entren");
-assert(popup.includes('property int filesWidth: realLaunchEnabled ? 645 : 500'),
-       "No cambiar el tamaño del navegador de archivos sin aprobación");
+// Vigilar la expresión de ancho REAL, no la antigua propiedad sin consumidor.
+assert.doesNotMatch(popup,/\bfilesWidth\b/);
+const fileGeometrySource=fs.readFileSync(path.join(base,"package/contents/ui/LauncherFileGeometry.js"),"utf8").replace(/^\.pragma library\s*$/m,"");
+const FileGeometry=new Function(fileGeometrySource+"\nreturn {fileWidth};")();
+const widthBinding=popup.match(/^    width: ([\s\S]*?)\n    height:/m);
+assert(widthBinding,"Falta el ancho efectivo del launcher");
+const popupWidth=new Function("filesMode","FileGeometry","primaryWidth","categoryWidth","availableScreenWidth","expandedCanvas","showCategoryPanel","return "+widthBinding[1]);
+for(const screen of [342,480,800,1920]) {
+    for(const measured of [0,50,300,1000]) {
+        for(const withIcon of [true,false]) {
+            const w=columnWidth(()=>measured,withIcon,screen);
+            const expanded=Math.min(screen,2*w+1);
+            assert.equal(popupWidth(true,FileGeometry,w,w,screen,false,false),w);
+            assert.equal(popupWidth(true,FileGeometry,w,w,screen,true,false),expanded);
+            assert.equal(popupWidth(false,FileGeometry,w,w,screen,false,false),w);
+            assert.equal(popupWidth(false,FileGeometry,w,w,screen,false,true),2*w+1);
+        }
+    }
+}
+assert.equal(popupWidth(true,FileGeometry,285,280,500,true,false),500);
+assert.equal(popupWidth(true,FileGeometry,285,280,800,true,false),566);
 for(const viewer of [so,mal])
     assert(viewer.includes("launcherAvailableHeight:"),
            "El límite vertical debe depender de la pantalla real");
