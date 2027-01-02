@@ -88,7 +88,31 @@ for (const [moduleName,colors] of [["SoledadIslandSurface",["SoledadColor","Sole
   const request = "requestVisiblePaint";
   assert.match(surface,/function requestVisiblePaint\(\) \{ if \(visible\) requestPaint\(\) \}/);
   assert.match(surface,/onVisibleChanged: (?:if \(visible\) )?requestVisiblePaint\(\)/);
-  for (const color of colors) assert(surface.includes('onDisplay'+color+'Changed() { canvas.'+request+'() }'),moduleName+': '+color);
+  // Both Soledad surfaces draw display colors; raw values may change while
+  // a preview or color animation still displays the previous palette.
+  if (moduleName === "MalvinaTipSurface") {
+    for (const color of colors) assert(surface.includes('onDisplay'+color+'Changed() { canvas.'+request+'() }'),moduleName+': '+color);
+    continue;
+  }
+  for(const color of colors) assert(!surface.includes("function on"+color+"Changed()"),moduleName+": raw target invalidation "+color);
+  for(const [signal,expected] of [
+    ["DisplaySoledadColor",()=>true],
+    ["DisplaySoledadGradientEnd",h=>h.soledadGradientEnabled],
+    ["DisplaySoledadGradientThird",h=>h.soledadGradientEnabled&&h.soledadGradientColorCount===3],
+    ["SoledadGradientDirection",h=>h.soledadGradientEnabled],
+    ["SoledadGradientColorCount",h=>h.soledadGradientEnabled],
+    ["SoledadGradientEnabled",()=>true]
+  ]) {
+    const handler=surface.match(new RegExp("function on"+signal+"Changed\\(\\) \\{([^}]+)\\}"));
+    assert(handler,moduleName+": missing live invalidation "+signal);
+    const run=new Function("host","canvas",handler[1]);
+    for(const enabled of [false,true])for(const count of [2,3]){
+      const host={soledadGradientEnabled:enabled,soledadGradientColorCount:count};
+      let requests=0;
+      run(host,{requestVisiblePaint(){requests++;}});
+      assert.equal(requests,Number(expected(host)),moduleName+": "+signal+" "+enabled+" "+count);
+    }
+  }
 }
 assert(!bar.includes('root.displayTrayButtonColorOverride'));
 assert(!bar.includes('root.displayGripButtonColorOverride'));
@@ -159,4 +183,5 @@ const ms=new Function(duration.replace(/^\.pragma library/,"")+";return duration
 assert.equal(ms(3,"seconds"),3000);
 assert.equal(ms(1,"minutes"),60000);
 assert.equal(ms(1,"hours"),60000);
+console.log("SO_PALETTE_INVALIDATION=48 signal/gradient cases, 6 raw handlers absent");
 console.log("OK: 19 colores y GIF/imagen SO sincronizados sin escrituras de temas.");

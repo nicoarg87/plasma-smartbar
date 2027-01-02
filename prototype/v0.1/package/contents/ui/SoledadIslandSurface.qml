@@ -16,15 +16,14 @@ Canvas {
                 onVisibleChanged: requestVisiblePaint()
                 Connections {
                     target: host
-                    function onSoledadColorChanged() { canvas.requestVisiblePaint() }
                     function onDisplaySoledadColorChanged() { canvas.requestVisiblePaint() }
-                    function onDisplaySoledadGradientEndChanged() { canvas.requestVisiblePaint() }
-                    function onDisplaySoledadGradientThirdChanged() { canvas.requestVisiblePaint() }
+                    // Paint the displayed palette, not the saved/preview target.
+                    // Unused gradient stops cannot change the current texture.
+                    function onDisplaySoledadGradientEndChanged() { if (host.soledadGradientEnabled) canvas.requestVisiblePaint() }
+                    function onDisplaySoledadGradientThirdChanged() { if (host.soledadGradientEnabled && host.soledadGradientColorCount === 3) canvas.requestVisiblePaint() }
                     function onSoledadGradientEnabledChanged() { canvas.requestVisiblePaint() }
-                    function onSoledadGradientEndChanged() { canvas.requestVisiblePaint() }
-                    function onSoledadGradientThirdChanged() { canvas.requestVisiblePaint() }
-                    function onSoledadGradientColorCountChanged() { canvas.requestVisiblePaint() }
-                    function onSoledadGradientDirectionChanged() { canvas.requestVisiblePaint() }
+                    function onSoledadGradientColorCountChanged() { if (host.soledadGradientEnabled) canvas.requestVisiblePaint() }
+                    function onSoledadGradientDirectionChanged() { if (host.soledadGradientEnabled) canvas.requestVisiblePaint() }
                     function onGradientBreathingFactorChanged() {
                         // At exactly zero fill opacity, phase cannot change the pixels.
                         // Opacity changes and reveal already invalidate the texture.

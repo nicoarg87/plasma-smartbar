@@ -86,6 +86,74 @@ Item {
     TestCase {
         name: "ExclusiveSoledadSurfaces"
         when: windowShown
+        function test_inactive_palette_requests_and_restore() {
+            tryVerify(function() { return currentNormal.available && referenceNormal.available })
+            let avoided = 0
+            let restored = 0
+            for (const shape of ["square", "leftTip", "capsule"]) {
+                const tip = shape === "leftTip"
+                appearance.soledadShape=shape
+                appearance.soledadGradientEnabled=false
+                appearance.soledadGradientColorCount=2
+                appearance.soledadGradientDirection="leftRight"
+                appearance.soledadOpacity=0.6
+                appearance.gradientBreathingFactor=0.8
+                appearance.soledadColor="#111111"
+                appearance.soledadGradientEnd="#222222"
+                appearance.soledadGradientThird="#333333"
+                appearance.displaySoledadColor="#31577a"
+                appearance.displaySoledadGradientEnd="#a24530"
+                appearance.displaySoledadGradientThird="#36a65c"
+                currentSpy.target=tip?currentTip:currentNormal
+                referenceSpy.target=tip?referenceTip:referenceNormal
+                currentSpy.clear(); referenceSpy.clear()
+                currentSpy.target.requestPaint(); referenceSpy.target.requestPaint()
+                tryVerify(function(){return currentSpy.count>0 && referenceSpy.count>0})
+                wait(60)
+                verify(grabImage(currentBox).equals(grabImage(referenceBox)))
+                function change(key,value,expectsPaint) {
+                    // Let the preceding render finish before testing a single signal.
+                    wait(60)
+                    const before=grabImage(currentBox)
+                    currentSpy.clear(); referenceSpy.clear()
+                    verify(appearance[key]!==value,"fixture needs a distinct value: "+key)
+                    appearance[key]=value
+                    tryVerify(function(){return referenceSpy.count>0})
+                    if(expectsPaint) tryVerify(function(){return currentSpy.count>0})
+                    wait(60)
+                    const after=grabImage(currentBox)
+                    verify(after.equals(grabImage(referenceBox)),shape+": "+key+" pixels")
+                    if(!expectsPaint) {
+                        compare(currentSpy.count,0,shape+": "+key+" redundant paint")
+                        verify(before.equals(after),shape+": "+key+" changed visible pixels")
+                        avoided++
+                    } else {
+                        verify(!before.equals(after),shape+": "+key+" did not restore/change pixels")
+                        restored++
+                    }
+                }
+                // Saved targets change while the displayed palette stays frozen.
+                change("soledadColor","#555555",false)
+                change("soledadGradientEnd","#666666",false)
+                change("soledadGradientThird","#777777",false)
+                // Changes to unused stops and gradient geometry while solid.
+                change("displaySoledadGradientEnd","#df9650",false)
+                change("displaySoledadGradientThird","#4367df",false)
+                change("soledadGradientDirection","bottomTop",false)
+                change("soledadGradientColorCount",3,false)
+                // A live gradient uses the latest values, not a stale texture.
+                change("soledadGradientEnabled",true,true)
+                change("soledadGradientColorCount",2,true)
+                change("displaySoledadGradientThird","#90d010",false)
+                change("soledadGradientColorCount",3,true)
+                change("displaySoledadGradientEnd","#e930a0",true)
+                change("soledadGradientDirection","topBottom",true)
+                change("displaySoledadColor","#d08038",true)
+            }
+            compare(avoided,24)
+            compare(restored,18)
+            console.log("SO_PALETTE_QT avoided_cases="+avoided+" visible_restore_cases="+restored+" exact_pixels=true")
+        }
         function test_zero_opacity_breathing_and_restore() {
             tryVerify(function() { return currentNormal.available && referenceNormal.available })
             let caseCount=0
