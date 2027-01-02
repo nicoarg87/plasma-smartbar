@@ -1,5 +1,7 @@
 # Arquitectura modular y seguridad de Plasma SmartBar
 
+**02/01/2027 — T40-EB42: observabilidad acotada de hilos.** Sólo diagnóstico --detail, ya opt-in: categoría derivada de etiqueta Qt fija de stat ya leído, nombre original nunca retenido/exportado; coincidencia en extremos, desconocido ante cambio, no inferir función/causalidad ni comparar ordinal como identidad. No alterar runtime, ni sumar CPU de hilos al total. CI pendiente. [Plan y evidencia](PLAN_SANEAMIENTO.md).
+
 **02/01/2027 — T40-EB40: resultado de estrategia de pintado.** Canvas.Threaded coincide en 157/157 píxeles por backend y mantiene cadencia de pinturas, pero incrementa CPU total del proceso aislado: breathe +0,3332 pp software y +1,1665 pp OpenGL (medianas de diferencias pareadas). Se conserva Immediate; no atribuir ahorro a migración de CPU entre hilos. Limitación: dos lecturas de principal vs proceso separadas por un tick; no acreditar partición precisa. [Datos y alcance](PLAN_SANEAMIENTO.md).
 
 **02/01/2027 — T40-EB40: hipótesis de estrategia de render Canvas.** Prueba aislada de `Canvas.Threaded` frente a Immediate en contorno SO, no runtime; misma fuente, geometría, paleta y fase. Contar CPU de proceso y principal por separado; trasladar costo no equivale a reducirlo. Exigir píxeles exactos, cadencia, costo total y PSS acotado, después DPI/CI si procede. [Estado y criterios](PLAN_SANEAMIENTO.md).
