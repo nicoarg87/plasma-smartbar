@@ -1,6 +1,7 @@
 "use strict";
 // SPDX-License-Identifier: MIT
-// Opt-in proportional memory and thread activity. No names, TIDs or paths in report.
+// Opt-in proportional memory and thread activity. No raw names, TIDs or paths in report.
+// Name hints are deliberately limited to exact known Qt labels, not proof of identity.
 const fs=require("node:fs");
 const {performance}=require("node:perf_hooks");
 function parsePss(text){
@@ -8,6 +9,28 @@ function parsePss(text){
     if(matches.length!==1) return null;
     const bytes=Number(matches[0][1])*1024;
     return Number.isSafeInteger(bytes)?bytes:null;
+}
+// The already-read stat contains comm between its first opening and final closing
+// parentheses. Qt can assign a QThread name on Linux; names can be truncated,
+// duplicated or changed. Never return or retain the raw name.
+function threadCategoryHint(statText,main=false){
+    if(main) return "main";
+    const begin=statText.indexOf(" (");
+    if(begin<1||!/^\d+$/.test(statText.slice(0,begin)))return "unknown";
+    const end=statText.lastIndexOf(")");
+    if(end<=begin+2||statText[end+1]!==" ")return "unknown";
+    const name=statText.slice(begin+2,end);
+    if(name==="QSGRenderThread")return "qt_scenegraph_render_hint";
+    if(name==="QQmlThread")return "qt_qml_worker_hint";
+    return "unknown";
+}
+// Accept only the fixed enum, even if a caller supplies fabricated detail rows.
+// A name change (or missing hint) makes that thread unknown for the report.
+function stableThreadHint(old,next){
+    if(next.main===true)return "main";
+    const hint=next.categoryHint;
+    return old.categoryHint===hint&&
+        (hint==="qt_scenegraph_render_hint"||hint==="qt_qml_worker_hint")?hint:"unknown";
 }
 function readDetail(pid,parseStat){
     const dir="/proc/"+pid;
@@ -21,8 +44,9 @@ function readDetail(pid,parseStat){
     const ids=fs.readdirSync(dir+"/task").filter(x=>/^\d+$/.test(x)).sort((a,b)=>Number(a)-Number(b));
     for(const id of ids.slice(0,256)){
         try{
-            const v=parseStat(fs.readFileSync(dir+"/task/"+id+"/stat","utf8"));
-            threads.set(id+":"+v.start,{ticks:v.ticks,ms:performance.now(),main:Number(id)===pid});
+            const statText=fs.readFileSync(dir+"/task/"+id+"/stat","utf8");
+            const v=parseStat(statText),main=Number(id)===pid;
+            threads.set(id+":"+v.start,{ticks:v.ticks,ms:performance.now(),main,categoryHint:threadCategoryHint(statText,main)});
         }catch{omitted++;}
     }
     omitted+=Math.max(0,ids.length-256);
@@ -40,7 +64,9 @@ function summarizeDetail(samples,hz){
         for(const [key,v] of next){
             const old=prev.get(key);
             if(!old||v.ticks<old.ticks||v.ms<=old.ms){unmatched++;continue;}
-            const row=aggregate.get(key)||{main:v.main,ticks:0n,ms:0,intervals:0};
+            const hint=stableThreadHint(old,v);
+            const row=aggregate.get(key)||{main:v.main,ticks:0n,ms:0,intervals:0,categoryHint:hint};
+            if(row.categoryHint!==hint)row.categoryHint="unknown";
             row.ticks+=v.ticks-old.ticks;row.ms+=v.ms-old.ms;row.intervals++;
             aggregate.set(key,row);
         }
@@ -52,8 +78,8 @@ function summarizeDetail(samples,hz){
         pssPeakBytes:pss.length?Math.max(...pss):null,
         threadPeakCount:Math.max(...samples.map(s=>s.threads.size+s.omitted)),
         threadOmittedReads:samples.reduce((a,s)=>a+s.omitted,0),unmatchedThreadIntervals:unmatched,
-        observedThreads:rows.length,threads:rows.slice(0,8).map((r,i)=>({role:r.main?"main":"worker",ordinal:i+1,
+        observedThreads:rows.length,threads:rows.slice(0,8).map((r,i)=>({role:r.main?"main":"worker",ordinal:i+1,categoryHint:r.categoryHint,
             observedIntervals:r.intervals,observedMs:Math.round(r.ms),cpuMeanPercent:round(Number(r.ticks)*100000/(hz*r.ms))})),
         additionalThreads:Math.max(0,rows.length-8)};
 }
-module.exports={parsePss,readDetail,summarizeDetail};
+module.exports={parsePss,readDetail,summarizeDetail,threadCategoryHint};
