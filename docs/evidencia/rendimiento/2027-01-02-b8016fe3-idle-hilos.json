@@ -1,0 +1,231 @@
+{
+  "schemaVersion": 1,
+  "kind": "native_thread_hint_sample_extract_and_descriptive_comparison",
+  "date": "2027-01-02",
+  "policyBlob": "e8aeb3cf2752918c34d8d25c084c6db6a4e227f0",
+  "originalSamplerSchemaVersion": 2,
+  "scenario": "idle",
+  "environment": {
+    "platform": "linux",
+    "arch": "x64",
+    "node": "22.23.1",
+    "clockTicksPerSecond": 100,
+    "pageSizeBytes": 4096
+  },
+  "requestedIntervalMs": 1000,
+  "source": "Salida de terminal pegada por el mantenedor; extracto fiel, no ejecución local del asistente.",
+  "samplerCheckoutReported": "0ed987f95d97524a4f8d0e3cd610a54b7813f706",
+  "checkoutEvidence": "Salida pull FF ecacfc50..0ed987f9; checkoutRevision null, no acredita el código cargado",
+  "targetSelection": "unique_installed_smartbar_pair_same_executable",
+  "provenance": {
+    "executableSha256": "9a7c130164ea4ab9dcd1892c514b3c747180f7768ffdc1172e68fb8a312a8538",
+    "sourceRevision": null,
+    "scope": "running_executable_only",
+    "checkoutRevision": null,
+    "checkoutScope": "clean_checkout_observed_at_sample_boundaries_not_loaded_source",
+    "launch": {
+      "artifactSha256": "9a7c130164ea4ab9dcd1892c514b3c747180f7768ffdc1172e68fb8a312a8538",
+      "checkoutRevision": null,
+      "scope": "launch_record_matched_to_pair_not_loaded_source"
+    },
+    "installedSelectionRevision": "b8016fe3f4374a0ce40a3006973b9cf0c0a5dd64",
+    "installedSelectionScope": "selected_release_paths_and_inode_at_boundaries_not_loaded_source"
+  },
+  "processes": [
+    {
+      "label": "soledad",
+      "samples": 16,
+      "durationMs": 15495,
+      "cpuMeanPercent": 11.552,
+      "cpuPeakIntervalPercent": 12.578,
+      "rssMeanBytes": 289574912,
+      "rssPeakBytes": 289574912,
+      "pssSamples": 16,
+      "pssMeanBytes": 166030720,
+      "pssPeakBytes": 166031360,
+      "threadPeakCount": 21,
+      "threadOmittedReads": 0,
+      "unmatchedThreadIntervals": 0,
+      "observedThreads": 21,
+      "threads": [
+        {
+          "role": "main",
+          "ordinal": 1,
+          "categoryHint": "main",
+          "observedIntervals": 15,
+          "observedMs": 15496,
+          "cpuMeanPercent": 5.744
+        },
+        {
+          "role": "worker",
+          "ordinal": 2,
+          "categoryHint": "qt_scenegraph_render_hint",
+          "observedIntervals": 15,
+          "observedMs": 15496,
+          "cpuMeanPercent": 3.227
+        },
+        {
+          "role": "worker",
+          "ordinal": 3,
+          "categoryHint": "unknown",
+          "observedIntervals": 15,
+          "observedMs": 15495,
+          "cpuMeanPercent": 0.387
+        },
+        {
+          "role": "worker",
+          "ordinal": 4,
+          "categoryHint": "unknown",
+          "observedIntervals": 15,
+          "observedMs": 15495,
+          "cpuMeanPercent": 0.323
+        },
+        {
+          "role": "worker",
+          "ordinal": 5,
+          "categoryHint": "unknown",
+          "observedIntervals": 15,
+          "observedMs": 15496,
+          "cpuMeanPercent": 0.258
+        },
+        {
+          "role": "worker",
+          "ordinal": 6,
+          "categoryHint": "unknown",
+          "observedIntervals": 15,
+          "observedMs": 15496,
+          "cpuMeanPercent": 0.258
+        },
+        {
+          "role": "worker",
+          "ordinal": 7,
+          "categoryHint": "unknown",
+          "observedIntervals": 15,
+          "observedMs": 15496,
+          "cpuMeanPercent": 0.258
+        },
+        {
+          "role": "worker",
+          "ordinal": 8,
+          "categoryHint": "unknown",
+          "observedIntervals": 15,
+          "observedMs": 15496,
+          "cpuMeanPercent": 0.258
+        }
+      ],
+      "additionalThreads": 13
+    },
+    {
+      "label": "malvina",
+      "samples": 16,
+      "durationMs": 15495,
+      "cpuMeanPercent": 0,
+      "cpuPeakIntervalPercent": 0,
+      "rssMeanBytes": 224059392,
+      "rssPeakBytes": 224059392,
+      "pssSamples": 16,
+      "pssMeanBytes": 111356288,
+      "pssPeakBytes": 111356928,
+      "threadPeakCount": 12,
+      "threadOmittedReads": 0,
+      "unmatchedThreadIntervals": 0,
+      "observedThreads": 12,
+      "threads": [
+        {
+          "role": "main",
+          "ordinal": 1,
+          "categoryHint": "main",
+          "observedIntervals": 15,
+          "observedMs": 15493,
+          "cpuMeanPercent": 0
+        },
+        {
+          "role": "worker",
+          "ordinal": 2,
+          "categoryHint": "unknown",
+          "observedIntervals": 15,
+          "observedMs": 15493,
+          "cpuMeanPercent": 0
+        },
+        {
+          "role": "worker",
+          "ordinal": 3,
+          "categoryHint": "unknown",
+          "observedIntervals": 15,
+          "observedMs": 15493,
+          "cpuMeanPercent": 0
+        },
+        {
+          "role": "worker",
+          "ordinal": 4,
+          "categoryHint": "unknown",
+          "observedIntervals": 15,
+          "observedMs": 15493,
+          "cpuMeanPercent": 0
+        },
+        {
+          "role": "worker",
+          "ordinal": 5,
+          "categoryHint": "qt_qml_worker_hint",
+          "observedIntervals": 15,
+          "observedMs": 15492,
+          "cpuMeanPercent": 0
+        },
+        {
+          "role": "worker",
+          "ordinal": 6,
+          "categoryHint": "unknown",
+          "observedIntervals": 15,
+          "observedMs": 15492,
+          "cpuMeanPercent": 0
+        },
+        {
+          "role": "worker",
+          "ordinal": 7,
+          "categoryHint": "unknown",
+          "observedIntervals": 15,
+          "observedMs": 15492,
+          "cpuMeanPercent": 0
+        },
+        {
+          "role": "worker",
+          "ordinal": 8,
+          "categoryHint": "qt_scenegraph_render_hint",
+          "observedIntervals": 15,
+          "observedMs": 15492,
+          "cpuMeanPercent": 0
+        }
+      ],
+      "additionalThreads": 4
+    }
+  ],
+  "malvinaVisibility": {
+    "scope": "malvina_logical_visibility_from_private_log_not_compositor",
+    "stateAtStart": false,
+    "stateAtEnd": false,
+    "loggedTransitions": 0,
+    "classification": "hidden"
+  },
+  "comparison": {
+    "baseline": "2027-01-02-b8016fe3-idle.json",
+    "baselineSamples": 61,
+    "currentSamples": 16,
+    "cpuJointPrevious": 11.935,
+    "cpuJointCurrent": 11.552,
+    "cpuJointDeltaPoints": -0.383,
+    "cpuJointRelativePercent": -3.2090490155006313,
+    "pssJointPreviousMiB": 254.95528602600098,
+    "pssJointCurrentMiB": 264.536865234375,
+    "pssJointDeltaMiB": 9.581579208374023,
+    "soMainSharePercent": 49.72299168975069,
+    "soRenderHintSharePercent": 27.934556786703602,
+    "soMainPlusRenderHintSharePercent": 77.6575484764543
+  },
+  "limitations": [
+    "Medición corta; descriptiva, sin igualdad acreditada de carga, tema, configuración ni ventana temporal; no inferir mejora sostenida o causalidad.",
+    "CPU % de un núcleo lógico. Cocientes de hilo aproximados, no descomposición exacta por adquisición separada, ocho principales.",
+    "categoryHint indicio de nombre constante, no prueba identidad, función, causalidad o identidad intermediciones; no se publican nombres originales ni TID.",
+    "PSS proporcional; selección instalada y huella coincidencias en extremos, no acreditan QML cargado ni integridad de manifiesto.",
+    "No se solicitó GPU ni energía (--graphics-energy ausente), no estimar GPU/W/J; estado lógico Malvina no equivale a visibilidad física continua."
+  ]
+}
