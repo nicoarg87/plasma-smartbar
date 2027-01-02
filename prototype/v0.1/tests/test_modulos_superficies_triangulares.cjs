@@ -20,8 +20,9 @@ assert.doesNotMatch(runtime, /SoledadTipBackground\s*\{/);
 for (const [label, view, tokens] of [
  ["Soledad", so, [
    'visible: host.soledadShape === "leftTip"',
-   "function onSoledadColorChanged()",
    "function onDisplaySoledadColorChanged()",
+   "function onDisplaySoledadGradientEndChanged()",
+   "function onDisplaySoledadGradientThirdChanged()",
    "function onGradientBreathingFactorChanged()",
    "host.soledadGradientColorCount === 3",
    "host.soledadOpacity * host.gradientBreathingFactor",
@@ -53,6 +54,9 @@ for (const [label, view, tokens] of [
   assert.doesNotMatch(view, /\broot\.|\bQtCore\.Settings\b/, label + ": dependencia indebida");
   for (const token of tokens) assert.ok(view.includes(token), label + ": falta " + token);
 }
+// The Soledad tip paints only displayed colors (theme preview/animation).
+for(const name of ["SoledadColor","SoledadGradientEnd","SoledadGradientThird"])
+    assert.ok(!so.includes("function on"+name+"Changed()"),"Objetivo bruto no debe invalidar "+name);
 for (const [view, prefix] of [[so,"Soledad"],[mal,"Malvina"]]) {
     assert.ok(view.includes("onDisplay"+prefix+"GradientThirdChanged()"));
     assert.ok(view.includes("on"+prefix+"GradientColorCountChanged()"));
@@ -60,7 +64,7 @@ for (const [view, prefix] of [[so,"Soledad"],[mal,"Malvina"]]) {
     assert.ok(view.includes("addColorStop(1, Qt.rgba(host.display"+prefix+"GradientThird.r"));
 }
 assert.doesNotMatch(main, /id:\s*(soTipBackground|malvinaTipSurface)\b/);
-console.log("OK: superficies triangulares modulares con apariencia y repintado originales.");
+console.log("OK: superficies triangulares modulares con apariencia original y repintado por estado visual.");
 
  // Execute the actual gate and all explicit host handlers, not a Qt renderer.
  const gateBody=mal.match(/function requestVisiblePaint\(\) \{([^\n]+)\}/)[1];
