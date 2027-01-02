@@ -54,21 +54,21 @@ assert.throws(()=>summarize([series[0],{...series[1],start:2n}],100,4096));
 assert.throws(()=>summarize([series[0],{...series[1],ticks:1n}],100,4096));
 assert.throws(()=>summarize([series[0],{...series[1],ms:0}],100,4096));
 (async()=>{
-    // Node 22.19+ and 24 support setting OS worker names on Linux.
-    // These are controlled synthetic named workers, not Qt or SmartBar.
-    const [major,minor]=process.versions.node.split(".").map(Number);
-    const namedFixture=process.platform==="linux"&&(major>=24||(major===22&&minor>=19));
+    // Explicitly name the controlled Linux test threads via procfs; Worker's
+    // JS name option does not reliably set the OS name across Node versions.
+    // This is a synthetic fixture, not Qt or SmartBar.
+    const namedFixture=process.platform==="linux";
     const program=namedFixture?`
         const {Worker}=require("node:worker_threads");
-        const code="require('node:worker_threads').parentPort.postMessage('ready');setInterval(()=>{},1000)";
-        const workers=["QSGRenderThread","QQmlThread","privateTag42"].map(name=>new Worker(code,{eval:true,name}));
+        const code="const {workerData,parentPort}=require('node:worker_threads');require('node:fs').writeFileSync('/proc/thread-self/comm',workerData);parentPort.postMessage('ready');setInterval(()=>{},1000)";
+        const workers=["QSGRenderThread","QQmlThread","privateTag42"].map(name=>new Worker(code,{eval:true,workerData:name}));
         Promise.all(workers.map(w=>new Promise(resolve=>w.once("message",resolve))))
             .then(()=>process.stdout.write("ready\\n"));
         setInterval(()=>{},1000);
     `:"process.stdout.write('ready\\n');setInterval(()=>{},1000)";
     const child=spawn(process.execPath,["-e",program],{stdio:["ignore","pipe","ignore"]});
     try{
-        await once(child.stdout,"data");
+        await once(child.stdout,"data",{signal:AbortSignal.timeout(10000)});
         if(namedFixture){
             const actual=[...readDetail(child.pid,parseStat).threads.values()];
             assert.ok(actual.some(x=>x.categoryHint===renderHint));
