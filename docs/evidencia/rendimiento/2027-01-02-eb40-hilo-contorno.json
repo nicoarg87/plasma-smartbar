@@ -1,0 +1,795 @@
+{
+  "schema": 1,
+  "date": "2027-01-02",
+  "task": "T40-EB40",
+  "commit": "ecacfc50b410c8560669c6c5e2ce7c74be6c0fce",
+  "product": "b8016fe3f4374a0ce40a3006973b9cf0c0a5dd64",
+  "sourceBlob": "f03cabc727fc2a9d0ed8a10ba57f650d879c0848",
+  "workflow": 53251729472,
+  "environment": "Debian 13 Qt real, Xvfb, software and OpenGL Mesa software, DPR 1; 3 alternating paired trials, 6 s",
+  "groups": [
+    {
+      "job": 164910328398,
+      "pixels": {
+        "backend": "software",
+        "dpr": 1,
+        "cases": 157,
+        "controlsExact": 157,
+        "candidateExact": 157,
+        "firstMismatch": null
+      },
+      "runs": [
+        {
+          "backend": "software",
+          "cpuPercent": 2.9998,
+          "cpuTicks": 18,
+          "dpr": 1,
+          "durationMs": 6000.495,
+          "effect": "breathe",
+          "height": 80,
+          "mainCpuPercent": 1.9998,
+          "paints": 120,
+          "phaseChanges": 120,
+          "pssEndpointPeakKiB": 45716,
+          "strategy": "original",
+          "ticksPerSecond": 100,
+          "trial": 1,
+          "variant": "original",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 2.9994,
+          "cpuTicks": 18,
+          "dpr": 1,
+          "durationMs": 6001.137,
+          "effect": "breathe",
+          "height": 80,
+          "mainCpuPercent": 0.8332,
+          "paints": 120,
+          "phaseChanges": 120,
+          "pssEndpointPeakKiB": 45945,
+          "strategy": "threaded",
+          "ticksPerSecond": 100,
+          "trial": 1,
+          "variant": "threaded",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 1.1664,
+          "cpuTicks": 7,
+          "dpr": 1,
+          "durationMs": 6001.144,
+          "effect": "orbitGlow",
+          "height": 80,
+          "mainCpuPercent": 1.1664,
+          "paints": 120,
+          "phaseChanges": 121,
+          "pssEndpointPeakKiB": 45805,
+          "strategy": "original",
+          "ticksPerSecond": 100,
+          "trial": 1,
+          "variant": "original",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 1.3332,
+          "cpuTicks": 8,
+          "dpr": 1,
+          "durationMs": 6000.592,
+          "effect": "orbitGlow",
+          "height": 80,
+          "mainCpuPercent": 0.8333,
+          "paints": 120,
+          "phaseChanges": 120,
+          "pssEndpointPeakKiB": 46069,
+          "strategy": "threaded",
+          "ticksPerSecond": 100,
+          "trial": 1,
+          "variant": "threaded",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 1.333,
+          "cpuTicks": 8,
+          "dpr": 1,
+          "durationMs": 6001.526,
+          "effect": "orbitGlow",
+          "height": 80,
+          "mainCpuPercent": 0.9997,
+          "paints": 120,
+          "phaseChanges": 120,
+          "pssEndpointPeakKiB": 45694,
+          "strategy": "threaded",
+          "ticksPerSecond": 100,
+          "trial": 2,
+          "variant": "threaded",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 0.9998,
+          "cpuTicks": 6,
+          "dpr": 1,
+          "durationMs": 6001.245,
+          "effect": "orbitGlow",
+          "height": 80,
+          "mainCpuPercent": 1.1664,
+          "paints": 120,
+          "phaseChanges": 120,
+          "pssEndpointPeakKiB": 45711,
+          "strategy": "original",
+          "ticksPerSecond": 100,
+          "trial": 2,
+          "variant": "original",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 3.1663,
+          "cpuTicks": 19,
+          "dpr": 1,
+          "durationMs": 6000.744,
+          "effect": "breathe",
+          "height": 80,
+          "mainCpuPercent": 0.8332,
+          "paints": 120,
+          "phaseChanges": 120,
+          "pssEndpointPeakKiB": 45443,
+          "strategy": "threaded",
+          "ticksPerSecond": 100,
+          "trial": 2,
+          "variant": "threaded",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 2.8331,
+          "cpuTicks": 17,
+          "dpr": 1,
+          "durationMs": 6000.535,
+          "effect": "breathe",
+          "height": 80,
+          "mainCpuPercent": 1.8332,
+          "paints": 120,
+          "phaseChanges": 120,
+          "pssEndpointPeakKiB": 45785,
+          "strategy": "original",
+          "ticksPerSecond": 100,
+          "trial": 2,
+          "variant": "original",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 2.8328,
+          "cpuTicks": 17,
+          "dpr": 1,
+          "durationMs": 6001.147,
+          "effect": "breathe",
+          "height": 80,
+          "mainCpuPercent": 1.833,
+          "paints": 120,
+          "phaseChanges": 120,
+          "pssEndpointPeakKiB": 45532,
+          "strategy": "original",
+          "ticksPerSecond": 100,
+          "trial": 3,
+          "variant": "original",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 3.1661,
+          "cpuTicks": 19,
+          "dpr": 1,
+          "durationMs": 6001.082,
+          "effect": "breathe",
+          "height": 80,
+          "mainCpuPercent": 0.9998,
+          "paints": 120,
+          "phaseChanges": 120,
+          "pssEndpointPeakKiB": 45516,
+          "strategy": "threaded",
+          "ticksPerSecond": 100,
+          "trial": 3,
+          "variant": "threaded",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 0.9998,
+          "cpuTicks": 6,
+          "dpr": 1,
+          "durationMs": 6001.336,
+          "effect": "orbitGlow",
+          "height": 80,
+          "mainCpuPercent": 1.1664,
+          "paints": 120,
+          "phaseChanges": 120,
+          "pssEndpointPeakKiB": 45424,
+          "strategy": "original",
+          "ticksPerSecond": 100,
+          "trial": 3,
+          "variant": "original",
+          "width": 120
+        },
+        {
+          "backend": "software",
+          "cpuPercent": 1.3332,
+          "cpuTicks": 8,
+          "dpr": 1,
+          "durationMs": 6000.778,
+          "effect": "orbitGlow",
+          "height": 80,
+          "mainCpuPercent": 0.8332,
+          "paints": 120,
+          "phaseChanges": 120,
+          "pssEndpointPeakKiB": 45963,
+          "strategy": "threaded",
+          "ticksPerSecond": 100,
+          "trial": 3,
+          "variant": "threaded",
+          "width": 120
+        }
+      ],
+      "result": {
+        "pixels": {
+          "backend": "software",
+          "candidateExact": 157,
+          "cases": 157,
+          "controlsExact": 157,
+          "dpr": 1,
+          "firstMismatch": null
+        },
+        "screenCandidate": false,
+        "summary": {
+          "breathe": {
+            "mainSavingPP": [
+              1.1666,
+              1,
+              0.8332
+            ],
+            "maxCadenceDelta": 0,
+            "medianSavingPP": -0.3332,
+            "original": {
+              "cpuMedianPercent": 2.8331,
+              "cpuPercent": [
+                2.9998,
+                2.8331,
+                2.8328
+              ],
+              "cpuRangePercent": [
+                2.8328,
+                2.9998
+              ],
+              "mainCpuPercent": [
+                1.9998,
+                1.8332,
+                1.833
+              ],
+              "paints": [
+                120,
+                120,
+                120
+              ],
+              "pssEndpointPeakKiB": [
+                45716,
+                45785,
+                45532
+              ]
+            },
+            "pairedSavingPP": [
+              0.0004,
+              -0.3332,
+              -0.3333
+            ],
+            "pssDeltaKiB": [
+              229,
+              -342,
+              -16
+            ],
+            "threaded": {
+              "cpuMedianPercent": 3.1661,
+              "cpuPercent": [
+                2.9994,
+                3.1663,
+                3.1661
+              ],
+              "cpuRangePercent": [
+                2.9994,
+                3.1663
+              ],
+              "mainCpuPercent": [
+                0.8332,
+                0.8332,
+                0.9998
+              ],
+              "paints": [
+                120,
+                120,
+                120
+              ],
+              "pssEndpointPeakKiB": [
+                45945,
+                45443,
+                45516
+              ]
+            }
+          },
+          "orbitGlow": {
+            "mainSavingPP": [
+              0.3331,
+              0.1667,
+              0.3332
+            ],
+            "maxCadenceDelta": 1,
+            "medianSavingPP": -0.3332,
+            "original": {
+              "cpuMedianPercent": 0.9998,
+              "cpuPercent": [
+                1.1664,
+                0.9998,
+                0.9998
+              ],
+              "cpuRangePercent": [
+                0.9998,
+                1.1664
+              ],
+              "mainCpuPercent": [
+                1.1664,
+                1.1664,
+                1.1664
+              ],
+              "paints": [
+                120,
+                120,
+                120
+              ],
+              "pssEndpointPeakKiB": [
+                45805,
+                45711,
+                45424
+              ]
+            },
+            "pairedSavingPP": [
+              -0.1668,
+              -0.3332,
+              -0.3334
+            ],
+            "pssDeltaKiB": [
+              264,
+              -17,
+              539
+            ],
+            "threaded": {
+              "cpuMedianPercent": 1.3332,
+              "cpuPercent": [
+                1.3332,
+                1.333,
+                1.3332
+              ],
+              "cpuRangePercent": [
+                1.333,
+                1.3332
+              ],
+              "mainCpuPercent": [
+                0.8333,
+                0.9997,
+                0.8332
+              ],
+              "paints": [
+                120,
+                120,
+                120
+              ],
+              "pssEndpointPeakKiB": [
+                46069,
+                45694,
+                45963
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "job": 164910328596,
+      "pixels": {
+        "backend": "opengl",
+        "dpr": 1,
+        "cases": 157,
+        "controlsExact": 157,
+        "candidateExact": 157,
+        "firstMismatch": null
+      },
+      "runs": [
+        {
+          "backend": "opengl",
+          "cpuPercent": 5.6663,
+          "cpuTicks": 34,
+          "dpr": 1,
+          "durationMs": 6000.367,
+          "effect": "breathe",
+          "height": 80,
+          "mainCpuPercent": 2.8332,
+          "paints": 120,
+          "phaseChanges": 120,
+          "pssEndpointPeakKiB": 129647,
+          "strategy": "original",
+          "ticksPerSecond": 100,
+          "trial": 1,
+          "variant": "original",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 6.8328,
+          "cpuTicks": 41,
+          "dpr": 1,
+          "durationMs": 6000.452,
+          "effect": "breathe",
+          "height": 80,
+          "mainCpuPercent": 1.1666,
+          "paints": 120,
+          "phaseChanges": 121,
+          "pssEndpointPeakKiB": 132696,
+          "strategy": "threaded",
+          "ticksPerSecond": 100,
+          "trial": 1,
+          "variant": "threaded",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 2.6664,
+          "cpuTicks": 16,
+          "dpr": 1,
+          "durationMs": 6000.556,
+          "effect": "orbitGlow",
+          "height": 80,
+          "mainCpuPercent": 1.4999,
+          "paints": 120,
+          "phaseChanges": 120,
+          "pssEndpointPeakKiB": 129293,
+          "strategy": "original",
+          "ticksPerSecond": 100,
+          "trial": 1,
+          "variant": "original",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 4.1661,
+          "cpuTicks": 25,
+          "dpr": 1,
+          "durationMs": 6000.774,
+          "effect": "orbitGlow",
+          "height": 80,
+          "mainCpuPercent": 0.9999,
+          "paints": 120,
+          "phaseChanges": 120,
+          "pssEndpointPeakKiB": 130403,
+          "strategy": "threaded",
+          "ticksPerSecond": 100,
+          "trial": 1,
+          "variant": "threaded",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 4.3325,
+          "cpuTicks": 26,
+          "dpr": 1,
+          "durationMs": 6001.178,
+          "effect": "orbitGlow",
+          "height": 80,
+          "mainCpuPercent": 1.1664,
+          "paints": 120,
+          "phaseChanges": 120,
+          "pssEndpointPeakKiB": 130538,
+          "strategy": "threaded",
+          "ticksPerSecond": 100,
+          "trial": 2,
+          "variant": "threaded",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 2.833,
+          "cpuTicks": 17,
+          "dpr": 1,
+          "durationMs": 6000.793,
+          "effect": "orbitGlow",
+          "height": 80,
+          "mainCpuPercent": 1.3332,
+          "paints": 120,
+          "phaseChanges": 120,
+          "pssEndpointPeakKiB": 129876,
+          "strategy": "original",
+          "ticksPerSecond": 100,
+          "trial": 2,
+          "variant": "original",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 6.8327,
+          "cpuTicks": 41,
+          "dpr": 1,
+          "durationMs": 6000.515,
+          "effect": "breathe",
+          "height": 80,
+          "mainCpuPercent": 0.9999,
+          "paints": 120,
+          "phaseChanges": 120,
+          "pssEndpointPeakKiB": 128767,
+          "strategy": "threaded",
+          "ticksPerSecond": 100,
+          "trial": 2,
+          "variant": "threaded",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 5.6658,
+          "cpuTicks": 34,
+          "dpr": 1,
+          "durationMs": 6000.905,
+          "effect": "breathe",
+          "height": 80,
+          "mainCpuPercent": 2.4996,
+          "paints": 120,
+          "phaseChanges": 120,
+          "pssEndpointPeakKiB": 129126,
+          "strategy": "original",
+          "ticksPerSecond": 100,
+          "trial": 2,
+          "variant": "original",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 5.8323,
+          "cpuTicks": 35,
+          "dpr": 1,
+          "durationMs": 6001.082,
+          "effect": "breathe",
+          "height": 80,
+          "mainCpuPercent": 2.6662,
+          "paints": 120,
+          "phaseChanges": 119,
+          "pssEndpointPeakKiB": 128603,
+          "strategy": "original",
+          "ticksPerSecond": 100,
+          "trial": 3,
+          "variant": "original",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 6.8329,
+          "cpuTicks": 41,
+          "dpr": 1,
+          "durationMs": 6000.351,
+          "effect": "breathe",
+          "height": 80,
+          "mainCpuPercent": 0.9999,
+          "paints": 120,
+          "phaseChanges": 120,
+          "pssEndpointPeakKiB": 130595,
+          "strategy": "threaded",
+          "ticksPerSecond": 100,
+          "trial": 3,
+          "variant": "threaded",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 2.6663,
+          "cpuTicks": 16,
+          "dpr": 1,
+          "durationMs": 6000.773,
+          "effect": "orbitGlow",
+          "height": 80,
+          "mainCpuPercent": 1.3332,
+          "paints": 120,
+          "phaseChanges": 121,
+          "pssEndpointPeakKiB": 129865,
+          "strategy": "original",
+          "ticksPerSecond": 100,
+          "trial": 3,
+          "variant": "original",
+          "width": 120
+        },
+        {
+          "backend": "opengl",
+          "cpuPercent": 4.6662,
+          "cpuTicks": 28,
+          "dpr": 1,
+          "durationMs": 6000.617,
+          "effect": "orbitGlow",
+          "height": 80,
+          "mainCpuPercent": 1.1665,
+          "paints": 120,
+          "phaseChanges": 120,
+          "pssEndpointPeakKiB": 129857,
+          "strategy": "threaded",
+          "ticksPerSecond": 100,
+          "trial": 3,
+          "variant": "threaded",
+          "width": 120
+        }
+      ],
+      "result": {
+        "pixels": {
+          "backend": "opengl",
+          "candidateExact": 157,
+          "cases": 157,
+          "controlsExact": 157,
+          "dpr": 1,
+          "firstMismatch": null
+        },
+        "screenCandidate": false,
+        "summary": {
+          "breathe": {
+            "mainSavingPP": [
+              1.6666,
+              1.4997,
+              1.6663
+            ],
+            "maxCadenceDelta": 1,
+            "medianSavingPP": -1.1665,
+            "original": {
+              "cpuMedianPercent": 5.6663,
+              "cpuPercent": [
+                5.6663,
+                5.6658,
+                5.8323
+              ],
+              "cpuRangePercent": [
+                5.6658,
+                5.8323
+              ],
+              "mainCpuPercent": [
+                2.8332,
+                2.4996,
+                2.6662
+              ],
+              "paints": [
+                120,
+                120,
+                120
+              ],
+              "pssEndpointPeakKiB": [
+                129647,
+                129126,
+                128603
+              ]
+            },
+            "pairedSavingPP": [
+              -1.1665,
+              -1.1669,
+              -1.0006
+            ],
+            "pssDeltaKiB": [
+              3049,
+              -359,
+              1992
+            ],
+            "threaded": {
+              "cpuMedianPercent": 6.8328,
+              "cpuPercent": [
+                6.8328,
+                6.8327,
+                6.8329
+              ],
+              "cpuRangePercent": [
+                6.8327,
+                6.8329
+              ],
+              "mainCpuPercent": [
+                1.1666,
+                0.9999,
+                0.9999
+              ],
+              "paints": [
+                120,
+                120,
+                120
+              ],
+              "pssEndpointPeakKiB": [
+                132696,
+                128767,
+                130595
+              ]
+            }
+          },
+          "orbitGlow": {
+            "mainSavingPP": [
+              0.5,
+              0.1668,
+              0.1667
+            ],
+            "maxCadenceDelta": 1,
+            "medianSavingPP": -1.4997,
+            "original": {
+              "cpuMedianPercent": 2.6664,
+              "cpuPercent": [
+                2.6664,
+                2.833,
+                2.6663
+              ],
+              "cpuRangePercent": [
+                2.6663,
+                2.833
+              ],
+              "mainCpuPercent": [
+                1.4999,
+                1.3332,
+                1.3332
+              ],
+              "paints": [
+                120,
+                120,
+                120
+              ],
+              "pssEndpointPeakKiB": [
+                129293,
+                129876,
+                129865
+              ]
+            },
+            "pairedSavingPP": [
+              -1.4997,
+              -1.4995,
+              -1.9999
+            ],
+            "pssDeltaKiB": [
+              1110,
+              662,
+              -8
+            ],
+            "threaded": {
+              "cpuMedianPercent": 4.3325,
+              "cpuPercent": [
+                4.1661,
+                4.3325,
+                4.6662
+              ],
+              "cpuRangePercent": [
+                4.1661,
+                4.6662
+              ],
+              "mainCpuPercent": [
+                0.9999,
+                1.1664,
+                1.1665
+              ],
+              "paints": [
+                120,
+                120,
+                120
+              ],
+              "pssEndpointPeakKiB": [
+                130403,
+                130538,
+                129857
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "decision": "reject candidate, retain Immediate; no runtime edits",
+  "limitations": [
+    "isolated test process, no physical GPU/KWin/energy or total SmartBar CPU",
+    "main thread and process stat are sequential; two software original orbitGlow rows show main greater than process by one tick-equivalent, no precise thread decomposition",
+    "PSS two endpoints, not real peak",
+    "painted count and phase change, not physical presentation cadence"
+  ]
+}
