@@ -1023,12 +1023,6 @@ Item {
     property int soClockFontSize: 11
     property color soClockTextColor: "#ffffff"
 
-    function dismissSoClock() {
-        soClockRevealTimer.stop()
-        soClockReturnTimer.stop()
-        soClockVisible = false
-        soClockPhase = "off"
-    }
     function showSoClock() {
         // Una vez iniciado el gesto de acercarse al agarre, los clics,
         // el arrastre y el Popup NO cancelan la secuencia hora/fecha.
@@ -1275,8 +1269,8 @@ Item {
         Object.prototype.hasOwnProperty.call(
             SoledadPositionProfiles.readProfiles(realPositionProfilesJson),
             realProfileTarget.appId)
-    // «Volver a posición» debe consultar la aplicación EXTERNA activa,
-    // no una ficha de SO seleccionada anteriormente ni el foco del popup.
+    // La recuperación tras asentarse KWin consulta la aplicación EXTERNA
+    // activa, no una ficha de SO seleccionada ni el foco del popup.
     readonly property bool activeRealAppHasSavedPosition:
         demoWindowControlsEnabled && usingRealTasks &&
         positionMode === "right" && realTrackedKnown &&
@@ -1775,27 +1769,6 @@ Item {
         alignRightSelected = false
     }
 
-    function returnToConfiguredPosition() {
-        // El menú no cambia la preferencia right/center.
-        if (positionMode === "center") {
-            alignCenterNow()
-        } else if (activeRealAppHasSavedPosition) {
-            // Si Brave/Steam sigue maximizada, «volver» equivale al anclaje
-            // guardado de ESA aplicación; el extremo derecho físico solo
-            // corresponde al escritorio general o a apps sin perfil.
-            soExpanded = false
-            trayExpanded = false
-            applyRealPositionProfile()
-            console.log("SmartBar v0.1: restaurada posición de",
-                        realTrackedAppName, "(perfil real)")
-        } else if (usingRealTasks && positionMode === "right") {
-            setIslandOffset(generalSoledadOffset)
-            alignRightSelected = islandOffset === 0
-        } else {
-            alignRightNow()
-        }
-    }
-
     function setPreviewMaximized(value) {
         if (previewMaximized === value) {
             return
@@ -1939,8 +1912,6 @@ Item {
             toggleOpenWindowsFromSO()
         }
     }
-
-    function toggleSO() { toggleOpenWindowsFromSO() }
 
     function openMalvinaSettings() {
         root.openSoledadSettings(0, 2)

@@ -739,34 +739,56 @@ for (const marker of [
 ]) assert(qml.includes(marker), "Falta reconciliación temporal: " + marker);
 assert(!qml.includes("running: true\n        repeat: true"),
        "La observación de ventanas no debe ser sondeo permanente");
-// Regresión reportada en Brave: menú «Alinear a la derecha» con perfil
-// ya guardado debe volver al anclaje de esa app maximizada, NO a x=0.
+// Los atajos del menú fueron retirados por el mantenedor. Comprobar las
+// rutas VIVAS de recuperación/posición en vez de una función sin llamadores.
 for (const expected of [
     "readonly property bool activeRealAppHasSavedPosition:",
     "!realTrackedFullscreen &&",
     "realTrackedAppId.length > 0",
     "SoledadPositionProfiles.readProfiles(realPositionProfilesJson)",
     "realTrackedAppId)",
-    "else if (activeRealAppHasSavedPosition) {",
-    "soExpanded = false",
-    "trayExpanded = false",
-    "applyRealPositionProfile()",
     "host.saveGeneralSoledadPosition()",
     "host.realProfileContextReady"
-]) assert(realWithModules.includes(expected), "Falta retorno contextual por perfil: " + expected);
-const returnStart = real.indexOf("    function returnToConfiguredPosition() {");
-const returnEnd = real.indexOf("    function setPreviewMaximized(", returnStart);
-assert(returnStart >= 0 && returnEnd > returnStart);
-const returnAction = real.slice(returnStart, returnEnd);
-assert(returnAction.indexOf("activeRealAppHasSavedPosition") <
-       returnAction.indexOf("applyRealPositionProfile()"),
-       "La función interna debe comprobar perfil real antes de usarlo");
+]) assert(realWithModules.includes(expected), "Falta recuperación contextual: " + expected);
+assert.doesNotMatch(real,/function returnToConfiguredPosition\s*\(/);
 assert(!gripMenu.includes('Volver a posición de ') &&
        !gripMenu.includes('Alinear isla 1 a la derecha ahora') &&
        !gripMenu.includes('Centrar isla 1 ahora'), "No reintroducir atajos retirados por el mantenedor");
-assert(returnAction.includes("else {\n            alignRightNow()"),
-       "Conservar el retorno del visor no real");
-assert(returnAction.includes("setIslandOffset(generalSoledadOffset)"), "Sin perfil real, usar referencia general");
+const applyStart=real.indexOf("    function applyRealPositionProfile() {");
+const applyEnd=real.indexOf("    function saveRealPositionProfile()",applyStart);
+assert(applyStart>=0 && applyEnd>applyStart);
+const liveProfiles=vm.runInNewContext(profiles.replace(/^\.pragma library\s*/,"")+"\n;({resolveForApp})");
+const applyLive=new Function("state","SoledadPositionProfiles","with(state){"+real.slice(applyStart,applyEnd)+"\napplyRealPositionProfile();}");
+function checkLiveProfile(overrides,expected,shouldMove) {
+    const calls=[];
+    const state={demoWindowControlsEnabled:true,usingRealTasks:true,positionMode:"right",
+        moveGrip:{dragTarget:{active:false}},realTrackedFullscreen:false,
+        realAnyVisibleMaximized:true,autoReturnRight:true,realTrackedKnown:true,
+        realTrackedMaximized:true,realPositionProfilesJson:'{"brave-browser":127,"steam":210}',
+        realTrackedAppId:"brave-browser",generalSoledadOffset:80,maxIslandOffset:900,
+        islandOffset:42,alignRightSelected:false,
+        setIslandOffset(x){state.islandOffset=x;calls.push(["offset",x]);},
+        ensureExpansionFits(){calls.push(["fit"]);},...overrides};
+    applyLive(state,liveProfiles);
+    assert.equal(state.islandOffset,expected);
+    assert.deepEqual(calls,shouldMove?[["offset",expected],["fit"]]:[]);
+    assert.equal(state.alignRightSelected,shouldMove&&expected===0);
+}
+checkLiveProfile({},127,true);
+checkLiveProfile({realTrackedAppId:"steam"},210,true);
+checkLiveProfile({realTrackedAppId:"other"},80,true);
+checkLiveProfile({realTrackedAppId:"other",maxIslandOffset:60},60,true);
+checkLiveProfile({realTrackedFullscreen:true},42,false);
+checkLiveProfile({realAnyVisibleMaximized:false},0,true);
+checkLiveProfile({realAnyVisibleMaximized:false,autoReturnRight:false},42,false);
+checkLiveProfile({realTrackedKnown:false},42,false);
+checkLiveProfile({realTrackedMaximized:false},42,false);
+checkLiveProfile({moveGrip:{dragTarget:{active:true}}},42,false);
+checkLiveProfile({usingRealTasks:false},42,false);
+checkLiveProfile({demoWindowControlsEnabled:false},42,false);
+checkLiveProfile({positionMode:"center"},42,false);
+assert.match(real,/onRealPositionProfilesJsonChanged:\s*\{[\s\S]*?applyRealPositionProfile\(\)/);
+assert.match(real,/onGeneralSoledadOffsetChanged:\s*\{[\s\S]*?applyRealPositionProfile\(\)/);
 assert(!qml.includes("trialControlsReservePx"),
        "No reintroducir margen horizontal arbitrario");
 

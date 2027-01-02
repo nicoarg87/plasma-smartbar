@@ -87,7 +87,8 @@ const themePatch=api.themeToPatch(snapshot);
 assert(themePatch);
 assert(!Object.prototype.hasOwnProperty.call(themePatch,"demoSoLeftClickOpensLauncher"));
 
-const dispatch=cut(bar,"function toggleOpenWindowsFromSO()","function toggleSO()");
+assert.doesNotMatch(bar,/function (?:toggleSO|dismissSoClock)\s*\(/);
+const dispatch=cut(bar,"function toggleOpenWindowsFromSO()","function openMalvinaSettings()");
 const execute=new Function("mapping","left","opened","pressed","expanded","tray","count",
     "let soLeftClickOpensLauncher=mapping, launcherRequestedOpen=opened, soExpanded=expanded, "+
     "trayExpanded=tray, soWindowCount=count, demoWindowControlsEnabled=false, usingRealTasks=true, "+
@@ -110,4 +111,27 @@ for(const mapping of [true,false]) {
     const empty=execute(mapping,!mapping,false,false,false,true,0);
     assert.deepEqual(empty,{calls:[],soExpanded:false,trayExpanded:true,launcherRequestedOpen:false});
 }
+// El reloj sólo recorre hora -> fecha -> oculto; otra acción no reinicia el ciclo.
+const showClock=cut(bar,"function showSoClock()","    Timer {");
+const clockTimer=bar.match(/id: soClockReturnTimer\s*interval: 1000[^\n]*\s*repeat: false\s*onTriggered: \{([\s\S]*?)\n        \}\n    \}/);
+assert(clockTimer,"Conservar ciclo del reloj real");
+const clockState={soClockTime:"",soClockDate:"",soClockPhase:"off",soClockVisible:false};
+const clockCalls=[];
+const revealClock=new Function("state","Qt","soClockReturnTimer","with(state){"+showClock+"\nshowSoClock();}");
+const tickClock=new Function("root","restart",clockTimer[1]);
+const QtClock={formatTime:()=> "12:34",formatDate:()=> "02/01/2027"};
+const delay={restart:()=>clockCalls.push("restart")};
+revealClock(clockState,QtClock,delay);
+assert.deepEqual(clockState,{soClockTime:"12:34",soClockDate:"02/01/2027",soClockPhase:"time",soClockVisible:true});
+revealClock(clockState,QtClock,delay);
+assert.equal(clockCalls.length,1);
+tickClock(clockState,delay.restart);
+assert.equal(clockState.soClockPhase,"date");
+assert.equal(clockState.soClockVisible,true);
+revealClock(clockState,QtClock,delay);
+assert.equal(clockCalls.length,2);
+tickClock(clockState,delay.restart);
+assert.equal(clockState.soClockVisible,false);
+assert.equal(clockState.soClockPhase,"off");
+assert.equal(clockCalls.length,2);
 console.log("OK: predeterminado SO coherente, inversión persistida, temas y cajones independientes.");
