@@ -1,5 +1,7 @@
 # Arquitectura modular y seguridad de Plasma SmartBar
 
+**02/01/2027 — T40-EB40: hipótesis de estrategia de render Canvas.** Prueba aislada de `Canvas.Threaded` frente a Immediate en contorno SO, no runtime; misma fuente, geometría, paleta y fase. Contar CPU de proceso y principal por separado; trasladar costo no equivale a reducirlo. Exigir píxeles exactos, cadencia, costo total y PSS acotado, después DPI/CI si procede. [Estado y criterios](PLAN_SANEAMIENTO.md).
+
 **02/01/2027 — T40-EB38/#11/#25: revisión arquitectónica (propuestas, no cambios funcionales ratificados).** Inventario estático de `31239ff361a45aa940104cdfbb05931cd06ddac0`: 120 módulos QML/JS de interfaz, 22.541 líneas contando separador final; SmartBarContent 2.677, SoledadSettings 2.126, SoLauncherPopup 1.242 y MalvinaSearch 1.008; SoledadSettingsSync.js 170 accesos textuales a host, MalvinaRuntimeIsland.qml 142, SoledadMainButton.qml 76, SoledadLauncherHost.qml 71. No equivalen a complejidad ciclomática, tiempo de CPU ni dependencia efectiva por ejecución. Los dos modelos KDE (agrupado y plano) cumplen objetivos distintos: no fusionarlos sin demostrar equivalencia. Evitar borrado de fixtures, adaptadores alternativos, propiedades de introspección de pruebas y prototipos T56 preservados. Limpieza inmediata sólo de estado sin consumidores, con pruebas de comportamiento (EB38).
 
 **Flujo lógico actual (simplificado):**
